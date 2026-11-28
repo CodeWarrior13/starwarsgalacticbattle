@@ -3323,7 +3323,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     await new Promise((r) => setTimeout(r, 900));
     const won = winner === 'player';
     // Same end-of-battle hooks as every other battle: MVP pose and win screen, badges, events (the Harvest Hunt's Nuna hit).
-    for (const fn of (UI.hooks && UI.hooks.battleEnd) || []) { try { fn(this.battle, p, won); } catch (e) { /* ignore */ } }
+    const waits = []; for (const fn of (UI.hooks && UI.hooks.battleEnd) || []) { try { const r = fn(this.battle, p, won); if (r && typeof r.then === 'function') waits.push(r); } catch (e) { /* ignore */ } }
+    // MVP pose and win screen first, then the HoloNet results.
+    if (waits.length) await Promise.race([Promise.all(waits).catch(() => {}), new Promise((r) => setTimeout(r, 9000))]);
     if (root.Sound) { root.Sound.play(won ? 'victory' : 'defeat'); root.Sound.music('menu'); }
     const b = this.battle;
     this.teardown();
