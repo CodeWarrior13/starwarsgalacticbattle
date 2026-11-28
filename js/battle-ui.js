@@ -2247,7 +2247,9 @@
       // A real beat after the last hit, whatever the battle speed.
       await new Promise((r) => setTimeout(r, 1000));
       const won = winner === 'player';
-      for (const fn of root.UI.hooks.battleEnd) { try { fn(this.battle, this.params, won); } catch (e) { /* ignore */ } }
+      const waits = []; for (const fn of (root.UI.hooks && root.UI.hooks.battleEnd) || []) { try { const r = fn(this.battle, this.params, won); if (r && typeof r.then === 'function') waits.push(r); } catch (e) { /* ignore */ } }
+      // MVP pose and win screen play first; the rewards (and their luck spin) only appear once they finish.
+      if (waits.length) await Promise.race([Promise.all(waits).catch(() => {}), new Promise((r) => setTimeout(r, 9000))]);
       if (this.isTutorial()) {
         this.teardown();
         if (root.Sound) root.Sound.music('menu');
