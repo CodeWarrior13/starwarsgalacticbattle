@@ -140,6 +140,9 @@
   // Card backs (art in js/cb25.js): each crate type wears its own, like pack themes.
   const CBACKS = [
     ['default', 'Default', '#9aa4ae', null, 'Everyone has it'],
+    ['sd_cb_wrapping_paper_red', 'Wrapping Paper (red)', '#c8102e', 'event', 'Snow Day at Echo Base'], ['sd_cb_wrapping_paper_green', 'Wrapping Paper (green)', '#1f7a3e', 'event', 'Snow Day at Echo Base'],
+    ['sd_cb_wrapping_paper_red_and_green', 'Wrapping Paper (red and green)', '#c8102e', 'event', 'Snow Day at Echo Base'], ['sd_cb_r2_d2_wrapping_paper', 'R2-D2 Wrapping Paper', '#2a62c8', 'event', 'Snow Day at Echo Base'],
+    ['sd_cb_c_3po_wrapping_paper', 'C-3PO Wrapping Paper', '#e8c14a', 'event', 'Snow Day at Echo Base'], ['sd_cb_droid_pair_wrapping_paper', 'Droid Pair Wrapping Paper', '#5ab4ff', 'event', 'Snow Day at Echo Base'],
     ['twinsuns', 'Twin Suns', '#ffb35a', { beskar: 1200 }, "Luthen's Gallery · 1,200 Beskar"],
     ['hyperspace', 'Hyperspace', '#8fd0ff', { beskar: 1500 }, "Luthen's Gallery · 1,500 Beskar"],
     ['kyber', 'Kyber Crystal', '#c8a0ff', { kyber: 180 }, "Luthen's Gallery · 180 Kyber"],
@@ -163,7 +166,7 @@
   const cbDemo = (id) => `<div class="c25-cbd">${['luke', 'vader', 'grogu'].map((u, i) => { const d = D.UNIT_MAP[u] || D.UNIT_MAP.luke; return `<span class="c25-cbf" style="--i:${i}"><span class="in"><span class="bk">${cbArt(id)}</span><span class="fr">${root.Art.unitArt(d)}</span></span></span>`; }).join('')}</div>`;
   // Luthen's library (js/lib25.js): win screens join the list, battle intros get their own tab.
   const LIB = root.Lib25 ? root.Lib25.CAT : [];
-  for (const x of LIB) if (x.k === 'wi') WINS.push({ id: 'lib_' + x.id, n: x.n, c: x.c, get: x.cost, how: "Luthen's Gallery · weekly rotation", lib: x.id });
+  for (const x of LIB) if (x.k === 'wi') WINS.push({ id: 'lib_' + x.id, n: x.n, c: x.c, get: x.sd ? 'event' : x.cost, how: x.sd ? 'Snow Day at Echo Base' : "Luthen's Gallery · weekly rotation", lib: x.id });
   const INTROS = [{ id: 'vs', n: 'Lightsaber VS', c: '#8fe8ff', get: null, how: 'Everyone has it' }].concat(LIB.filter((x) => x.k === 'in').map((x) => (x.max ? { id: x.id, n: x.n, c: '#b8a8ff', get: () => !!(root.Max25 && root.Max25.done()), max: true, how: 'MAX OUT', lib: x.id } : { id: x.id, n: x.n, c: x.c, get: x.cost, how: x.wk ? "Luthen's Gallery · weekly rotation" : "Luthen's Gallery · " + (x.cost.kyber ? fmt(x.cost.kyber) + ' Kyber' : fmt(x.cost.beskar) + ' Beskar'), lib: x.id })));
   // Black Market buys (daily stock, restocks, flash deals) get their own slot, so they open in your theme and card back too.
   const CRATES = (D.PACKS || []).map((p) => [p.id, p.name]).concat([['market', 'Black Market buys']]);

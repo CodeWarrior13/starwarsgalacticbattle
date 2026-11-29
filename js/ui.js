@@ -34,8 +34,10 @@
 
   // Cover art with the name plate along the bottom and initials in the corner.
   function portrait(def, opts = {}) {
-    return `<div class="portrait ${def.kind} ${def.faction} ${def.boss ? 'is-boss' : ''}">
-      ${Art.unitArt(def)}
+    // Your own cards can wear a skin (js/skins26.js); everyone else's keep their default art.
+    const sk = opts.skin && root.Skins26 ? root.Skins26.art(def) : null;
+    return `<div class="portrait ${def.kind} ${def.faction} ${def.boss ? 'is-boss' : ''}${sk ? ' sk26' : ''}">
+      ${sk || Art.unitArt(def)}${sk ? root.Skins26.brush : ''}
       <span class="monogram" title="${def.faction === 'light' ? 'Light Side' : 'Dark Side'}">${initials(def.name)}</span>
       ${opts.plate === false ? '' : `<span class="nameplate"><i title="${def.role}">${D.ROLE_ICONS[def.role]}</i>${esc(def.name)}</span>`}
     </div>`;
@@ -77,7 +79,7 @@
     const hT = !foil && opts.holoCode && root.HoloCard && root.HoloCard.clsT ? opts.holoCode : '';
     return `<${tag} class="ucard rarity-${def.rarity} ${owned ? '' : 'locked'} ${opts.selected ? 'selected' : ''} ${opts.holo ? 'holo' : ''} ${u && u.elite && !opts.level ? 'elite' : ''}${foil ? foil.cls(def.id) : ''}${hT ? root.HoloCard.clsT(hT) : ''}" data-id="${def.id}" ${tag === 'button' ? `type="button" aria-label="${esc(def.name)}"` : ''}>
       ${opts.badge ? `<span class="sel-badge">${opts.badge}</span>` : ''}
-      ${portrait(def)}${foil ? foil.fx(def.id) : ''}${hT ? root.HoloCard.fxT(hT) : ''}
+      ${portrait(def, { skin: owned && !opts.level })}${foil ? foil.fx(def.id) : ''}${hT ? root.HoloCard.fxT(hT) : ''}
       <div class="ucard-body">
         <div class="ucard-meta"><span class="rar">${D.RARITIES[def.rarity].label}${u && u.elite && !opts.level ? ' <b class="elite-tag">Elite</b>' : ''}</span><span>${owned ? 'Lv ' + level : 'Locked'}</span></div>
         ${owned ? stars(starCount) : '<span class="muted" style="font-size:12px">Find in the Black Market</span>'}
@@ -882,7 +884,7 @@
           continue;
         }
         slots.insertAdjacentHTML('beforeend', id
-          ? `<div class="slot filled" data-remove="${id}" title="Remove">${portrait(D.UNIT_MAP[id])}</div>`
+          ? `<div class="slot filled" data-remove="${id}" title="Remove">${portrait(D.UNIT_MAP[id], { skin: true })}</div>`
           : '<div class="slot">Empty</div>');
       }
       const power = squad.reduce((a, id) => a + Player.powerOf(id), 0);
@@ -1819,7 +1821,7 @@
       return `<div class="bigcard-wrap">
         <div class="bigcard rarity-${def.rarity} ${flipped ? 'flipped' : ''} ${owned ? '' : 'locked'}${owned && root.HoloCard ? root.HoloCard.cls(def.id) : ''}" data-flip tabindex="0" role="button" aria-label="Flip card">
           <div class="bigface front">
-            ${portrait(def)}${owned && root.HoloCard ? root.HoloCard.fx(def.id) : ''}
+            ${portrait(def, { skin: owned })}${owned && root.HoloCard ? root.HoloCard.fx(def.id) : ''}
             <div class="bigcard-foot"><span class="rar">${D.RARITIES[def.rarity].label}</span>${owned ? stars(u.stars) : '<span class="muted">Not recruited</span>'}</div>
           </div>
           <div class="bigface back">
@@ -1831,7 +1833,7 @@
             <ul class="mini-abilities">${abilities.map((ab, i) => `<li class="${ab.ultimate ? 'ult' : ''}"><b>${ab.ultimate ? '★ ' : ''}${esc(ab.name)}</b><span>${ab.ultimate ? 'Ultimate' : ab.cd ? `${ab.cd}-turn cooldown` : 'Basic'}</span><p>${esc(ab.desc)}</p>${ab.quote ? `<q>${esc(ab.quote)}</q>` : ''}</li>`).join('')}</ul>
           </div>
         </div>
-        <p class="hint">Tap the card to flip it · swipe or use ‹ › for stats</p>${owned && root.HoloCard ? root.HoloCard.panel(def.id) : ''}
+        <p class="hint">Tap the card to flip it · swipe or use ‹ › for stats</p>${owned && root.HoloCard ? root.HoloCard.panel(def.id) : ''}${root.Skins26 ? root.Skins26.panel(def.id) : ''}
       </div>`;
     }
 
@@ -2568,7 +2570,7 @@
         ${track('menu', 'Galaxy & menus')}
         ${track('battle', 'Battles')}
       </section>` : '<p class="muted small">Sound isn\'t available in this browser.</p>';
-    const display = `${root.Perf ? root.Perf.settingsHtml() : ''}${root.Install ? root.Install.settingsHtml() : ''}`;
+    const display = `${root.Perf ? root.Perf.settingsHtml() : ''}${root.Skins26 ? root.Skins26.settingsHtml() : ''}${root.Install ? root.Install.settingsHtml() : ''}`;
     const account = `${root.Account ? root.Account.settingsHtml() : ''}${root.FriendActivity ? root.FriendActivity.settingsHtml() : ''}
       <section class="set-sec"><h3>${I('holocron')} Your game</h3>
         <div class="st5-tiles"><div><b>${a.level}</b><span>Commander level</span></div><div><b>${Object.keys(Player.state.units).length}<small>/${D.UNITS.length}</small></b><span>Cards</span></div><div><b>v${v}</b><span>Version</span></div><div><b>${root.Account && root.Account.meta() ? 'Cloud' : 'Device'}</b><span>${root.Account && root.Account.meta() ? 'Saved to your account' : 'Saved in this browser'}</span></div></div>

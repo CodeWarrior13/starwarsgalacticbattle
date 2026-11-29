@@ -5955,6 +5955,19 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     sithlord: { name: 'Sith Lord', how: 'Win 200 battles with an all Dark Side squad', v25: true },
     forge: { name: 'Beskar Forge', how: 'Buy for 600 Beskar', v25: true, cost: 600 },
     mythosaur: { name: 'Mythosaur', how: 'Buy for 1,200 Beskar', v25: true, cost: 1200 },
+
+    // Snow Day 2026 (js/snowday.js): earned at Echo Base, shown once you have them; art in js/sd26-frames.js.
+    sd_twinkle_lights: { name: 'Twinkle Lights', how: 'Snow Day at Echo Base advent calendar', v25: true, secret: true, sd: true },
+    sd_gingerbread_frame: { name: 'Gingerbread Frame', how: 'Snow Day at Echo Base advent calendar', v25: true, secret: true, sd: true },
+    sd_ornament_ring: { name: 'Ornament Ring', how: "Luthen's Snow Day stall", v25: true, secret: true, sd: true },
+    sd_holly_wreath: { name: 'Holly Wreath', how: 'Snow Day at Echo Base', v25: true, secret: true, sd: true },
+    sd_candy_cane_ring: { name: 'Candy Cane Ring', how: 'Snow Day at Echo Base', v25: true, secret: true, sd: true },
+    sd_hoth_snow_globe: { name: 'Hoth Snow Globe', how: 'Take part in the Wampa King raid', v25: true, secret: true, sd: true },
+    sd_snow_globe: { name: 'Snow Globe', how: 'Top 100 damage on the Wampa King raid', v25: true, secret: true, sd: true },
+    sd_golden_snow_globe: { name: 'Golden Snow Globe', how: 'Top 25 damage on the Wampa King raid', v25: true, secret: true, sd: true },
+    sd_kyber_snow_globe_rank_1: { name: 'Kyber Snow Globe · 1st', how: '1st on the Wampa King raid', v25: true, secret: true, sd: true },
+    sd_kyber_snow_globe_rank_2: { name: 'Kyber Snow Globe · 2nd', how: '2nd on the Wampa King raid', v25: true, secret: true, sd: true },
+    sd_kyber_snow_globe_rank_3: { name: 'Kyber Snow Globe · 3rd', how: '3rd on the Wampa King raid', v25: true, secret: true, sd: true },
   };
   const on25 = () => !!(root.Update25 && root.Update25.on());
   // ---------- 2.5 animated banners ----------
@@ -5977,7 +5990,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // 2.5: Luthen's Gallery banners (js/lib25.js), bought by pilots for themselves, never by guilds.
   // Luthen's file can load after this one, so the list fills in whenever it's ready.
   let libSynced = false;
-  const libSync = () => { if (libSynced || !root.Lib25) return; libSynced = true; for (const x of root.Lib25.CAT) if (x.k === 'bn') BANNERS['lib_' + x.id] = { name: x.n, how: x.max ? 'MAX OUT' : "Luthen's Gallery", lib: x.id, max: !!x.max }; };
+  const libSync = () => { if (libSynced || !root.Lib25) return; libSynced = true; for (const x of root.Lib25.CAT) if (x.k === 'bn') BANNERS['lib_' + x.id] = { name: x.n, how: x.max ? 'MAX OUT' : x.sd ? 'Snow Day at Echo Base' : "Luthen's Gallery", lib: x.id, max: !!(x.max || x.hide || x.sd) }; };
   libSync();
   const libOwn = (b) => { try { return !!(((root.HN.S().cos || {}).own) || {})['bn:' + b.lib]; } catch (e) { return false; } };
   const NPC_BANNER = { npc_rogue: 'hyper', npc_echo: 'holo', npc_mando: 'forge', npc_kessel: 'stars', npc_jedi: 'jedi', npc_sith: 'sith', npc_ewok: 'cloth', npc_hutt: 'dunes' };
@@ -6080,6 +6093,13 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     victor: (u) => `<defs>${G25(u, '#fff0b0', '#ff6a3a', '#7a1a0a')}</defs>${rg25('#ff5a3a', 11, 44, 'opacity=".2"')}${rg25(`url(#${u})`, 7)}${[-1, 1].map((sd) => Array.from({ length: 8 }, (_, k) => { const a = Math.PI / 2 + sd * (0.32 + k * 0.25); const x = Math.cos(a) * 52; const y = Math.sin(a) * 52; const rot = (a * 180) / Math.PI + 90 + sd * 28; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"><path d="M0 0 Q5 -5 0 -13 Q-5 -5 0 0Z" fill="${k % 2 ? '#ffd86a' : '#ffe9a0'}" stroke="#7a4a06" stroke-width=".9"/></g>`; }).join('')).join('')}${rg25('#3a0a04', 1, 40.5)}<g transform="translate(0 -52)"><path d="M-9 4 L-9 -4 L-4 0 L0 -8 L4 0 L9 -4 L9 4Z" fill="#ffd86a" stroke="#7a3a08" stroke-width="1.1"/></g>${gem25(0, 56, '#ff5a3a', 6)}`,
     podium: (u) => `<defs>${G25(u, '#f6f9ff', '#9ab0d8', '#34425e')}</defs>${rg25(`url(#${u})`, 7)}${rg25('#1a2236', 1, 40.5)}${Array.from({ length: 3 }, (_, k) => star25((k - 1) * 17, -57 - (k === 1 ? 4 : 0), k === 1 ? 7 : 5.5, '#ffe27a')).join('')}<g transform="translate(0 52)"><path d="M-22 14 V2 H-9 V14Z" fill="#a8b4c4" stroke="#1a2236" stroke-width="1.2"/><path d="M-9 14 V-6 H9 V14Z" fill="#ffd23f" stroke="#1a2236" stroke-width="1.2"/><path d="M9 14 V6 H22 V14Z" fill="#c8844a" stroke="#1a2236" stroke-width="1.2"/><text x="0" y="8" text-anchor="middle" font-size="9" font-weight="800" fill="#3a2408" font-family="Oxanium,sans-serif">1</text><text x="-15.5" y="11" text-anchor="middle" font-size="7" font-weight="800" fill="#1a2236" font-family="Oxanium,sans-serif">2</text><text x="15.5" y="12" text-anchor="middle" font-size="7" font-weight="800" fill="#2a1408" font-family="Oxanium,sans-serif">3</text></g>`,
   };
+  // Snow Day frames: their art loads the first time one is shown, then whatever is on screen is drawn again.
+  let sdFrP = null;
+  const sdFrame = (id) => {
+    if (root.SD26FR) return root.SD26FR[id] || '';
+    if (!sdFrP) { sdFrP = true; root.SD26FRdone = () => { try { if (UI.App && UI.App.refresh) UI.App.refresh(); } catch (e) { /* redrawn next time */ } }; const sc = document.createElement('script'); sc.src = root.__ver ? root.__ver('js/sd26-frames.js') : 'js/sd26-frames.js'; sc.onerror = () => { sdFrP = null; }; document.head.appendChild(sc); }
+    return '';
+  };
   function frameSvg(id, color) {
     const u = `fr${++fseq}`;
     const ring = (stroke, w, extra = '') => `<circle r="44" fill="none" stroke="${stroke}" stroke-width="${w}" ${extra}/>`;
@@ -6110,6 +6130,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       + `<circle cx="-11" cy="10" r="2.6" fill="#ff4a5a"/><circle cx="0" cy="10" r="2.6" fill="#ffffff"/><circle cx="11" cy="10" r="2.6" fill="#b070ff"/><circle cy="-17" r="3" fill="#fff6c8"/></g>`
       + `${[[-40, 40, '#ffd23f'], [40, 40, '#ff4a5a'], [0, 57, '#b070ff']].map(([x, y, c]) => `<path d="M${x} ${y - 6} L${x + 5} ${y} L${x} ${y + 6} L${x - 5} ${y}Z" fill="${c}" stroke="#fff" stroke-width="1"/>`).join('')}`;
     else if (F25[id]) body = F25[id](u, color);
+    else if (/^sd_/.test(id) && FRAMES[id]) body = sdFrame(id) || ring('#9ad0ff', 4);
     else body = ring('#5a6a7e', 4);
     if (on25() && R25[id]) body = R25[id](u, color);
     return still(`<svg class="pf-frame" viewBox="-70 -70 140 140" aria-hidden="true">${body}</svg>`);
