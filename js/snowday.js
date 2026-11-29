@@ -56,13 +56,59 @@
   }
   const beskar = () => { try { return (root.HN && root.HN.S && root.HN.S().beskar) || 0; } catch (e) { return 0; } };
   const spendBeskar = (n) => { try { if (beskar() < n) return false; root.HN.S().beskar -= n; if (root.HN.save) root.HN.save(); return true; } catch (e) { return false; } };
+  let API_picsReady = () => {};
+  // ---------- Holiday items in the Cosmetics tab ----------
+  // What you earn here is also written into the HoloNet save the Cosmetics tab reads (banners and win screens
+  // are Luthen's Gallery pieces js/lib25/sd_*.js; frames join the frame list). Safe to run any time: it only adds.
+  const slug = (n) => 'sd_' + String(n).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  const slug2 = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+  const COSKEY = { banner: (n) => 'bn:' + slug(n), win: (n) => 'wi:lib_' + slug(n), back: (n) => 'cb:sd_cb_' + slug2(n) };
+  // Profile pictures: real picture choices (Holiday tab), drawn as a plain disc until their art arrives.
+  const PFP = ['Porg in a Beanie', 'Ewok Elf', 'Grogu with a Candy Cane', 'Gonk in Lights', 'Snowtrooper Scarf', 'Wampa in a Santa Hat'];
+  const pfId = (n) => 'sd_pf_' + slug2(n);
+  let picsP = null;
+  const loadPics = () => { if (picsP || root.SD26PICS) return; picsP = true; const sc = document.createElement('script'); sc.src = root.__ver ? root.__ver('js/sd26-pics.js') : 'js/sd26-pics.js'; sc.onerror = () => { picsP = null; }; document.head.appendChild(sc); };
+  for (const n of PFP) {
+    const id = pfId(n);
+    if (!D.UNIT_MAP[id]) D.UNIT_MAP[id] = { id, name: n, kind: 'character', faction: 'none', rarity: 'common', role: 'support', traits: [], spd: 0, pf25: 'snowday', bio: 'A Snow Day profile picture.' };
+    if (root.Art && root.Art.addArt) root.Art.addArt('char', id, () => { loadPics(); return '<rect width="100" height="100" fill="#0b1630"/><circle cx="50" cy="50" r="34" fill="#9ad0ff" opacity=".35"/>'; });
+  }
+  API_picsReady = () => {
+    const P = root.SD26PICS; if (!P) return;
+    for (const [id, svg] of Object.entries(P.PF)) if (root.Art && root.Art.addArt) root.Art.addArt('char', id, () => svg);
+    if (root.CB25 && root.CB25.add) for (const [id, svg] of Object.entries(P.CB)) root.CB25.add(id, svg);
+    try { if (UI.App && UI.App.refresh && !(UI.App.battleActive)) UI.App.refresh(); } catch (e) { /* drawn next time */ }
+  };
+  // Your Snow Day pictures join the Holiday pictures you can pick.
+  const wrapPf = () => { const C = root.Col25; if (!C || C.__sd26) return !!C; C.__sd26 = true; const o = C.pfOwned; C.pfOwned = () => { const own = (Player.state.sd26 && Player.state.sd26.own) || {}; return o().concat(PFP.filter((n) => own['pfp:' + n]).map(pfId)); }; return true; };
+  { let k = 0; const t = setInterval(() => { if (wrapPf() || ++k > 60) clearInterval(t); }, 1000); }
+  const ownsPics = () => { const own = (Player.state.sd26 && Player.state.sd26.own) || {}; return Object.keys(own).some((k) => /^(pfp|back):/.test(k)); };
+  setTimeout(() => { if (ownsPics()) loadPics(); }, 5000);
+  const SHOT = { 'Candy Cane': 'sd_candy', 'Gingerbread Blaster': 'sd_ginger', 'Ornament Shot': 'sd_ornament' };
+  function mirror() {
+    try {
+      const own0 = (Player.state.sd26 && Player.state.sd26.own) || {};
+      for (const k of Object.keys(own0)) { const [t, n] = k.split(/:(.+)/); if (t === 'shot' && SHOT[n]) { const b = Player.state.b25 = Player.state.b25 || {}; b.own = b.own || {}; if (!b.own[SHOT[n]]) { b.own[SHOT[n]] = 1; save(); } } }
+    } catch (e) { /* */ }
+    try {
+      const own = (Player.state.sd26 && Player.state.sd26.own) || {}; const keys = Object.keys(own); if (!keys.length) return;
+      const H = root.HN && root.HN.S ? root.HN.S() : null; if (!H) return;
+      H.cos = H.cos || {}; H.cos.own = H.cos.own || {}; H.cos.seen = H.cos.seen || {}; H.soc = H.soc || {}; let ch = false;
+      for (const k of keys) {
+        const [t, n] = k.split(/:(.+)/); const ck = COSKEY[t] && COSKEY[t](n);
+        if (ck && !H.cos.own[ck]) { H.cos.own[ck] = 1; if (H.cos.seen[ck] == null) H.cos.seen[ck] = 0; ch = true; }
+        if (t === 'frame') { const fr = H.soc.frames = H.soc.frames || ['recruit']; const id = slug(n); if (!fr.includes(id)) { fr.push(id); ch = true; } }
+      }
+      if (ch && root.HN.save) root.HN.save();
+    } catch (e) { /* HoloNet not ready yet: tried again later */ }
+  }
   function grant(ref) {
     const [t, a] = ref; const h = S();
     if (t === 'credits') Player.state.credits = (Player.state.credits || 0) + a;
     else if (t === 'kyber') Player.state.crystals = (Player.state.crystals || 0) + a;
     else if (t === 'beskar') addBeskar(a);
     else if (t === 'holocron') { h.holo = (h.holo || 0) + 1; }
-    else h.own[t + ':' + a] = 1;
+    else { h.own[t + ':' + a] = 1; mirror(); if (t === 'pfp' || t === 'back') loadPics(); }
     save(); if (UI.updateWallet) UI.updateWallet();
   }
 
@@ -232,7 +278,7 @@
     myName: () => { const m = me(); return (m && m.tag) || 'You'; },
     myLevelLine: () => { const lv = (Player.state.account || {}).level | 0; return lv ? `Level ${lv} · your profile` : 'Your profile'; },
     visit: () => { const h = S(); h.vis = 1; bump((i, m, hh) => { if (m.k === 'visit') add(hh, i); }); save(); },
-    equip: () => { const h = S(); h.eq = 1; bump((i, m, hh) => { if (m.k === 'equip') add(hh, i); }); save(); close(); try { if (root.Cosmetics && root.Cosmetics.open) root.Cosmetics.open(); else if (UI.App) UI.App.go('profile'); } catch (e) { /* */ } },
+    equip: () => { const h = S(); h.eq = 1; bump((i, m, hh) => { if (m.k === 'equip') add(hh, i); }); save(); close(); try { if (root.Cos25 && root.Cos25.open) root.Cos25.open(); } catch (e) { /* */ } },
     openDoor: (i) => { const h = S(); if (h.d[i] || !ready(i)) return false; h.d[i] = 1; SD.DAYS[i].r.forEach(grant); save(); advent(); return true; },
     markDoor: (i) => { const h = S(); if (h.d[i] || !ready(i)) return false; h.d[i] = 1; save(); advent(); return true; },
     buy: (it) => {
@@ -247,7 +293,8 @@
     },
     spendCredits: (n) => { if ((Player.state.credits | 0) < n) return false; Player.state.credits -= n; save(); if (UI.updateWallet) UI.updateWallet(); return true; },
     grantOwn: (key) => { grant(key.split(/:(.+)/)); },
-    secretGen: (pick) => { const h = S(); h.gen = { pick }; save(); setTimeout(() => { if (UI.celebrateFeat) UI.celebrateFeat('sd26_gen'); }, 400); },
+    secretGen: (pick) => { const h = S(); h.gen = { pick }; save(); },
+    genDone: () => { setTimeout(() => { if (UI.celebrateFeat) UI.celebrateFeat('sd26_gen'); }, 350); },
     wishes: () => (S().wish || []).filter((w) => w.day === dayKey()),
     wishSend: (type, card, txt) => {
       const h = S(); const ty = SD.WISH_TYPES.find((x) => x[0] === type); const text = `[Christmas wish · ${ty ? ty[1] : 'Wish'}${card ? ' · ' + card : ''}] ${txt}`;
@@ -291,7 +338,8 @@
     A.go = function (screen, params, opts) { const r = go(screen, params, opts); try { if (screen === 'home') setTimeout(globe, 60); if (back && screen !== 'battle' && !A.battleActive) { back = false; setTimeout(open, 250); } } catch (e) { /* decoration only */ } return r; };
   }
   setInterval(() => { try { if (!on()) return; globe(); gallerySign(); flush(); } catch (e) { /* */ } }, 1500);
-  const flush = () => { const h = S(); if (h.pendB && root.HN && root.HN.S) { const n = h.pendB; h.pendB = 0; addBeskar(n); save(); } if (h.wishQ && h.wishQ.length) { const q = h.wishQ.splice(0); save(); q.forEach((t) => wishSend(t).catch(() => { (h.wishQ = h.wishQ || []).push(t); save(); })); } };
+  [4000, 15000, 45000].forEach((ms) => setTimeout(mirror, ms));
+  const flush = () => { mirror(); const h = S(); if (h.pendB && root.HN && root.HN.S) { const n = h.pendB; h.pendB = 0; addBeskar(n); save(); } if (h.wishQ && h.wishQ.length) { const q = h.wishQ.splice(0); save(); q.forEach((t) => wishSend(t).catch(() => { (h.wishQ = h.wishQ || []).push(t); save(); })); } };
   // Login doors open their mission automatically; Christmas morning plays instead of the galaxy.
   const busy = () => !!document.querySelector('.app-splash, .hv-ann, .modal-backdrop, .tut-intro, .tut-coach, .walkout, .feat-show, .feat-cine, .rank-up') || (A && A.battleActive);
   const morning = () => { try { if (!live()) return; bump((i, m, h) => { if (m.k === 'login' && (i < N - 1 || dayNo() >= N - 1)) h.p[i] = 1; }); if (dayNo() === N - 1 && !S().xmas) { if (busy()) { setTimeout(morning, 1500); return; } christmas(); } } catch (e) { /* */ } };
@@ -404,5 +452,6 @@
     setTimeout(() => location.reload(), 1600);
     return true;
   };
-  root.SnowDay = Object.assign(API, { open, christmas });
+  root.SnowDay = Object.assign(API, { open, christmas, picsReady: () => API_picsReady() });
+  if (root.SD26PICS) API_picsReady();
 })(window);

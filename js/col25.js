@@ -137,6 +137,10 @@
     ['egg', 'Egg Hunt', '#ff9ad8', '#ffffff', '#9ae8ff', { badge: ['easter', 0] }, 'egg'],
     ['endor', 'Endor Fireworks', '#ffd23f', '#fff4c8', '#ff5ad0', { badge: ['endor', 0] }, 'endor'],
     ['galactic', 'Galactic', '#7a5cff', '#ffffff', '#5ae8ff', { max: 1 }, 'galactic'],
+    // Snow Day 2026 blaster shots (js/snowday.js): earned at Echo Base or bought at Luthen's stall; listed once you have them.
+    ['sd_candy', 'Candy Cane', '#ff2a3a', '#ffffff', '#ff8a9a', { sd: 1 }, 'candy'],
+    ['sd_ginger', 'Gingerbread Blaster', '#c8742a', '#fff4e0', '#ffffff', { sd: 1 }, 'ginger'],
+    ['sd_ornament', 'Ornament Shot', '#e8102e', '#fff2c0', '#ffd23f', { sd: 1 }, 'ornament'],
   ].map(([id, n, glow, core, spark, get, fx]) => ({ id, n, glow, core, spark, get, fx: fx || null }));
   const COL = Object.fromEntries(COLOURS.map((c) => [c.id, c]));
   // 2.6: the Darksaber gets its own effect: a black blade with a white edge, white crackle, black shards on the hit.
@@ -146,6 +150,7 @@
     if (c.get.free) return 'Everyone has it';
     if (c.get.beskar) return `Luthen's Gallery · ${fmt(c.get.beskar)} Beskar`;
     if (c.get.max) return 'MAX OUT';
+    if (c.get.sd) return 'Snow Day at Echo Base';
     const b = badge(c.get.badge[0]); return `${b[1]} badge · ${b[2][c.get.badge[1]][0]}`;
   };
   const owns = (c) => !!c && (c.get.free || !!B().own[c.id] || (c.get.badge && tierDone(badge(c.get.badge[0]), c.get.badge[1])) || (c.get.max && !!(root.Max25 && root.Max25.done())));
@@ -164,7 +169,7 @@
     return `<svg viewBox="0 0 120 40" class="col25-sw${big ? ' big' : ''}" aria-hidden="true"><defs><linearGradient id="col25pr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff4a9a"/><stop offset=".33" stop-color="#ffd23f"/><stop offset=".66" stop-color="#3ac8ff"/><stop offset="1" stop-color="#b06aff"/></linearGradient><linearGradient id="col25ga" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a1470"/><stop offset=".35" stop-color="#7a5cff"/><stop offset=".7" stop-color="#ff5ad0"/><stop offset="1" stop-color="#5ae8ff"/></linearGradient></defs><path d="M10 20 H88" stroke="${g}" stroke-width="9" stroke-linecap="round" opacity=".55"/><path d="M10 20 H88" stroke="${g}" stroke-width="5" stroke-linecap="round"/><path d="M12 20 H86" stroke="${c.core}" stroke-width="2" stroke-linecap="round"/>${deco}</svg>`;
   };
   // For the Cosmetics tab (js/cosm25.js).
-  const items = () => { const eq = equipped().id; return COLOURS.filter((c) => !c.get.max || owns(c)).map((c) => { const p = c.get.badge ? prog(badge(c.get.badge[0])[2][c.get.badge[1]][1]) : null; return { id: c.id, n: c.n, how: howOf(c), own: owns(c), eq: eq === c.id, c: c.glow || '#ffd27a', cost: c.get.beskar ? { beskar: c.get.beskar } : null, p: Array.isArray(p) && !done(p) ? { have: p[0], need: p[1] } : null }; }); };
+  const items = () => { const eq = equipped().id; return COLOURS.filter((c) => (!c.get.max && !c.get.sd) || owns(c)).map((c) => { const p = c.get.badge ? prog(badge(c.get.badge[0])[2][c.get.badge[1]][1]) : null; return { id: c.id, n: c.n, how: howOf(c), own: owns(c), eq: eq === c.id, c: c.glow || '#ffd27a', cost: c.get.beskar ? { beskar: c.get.beskar } : null, p: Array.isArray(p) && !done(p) ? { have: p[0], need: p[1] } : null }; }); };
   const wear = (id) => { if (!owns(COL[id])) return false; B().col = id; save(); return true; };
 
   // ---------- In battle ----------
@@ -182,6 +187,9 @@
     egg: (i) => `<ellipse rx="3.2" ry="4.2" fill="${['#ff9ad8', '#9ae8ff', '#ffe07a', '#b8ff9a'][i % 4]}"/><path d="M-3 0 q3 -1.6 6 0" stroke="#fff" stroke-width="1" fill="none"/>`,
     endor: (i) => `<g stroke="${['#ffd23f', '#ff5ad0', '#5ad0ff'][i % 3]}" stroke-width="1.4"><path d="M-5 0 H5 M0 -5 V5 M-3.5 -3.5 L3.5 3.5 M3.5 -3.5 L-3.5 3.5"/></g>`,
     dune: () => `<circle r="${(1 + Math.random() * 1.6).toFixed(1)}" fill="#e8c890"/>`,
+    candy: (i) => `<g transform="rotate(${i * 40})"><path d="M-1 5 V-2 a2.4 2.4 0 0 1 4.8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-1 4 V2 M-1 0 V-1.6" stroke="#e8102e" stroke-width="2" stroke-linecap="round"/></g>`,
+    ginger: (i) => (i % 2 ? '<circle r="3.2" fill="#b8742a"/><path d="M-2 -1 h4" stroke="#fff" stroke-width=".9" stroke-linecap="round"/>' : '<path d="M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4Z" fill="#fff4e0"/>'),
+    ornament: (i) => `<circle r="3.4" fill="${['#e8102e', '#ffd23f', '#1f7a3e'][i % 3]}"/><rect x="-1.2" y="-5" width="2.4" height="1.8" rx=".4" fill="#ffd23f"/><circle cx="-1.2" cy="-1.2" r=".9" fill="#fff" opacity=".7"/>`,
     galactic: (i) => `<path d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2Z" fill="${['#ffffff', '#5ae8ff', '#ff5ad0', '#b8a8ff'][i % 4]}"/>`,
   };
   // 2.6: Life Day's lights pop into a twinkling ring; Glacier (Hoth Frost) throws ice shards, a snowflake and a frost ring.

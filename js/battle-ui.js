@@ -253,7 +253,7 @@
         const card = el(`<div class="bcard ${u.side} ${u.def.kind} ${u.boss ? 'boss' : ''}${foil ? foil.cls(u.def.id) : ''}" data-uid="${u.uid}" style="--bob:${(u.index * 0.37).toFixed(2)}s">
           <span class="blevel">${u.boss ? 'BOSS' : 'Lv ' + u.level}</span>
           <div class="statuses"></div>
-          ${portrait(u.def.p25 ? { ...u.def, portrait: '' } : u.def)}${foil ? foil.fx(u.def.id) : ''}
+          ${portrait(u.def.p25 ? { ...u.def, portrait: '' } : u.def, { skin: u.side === 'player' && !u.boss && root.Player.owns(u.def.id) })}${foil ? foil.fx(u.def.id) : ''}
           <div class="bars">
             <div class="bar hp"><i class="lag"></i><i class="fill"></i></div>
             <div class="hp-num"><span data-hp></span><span>${fmt(u.maxHp)}</span></div>
@@ -329,7 +329,7 @@
       for (const u of this.battle.units) {
         let c = this.tmChips[u.uid];
         if (!c || !c.isConnected) {
-          c = el(`<span class="tmt-chip ${u.side}" title="${esc(u.def.name)}">${portrait(u.def, { plate: false })}</span>`);
+          c = el(`<span class="tmt-chip ${u.side}" title="${esc(u.def.name)}">${portrait(u.def, { plate: false, skin: u.side === 'player' && root.Player.owns(u.def.id) })}</span>`);
           c.addEventListener('animationend', (e) => { if (e.target === c) c.classList.remove('hop', 'warp'); });
           lane.appendChild(c);
           this.tmChips[u.uid] = c;
@@ -360,7 +360,7 @@
       const order = this.battle.predictOrder(7);
       $('[data-order]', this.view).innerHTML = '<span class="label">Next</span>' + order.map((uid) => {
         const u = this.battle.get(uid);
-        return `<span class="to-chip ${u.side}" title="${esc(u.def.name)}">${portrait(u.def, { plate: false })}</span>`;
+        return `<span class="to-chip ${u.side}" title="${esc(u.def.name)}">${portrait(u.def, { plate: false, skin: u.side === 'player' && root.Player.owns(u.def.id) })}</span>`;
       }).join('');
     },
 
