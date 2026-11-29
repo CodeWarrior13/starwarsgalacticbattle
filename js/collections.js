@@ -32,7 +32,9 @@
     const s = P().state;
     // 2.5: a 4th part, the holo frame the card shows (s/g/k/p/x), only on holo cards. Older games ignore it.
     const HC = root.HoloCard;
-    const out = Object.entries(s.units || {}).filter(([id]) => D.UNIT_MAP[id]).map(([id, u]) => { const h = HC && HC.code ? HC.code(id) : ''; return `${id}.${u.level}.${u.stars}${h ? '.' + h : ''}`; });
+    // 2.6: a 5th part, "k", on cards wearing a card skin (js/skins26.js). Older games ignore it.
+    const SK = root.Skins26;
+    const out = Object.entries(s.units || {}).filter(([id]) => D.UNIT_MAP[id]).map(([id, u]) => { const h = HC && HC.code ? HC.code(id) : ''; const k = SK && SK.code(id) ? 'k' : ''; return `${id}.${u.level}.${u.stars}${h || k ? '.' + h : ''}${k ? '.k' : ''}`; });
     const HN = root.HN;
     if (HN && HN.HN_IDS) for (const id of HN.HN_IDS) { const c = HN.card && HN.card(id); if (c && D.UNIT_MAP[id]) out.push(`${id}.${c.level}.${c.stars}`); }
     return out.join(',');
@@ -45,8 +47,8 @@
   const decode = (str) => {
     const map = {};
     for (const part of String(str || '').split(',')) {
-      const [id, a, b, h] = part.split('.');
-      if (id && D.UNIT_MAP[id]) map[id] = { level: +a || 1, stars: +b || 1, h: /^[sgkpx]$/.test(h || '') ? h : '' };
+      const [id, a, b, h, k] = part.split('.');
+      if (id && D.UNIT_MAP[id]) map[id] = { level: +a || 1, stars: +b || 1, h: /^[sgkpx]$/.test(h || '') ? h : '', k: k === 'k' ? 1 : 0 };
     }
     return map;
   };

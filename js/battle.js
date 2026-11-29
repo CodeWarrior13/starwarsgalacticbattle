@@ -28,6 +28,8 @@
       level: entry.level,
       stars: entry.stars,
       elite: !!entry.elite,
+      // Card skins (js/skins26.js): the other player's skin travels with their card. Looks only.
+      sk: entry.sk === 1 ? 1 : 0,
       maxHp: stats.hp,
       hp: stats.hp,
       atk: stats.atk,

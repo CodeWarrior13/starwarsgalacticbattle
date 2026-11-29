@@ -216,14 +216,18 @@
   function cave() {
     const tiers = [['Hoth Snow Globe', 'Everyone who takes part'], ['Snow Globe', 'Top 100 damage'], ['Golden Snow Globe', 'Top 25 damage'], ['Kyber Snow Globe · rank 1', 'Top 3, shows your rank']];
     const locked = today() < CAVE_OPENS;
+    const R = API.raid();
     const rules = `<p class="muted small">The cave opens on ${esc(SD.DAYS[CAVE_OPENS].d)}, the first boss day, and stays open until Christmas. Every full battle counts for every boss door that is open (today's, or one you are catching up). Boss doors: ${SD.DAYS.map((d) => d.m.k === 'boss' ? d.d : '').filter(Boolean).join(', ')}.</p>`;
+    const out = R.runs >= R.max;
+    const raidBtn = `<div class="row"><button type="button" class="btn primary big" data-act="boss" ${out ? 'disabled' : ''}>${out ? 'Come back tomorrow' : 'Go to the HoloNet raid'}</button></div>`;
+    const mine = R.globes.length ? `<div class="rw-how"><b>Your globes so far</b><div class="rws">${R.globes.map((g) => chip(info(['frame', g]))).join('')}</div></div>` : '';
     let body;
-    if (locked) body = `<div class="lockbox"><b>The cave is sealed with ice.</b><p>It opens on ${esc(SD.DAYS[CAVE_OPENS].d)}. Rex has a team watching the entrance.</p></div>`;
-    else if (low()) body = `<p class="rule"><b>Below level 25: your own battle only.</b> At 25 and up it becomes the HoloNet raid instead. You never fight both.</p>${bossRewards()}<p>Below level 25, the cave flies you into <b>your own battle</b> on Hoth with your own squad. The Wampa King and his wampas match your squad's level. Win or lose, a full battle counts for the boss door, and you come back here after.</p><div class="row"><button type="button" class="btn primary big" data-act="boss">Fight the Wampa King</button></div>`;
-    else body = `<p class="rule"><b>Level 25 and up: the HoloNet raid only.</b> There is no separate solo battle for you. A raid run counts for the boss door.</p><p>Level 25 and up: the <b>Wampa King raid</b> in the HoloNet. 3 runs a day with your own squad. Your damage adds to your raid total, and a full run counts for the boss door.</p>
-      <div class="raid"><div><small>Runs today</small><b>${API.raid().runs} / 3</b></div><div><small>Your damage</small><b>${API.raid().dmg.toLocaleString('en-US')}</b></div><div><small>Your rank</small><b>${API.raid().rank ? '#' + API.raid().rank : '–'}</b></div></div>
-      <div class="row"><button type="button" class="btn primary big" data-act="boss" ${API.raid().runs >= 3 ? 'disabled' : ''}>${API.raid().runs >= 3 ? 'Come back tomorrow' : 'Start a raid run'}</button></div>
-      <div class="rw-how"><b>How the raid rewards work</b><p>Every run adds your damage to your total for the week. When the raid ends, your rank decides your globes, and higher ranks keep every globe below them. Top 1000 also get the picture and win screen below. A run also counts for any open boss door.</p></div>${bossRewards()}<details class="rewards" open><summary>The raid rewards</summary><p class="muted small">Higher tiers keep every globe below them.</p>
+    if (locked) body = `<div class="lockbox"><b>The cave is sealed with ice.</b><p>It opens on ${esc(SD.DAYS[CAVE_OPENS].d)}. Rex has a team watching the entrance.</p></div>${!low() && R.live ? `<p>The Wampa King is already loose in the <b>HoloNet</b> as this week's community raid. Raid runs count for the globes now, and for the boss doors from ${esc(SD.DAYS[CAVE_OPENS].d)}.</p>${raidBtn}` : ''}`;
+    else if (low() || !R.live) body = `<p class="rule"><b>${low() ? 'Below level 25: your own battle only.' : 'Your own battle.'}</b>${low() ? ' At 25 and up it becomes the HoloNet raid instead. You never fight both.' : ''}</p>${bossRewards()}<p>The cave flies you into <b>your own battle</b> on Hoth with your own squad. The Wampa King and his wampas match your squad's level. Win or lose, a full battle counts for the boss door, and you come back here after.</p><div class="row"><button type="button" class="btn primary big" data-act="boss">Fight the Wampa King</button></div>`;
+    else body = `<p class="rule"><b>Level 25 and up: the HoloNet raid only.</b> There is no separate solo battle for you. A raid run counts for the boss door.</p><p>The Wampa King is the HoloNet's <b>community raid</b> every week until Dec 30. ${R.max} runs a day with your own squad, and your damage adds to your total for the week.</p>
+      <div class="raid"><div><small>Runs today</small><b>${R.runs} / ${R.max}</b></div><div><small>Your damage this week</small><b>${R.dmg.toLocaleString('en-US')}</b></div><div><small>Your rank</small><b>${R.rank ? '#' + R.rank : '–'}</b></div></div>
+      ${raidBtn}
+      <div class="rw-how"><b>How the raid rewards work</b><p>Each raid week ends on Wednesday at 6 p.m. Central. Your rank when it ends decides your globes, and higher ranks keep every globe below them. Top 1000 also get the picture and win screen below. Globes you earn are yours to keep, and a better week adds more. A run also counts for any open boss door.</p></div>${mine}${bossRewards()}<details class="rewards" open><summary>The raid rewards</summary><p class="muted small">Higher tiers keep every globe below them.</p>
         <div class="globes">${tiers.map(([n, h], i) => `<figure class="g-tier"><div class="g-stack">${tiers.slice(0, i + 1).map(([m]) => `<span>${uq(ART()['frame:' + m])}</span>`).join('')}</div><figcaption><b>${esc(h)}</b><small>Gets ${i === 0 ? 'the Hoth Snow Globe' : i === 3 ? 'all four globes' : i + 1 + ' globes'}</small></figcaption></figure>`).join('')}
           <figure class="g-tier"><div class="g-stack"><span>${uq(ART()['pfp:Wampa in a Santa Hat'])}</span><span class="wide">${uq(ART()['win:Snowspeeder Victory Lap'])}</span></div><figcaption><b>Top 1000</b><small>Wampa in a Santa Hat picture and the Snowspeeder Victory Lap win screen</small></figcaption></figure></div></details>`;
     return screen("The Wampa King's cave", `<div class="cave-hero">${X.ENEMY.sd_wampa('cvk')}</div>${body}${rules}`);
@@ -255,7 +259,7 @@
   }
 
   function treePanel() {
-    return screen('The tree', `<div class="tree-wait">${layered(X.TREE())}</div><p>${isXmas() ? (S.xmas ? 'You opened your presents. Merry Christmas!' : 'Your presents are waiting under the tree.') : 'Presents appear under the tree on Christmas morning. On December 25 the tree scene plays the moment the game opens, before the galaxy map.'}</p><div class="row" ${isXmas() || API.tester() ? '' : 'hidden'}><button type="button" class="btn primary" data-act="xmas-preview">${isXmas() ? (S.xmas ? 'Watch it again' : 'Open presents') : 'Preview Christmas morning (tester)'}</button></div>`);
+    return screen('The tree', `<div class="tree-wait">${layered(X.TREE())}</div><p>${isXmas() ? (S.xmas ? 'You opened your presents. Merry Christmas!' : 'Your presents are waiting under the tree.') : 'Presents appear under the tree on Christmas morning. On December 25 the tree scene plays the moment the game opens, before the galaxy map.'}</p><div class="row" ${isXmas() || API.tester() ? '' : 'hidden'}><button type="button" class="btn primary" data-act="xmas-preview">${isXmas() ? (S.xmas ? 'Watch the Christmas scene again' : 'Open presents') : 'Preview Christmas morning (tester)'}</button></div>`);
   }
 
   function startLines(rootEl) {
@@ -347,7 +351,120 @@
     shown.then(() => { v.classList.remove('pre'); ROOT.classList.add('xrev-on'); countUp(v, 1700); });
     v.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === 'again') return show(true); v.remove(); ROOT.classList.remove('xrev-on'); done(); });
   }); p.show = go; p.el = vel; return p; }
-  function christmas() {
+
+  // ---------- Christmas Day: the scene in Echo Base's hall (plays once on Christmas morning, then the presents) ----------
+  // Nothing here is drawn until it plays: every figure, the hall, the tree, the presents and the Falcon are made into
+  // still pictures while the title card shows, then only those pictures move. Close or the presents throw it all away.
+  const CUT = (() => {
+  // ---------- character figures without their card backgrounds ----------
+  const SCN = { ewok_warrior: ['endor'], chewbacca: ['space', 9], yoda: ['swamp'], luke: ['desert'], leia: ['corridor', 'white'], obi_wan: ['lava'], ahsoka: ['temple'], grogu: ['warm'], vader: ['deathstar'], darth_maul: ['generator'], r2d2: ['hangar'], c3po: ['desert'], han_solo: ['space', 3], stormtrooper: ['imperial'], captain_rex: ['city'] };
+  const FIG = {};
+  function figure(id) {
+    if (FIG[id]) return FIG[id];
+    const art = GA.unitArt(root.GameData.UNIT_MAP[id] || { id, kind: 'character' }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+    const sc = SCN[id]; const scene = sc && GA.kit && GA.kit.SCENES[sc[0]] ? GA.kit.SCENES[sc[0]](sc[1]) : '';
+    const P = new DOMParser(); const A = P.parseFromString(art, 'image/svg+xml').documentElement;
+    const B = P.parseFromString('<svg xmlns="http://www.w3.org/2000/svg">' + scene + '</svg>', 'image/svg+xml').documentElement;
+    let n = [...B.children].filter((c) => c.tagName !== 'defs').length;
+    for (const c of [...A.children]) { if (n <= 0) break; if (c.tagName === 'defs') continue; c.remove(); n--; }
+    return (FIG[id] = A.innerHTML);
+  }
+  //  Christmas Day cutscene
+  // ============================================================
+  const C = (cx, cy, r, f, x = '') => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" ${x}/>`;
+  const P = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
+  const R = (x, y, w, h, f, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+  const E = (cx, cy, rx, ry, f, x = '') => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${x}/>`;
+  const rnd = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  function bg() { const r = rnd(5);
+    const stars = Array.from({ length: 60 }, () => C((96 + r() * 288).toFixed(1), (20 + r() * 90).toFixed(1), (r() * .9 + .2).toFixed(2), '#ffffff', `opacity="${(.4 + r() * .6).toFixed(2)}"`)).join('');
+    const ribs = [18, 52, 428, 462].map((x) => `${P(`M${x - 8} 270 L${x - 6} 26 Q${x} 12 ${x + 6} 26 L${x + 8} 270Z`, '#22344f')}${P(`M${x - 3} 270 L${x - 2} 30 Q${x} 22 ${x + 2} 30 L${x + 3} 270Z`, '#33496b')}`).join('');
+    const at = root.SDH && root.SDH.atat ? `<svg x="300" y="104" width="44" height="34" viewBox="${root.SDH.atat.vb.join(' ')}" opacity=".55">${root.SDH.atat.g}</svg>` : '';
+    return `<svg viewBox="0 0 480 270" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="csw" x2="0" y2="1"><stop offset="0" stop-color="#0a1224"/><stop offset="1" stop-color="#1c2c4a"/></linearGradient><linearGradient id="css" x2="0" y2="1"><stop offset="0" stop-color="#03061a"/><stop offset=".6" stop-color="#14285a"/><stop offset="1" stop-color="#3a5a8e"/></linearGradient><linearGradient id="csf" x2="0" y2="1"><stop offset="0" stop-color="#3a4c6a"/><stop offset="1" stop-color="#1c2638"/></linearGradient></defs>
+      ${R(0, 0, 480, 270, 'url(#csw)')}
+      ${P('M86 176 L86 70 Q240 -6 394 70 L394 176Z', 'url(#css)')}${stars}${P('M96 70 Q170 30 240 52 T384 46 L384 64 Q300 54 240 70 T96 88Z', '#3bd16f', 'opacity=".18"')}${P('M120 60 Q200 40 280 58 T380 60', 'none', 'stroke="#7affc0" stroke-width="3" opacity=".12"')}${C(330, 56, 9, '#eef4fc')}${C(333, 54, 9, '#14285a', 'opacity=".25"')}
+      ${P('M86 150 L120 122 L150 134 L186 108 L220 128 L262 104 L300 126 L336 110 L394 136 L394 176 L86 176Z', '#9ab4d4')}${P('M186 108 L196 118 L190 117Z M262 104 L272 115 L266 114Z', '#ffffff')}${at}${P('M86 160 Q240 146 394 158 L394 176 L86 176Z', '#dfe9f6')}
+      ${P('M78 178 L78 68 Q240 -14 402 68 L402 178', 'none', 'stroke="#2a3c5c" stroke-width="12"')}${P('M78 178 L78 68 Q240 -14 402 68 L402 178', 'none', 'stroke="#3a5276" stroke-width="3"')}
+      ${ribs}${R(0, 0, 480, 16, '#0e1830')}${Array.from({ length: 40 }, (_, k) => P(`M${k * 12 + 2} 16 l3 ${6 + (k * 7) % 11} l3 ${-6 - (k * 7) % 11}Z`, '#cfe6ff', 'opacity=".8"')).join('')}
+      ${P('M0 176 L480 176 L480 270 L0 270Z', 'url(#csf)')}${[196, 222, 252].map((y) => P(`M0 ${y} L480 ${y}`, 'none', 'stroke="#2a3a56" stroke-width="1"')).join('')}${Array.from({ length: 11 }, (_, k) => P(`M${k * 48} 176 L${(k - 5) * 80 + 240} 270`, 'none', 'stroke="#2a3a56" stroke-width="1"')).join('')}
+      ${X.lights ? X.lights(80, 66, 400, 66, -50, 26, 1.6) : ''}${X.holly ? X.holly(78, 70, 1, -20) + X.holly(402, 70, 1, 20) : ''}
+      </svg>`; }
+  function snowbank() { return `<svg viewBox="0 0 480 60" preserveAspectRatio="none" aria-hidden="true">${P('M0 60 L0 22 Q40 8 80 20 Q120 30 150 18 Q190 6 230 22 L250 22 Q290 6 330 18 Q370 30 410 16 Q450 6 480 20 L480 60Z', '#eef4fc')}${P('M0 60 L0 34 Q60 24 120 36 Q200 46 260 34 Q340 22 420 36 Q460 42 480 34 L480 60Z', '#d8e4f2')}${[60, 160, 300, 420].map((x) => E(x, 30, 18, 3, '#c4d4e8', 'opacity=".6"')).join('')}</svg>`; }
+  const gift = (a, b, k) => `<svg viewBox="0 0 40 40" aria-hidden="true">${R(4, 14, 32, 24, a, 'rx="2"')}${R(17, 14, 6, 24, b)}${R(2, 10, 36, 7, a, 'rx="1.5" stroke="#00000030"')}${R(17, 10, 6, 7, b)}${P('M20 10 C12 0 6 6 12 9 C15 10.5 18 10 20 10 C22 10 25 10.5 28 9 C34 6 28 0 20 10Z', b)}${k % 2 ? R(4, 24, 32, 3, b, 'opacity=".5"') : ''}</svg>`;
+  // [id, left %, bottom %, width %, group, hat [x y scale tilt] or 0, extra class]
+  const CAST = [
+    ['chewbacca', -2, 24, 12, 'L', 0, 'wk2'], ['leia', 8, 26, 10, 'L', 0], ['han_solo', 16, 26, 10, 'L', 0], ['luke', 24, 27, 10, 'L', 0],
+    ['obi_wan', 63, 27, 10, 'R', 0], ['ahsoka', 70.5, 26, 10, 'R', 0], ['stormtrooper', 78, 25, 10, 'R', [50, 16, .85, -12]], ['darth_maul', 84, 26, 10, 'S', 0], ['vader', 90.5, 25, 11, 'S', [52, 20, .95, -10]],
+    ['ewok_warrior', -1, 8, 14, 'L', [50, 30, .8, -14]], ['ewok_warrior', 9.5, 7, 13, 'L', 0, 'ew2'], ['chewbacca', 17.5, 6, 13.5, 'L', 0], ['yoda', 29, 9, 12, 'L', [50, 34, .9, -8]],
+    ['grogu', 60, 9, 10, 'R', 0], ['r2d2', 66.5, 7, 13, 'R', 0], ['c3po', 76, 6, 14, 'R', 0], ['captain_rex', 86, 5, 15, 'R', 0],
+  ];
+  // Every line stays up at least 3.5 seconds so slower readers can finish it.
+  const LINES = [
+    [3200, 'Rex', 'Everyone, in here! It\'s Christmas Day!'], [7400, 'Chewbacca', 'Rrraaaaaugh!'], [10800, 'Han', 'He says Merry Christmas. Loudly.'],
+    [14800, 'Darth Vader', '...Merry Christmas.'], [18600, 'Yoda', 'Light the tree, we must.'], [22600, '', ''], [23200, 'Rex', 'Look up! It\'s the Holiday Falcon!'],
+    [27400, 'Rex', 'Merry Christmas, trooper. These presents are yours.'],
+  ];
+  const STEPS = [[0, 'title'], [2800, '-title'], [3600, 'go-l'], [6800, 'go-r'], [13600, 'go-s'], [20000, 'force'], [21400, 'lit'], [21500, 'cheer'], [23200, 'fly'], [24400, 'drop'], [27200, 'cheer2'], [32400, 'end']];
+  let timers = [];
+  // The cutscene costs nothing until Play: only then are its pictures made (each character, the hall, the tree,
+  // the presents, the Falcon are drawn once into still pictures while the title card shows), and it plays
+  // full screen with everything behind it hidden and paused. Done clears it all away again.
+    let host = null; let urls = []; let style = null; let after = null;
+    const own = (svg, tidy) => { if (!window.Blob || !URL.createObjectURL) return svg; let out = svg.trim();
+      if (tidy) { const t = document.createElement('template'); t.innerHTML = out; const n = t.content.firstElementChild; n.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); out = new XMLSerializer().serializeToString(n); }
+      else if (!/^<svg[^>]*xmlns=/.test(out)) out = out.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      const u = URL.createObjectURL(new Blob([out], { type: 'image/svg+xml' })); urls.push(u); return `<img src="${u}" alt="" decoding="async">`; };
+    function build() {
+      style = document.createElement('style'); style.textContent = CS_CSS; ROOT.parentNode.insertBefore(style, ROOT);
+      const tr = X.treeArt ? X.treeArt(.85, 8, 7) : { body: '', H: 400 };
+      const figs = CAST.map(([id, l, b, w, g, hat, cls], i) => `<div class="cs-f g-${g} ${cls || ''} ${b < 20 ? 'front' : 'back'}" style="left:${l}%;bottom:${b}%;width:${w}%;--i:${i};--d:${(i % 5) * .18}s"><div class="cs-fi">${own(`<svg viewBox="0 -24 100 124">${uq(figure(id))}${hat && X.santaHat ? X.santaHat(hat[0], hat[1], hat[2], hat[3]) : ''}</svg>`, !!hat)}</div></div>`);
+      const back = figs.filter((f) => f.includes(' back"')).join(''), front = figs.filter((f) => f.includes(' front"')).join('');
+      const gifts = [['#c8102e', '#ffd23f'], ['#1f7a3e', '#ffffff'], ['#2a62c8', '#ffd23f'], ['#ffd23f', '#c8102e'], ['#7a2ac8', '#ffffff'], ['#e8252f', '#3bd16f']].map(([a, b], k) => `<span class="cs-g" style="left:${36 + k * 4.6}%;--k:${k};width:${k % 2 ? 6 : 7.5}%">${own(gift(a, b, k))}</span>`).join('');
+      const fal = root.SDH && root.SDH.falcon3 ? own(`<svg viewBox="${root.SDH.falcon3.vb.join(' ')}">${root.SDH.falcon3.g}</svg>`) : '';
+      const bank = own(snowbank());
+      host = document.createElement('div'); host.className = 'cs-host';
+      host.innerHTML = `<div class="cs"><div class="cs-stage">
+        <div class="cs-bg">${own(bg())}</div><div class="cs-falcon">${fal}</div>
+        <div class="cs-layer">${back}<div class="cs-bank mid">${bank}</div></div>
+        <div class="cs-tree"><span class="cs-tglow"></span>${own(`<svg viewBox="-170 -34 340 ${tr.H + 34}">${uq(tr.body)}</svg>`, true)}<span class="cs-flare"></span></div>
+        <div class="cs-gifts">${gifts}</div>
+        <div class="cs-layer">${front}</div>
+        <div class="cs-bank">${bank}</div><span class="cs-force" aria-hidden="true"></span>
+        <div class="cs-dim"></div><div class="cs-snow" aria-hidden="true"></div><div class="cs-snow s2" aria-hidden="true"></div>
+        <div class="cs-cap" aria-live="polite"><b></b><span></span></div>
+        <div class="cs-title"><small>Snow Day at Echo Base</small>Christmas Day</div>
+        <div class="cs-end"><p>Your presents are under the tree.</p><div class="row">${after ? '<button type="button" class="btn primary" data-cs="open">Open your presents</button>' : ''}<button type="button" class="btn" data-cs="play">Watch again</button>${after ? '' : '<button type="button" class="btn ghost" data-cs="done">Close</button>'}</div></div>
+        <button type="button" class="cs-skip" data-cs="skip">Skip ›</button>
+      </div></div>`;
+      ROOT.appendChild(host); ROOT.classList.add('cs-on');
+      host.addEventListener('click', onClick);
+    }
+    const clear = () => { timers.forEach(clearTimeout); timers = []; };
+    function teardown() { clear(); if (host) { host.remove(); host = null; } if (style) { style.remove(); style = null; } urls.forEach((u) => URL.revokeObjectURL(u)); urls = []; if (ROOT) ROOT.classList.remove('cs-on'); }
+    function say(who, line) { const cap = host && host.querySelector('.cs-cap'); if (!cap) return; cap.classList.remove('on'); if (!line) return; timers.push(setTimeout(() => { if (!host) return; cap.querySelector('b').textContent = who; cap.querySelector('span').textContent = line; cap.classList.add('on'); }, 150)); }
+    async function play() {
+      clear(); if (!host) build();
+      const cs = host.querySelector('.cs'); cs.className = 'cs title playing'; void cs.offsetWidth;
+      // every picture is decoded before anything moves
+      const t0 = performance.now();
+      await Promise.all([...host.querySelectorAll('img')].map((i) => (i.decode ? i.decode().catch(() => {}) : null)));
+      if (!host) return;
+      const lead = Math.max(0, 600 - (performance.now() - t0));
+      STEPS.forEach(([t, c]) => timers.push(setTimeout(() => { if (!host) return; if (c[0] === '-') cs.classList.remove(c.slice(1)); else cs.classList.add(c); if (c === 'end') { cs.classList.remove('playing'); say('', ''); } }, t + (t ? lead : 0))));
+      LINES.forEach(([t, w, l]) => timers.push(setTimeout(() => say(w, l), t + lead)));
+    }
+    function skip() { clear(); if (!host) return; host.querySelector('.cs').className = 'cs go-l go-r go-s lit drop end'; say('', ''); }
+    function onClick(e) { const b = e.target.closest('[data-cs]'); if (!b) return; const k = b.dataset.cs;
+      if (k === 'play') play(); else if (k === 'skip') skip();
+      else if (k === 'done') { teardown(); render(); }
+      else if (k === 'open') { const f = after; after = null; teardown(); if (f) f(); else render(); } }
+    return { play: (then) => { teardown(); after = then || null; play(); }, stop: teardown, on: () => !!host };
+  })();
+  const CS_CSS = ".cs{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#03061a;container-type:inline-size}\n.cs-stage{position:absolute;inset:0}\n.cs-bg,.cs-bg svg{position:absolute;inset:0;width:100%;height:100%;display:block}\n.cs-layer{position:absolute;inset:0;pointer-events:none}\n.cs-f{position:absolute;opacity:0;transform:translateX(-160%)}\n.cs-f.g-R,.cs-f.g-S{transform:translateX(160%)}\n.cs-fi svg,.cs-fi img{display:block;width:100%;height:auto;overflow:visible}\n.cs-fi img{margin-top:-24%}\n.cs-f.back .cs-fi img{filter:brightness(.85)}\n.cs-f.ew2 .cs-fi{filter:hue-rotate(160deg) saturate(.8)}\n.cs-f.wk2 .cs-fi{filter:sepia(.5) brightness(1.15)}\n.cs.go-l .g-L,.cs.go-r .g-R,.cs.go-s .g-S{opacity:1;transform:none;transition:transform 1.8s var(--d) cubic-bezier(.3,.7,.4,1),opacity .4s var(--d)}\n.cs.go-l .g-L .cs-fi,.cs.go-r .g-R .cs-fi,.cs.go-s .g-S .cs-fi{animation:sdcs-walk .36s var(--d) ease-in-out 5}\n.cs.cheer .cs-fi{animation:sdcs-cheer .5s calc(var(--i) * .04s) ease-in-out 3}\n.cs.cheer2 .cs-fi{animation:sdcs-cheer .5s calc(var(--i) * .04s) ease-in-out 4}\n.cs-tree{position:absolute;left:33%;width:34%;bottom:9%}\n.cs-tree svg{position:relative;display:block;width:100%;height:auto}\n.cs-tglow{position:absolute;inset:-10% -20%;background:radial-gradient(ellipse at 50% 55%,rgba(255,210,120,.55),transparent 62%);opacity:0;transition:opacity 1.2s}\n.cs.lit .cs-tglow{opacity:1;animation:sdcs-glowb 3s 1.2s ease-in-out infinite}\n.cs-flare{position:absolute;left:50%;top:1%;width:40%;aspect-ratio:1;transform:translate(-50%,-30%) scale(0);border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe08a 18%,rgba(255,210,63,.4) 40%,transparent 70%)}\n.cs.lit .cs-flare{animation:sdcs-flare 1.4s ease-out forwards}\n.cs-dim{position:absolute;inset:0;background:rgba(2,4,18,.62);pointer-events:none;transition:opacity 1.4s}\n.cs.lit .cs-dim{opacity:.08}\n.cs-force{position:absolute;left:34%;bottom:22%;width:14%;height:44%;opacity:0;background:radial-gradient(circle at 10% 90%,rgba(150,255,200,.9),transparent 40%),linear-gradient(60deg,transparent 45%,rgba(150,255,210,.7) 50%,transparent 55%);filter:blur(1px)}\n.cs.force .cs-force{animation:sdcs-force 1.6s ease-in-out forwards}\n.cs-gifts{position:absolute;inset:0;pointer-events:none}\n.cs-g{position:absolute;bottom:11%;opacity:0;transform:translateY(-420%)}\n.cs-g svg{display:block;width:100%}\n.cs.drop .cs-g{animation:sdcs-gdrop .9s calc(var(--k) * .28s) cubic-bezier(.5,0,.8,.5) forwards}\n.cs.end .cs-g{opacity:1;transform:none}\n.cs-falcon{position:absolute;top:2%;left:0;width:10%;transform:translateX(-140%) rotate(90deg);opacity:0}\n.cs-falcon svg{display:block;width:100%}\n.cs.fly .cs-falcon{animation:sdcs-fly 2.8s linear forwards}\n.cs-bank{position:absolute;left:0;right:0;bottom:0;height:16%}\n.cs-bank.mid{bottom:21%;height:10%;opacity:.92;filter:brightness(.88)}\n.cs-bank svg{width:100%;height:100%;display:block}\n.cs-snow{position:absolute;inset:-100% 0 0;pointer-events:none;background-image:radial-gradient(circle,#fff 0 1.2px,transparent 1.6px),radial-gradient(circle,#fff 0 .8px,transparent 1.2px);background-size:60px 60px,37px 41px;background-position:0 0,18px 22px;opacity:.7;animation:sdcs-snowf 9s linear infinite}\n.cs-snow.s2{background-size:90px 80px,53px 61px;opacity:.45;animation-duration:14s}\n.cs-cap{position:absolute;left:50%;bottom:4%;transform:translate(-50%,10px);max-width:86%;padding:6px 14px;border-radius:10px;background:rgba(6,8,15,.82);border:1px solid #c8a050;color:#fff;font-size:max(11px,2.2cqi);opacity:0;transition:opacity .25s,transform .25s;text-align:center}\n.cs-cap.on{opacity:1;transform:translate(-50%,0)}\n.cs-cap b{color:#ffd23f;margin-right:6px}\n.cs-title{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#03061a;color:#fff;font:700 max(22px,6cqi) 'Fredoka',system-ui,sans-serif;opacity:0;pointer-events:none;transition:opacity .8s}\n.cs-title small{display:block;font-size:max(11px,2.2cqi);color:#ffd23f;letter-spacing:.2em;text-transform:uppercase}\n.cs.title .cs-title{opacity:1}\n.cs-end{position:absolute;left:50%;top:6%;transform:translateX(-50%);display:none;text-align:center;padding:8px 14px;border-radius:12px;background:rgba(6,8,15,.85);border:1px solid #ffd23f}\n.cs-end p{margin:0 0 6px;font-weight:700}\n.cs-end .row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}\n.cs.end .cs-end{display:block}\n.cs-end p{font-size:max(10px,2.6cqi)}\n.cs-end .btn{font-size:max(10px,2.4cqi);padding:4px 12px;min-height:0;line-height:1.3}\n@container (max-width:520px){.cs-end{top:auto;bottom:3%;padding:4px 8px;max-width:94%}.cs-end p{margin-bottom:3px}}\n.cs-skip{position:absolute;right:2%;top:3%;display:none;padding:4px 10px;border-radius:999px;border:1px solid #8b98ae;background:rgba(6,8,15,.7);color:#fff;font:700 12px 'Fredoka',system-ui,sans-serif;cursor:pointer}\n.cs.playing .cs-skip{display:block}\n.perf .cs-snow{animation:none}\n.cs-snow{will-change:transform}\n.cs-bg .sd-tw,.cs-bg .sd-glow{animation:none!important}\n.cs-f,.cs-g,.cs-falcon,.cs-tglow,.cs-dim,.cs-flare{will-change:transform,opacity}\n.cs-tree .sd-tw,.cs-tree .sd-glow{animation:none!important}\n.cs-host{position:fixed;inset:0;z-index:95;background:#000;display:grid;place-items:center}\n.cs-host .cs{width:min(100vw,calc(100dvh * 16 / 9));border-radius:0}\n.cs-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}\n.cs-tree img{position:relative;display:block;width:100%;height:auto}\n.cs-falcon img,.cs-g img,.cs-bank img{display:block;width:100%}\n.cs-bank img{height:100%}\n.cs-bg,.cs-layer,.cs-tree,.cs-bank{contain:layout paint}\n@keyframes sdcs-gdrop{0%{opacity:1;transform:translateY(-420%) rotate(-20deg)}75%{transform:translateY(0) rotate(4deg)}88%{transform:translateY(-14%)}100%{opacity:1;transform:none}}\n@keyframes sdcs-glowb{50%{opacity:.7}}\n@keyframes sdcs-force{30%{opacity:1}100%{opacity:0}}\n@keyframes sdcs-flare{40%{transform:translate(-50%,-30%) scale(1.6)}100%{transform:translate(-50%,-30%) scale(.7)}}\n@keyframes sdcs-cheer{50%{transform:translateY(-9%)}}\n@keyframes sdcs-fly{0%{opacity:1;transform:translateX(-140%) translateY(10%) rotate(90deg)}92%{opacity:1}100%{opacity:0;transform:translateX(1100%) translateY(-10%) rotate(90deg)}}\n@keyframes sdcs-snowf{to{transform:translateY(50%)}}\n@keyframes sdcs-walk{50%{transform:translateY(-5%)}}\n.sdg.cs-on .sdg-scroll{visibility:hidden}\n.cs-host .cs-skip,.cs-host .btn{pointer-events:auto}";
+
+  // Christmas morning: the scene in the hall plays the first time, then the presents. Afterwards the tree can replay the scene.
+  function christmas() { if (!S.xcut || S.xmas) { if (!S.xcut) { S.xcut = 1; save(); } return CUT.play(S.xmas ? null : presents); } presents(); }
+  function presents() {
     const all = S.d.slice(0, N - 1).every(Boolean);
     const gifts = [[['kyber', 100], 2], [['beskar', 1000], 3], [['holocron', 1], 1], [['pfp', 'Grogu with a Candy Cane'], 2], [['win', 'Gift Box win screen'], 3]].concat(all ? [[['win', 'Snow Globe MVP win screen'], 3]] : []);
     const spots = all ? [[-168, 338], [-100, 354], [-34, 334], [32, 352], [100, 336], [168, 354]] : [[-170, 336], [-90, 350], [-14, 334], [62, 350], [144, 338]];
@@ -475,6 +592,7 @@
   function unmount() {
     if (!ROOT) return;
     closeModal();
+    try { CUT.stop(); } catch (e) { /* */ }
     LAYER_CACHE.forEach((v) => Object.values(v).forEach((u) => u && URL.revokeObjectURL(u))); LAYER_CACHE.clear();
     HOST.remove(); HOST = null; ROOT = null; cur = null; PANEL = null; document.body.style.overflow = bodyOverflow || '';
   }

@@ -35,7 +35,8 @@
   // Cover art with the name plate along the bottom and initials in the corner.
   function portrait(def, opts = {}) {
     // Your own cards can wear a skin (js/skins26.js); everyone else's keep their default art.
-    const sk = opts.skin && root.Skins26 ? root.Skins26.art(def) : null;
+    // Someone else's card (profiles, arena, duels) shows the skin they shared, unless your own "Show skins" is off.
+    const sk = root.Skins26 ? (opts.skin ? root.Skins26.art(def) : opts.skinCode ? root.Skins26.artT(def, opts.skinCode) : null) : null;
     return `<div class="portrait ${def.kind} ${def.faction} ${def.boss ? 'is-boss' : ''}${sk ? ' sk26' : ''}">
       ${sk || Art.unitArt(def)}${sk ? root.Skins26.brush : ''}
       <span class="monogram" title="${def.faction === 'light' ? 'Light Side' : 'Dark Side'}">${initials(def.name)}</span>
@@ -79,7 +80,7 @@
     const hT = !foil && opts.holoCode && root.HoloCard && root.HoloCard.clsT ? opts.holoCode : '';
     return `<${tag} class="ucard rarity-${def.rarity} ${owned ? '' : 'locked'} ${opts.selected ? 'selected' : ''} ${opts.holo ? 'holo' : ''} ${u && u.elite && !opts.level ? 'elite' : ''}${foil ? foil.cls(def.id) : ''}${hT ? root.HoloCard.clsT(hT) : ''}" data-id="${def.id}" ${tag === 'button' ? `type="button" aria-label="${esc(def.name)}"` : ''}>
       ${opts.badge ? `<span class="sel-badge">${opts.badge}</span>` : ''}
-      ${portrait(def, { skin: owned && !opts.level })}${foil ? foil.fx(def.id) : ''}${hT ? root.HoloCard.fxT(hT) : ''}
+      ${portrait(def, { skin: owned && !opts.level, skinCode: opts.level ? opts.skinCode : '' })}${foil ? foil.fx(def.id) : ''}${hT ? root.HoloCard.fxT(hT) : ''}
       <div class="ucard-body">
         <div class="ucard-meta"><span class="rar">${D.RARITIES[def.rarity].label}${u && u.elite && !opts.level ? ' <b class="elite-tag">Elite</b>' : ''}</span><span>${owned ? 'Lv ' + level : 'Locked'}</span></div>
         ${owned ? stars(starCount) : '<span class="muted" style="font-size:12px">Find in the Black Market</span>'}

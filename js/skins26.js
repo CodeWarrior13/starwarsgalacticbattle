@@ -40,6 +40,14 @@
     if (!root.SD26SKINS) { load(); return null; }
     return root.SD26SKINS[def.id] || null;
   }
+  // Someone else's card: they shared that it wears its skin (one flag per card, like holo). Your own "Show skins" decides.
+  function artT(def, c) {
+    if (!def || !c || !shown() || !SKINS[def.id]) return null;
+    if (!root.SD26SKINS) { load(); return null; }
+    return root.SD26SKINS[def.id] || null;
+  }
+  // What your card shares with other players: 1 while its skin is on.
+  const code = (id) => (!!S().eq[id] && owned(id) && !!SKINS[id] ? 1 : 0);
   const brush = '<span class="sk26-brush" title="Skin on" aria-label="Skin on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.5 L20.5 9.5 L12 18 L6 12Z" fill="#ffd23f"/><path d="M6 12 L12 18 L9.5 20.5 C7.5 22.5 3.5 22.5 2.5 21.5 C3.6 20 3 18 4.5 16.5Z" fill="#c8102e"/><path d="M14.5 3.5 L16.5 1.5 L22.5 7.5 L20.5 9.5Z" fill="#8a94a4"/></svg></span>';
 
   // ---------- The card page: Skins ----------
@@ -108,5 +116,8 @@
 .sk26-card{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#0b1020}.sk26-card svg.art{width:100%;height:100%;display:block}
 body.perf-lite .sk26-art *{animation:none!important}`;
   document.head.appendChild(st);
-  root.Skins26 = { SKINS, art, brush, panel, owned, on, load, ready, settingsHtml, tryOn };
+  // Equip Sets (js/cosm25.js): the skins that are on, and putting a saved list back (returns how many are no longer owned).
+  const eqList = () => Object.keys(S().eq).filter((id) => owned(id) && SKINS[id]).sort();
+  const setEq = (list) => { const k = S(); let miss = 0; k.eq = {}; for (const id of list || []) { if (owned(id) && SKINS[id]) k.eq[id] = 1; else miss++; } save(); flushArt(); return miss; };
+  root.Skins26 = { SKINS, art, artT, code, eqList, setEq, has: anyOwned, brush, panel, owned, on, load, ready, settingsHtml, tryOn };
 })(window);
