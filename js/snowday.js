@@ -181,34 +181,52 @@
     const lu = Player.levelUp.bind(Player); Player.levelUp = function (...a) { const r = lu(...a); try { if (r) bump((i, m, h) => { if (m.k === 'upgrade') { const p = h.p[i] || (h.p[i] = {}); p.l = (p.l | 0) + 1; } }); } catch (e) { /* */ } return r; };
     const su = Player.starUp.bind(Player); Player.starUp = function (...a) { const r = su(...a); try { if (r) bump((i, m, h) => { if (m.k === 'upgrade') { const p = h.p[i] || (h.p[i] = {}); p.s = (p.s | 0) + 1; } }); } catch (e) { /* */ } return r; };
   }
-  UI.hooks.battleEnd.push((b, p, w) => { try { onBattle(b, p, w); if (p && p.sd) back = true; } catch (e) { /* bookkeeping only */ } });
+  UI.hooks.battleEnd.push((b, p, w) => { try { onBattle(b, p, w); if (p && p.sd) back = true; } catch (e) { /* bookkeeping only */ } cur = null; });
 
   // ---------- Battles: the Wampa King and the Frostline ----------
+  // ---------- Hoth's enemies: real game units, drawn with the Snow Day portraits ----------
   const UNITS = () => {
     const dmg = (mult) => ({ type: 'damage', mult, hits: 1 });
     const st = (status, turns, chance) => ({ type: 'status', status, turns, chance: chance == null ? 1 : chance });
     const ab = (name, cd, target, effects, desc) => ({ name, cd, target, effects, desc });
     const ult = (name, target, effects, desc, quote) => ({ name, cd: 0, target, effects, desc, quote, ultimate: true });
+    const U = (id, name, rarity, role, spd, extra) => Object.assign({ id, name, kind: 'character', faction: 'dark', rarity, role, spd, traits: [], home: 'hoth', exclusive: true }, extra);
     return [
-      { id: 'sd_wampa', name: 'The Wampa King', kind: 'character', faction: 'dark', rarity: 'legendary', role: 'tank', spd: 96, traits: [], home: 'hoth', portrait: 'wampa', exclusive: true, boss: { hp: 2.6, atk: 0.8, def: 1.1 },
-        bio: 'The biggest wampa on Hoth. He stole the presents and the tree topper.',
-        abilities: [ab('Icy Swipe', 0, 'enemy', [dmg(1.15)], 'Rakes one card with frozen claws.'), ab('Avalanche Roar', 3, 'allEnemies', [dmg(0.7), st('stun', 1, 0.25)], 'A roar that brings the ceiling down; a chance to Stun.')],
+      U('sd_trooper', 'Snowtrooper', 'common', 'attacker', 104, { bio: 'Cold-weather trooper, loading the base\'s presents onto a sled.',
+        abilities: [ab('Blaster Rifle', 0, 'enemy', [dmg(0.95)], 'A burst of blaster fire.'), ab('Thermal Detonator', 3, 'allEnemies', [dmg(0.5)], 'A grenade lobbed into your line.')], ultimate: ult('Flank', 'enemy', [dmg(1.4)], 'Circles round through the snow.', '') }),
+      U('sd_officer', 'Snowtrooper Officer', 'rare', 'support', 112, { bio: 'He makes his troopers hit harder every round. Take him out first.',
+        abilities: [ab('Sidearm', 0, 'enemy', [dmg(0.8)], 'A pistol shot.'), ab('Rally the Squad', 3, 'allAllies', [st('offUp', 2)], 'Every trooper gains Offense Up.')], ultimate: ult('Hold the Line', 'allAllies', [st('defUp', 2), st('offUp', 2)], 'Orders the whole squad forward.', '') }),
+      U('sd_probe', 'Probe Droid', 'common', 'support', 130, { traits: ['droid'], bio: 'An Imperial probe droid scanning for the gift tent.',
+        abilities: [ab('Scan Bolt', 0, 'enemy', [dmg(0.7), st('defDown', 2)], 'Scans a card: it takes extra damage.')], ultimate: ult('Signal Burst', 'allEnemies', [dmg(0.6)], 'Calls in a strike.', '') }),
+      U('sd_beast', 'Snow Wampa', 'rare', 'attacker', 110, { portrait: 'wampa', bio: 'Hungry, furry and wearing stolen tinsel.',
+        abilities: [ab('Claw', 0, 'enemy', [dmg(0.95)], 'A heavy claw swipe.')], ultimate: ult('Pounce', 'enemy', [dmg(1.5)], 'Leaps out of the snow.', '') }),
+      U('sd_eweb', 'E-Web Heavy Gunner', 'rare', 'attacker', 90, { bio: 'A heavy repeating cannon, aimed at the cocoa tent.',
+        abilities: [ab('Suppressing Fire', 0, 'enemy', [dmg(0.85)], 'Keeps your heads down.')], ultimate: ult('Full Auto', 'allEnemies', [dmg(0.8)], 'Sweeps the trench.', '') }),
+      U('sd_scout', 'AT-ST Scout Walker', 'epic', 'tank', 86, { bio: 'An AT-ST in tinsel, stomping the perimeter.',
+        abilities: [ab('Chin Guns', 0, 'enemy', [dmg(1.0)], 'Twin blaster fire.'), ab('Concussion Grenades', 3, 'allEnemies', [dmg(0.55), st('offDown', 2, 0.4)], 'Grenades along the line.')], ultimate: ult('Stomp', 'allEnemies', [dmg(0.9)], 'Shakes the snow loose.', '') }),
+      U('sd_atst', 'AT-AT Walker', 'epic', 'tank', 80, { bio: 'Parked right on top of the gift tent. Somebody hung lights on it.',
+        abilities: [ab('Heavy Cannons', 0, 'enemy', [dmg(1.15)], 'Chin-mounted heavy lasers.'), ab('Walker Barrage', 4, 'allEnemies', [dmg(0.6)], 'Every gun at once.')], ultimate: ult('Crushing Advance', 'allEnemies', [dmg(1.0), st('stun', 1, 0.3)], 'The walker lumbers forward.', '') }),
+      U('sd_wampa', 'The Wampa King', 'legendary', 'tank', 96, { portrait: 'wampa', boss: { hp: 2.6, atk: 0.8, def: 1.1 }, bio: 'The biggest wampa on Hoth. He stole the presents and the tree topper.',
+        abilities: [ab('Icy Swipe', 0, 'enemy', [dmg(1.15)], 'Rakes one card with frozen claws.'), ab('Avalanche Roar', 3, 'allEnemies', [dmg(0.7), st('stun', 1, 0.25)], 'Every 3 rounds a roar brings the ceiling down on your whole squad.')],
         ultimate: ult('Snow Cave', 'self', [{ type: 'heal', pct: 0.2 }, st('defUp', 2)], 'He drags his loot into the dark and recovers.', 'RAAWR!') },
-      { id: 'sd_beast', name: 'Snow Wampa', kind: 'character', faction: 'dark', rarity: 'rare', role: 'attacker', spd: 110, traits: [], home: 'hoth', portrait: 'wampa', exclusive: true,
-        bio: 'Hungry, furry and wearing stolen tinsel.', abilities: [ab('Claw', 0, 'enemy', [dmg(0.9)], 'A heavy claw swipe.')], ultimate: ult('Pounce', 'enemy', [dmg(1.4)], 'Leaps out of the snow.', '') },
-      { id: 'sd_probe', name: 'Probe Droid', kind: 'character', faction: 'dark', rarity: 'common', role: 'support', spd: 130, traits: ['droid'], home: 'hoth', exclusive: true,
-        bio: 'An Imperial probe droid scanning for the gift tent.', abilities: [ab('Scan Bolt', 0, 'enemy', [dmg(0.75), st('defDown', 2, 0.4)], 'Marks a target with a sensor bolt.')], ultimate: ult('Signal Burst', 'allEnemies', [dmg(0.6)], 'Calls in a strike.', '') },
-      { id: 'sd_atst', name: 'Holiday AT-ST', kind: 'character', faction: 'dark', rarity: 'epic', role: 'tank', spd: 84, traits: [], home: 'hoth', exclusive: true,
-        bio: 'Parked on top of the gift tent. Somebody hung lights on it.', abilities: [ab('Chin Guns', 0, 'enemy', [dmg(1.0)], 'Twin blaster fire.'), ab('Stomp', 3, 'allEnemies', [dmg(0.6), st('offDown', 2, 0.4)], 'Shakes the snow loose.')], ultimate: ult('Grenade Volley', 'allEnemies', [dmg(0.9)], 'Concussion grenades all along the line.', '') },
+      ),
     ];
   };
+  // The stage's enemy names (Snow Day data) to game unit ids.
+  const UID = { snowtrooper: 'sd_trooper', officer: 'sd_officer', sd_probe: 'sd_probe', sd_beast: 'sd_beast', eweb: 'sd_eweb', atst: 'sd_scout', sd_atst: 'sd_atst', sd_wampa: 'sd_wampa' };
+  const PIC = { sd_trooper: 'snowtrooper', sd_officer: 'officer', sd_probe: 'sd_probe', sd_beast: 'sd_beast', sd_eweb: 'eweb', sd_scout: 'atst', sd_atst: 'sd_atst', sd_wampa: 'sd_wampa' };
   function unitsReady() {
-    for (const u of UNITS()) if (!D.UNIT_MAP[u.id]) { D.UNIT_MAP[u.id] = u; if (D.BIOS) D.BIOS[u.id] = u.bio; }
-    const A = root.Art; if (!A || !A.addArt || !A.kit || A.__sd26) return; A.__sd26 = true;
-    const { P, R, C, E } = A.kit;
-    A.addArt('char', 'sd_probe', () => `${R(0, 0, 100, 100, '#22406e')}${P('M0 74 L30 62 L60 72 L100 60 V100 H0Z', '#cfe0f5')}${E(50, 40, 18, 16, '#2a2e36')}${E(50, 36, 14, 10, '#3a3e48')}${C(50, 40, 4, '#ff3a3a')}${C(42, 34, 2, '#ff3a3a', 'opacity=".7"')}${C(58, 34, 2, '#ff3a3a', 'opacity=".7"')}${[[-1, 1], [1, 1], [0, 1]].map(([s], i) => P(`M${50 + s * 10} 54 L${50 + s * 16 + (i - 1) * 6} 90 L${50 + s * 14 + (i - 1) * 6} 90 L${50 + s * 8} 54Z`, '#3a3e48')).join('')}${P('M44 22 L42 6 M56 22 L58 6', 'none', 'stroke="#5a6070" stroke-width="2"')}`);
-    A.addArt('char', 'sd_atst', () => `${R(0, 0, 100, 100, '#22406e')}${P('M0 80 L40 70 L100 78 V100 H0Z', '#cfe0f5')}${P('M30 24 L70 24 L76 40 L70 52 L30 52 L24 40Z', '#8a94a4')}${P('M30 24 L70 24 L66 30 L34 30Z', '#a8b2c0')}${R(34, 36, 32, 5, '#2a2e36')}${R(20, 42, 8, 4, '#5a6070')}${R(72, 42, 8, 4, '#5a6070')}${P('M40 52 L36 70 L44 88 L36 92 M60 52 L64 70 L56 88 L64 92', 'none', 'stroke="#6a7484" stroke-width="5" stroke-linecap="round"')}${[0, 1, 2, 3, 4, 5].map((i) => C(30 + i * 8, 24 - Math.sin(i / 5 * Math.PI) * 4, 1.6, ['#ff4a5a', '#ffd23f', '#4ad46a', '#4aa8ff', '#ff7ad9'][i % 5])).join('')}`);
+    for (const u of UNITS()) { D.UNIT_MAP[u.id] = Object.assign(D.UNIT_MAP[u.id] || {}, u); if (D.BIOS) D.BIOS[u.id] = u.bio; }
+    const A = root.Art; const X = root.SDX;
+    if (A && A.addArt && X && X.ENEMY && !A.__sd26b) {
+      A.__sd26b = true;
+      for (const [id, pic] of Object.entries(PIC)) { if (!X.ENEMY[pic]) continue; const inner = X.ENEMY[pic]('ba' + id).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, ''); A.addArt('char', id, () => inner); }
+    }
   }
+  // Enemies match the squad you bring: as many as your cards (the stage's own three first, then reinforcements),
+  // at your squad's level. The Wampa King always stands in the middle.
+  const lineup = (base, pool, n) => { const out = base.slice(0, Math.min(n, base.length)); while (out.length < n) out.push(pool); if (base.includes('sd_wampa')) { const rest = out.filter((x) => x !== 'sd_wampa'); while (rest.length > n - 1) rest.pop(); rest.splice(Math.floor(n / 2), 0, 'sd_wampa'); return rest; } return out; };
+  let cur = null; // the Snow Day fight in progress: { st (stage index, 9 = the King), boss, n (enemy count) }
   if (!Player.__sd26enc) {
     Player.__sd26enc = true; const enc0 = Player.encounter.bind(Player);
     Player.encounter = function (params) {
@@ -217,25 +235,110 @@
       const e = enc0({ type: 'stage', planet: 'hoth', stage: 0 });
       const sq = Player.squadEntries('character');
       const lvl = Math.max(1, Math.round(sq.reduce((a, x) => a + (x.level || 1), 0) / Math.max(1, sq.length)));
-      if (params.sd === 'boss') return { ...e, kind: 'character', name: 'The Wampa King', enemies: ['sd_beast', 'sd_wampa', 'sd_beast'], level: lvl, stars: 3, enemyScale: 1, boss: 'sd_wampa', label: 'Snow Day · The Wampa King' };
-      const st = SD.FROST[params.st] || SD.FROST[0];
-      return { ...e, kind: 'character', name: st.n, enemies: st.en.slice(), level: Math.max(1, lvl - 2 + params.st), stars: 2 + (params.st >= 3 ? 1 : 0), enemyScale: 1, boss: st.boss ? 'sd_wampa' : null, label: `Frostline · Stage ${params.st + 1} of 6` };
+      const stars = Math.max(1, Math.round(sq.reduce((a, x) => a + (x.stars || 1), 0) / Math.max(1, sq.length)));
+      const n = Math.max(1, Math.min(5, sq.length || 3));
+      if (params.sd === 'boss') { const G = SD.FROST[9]; return { ...e, kind: 'character', planet: 'hoth', name: 'The Wampa King', enemies: lineup(G.en, G.pool, n).map((x) => UID[x] || x), level: lvl, stars, enemyScale: 1.15, boss: 'sd_wampa', label: 'Snow Day · The Wampa King' }; }
+      const G = SD.FROST[params.st] || SD.FROST[0];
+      return { ...e, kind: 'character', planet: 'hoth', name: G.n, enemies: lineup(G.en, G.pool, n).map((x) => UID[x] || x), level: Math.max(1, lvl - 2 + Math.floor(params.st / 2)), stars, enemyScale: 0.9 + params.st * 0.03, boss: G.boss ? 'sd_wampa' : null, label: `Frostline · Stage ${params.st + 1} of 10` };
     };
   }
-  let back = false;
+
+  // ---------- Each stage's twist ----------
+  const BP = root.Battle && root.Battle.prototype;
+  if (BP && !BP.__sd26t) {
+    BP.__sd26t = true;
+    const say = (ev, text) => ev.push({ type: 'log', text, side: 'enemy' });
+    const big = (ev, uid, text) => ev.push({ type: 'b22', uid, text });
+    const isSd = (b) => cur && b.units.some((u) => /^sd_/.test(u.id));
+    const living = (b, side) => b.living(side);
+    const b0 = BP.beginTurn;
+    BP.beginTurn = function (unit) {
+      const out = b0.call(this, unit);
+      if (!isSd(this) || !unit.alive) return out;
+      const ev = out.events; const st = cur.boss ? 9 : cur.st;
+      const rounds = Math.floor((this.turnCount || 0) / Math.max(1, this.units.length));
+      // Blizzard (stage 3): everyone loses a little health as their turn starts.
+      if (st === 2) { const amt = Math.max(1, Math.round(unit.maxHp * 0.03)); if (unit.hp > amt + 1) this.applyDamage(unit, amt, false, ev, 'blizzard'); }
+      if (unit.side !== 'enemy') return out;
+      const foes = living(this, 'player');
+      // Probe droids (stage 2): scan a card; after round 4 a surviving probe calls a fallen snowtrooper back in.
+      if (unit.id === 'sd_probe' && foes.length) {
+        const t = foes[Math.floor(this.rng() * foes.length)]; t.statuses.defDown = Math.max(t.statuses.defDown || 0, 2); ev.push({ type: 'status', uid: t.uid, status: 'defDown', turns: 2 });
+        say(ev, `The probe droid scans ${t.def.name}: it takes extra damage.`);
+        if (rounds >= 4 && !this.__sdCalled) { const f = this.units.find((u) => u.side === 'enemy' && !u.alive && u.id === 'sd_trooper'); if (f) { this.__sdCalled = true; f.alive = true; f.hp = Math.round(f.maxHp * 0.7); f.tm = 0; f.statuses = {}; ev.push({ type: 'revive', uid: f.uid, hp: f.hp }); big(ev, unit.uid, 'Reinforcements!'); say(ev, 'The probe droid called in another snowtrooper!'); } }
+      }
+      // The E-Web (stages 4 and 9) charges, then fires a heavy shot at your healthiest card every second turn. Shields soak it.
+      if (unit.id === 'sd_eweb' && foes.length) {
+        unit.__sdT = (unit.__sdT || 0) + 1;
+        if (unit.__sdT % 2 === 1) { say(ev, 'The E-Web is charging a heavy shot…'); }
+        else { const t = foes.slice().sort((a, b2) => b2.hp - a.hp)[0]; big(ev, unit.uid, 'Heavy shot!'); say(ev, `The E-Web fires a heavy shot at ${t.def.name}!`); const { amount, crit } = this.rollDamage(unit, t, 2.2); this.applyDamage(t, amount, crit, ev); }
+      }
+      // The AT-ST (stage 6) stomps two of your cards every turn.
+      if (unit.id === 'sd_scout' && st === 5 && foes.length) {
+        const pick = foes.slice().sort(() => this.rng() - 0.5).slice(0, 2); big(ev, unit.uid, 'Stomp!');
+        for (const t of pick) { const { amount, crit } = this.rollDamage(unit, t, 0.6); this.applyDamage(t, amount, crit, ev); }
+        say(ev, `The AT-ST stomps ${pick.map((t) => t.def.name).join(' and ')}.`);
+      }
+      // Hangar wampas (stage 7) fly into a rage below half health.
+      if (unit.id === 'sd_beast' && st === 6 && unit.hp < unit.maxHp / 2 && !unit.__sdRage) { unit.__sdRage = true; unit.atk = Math.round(unit.atk * 1.45); big(ev, unit.uid, 'Rage!'); say(ev, `${unit.def.name} flies into a rage and hits much harder!`); }
+      return out;
+    };
+    const a0 = BP.applyDamage;
+    BP.applyDamage = function (target, amount, crit, events, source) {
+      if (isSd(this) && target && target.side === 'enemy') {
+        const st = cur.boss ? 9 : cur.st;
+        // Blizzard: the wampas dodge a quarter of single hits.
+        if (st === 2 && target.id === 'sd_beast' && !this.__sdAll && this.rng() < 0.25) { events.push({ type: 'log', text: `${target.def.name} vanishes into the snow: dodged!`, side: 'player' }); return; }
+        // The AT-AT takes half damage while its guards stand (snowtroopers on stage 5, the AT-ST on stage 9).
+        if (target.id === 'sd_atst' && (st === 4 || st === 8)) { const guard = st === 4 ? 'sd_trooper' : 'sd_scout'; if (this.living('enemy').some((u) => u.id === guard)) { amount = Math.max(1, Math.round(amount * 0.5)); if (!this.__sdShieldSaid) { this.__sdShieldSaid = true; events.push({ type: 'log', text: 'The AT-AT is guarded: it takes half damage until its guards fall.', side: 'enemy' }); } } }
+      }
+      const wasAlive = target && target.alive;
+      a0.call(this, target, amount, crit, events, source);
+      if (!isSd(this) || !target) return;
+      // The Wampa King calls another wampa back at half health.
+      if (target.id === 'sd_wampa' && target.alive && target.hp < target.maxHp / 2 && !this.__sdKing) {
+        const f = this.units.find((u) => u.side === 'enemy' && !u.alive && u.id === 'sd_beast'); this.__sdKing = true;
+        if (f) { f.alive = true; f.hp = Math.round(f.maxHp * 0.8); f.tm = 0; f.statuses = {}; events.push({ type: 'revive', uid: f.uid, hp: f.hp }); }
+        else { target.statuses.offUp = Math.max(target.statuses.offUp || 0, 2); events.push({ type: 'status', uid: target.uid, status: 'offUp', turns: 2 }); }
+        events.push({ type: 'b22', uid: target.uid, text: 'RAAWR!' }); events.push({ type: 'log', text: f ? 'The Wampa King roars and another wampa answers!' : 'The Wampa King roars in fury!', side: 'enemy' });
+      }
+      // Two waves (stage 8): when the first wave falls, two more snowtroopers charge in.
+      if (wasAlive && !target.alive && !cur.boss && cur.st === 7 && !this.__sdWave && !this.living('enemy').length) {
+        this.__sdWave = true;
+        const back2 = this.units.filter((u) => u.side === 'enemy' && u.id === 'sd_trooper').slice(0, 2);
+        const list = back2.length ? back2 : this.units.filter((u) => u.side === 'enemy').slice(0, 2);
+        for (const f of list) { f.alive = true; f.hp = f.maxHp; f.tm = 0; f.ult = 0; f.statuses = {}; events.push({ type: 'revive', uid: f.uid, hp: f.hp }); }
+        events.push({ type: 'b22', uid: list[0].uid, text: 'Second wave!' }); events.push({ type: 'log', text: 'Two more snowtroopers charge in!', side: 'enemy' });
+      }
+    };
+    const act0 = BP.act;
+    BP.act = function (unit, idx, t) {
+      const ab = unit && unit.abilities && unit.abilities[idx];
+      this.__sdAll = !!(ab && /^all/.test(ab.target || ''));
+      try { return act0.call(this, unit, idx, t); } finally { this.__sdAll = false; }
+    };
+  }
+
+  let back = false; let backTo = null;
   function fight(params) {
     unitsReady();
     if (!Player.squadEntries('character').length) { toast('Pick a ground squad first.'); return; }
-    back = true; close();
-    root.BattleUI.start({ type: 'stage', planet: 'hoth', stage: 0, ...params });
+    cur = { st: params.st | 0, boss: params.sd === 'boss' };
+    back = true; backTo = params.sd === 'boss' ? 'cave' : 'frost'; close();
+    // The game's own squad screen: pick who goes (1 to 5 cards); the enemies match what you bring.
+    if (UI.App && UI.App.go) UI.App.go('squad', { type: 'stage', planet: 'hoth', stage: 0, ...params });
+    else root.BattleUI.start({ type: 'stage', planet: 'hoth', stage: 0, ...params });
   }
+  // Stars: 3 if your whole squad survives, 2 if half or more do, 1 otherwise. Gold stars: 3 stars inside the stage's round limit.
   function campWin(st, battle) {
     const h = S(); const mine = battle && battle.side ? battle.side('player') : [];
     const alive = mine.filter((u) => u.hp > 0).length; const stars = alive === mine.length ? 3 : alive * 2 >= mine.length ? 2 : 1;
     const first = !h.cs10[st]; h.cs10[st] = Math.max(h.cs10[st] | 0, stars);
-    const rounds = (battle && (battle.round || battle.rounds || battle.turnNo)) | 0;
-    if (stars >= 3 && rounds && rounds <= (SD.FROST[st].par || 0)) h.gild10[st] = 1;
+    const rounds = battle ? Math.ceil((battle.turnCount || 0) / Math.max(1, battle.units.length)) : 99;
+    const gold = stars >= 3 && rounds <= (SD.FROST[st].par || 0);
+    if (gold) h.gild10[st] = 1;
     if (first) grant(SD.FROST[st].pay);
+    h.last = { st, stars, gold, first, pay: first ? SD.FROST[st].pay : null, rounds };
     if (h.cs10.every((x) => x >= 3) && !h.own['pfp:Snowtrooper Scarf']) { grant(['pfp', 'Snowtrooper Scarf']); h.secretPop = 1; }
     save(); bump(() => {});
   }
@@ -335,7 +438,7 @@
   const A = UI.App;
   if (A && !A.__sd26) {
     A.__sd26 = true; const go = A.go.bind(A);
-    A.go = function (screen, params, opts) { const r = go(screen, params, opts); try { if (screen === 'home') setTimeout(globe, 60); if (back && screen !== 'battle' && !A.battleActive) { back = false; setTimeout(open, 250); } } catch (e) { /* decoration only */ } return r; };
+    A.go = function (screen, params, opts) { const r = go(screen, params, opts); try { if (screen === 'home') setTimeout(globe, 60); if (back && screen !== 'battle' && screen !== 'squad' && !A.battleActive) { back = false; const to = backTo; backTo = null; setTimeout(() => open(to), 250); } } catch (e) { /* decoration only */ } return r; };
   }
   setInterval(() => { try { if (!on()) return; globe(); gallerySign(); flush(); } catch (e) { /* */ } }, 1500);
   [4000, 15000, 45000].forEach((ms) => setTimeout(mirror, ms));
