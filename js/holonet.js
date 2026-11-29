@@ -1500,7 +1500,7 @@
     const p = raidNow().pool;
     const bots = raidBots();
     // The other pilots chip in through the week, but the last hits are always the real players'.
-    const botDmg = Math.min(Math.round(p * (bigRaid() ? BOT_SHARE : 0.85)), bots.reduce((a, r) => a + r.dmg, 0));
+    const botDmg = Math.min(nunaEarly(raidNow(), w) ? p : Math.round(p * (bigRaid() ? BOT_SHARE : 0.85)), bots.reduce((a, r) => a + r.dmg, 0));
     const dealt = rows.reduce((a, r) => a + r.dmg, 0) + (S().raidBonus || 0) + botDmg;
     // Who's on top this week (for the Triple Crown): your damage against the best anyone else has shown.
     try {
@@ -1515,6 +1515,8 @@
     } catch (e) { /* bookkeeping only */ }
     return { rows, bots, dealt: Math.min(p, dealt), left: Math.max(0, p - dealt), pool: p, mine: local.dmg, fallen: dealt >= p };
   }
+  const NUNA_FROM = Date.UTC(2026, 10, 29, 5), NUNA_DOWN = Date.UTC(2026, 10, 30, 6);
+  const nunaEarly = (R, w) => R.id === 'raid_nuna' && w === Math.floor(NUNA_FROM / WEEK) && Date.now() + (S().weekShift || 0) * WEEK > NUNA_FROM;
   // This week's other raiders: they hit through the week, a few runs a day, at their own pace.
   let raidBotCache = null;
   function raidBots() {
@@ -1525,6 +1527,7 @@
     const key = `${w}:${R.id}:${hr}`;
     if (raidBotCache && raidBotCache.key === key) return raidBotCache.rows;
     const r = rng(w * 7919 + 13);
+    const x0 = NUNA_FROM / WEEK; const h0 = Math.floor((x0 - Math.floor(x0)) * 168);
     // Fewer, stronger raiders: their runs hit like real pilots' instead of a few hundred thousand each.
     const names = BOT_NAMES.concat(BOT_NAMES_2).sort(() => r() - 0.5).slice(0, bigRaid() ? 14 : 34);
     const rows = names.map((name, i) => {
@@ -1535,10 +1538,20 @@
       const runsAt = (h2) => (h2 < start ? 0 : 1 + Math.floor(((h2 - start) / 24) * runsPerDay));
       const dmgAt = (h2) => { const rs = rng(w * 31 + i * 7); let d = 0; for (let k = 0, n = runsAt(h2); k < n; k++) d += Math.round(per * (0.6 + rs() * 0.8)); return d; };
       const fx = r();
-      return { bot: true, name, av: BOT_AVS[Math.floor(r() * BOT_AVS.length)], fx, best: toNewR(Math.round(1100 + keen * 700 + r() * 200)), dmg: dmgAt(hr), end: dmgAt(167) };
+      return { bot: true, name, av: BOT_AVS[Math.floor(r() * BOT_AVS.length)], fx, best: toNewR(Math.round(1100 + keen * 700 + r() * 200)), dmg: dmgAt(hr), end: dmgAt(167), d0: dmgAt(Math.min(hr, h0)) };
     });
     // Big raids (from the Nov 12 raid week): the other raiders chip in about half the boss over the whole week, a few runs a day like everyone.
-    if (bigRaid()) { const tot = rows.reduce((a, b) => a + b.end, 0) || 1; const k = (R.pool * BOT_SHARE) / tot; rows.forEach((b) => { b.dmg = Math.round(b.dmg * k); b.end = Math.round(b.end * k); }); }
+    if (bigRaid()) { const tot = rows.reduce((a, b) => a + b.end, 0) || 1; const k = (R.pool * BOT_SHARE) / tot; rows.forEach((b) => { b.dmg = Math.round(b.dmg * k); b.end = Math.round(b.end * k); b.d0 = Math.round(b.d0 * k); }); }
+    // The 2026 Grand Nuna wraps up early: from 11 p.m. Central on Nov 28 the other raiders close in, and by the end of
+    // Sunday Nov 29 (Central) the Nuna is down, which clears the way for the next holiday event.
+    if (nunaEarly(R, w)) {
+      const t = Date.now() + (S().weekShift || 0) * WEEK;
+      const f = Math.max(0, Math.min(1, (t - NUNA_FROM) / (NUNA_DOWN - NUNA_FROM)));
+      const nat0 = rows.reduce((a, b) => a + b.d0, 0);
+      const now = rows.reduce((a, b) => a + b.dmg, 0) || 1;
+      const k = Math.max(now, nat0 + (R.pool - nat0) * f) / now;
+      rows.forEach((b) => { b.dmg = Math.round(b.dmg * k); b.end = Math.max(b.end, b.dmg); });
+    }
     const out = rows.filter((b) => b.dmg > 0).map((b) => ({ ...b, frame: b.fx < 0.75 ? divOf(b.best).league : ['guild', 'linked', 'squadron'][Math.floor(b.fx * 37) % 3] }));
     raidBotCache = { key, rows: out };
     return out;
