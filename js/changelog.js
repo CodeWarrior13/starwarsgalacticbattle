@@ -40,6 +40,7 @@
         'IMPROVED|Cassian\'s Haulcraft gets Spy Network, and Mando\'s N-1 gets a Proton Torpedo.',
         'BALANCE|Starkiller, Rey, Kylo Ren, K-2SO and the Droideka are reworked: new moves and sharper numbers, each tested so it fits its rarity.',
         'IMPROVED|Droideka: new art. Armoured legs on crescent feet, blasters pointed right at you, and a smooth shield bubble.',
+        'NEW|Trying on a banner in Luthen\'s Gallery shows it full size, and one tap switches to On my profile: the banner behind your own picture, frame and callsign, the way friends see your profile.',
         'FIXED|After a win, your MVP\'s pose and then your win screen now play first, filling the whole screen, and your rewards and luck spin only appear after them.',
         'IMPROVED|New art for Darth Vader, the Mandalorian, the Stormtrooper, Yoda, C-3PO and Darth Maul: real necks and shoulders, bodies in proportion and more detail. Yoda gets a slimmer robe and a new Dagobah swamp with his hut, C-3PO is slimmer and friendlier, and Maul\'s face is redrawn with his classic markings.',
         'IMPROVED|Cosmetics tab: Equip on all puts a crate theme or card back on every crate at once.',
