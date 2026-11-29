@@ -45,14 +45,14 @@
     { d: 'Dec 22', t: 'Deck the halls', m: { k: 'equip' }, r: [['beskar', 400], ['kyber', 30]], rex: ['Inspection day. Show me your holiday colours.', 'Equip any holiday item you\'ve earned: a skin, frame, banner, picture or card back.'] },
     { d: 'Dec 23', t: 'Last-minute shopping', m: { k: 'visit' }, r: [['banner', 'Holiday Hyperspace'], ['credits', 3000]], rex: ['Two days to go and I haven\'t bought anything. Don\'t tell anyone.', 'Go see Luthen at his stall. You don\'t have to buy anything. Just go.'] },
     { d: 'Dec 24', t: 'Christmas Eve', m: { k: 'boss', n: 1 }, r: [['banner', 'Christmas Eve on Coruscant'], ['crate', 'Gift Box crate theme']], rex: ['Christmas Eve. The Wampa King\'s last stand before he hibernates.', 'One more full battle. Then we all get some sleep.'] },
-    { d: 'Dec 25', t: 'Christmas Day', m: { k: 'login' }, r: [['kyber', 100], ['beskar', 1000], ['holocron', 1], ['pfp', 'Grogu with a Candy Cane'], ['win', 'Gift Box win screen'], ['win', 'Snow Globe MVP win screen']], rex: ['Merry Christmas, trooper. Look under the tree.', 'Thanks for everything this month. Truly.'] },
+    { d: 'Dec 25', t: 'Christmas Day', m: { k: 'login' }, r: [['kyber', 100], ['beskar', 1000], ['holocron', 1], ['pfp', 'Grogu with a Candy Cane'], ['win', 'Gift Box win screen']], rex: ['Merry Christmas, trooper. Look under the tree.', 'Thanks for everything this month. Truly.'] },
   ];
   // Sold at Luthen's pop-up stall during Advent (Beskar).
   const STALL = [
-    { key: 'skin:falcon', n: 'Holiday Falcon skin', cost: 1500 },
-    { key: 'banner:Gingerbread Cantina', n: 'Gingerbread Cantina banner', cost: 1200 },
-    { key: 'frame:Ornament Ring', n: 'Ornament Ring frame', cost: 900 },
-    { key: 'shot:Ornament Shot', n: 'Ornament Shot', cost: 900 },
+    { key: 'skin:falcon', n: 'Holiday Falcon skin', cost: 3000 },
+    { key: 'banner:Gingerbread Cantina', n: 'Gingerbread Cantina banner', cost: 2200 },
+    { key: 'frame:Ornament Ring', n: 'Ornament Ring frame', cost: 1800 },
+    { key: 'shot:Ornament Shot', n: 'Ornament Shot', cost: 1800 },
   ];
   const LUTHEN = {
     hello: ['Ah. A customer who reads signs.', 'Everything here is honest work, give or take.', 'Christmas week is good for business. Don\'t tell Rex I said that.'],
@@ -61,14 +61,19 @@
     thanks: 'Generosity is the bravest thing in the galaxy. Merry Christmas, friend.',
     noGift: 'Then Merry Christmas to you as well. Truly.',
   };
-  // ---------- Frostline: 6 Hoth stages, every level, sized to your squad ----------
+  // ---------- Frostline: 10 Hoth stages for every level, opening through Advent (open = the door day it unlocks) ----------
+  // en: the stage's own three enemies (more join to match a bigger squad, from pool); par: rounds for gold stars.
   const FROST = [
-    { n: 'Supply depot raid', en: ['snowtrooper', 'snowtrooper', 'snowtrooper'], pay: ['credits', 800], d: 'Snowtroopers are loading the base\'s presents onto a cargo sled.' },
-    { n: 'Probe droid hunt', en: ['sd_probe', 'snowtrooper', 'sd_probe'], pay: ['beskar', 100], d: 'Probe droids are scanning for the gift tent. Shoot them down before they report in.' },
-    { n: 'Lost tauntauns', en: ['sd_beast', 'snowtrooper', 'sd_beast'], pay: ['credits', 1200], d: 'A blizzard scattered the tauntauns, and something hungry is following them.' },
-    { n: 'The gift tent', en: ['snowtrooper', 'sd_atst', 'snowtrooper'], pay: ['beskar', 150], d: 'An AT-ST is parked on top of the gift tent. Get it off.' },
-    { n: 'Hangar wampa', en: ['sd_beast', 'sd_beast', 'sd_beast'], pay: ['credits', 1600], d: 'Three wampas got into the hangar. One of them is wearing the tinsel.' },
-    { n: 'The Wampa King\'s cave', en: ['sd_beast', 'sd_wampa', 'sd_beast'], pay: ['kyber', 30], boss: 1, d: 'The cave at the end of the Frostline, piled with stolen presents.' },
+    { n: 'Supply depot raid', d: 'Snowtroopers are loading the base\'s presents onto a cargo sled.', en: ['officer', 'snowtrooper', 'snowtrooper'], pool: 'snowtrooper', par: 5, open: 5, pay: ['credits', 800], twist: 'The Snowtrooper Officer makes his troopers hit harder every round. Take him out first.' },
+    { n: 'Probe droid hunt', d: 'Probe droids are scanning for the gift tent. Shoot them down before they report in.', en: ['sd_probe', 'snowtrooper', 'sd_probe'], pool: 'sd_probe', par: 5, open: 5, pay: ['beskar', 100], twist: 'Probe droids scan one of your cards each round (it takes extra damage). If a probe survives round 4, it calls in another snowtrooper.' },
+    { n: 'Lost tauntauns', d: 'A blizzard scattered the tauntauns, and something hungry is following them.', en: ['sd_beast', 'sd_probe', 'sd_beast'], pool: 'sd_beast', par: 6, open: 5, pay: ['credits', 1200], twist: 'Blizzard: everyone loses a little health every round, and the wampas dodge a quarter of single hits.' },
+    { n: 'E-Web nest', d: 'A heavy repeating cannon has the trench pinned down, and it is aimed at the cocoa tent.', en: ['eweb', 'snowtrooper', 'snowtrooper'], pool: 'snowtrooper', par: 6, open: 7, pay: ['beskar', 150], twist: 'The E-Web charges up and fires a heavy shot at your healthiest card every second round. Shields soak it.' },
+    { n: 'The gift tent', d: 'An AT-AT is parked right on top of the gift tent. Get it off.', en: ['snowtrooper', 'sd_atst', 'snowtrooper'], pool: 'snowtrooper', par: 6, open: 8, pay: ['kyber', 15], twist: 'The AT-AT takes half damage while any snowtrooper still guards it.' },
+    { n: 'Scout walker patrol', d: 'An AT-ST in tinsel is stomping the perimeter, with a probe droid spotting for it.', en: ['atst', 'sd_probe', 'snowtrooper'], pool: 'snowtrooper', par: 6, open: 9, pay: ['credits', 1600], twist: 'The AT-ST stomps two of your cards at once every round.' },
+    { n: 'Hangar wampas', d: 'Three wampas got into the hangar. One of them is wearing the tinsel.', en: ['sd_beast', 'sd_beast', 'sd_beast'], pool: 'sd_beast', par: 6, open: 11, pay: ['beskar', 200], twist: 'Hangar wampas go into a rage below half health and hit much harder.' },
+    { n: 'Ion cannon defense', d: 'Hold the ion cannon while the last transport loads the presents.', en: ['officer', 'eweb', 'snowtrooper'], pool: 'snowtrooper', par: 7, open: 12, pay: ['credits', 2000], twist: 'Two waves: when the first wave falls, two more snowtroopers charge in.' },
+    { n: 'Shield generator stand', d: 'The walkers are going for the shield generator. Everything they have is here.', en: ['atst', 'sd_atst', 'eweb'], pool: 'snowtrooper', par: 7, open: 13, pay: ['kyber', 20], twist: 'The AT-AT takes half damage while the AT-ST stands, and the E-Web keeps charging heavy shots.' },
+    { n: 'The Wampa King\'s cave', d: 'The cave at the end of the Frostline, piled with stolen presents.', en: ['sd_beast', 'sd_wampa', 'sd_beast'], pool: 'sd_beast', par: 8, open: 14, pay: ['kyber', 30], boss: 1, twist: 'The Wampa King roars every 3 rounds and hits your whole squad. At half health he calls another wampa.' },
   ];
   const WISH_TYPES = [['skin', 'Card skin', '🎨'], ['card', 'New card design', '🃏'], ['frame', 'Frame', '⭕'], ['banner', 'Banner', '🎏'], ['win', 'Win screen', '🏆'], ['pfp', 'Profile picture', '🙂'], ['shot', 'Blaster shot', '✨'], ['hit', 'Hit effect', '💥'], ['guild', 'Guild picture', '🛡'], ['back', 'Card back', '🂠'], ['crate', 'Crate theme', '📦'], ['custom', 'Something else', '✏']];
 

@@ -1,22 +1,24 @@
 // Snow Day at Echo Base (Christmas 2026): a 27-door advent calendar (Nov 29 – Dec 25, Central),
 // Rex's missions, Luthen's pop-up stall (with a secret), the Wampa King's cave for every level,
 // the Frostline holiday campaign on Hoth, a Christmas wish list and the Christmas Day tree.
-// Testers only until approved: localStorage swcg-sd-test = a day number (0 = Nov 29 … 26 = Dec 25, 27 = after).
+// Opens for everyone at 12:00 AM Central on Tuesday Dec 1 (right after the Harvest Hunt's Grand Nuna week wraps up);
+// the doors for Nov 29 and 30 are there to catch up. Testers see it early: localStorage swcg-sd-test = a day number
+// (0 = Nov 29 … 26 = Dec 25, 27 = after). The screens live in js/snowday-ui.js and load only when Snow Day opens.
 (function (root) {
   'use strict';
   const UI = root.UI; const Player = root.Player; const D = root.GameData; const SD = root.SnowDayData;
   if (!UI || !Player || !D || !SD) return;
-  const APPROVED = false; // flips to true when Brayden approves; until then only testers see Snow Day
+  const LAUNCH = Date.UTC(2026, 11, 1, 6); // Dec 1, 12:00 AM Central
   const DAY = 864e5;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ls = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const testDay = () => { const v = ls('swcg-sd-test'); return v != null && /^\d+$/.test(v) ? +v : null; };
-  const on = () => testDay() != null || (APPROVED && Date.now() >= SD.START - DAY);
+  const on = () => testDay() != null || Date.now() >= LAUNCH;
   const now = () => { const t = testDay(); return t == null ? Date.now() : SD.START + t * DAY + 13 * 3600e3; };
   const dayNo = () => Math.floor((now() - SD.START) / DAY);
   const live = () => on() && dayNo() >= 0 && dayNo() < SD.DOORS;
   const N = SD.DAYS.length;
-  const S = () => { const s = Player.state || {}; if (!s.sd26 || typeof s.sd26 !== 'object') s.sd26 = {}; const h = s.sd26; if (!Array.isArray(h.d)) h.d = new Array(N).fill(0); if (!h.p || typeof h.p !== 'object') h.p = {}; if (!h.own || typeof h.own !== 'object') h.own = {}; if (!Array.isArray(h.cs)) h.cs = [0, 0, 0, 0, 0, 0]; return h; };
+  const S = () => { const s = Player.state || {}; if (!s.sd26 || typeof s.sd26 !== 'object') s.sd26 = {}; const h = s.sd26; if (!Array.isArray(h.d)) h.d = new Array(N).fill(0); if (!h.p || typeof h.p !== 'object') h.p = {}; if (!h.own || typeof h.own !== 'object') h.own = {}; if (!Array.isArray(h.cs10)) h.cs10 = new Array(10).fill(0); if (!Array.isArray(h.gild10)) h.gild10 = new Array(10).fill(0); return h; };
   const save = () => { try { Player.save(); } catch (e) { /* storage blocked */ } };
   const toast = (m) => (UI.toast ? UI.toast(m) : null);
   const hnLevel = () => ((Player.state.account || {}).level | 0) >= 25;
@@ -65,9 +67,9 @@
   }
 
   // ---------- Missions ----------
-  const need = (i) => { const m = SD.DAYS[i].m; if (m.k === 'upgrade') return allMaxStars() ? 10 : 6; if (m.k === 'login' || m.k === 'equip' || m.k === 'visit') return 1; if (m.k === 'duel') return hnLevel() ? m.n : m.low; return m.n; };
+  const need = (i) => { const m = SD.DAYS[i].m; if (m.k === 'upgrade') return allMaxStars() ? 10 : 6; if (m.k === 'login' || m.k === 'equip' || m.k === 'visit') return 1; if (m.k === 'duel') return hnLevel() ? m.n : m.low; if (m.k === 'camp') return m.n >= 6 ? 10 : m.n; return m.n; };
   const allMaxStars = () => { const u = Object.values(Player.state.units || {}); return u.length > 0 && u.every((x) => (x.stars | 0) >= (D.MAX_STARS || 7)); };
-  const prog = (i) => { const h = S(); const m = SD.DAYS[i].m; if (m.k === 'camp') return Math.min(need(i), h.cs.filter(Boolean).length); if (m.k === 'upgrade') { const p = h.p[i] || {}; return allMaxStars() ? Math.min(10, p.l | 0) : Math.min(1, p.s | 0) + Math.min(5, p.l | 0); } return Math.min(need(i), h.p[i] | 0); };
+  const prog = (i) => { const h = S(); const m = SD.DAYS[i].m; if (m.k === 'camp') return Math.min(need(i), h.cs10.filter(Boolean).length); if (m.k === 'upgrade') { const p = h.p[i] || {}; return allMaxStars() ? Math.min(10, p.l | 0) : Math.min(1, p.s | 0) + Math.min(5, p.l | 0); } return Math.min(need(i), h.p[i] | 0); };
   const ready = (i) => prog(i) >= need(i);
   const missionText = (i) => { const m = SD.DAYS[i].m; const n = need(i);
     switch (m.k) {
@@ -80,7 +82,7 @@
       case 'upgrade': return allMaxStars() ? 'Level up your cards 10 times (all your cards are fully promoted).' : 'Promote any card by 1 star, and level up your cards 5 times.';
       case 'boss': return n > 1 ? `Fight ${n} full battles against the Wampa King.` : 'Fight one full battle against the Wampa King.';
       case 'streak': return `Win ${n} battles in a row without a loss.`;
-      case 'camp': return n >= 6 ? 'Clear all 6 stages of the Frostline.' : `Clear the first ${n} stages of the Frostline.`;
+      case 'camp': return n >= 10 ? 'Clear all 10 Frostline stages.' : `Clear the first ${n} Frostline stages.`;
       case 'night': return `Win ${n} battles after 6 PM Central.`;
       case 'equip': return 'Equip any holiday item you have earned.';
       case 'visit': return 'Visit Luthen\'s pop-up stall.';
@@ -90,7 +92,7 @@
   function bump(fn) {
     if (!live()) return; const h = S(); let changed = false;
     for (let i = 0; i <= Math.min(dayNo(), N - 1); i++) { if (h.d[i]) continue; const m = SD.DAYS[i].m; const before = prog(i); fn(i, m, h); if (prog(i) !== before) changed = true; }
-    if (changed) { save(); paint(); }
+    if (changed) { save(); refresh(); badge(); }
   }
   const add = (h, i, n = 1) => { h.p[i] = (h.p[i] | 0) + n; };
   const isWookiee = (id) => /chewbacca|wookiee|tarfful|krrsantan|zaalbar|lowbacca/.test(id);
@@ -178,236 +180,110 @@
   function fight(params) {
     unitsReady();
     if (!Player.squadEntries('character').length) { toast('Pick a ground squad first.'); return; }
-    close();
+    back = true; close();
     root.BattleUI.start({ type: 'stage', planet: 'hoth', stage: 0, ...params });
   }
   function campWin(st, battle) {
     const h = S(); const mine = battle && battle.side ? battle.side('player') : [];
     const alive = mine.filter((u) => u.hp > 0).length; const stars = alive === mine.length ? 3 : alive * 2 >= mine.length ? 2 : 1;
-    const first = !h.cs[st]; h.cs[st] = Math.max(h.cs[st] | 0, stars);
+    const first = !h.cs10[st]; h.cs10[st] = Math.max(h.cs10[st] | 0, stars);
+    const rounds = (battle && (battle.round || battle.rounds || battle.turnNo)) | 0;
+    if (stars >= 3 && rounds && rounds <= (SD.FROST[st].par || 0)) h.gild10[st] = 1;
     if (first) grant(SD.FROST[st].pay);
-    if (h.cs.every((x) => x >= 3) && !h.own['pfp:Snowtrooper Scarf']) { h.own['pfp:Snowtrooper Scarf'] = 1; h.secretPop = 1; }
+    if (h.cs10.every((x) => x >= 3) && !h.own['pfp:Snowtrooper Scarf']) { grant(['pfp', 'Snowtrooper Scarf']); h.secretPop = 1; }
     save(); bump(() => {});
   }
 
-  // Performance mode: freeze the animated pictures (globes, frames, win screens) so Snow Day never lags.
-  const calm = (node) => { try { if (!node || !document.body.classList.contains('perf-lite')) return; node.querySelectorAll('svg').forEach((v) => { if (v.pauseAnimations) v.pauseAnimations(); }); } catch (e) { /* older browsers */ } };
-  const modal = (h, o) => { const m = UI.openModal(h, o); calm(m.root); return m; };
-  // ---------- Opening a door ----------
-  function openDoor(i) {
-    const h = S(); if (h.d[i] || !ready(i)) return;
-    if (i === N - 1) { h.d[i] = 1; save(); christmas(true); return; }
-    h.d[i] = 1; SD.DAYS[i].r.forEach(grant); save();
-    if (opened() === N && !h.adv) { h.adv = 1; Player.state.crystals = (Player.state.crystals || 0) + 100; save(); setTimeout(() => { if (UI.celebrateFeat) UI.celebrateFeat('sd26_adv'); }, 2400); }
-    reveal(i);
+  // ---------- Opening Snow Day: the screens and pictures load the first time, and are dropped again on close ----------
+  const PERF = () => document.body.classList.contains('perf-lite');
+  const addScript = (src) => new Promise((res) => { const sc = document.createElement('script'); sc.src = root.__ver ? root.__ver(src) : src; sc.onload = res; sc.onerror = res; document.head.appendChild(sc); });
+  const addFont = () => {
+    if (!document.getElementById('sdg-font')) { const f = document.createElement('link'); f.id = 'sdg-font'; f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap'; document.head.appendChild(f); } };
+  let uiP = null;
+  const loadUI = () => uiP || (uiP = (async () => { addFont(); await loadArt(); if (!root.SDX) await addScript('js/snowday-x.js'); if (!root.SnowDayUI) await addScript('js/snowday-ui.js'); })().catch(() => { uiP = null; }));
+  let opening = false;
+  function open(panel) {
+    if (!on() || opening) return; opening = true;
+    const sp = document.createElement('div'); sp.className = 'sd-wait'; sp.innerHTML = '<span></span>'; document.body.appendChild(sp);
+    loadUI().then(() => { sp.remove(); opening = false; if (!root.SnowDayUI) { toast('Snow Day could not load. Check your connection and try again.'); return; } bump((i, m, h) => { if (m.k === 'login' && (i < N - 1 || dayNo() >= N - 1)) h.p[i] = 1; }); root.SnowDayUI.mount(panel); });
   }
-  function reveal(i) {
-    const x = SD.DAYS[i];
-    const m = modal(`<div class="sd-rev"><div class="sd-rev-door"><div class="sd-swing">${SD.DOOR(i)}</div><div class="sd-rev-in">${x.r.map((r) => { const f = info(r); return `<span class="sd-ri ${f.cur ? 'cur' : f.kind}">${f.art}</span>`; }).join('')}</div></div>
-      <p class="eyebrow">Door ${i + 1} · ${esc(x.d)}</p><h2>${esc(x.t)}</h2><ul class="sd-rlist">${x.r.map((r) => `<li>${esc(info(r).label)}</li>`).join('')}</ul><p class="muted small">Added to your collection. Skins and items stay yours after Christmas.</p>
-      <div class="modal-actions"><button type="button" class="btn btn-primary" data-x>Merry Christmas!</button></div></div>`, { small: true, cls: 'sd-modal' });
-    m.root.querySelector('[data-x]').onclick = () => m.close();
-    if (root.Sound) try { root.Sound.play('reveal_epic'); } catch (e) { /* */ }
-  }
-  function doorSheet(i, after) {
-    const x = SD.DAYS[i]; const st = state(i); const h = S();
-    const rewards = `<ul class="sd-rw">${x.r.map((r) => { const f = info(r); return `<li class="${f.cur ? 'cur' : f.kind}"><span class="sd-rw-a">${f.art}</span><span>${esc(f.label)}</span></li>`; }).join('')}</ul>`;
-    let body;
-    if (st === 'lock') body = `<p class="muted">This door opens on ${esc(x.d)} at midnight Central.</p>`;
-    else if (st === 'done') body = `<p>You opened this door.</p>${rewards}${x.r.some((r) => !['credits', 'kyber', 'beskar', 'holocron'].includes(r[0])) ? '<button type="button" class="btn" data-equip>Equip</button>' : ''}`;
-    else {
-      const p = prog(i), n = need(i);
-      body = `<div class="sd-rexline">${uq(SD.REX('rxs'))}<div><b>Captain Rex</b>${x.rex.map((l) => `<p>${esc(l)}</p>`).join('')}</div></div>
-        <p class="sd-task"><b>Mission:</b> ${esc(missionText(i))}</p><div class="sd-bar"><i style="width:${Math.round(p / n * 100)}%"></i></div><p class="muted small">${p} / ${n}${st === 'catch' ? ' · catching up' : ''}</p>
-        <p class="eyebrow" style="margin-top:8px">Behind this door</p>${rewards}
-        <div class="modal-actions">${x.m.k === 'boss' ? '<button type="button" class="btn" data-cave>Go to the cave</button>' : ''}${x.m.k === 'camp' ? '<button type="button" class="btn" data-frost>Go to the Frostline</button>' : ''}${x.m.k === 'visit' ? '<button type="button" class="btn" data-stall>Visit Luthen</button>' : ''}<button type="button" class="btn btn-primary" data-open ${ready(i) ? '' : 'disabled'}>${ready(i) ? 'Open the door' : 'Not yet'}</button></div>
-        ${testDay() != null ? '<p class="sd-test"><button type="button" class="btn btn-small" data-cheat>Tester: complete this mission</button></p>' : ''}`;
-    }
-    const m = modal(`<div class="sd-sheet"><div class="sd-sheet-door ${st}">${SD.DOOR(i)}</div><p class="eyebrow">Door ${i + 1} · ${esc(x.d)}${st === 'catch' ? ' · catch up' : ''}</p><h2>${esc(x.t)}</h2>${body}<div class="modal-actions"><button type="button" class="btn" data-x>Back</button></div></div>`, { small: true, cls: 'sd-modal', onClose: after });
-    const r = m.root;
-    r.addEventListener('click', (e) => {
-      if (e.target.closest('[data-x]')) return m.close();
-      if (e.target.closest('[data-open]')) { m.close(); openDoor(i); return; }
-      if (e.target.closest('[data-cave]')) { m.close(); panel('cave'); return; }
-      if (e.target.closest('[data-frost]')) { m.close(); panel('frost'); return; }
-      if (e.target.closest('[data-stall]')) { m.close(); panel('stall'); return; }
-      if (e.target.closest('[data-equip]')) { h.eq = 1; save(); bump((j, mm, hh) => { if (mm.k === 'equip') add(hh, j); }); toast('Equipped. (In the full build this puts it on in Cosmetics.)'); return; }
-      if (e.target.closest('[data-cheat]')) { const mm = x.m; if (mm.k === 'camp') { for (let k = 0; k < need(i); k++) h.cs[k] = Math.max(h.cs[k] | 0, 1); } else if (mm.k === 'upgrade') h.p[i] = { s: 1, l: 10 }; else h.p[i] = need(i); save(); m.close(); doorSheet(i, after); }
-    });
-    return m;
-  }
+  function close() { if (root.SnowDayUI) root.SnowDayUI.unmount(); }
+  const ui = () => root.SnowDayUI;
+  const refresh = () => { try { if (ui() && ui().open()) ui().render(); } catch (e) { /* */ } };
 
-  // ---------- The place itself ----------
-  let el = null;
-  const HOT = [['cal', 'Advent calendar', 3, 30, 78, 98], ['tree', 'The tree', 84, 60, 152, 150], ['wish', 'Wish box', 150, 170, 172, 206], ['rex', 'Rex: missions', 44, 182, 100, 216], ['frost', 'Frostline', 176, 168, 224, 210], ['stall', 'Luthen\'s stall', 256, 94, 344, 198], ['cave', 'Wampa cave', 346, 94, 400, 162]];
-  function hub() {
-    const i = Math.min(dayNo(), N - 1); const today = live() && i >= 0 ? i : -1;
-    const tday = today >= 0 ? `<div class="sd-today"><div class="sd-today-rex">${uq(SD.REX('rxt'))}</div><div><p class="eyebrow">Door ${today + 1} · ${esc(SD.DAYS[today].d)}</p><b>${esc(SD.DAYS[today].t)}</b><p>${esc(missionText(today))}</p><div class="sd-bar"><i style="width:${S().d[today] ? 100 : Math.round(prog(today) / need(today) * 100)}%"></i></div></div><button type="button" class="btn btn-primary" data-door="${today}">${S().d[today] ? 'Opened ✓' : ready(today) ? 'Open it!' : 'View'}</button></div>` : '';
-    return `<div class="sd-stage">${SD.HUB()}${HOT.map(([k, n, x1, y1, x2, y2]) => `<button type="button" class="sd-hot" data-go="${k}" style="left:${x1 / 4}%;top:${y1 / 2.4}%;width:${(x2 - x1) / 4}%;height:${(y2 - y1) / 2.4}%" aria-label="${esc(n)}"><span>${esc(n)}</span></button>`).join('')}</div>
-      <p class="sd-catch">Missed a door? Claim it any day until Christmas Day, 11:59 PM Central.</p>${tday}
-      <nav class="sd-nav">${HOT.map(([k, n]) => `<button type="button" class="sd-chip" data-go="${k}">${esc(n)}</button>`).join('')}</nav>`;
-  }
-  function calendar() {
-    const h = S();
-    return `<div class="sd-p-head"><h2>The advent calendar</h2><p class="muted">27 doors · ${opened()} opened · Missed a door? Claim it any day until Christmas Day, 11:59 PM Central.</p></div>
-      <div class="sd-wd">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => `<span>${d}</span>`).join('')}</div>
-      <div class="sd-cal">${SD.DAYS.map((x, i) => { const st = state(i); const f = st === 'done' ? info(x.r[0]) : null; return `<button type="button" class="sd-door ${st} ${x.m.k === 'boss' ? 'boss' : ''} ${x.m.k === 'camp' ? 'camp' : ''} ${i === N - 1 ? 'xmas' : ''}" data-door="${i}" aria-label="Door ${i + 1}, ${esc(x.d)}, ${st}">${st === 'done' ? `<span class="sd-door-in">${f.art}</span><span class="sd-door-n">${i + 1}</span>` : SD.DOOR(i)}${st === 'catch' ? '<em>catch up</em>' : ''}${st === 'today' && ready(i) ? '<em class="go">open!</em>' : ''}<small>${esc(x.d)}</small></button>`; }).join('')}<span class="sd-door-blank"></span></div>`;
-  }
-  function stall() {
-    const h = S(); h.vis = 1; bump((i, m, hh) => { if (m.k === 'visit') add(hh, i); }); save();
-    const line = SD.LUTHEN.hello[(dayNo() + 27) % SD.LUTHEN.hello.length];
-    return `<div class="sd-p-head"><h2>Luthen's pop-up stall</h2><p class="muted">Christmas-week pieces, for Beskar. You have <b>${beskar().toLocaleString('en-US')}</b> Beskar. Calendar gifts can't be bought.</p></div>
-      <div class="sd-npc"><button type="button" class="sd-npc-pic" data-talk aria-label="Talk to Luthen">${uq(SD.LUTH('lus'))}</button><div class="sd-bub">"${esc(line)}"<br><button type="button" class="sd-link" data-talk>Talk to Luthen</button></div></div>
-      <div class="sd-shop">${SD.STALL.map((x) => { const f = itemArt(x.key); const own = h.own[x.key]; return `<div class="sd-shop-i"><span class="sd-rw-a ${f.kind}">${f.art}</span><b>${esc(x.n)}</b><button type="button" class="btn ${own ? '' : 'btn-primary'}" data-buy="${esc(x.key)}" ${own ? 'disabled' : ''}>${own ? 'Owned' : `${x.cost.toLocaleString('en-US')} Beskar`}</button></div>`; }).join('')}</div>`;
-  }
-  function talk() {
-    const h = S();
-    const m = modal(`<div class="sd-talk"><div class="sd-talk-pic">${uq(SD.LUTH('lut'))}</div><div class="sd-talk-c"><p class="eyebrow">Luthen</p><p class="sd-say">"${esc(SD.LUTHEN.hello[2])}"</p><div class="sd-opts"><button type="button" class="btn" data-o="sale">What's for sale?</button><button type="button" class="btn" data-o="merry">Wish Luthen a Merry Christmas</button><button type="button" class="btn" data-o="bye">Goodbye</button></div></div></div>`, { small: true, cls: 'sd-modal' });
-    const say = (t) => { m.root.querySelector('.sd-say').textContent = `"${t}"`; };
-    const opts = (html) => { m.root.querySelector('.sd-opts').innerHTML = html; };
-    m.root.addEventListener('click', (e) => {
-      const o = e.target.closest('[data-o]'); if (!o) return; const k = o.dataset.o;
-      if (k === 'bye') return m.close();
-      if (k === 'sale') { say(SD.LUTHEN.hello[0] + ' ' + SD.LUTHEN.hello[1]); return; }
-      if (k === 'merry') { say(SD.LUTHEN.merry); opts(h.gen ? '<button type="button" class="btn" data-o="bye">Merry Christmas, Luthen</button>' : '<button type="button" class="btn" data-o="just">Just wanted to say it. Merry Christmas.</button><button type="button" class="btn btn-primary" data-o="give">Give him a gift (1,000 credits)</button>'); return; }
-      if (k === 'just') { say(SD.LUTHEN.noGift); opts('<button type="button" class="btn" data-o="bye">Goodbye</button>'); return; }
-      if (k === 'give') {
-        if ((Player.state.credits || 0) < 1000) { say('Kind of you. But keep your credits; you need them more than I do.'); opts('<button type="button" class="btn" data-o="bye">Goodbye</button>'); return; }
-        Player.state.credits -= 1000; h.gen = { t: Date.now() }; save(); if (UI.updateWallet) UI.updateWallet();
-        say(SD.LUTHEN.gift);
-        opts(`<div class="sd-pick">${SD.STALL.map((x) => { const f = itemArt(x.key); return `<button type="button" class="sd-pick-i" data-o="pick" data-k="${esc(x.key)}" ${h.own[x.key] ? 'disabled' : ''}><span class="sd-rw-a ${f.kind}">${f.art}</span><span>${esc(x.n)}${h.own[x.key] ? ' (owned)' : ''}</span></button>`; }).join('')}</div>`);
-        return;
-      }
-      if (k === 'pick') { const key = o.dataset.k; const it = SD.STALL.find((x) => x.key === key); h.own[key] = 1; h.gen.pick = it ? it.n : key; save(); m.close(); genScene(); }
-    });
-  }
-  function genScene() {
-    const n = document.createElement('div'); n.className = 'sd-gen'; n.setAttribute('role', 'dialog');
-    n.innerHTML = `<div class="sd-gen-c">${SD.GEN()}<p class="eyebrow">Secret badge</p><h2>Generosity</h2><p class="sd-gen-q">"${esc(SD.LUTHEN.thanks)}"</p><p class="muted">You chose: <b>${esc(S().gen.pick)}</b></p><button type="button" class="btn btn-primary" data-x>Merry Christmas</button></div>`;
-    document.body.appendChild(n); requestAnimationFrame(() => n.classList.add('in'));
-    n.querySelector('[data-x]').onclick = () => { n.classList.remove('in'); setTimeout(() => { n.remove(); if (UI.celebrateFeat) UI.celebrateFeat('sd26_gen'); render(); }, 350); };
-  }
-  function cave() {
-    return `<div class="sd-p-head"><h2>The Wampa King's cave</h2><p class="muted">Boss doors (Dec 6, 12, 19 and 24) need full battles against him. Win or lose, a finished battle counts.</p></div>
-      <div class="sd-cave"><div class="sd-cave-art">${uq(SD.HUB()).replace('class="sd-hub-svg"', 'class="sd-hub-svg sd-cave-crop" viewBox="330 80 70 90"')}</div>
-      <div class="sd-cave-c">${hnLevel() ? '<p><b>Level 25 and up:</b> he is also the HoloNet community raid during Advent, with the Snow Globe frames for the top damage. (Raid hookup comes with the full build.)</p>' : ''}<p><b>Every level:</b> fight him here in your own battle on Hoth, sized to your squad: the Wampa King and two Snow Wampas.</p><p class="muted small">Moves: Icy Swipe, Avalanche Roar (a chance to Stun), Snow Cave (he heals and digs in).</p><button type="button" class="btn btn-primary" data-boss>Fight the Wampa King</button></div></div>`;
-  }
-  function frost() {
-    const h = S(); const pts = [[40, 190], [110, 150], [70, 100], [150, 70], [230, 100], [300, 50]];
-    const open = (i) => i === 0 || h.cs[i - 1] > 0;
-    return `<div class="sd-p-head"><h2>Frostline</h2><p class="muted">A holiday campaign on Hoth for every level, sized to your squad. First clears pay out; doors on Dec 9 and Dec 16 ask for it.</p></div>
-      <div class="sd-fmap"><svg viewBox="0 0 340 220" aria-hidden="true"><defs><linearGradient id="sdfm" x2="0" y2="1"><stop offset="0" stop-color="#22406e"/><stop offset="1" stop-color="#8aa8d0"/></linearGradient></defs><rect width="340" height="220" fill="url(#sdfm)"/><path d="M0 120 L40 90 L80 110 L130 70 L180 100 L230 60 L280 90 L340 60 V220 H0Z" fill="#c8d8ec"/><path d="M0 170 Q100 150 200 170 T340 160 V220 H0Z" fill="#eef4ff"/>
-        <path d="M${pts.map((p) => p.join(' ')).join(' L')}" stroke="#c8102e" stroke-width="3" fill="none" stroke-dasharray="6 5"/></svg>
-        ${pts.map(([x, y], i) => `<button type="button" class="sd-fn ${h.cs[i] ? 'done' : ''} ${open(i) ? '' : 'lock'} ${SD.FROST[i].boss ? 'boss' : ''}" style="left:${x / 3.4}%;top:${y / 2.2}%" data-st="${i}" ${open(i) ? '' : 'disabled'}><b>${SD.FROST[i].boss ? '☠' : i + 1}</b><small>${'★'.repeat(h.cs[i] | 0)}${'☆'.repeat(3 - (h.cs[i] | 0))}</small></button>`).join('')}</div>
-      <ol class="sd-flist">${SD.FROST.map((s, i) => `<li class="${h.cs[i] ? 'done' : ''}"><b>${i + 1}. ${esc(s.n)}</b> <span class="muted">${esc(s.d)}</span></li>`).join('')}</ol>`;
-  }
-  function stage(i) {
-    const s = SD.FROST[i]; const h = S(); const pay = info(s.pay);
-    const m = modal(`<div class="sd-sheet"><p class="eyebrow">Frostline · Stage ${i + 1} of 6</p><h2>${esc(s.n)}</h2><p>${esc(s.d)}</p><p class="muted small">Enemies: ${s.en.map((id) => esc(id === 'snowtrooper' ? 'Snowtrooper' : (UNITS().find((u) => u.id === id) || {}).name || id)).join(', ')}</p><p>Best: ${'★'.repeat(h.cs[i] | 0)}${'☆'.repeat(3 - (h.cs[i] | 0))}${h.cs[i] ? '' : ` · first clear pays <b>${esc(pay.label)}</b>`}</p><p class="muted small">Stars: 3 if your whole squad survives, 2 if half does, 1 for a win.</p><div class="modal-actions"><button type="button" class="btn" data-x>Back</button><button type="button" class="btn btn-primary" data-f>Fight</button></div></div>`, { small: true, cls: 'sd-modal' });
-    m.root.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) m.close(); if (e.target.closest('[data-f]')) { m.close(); fight({ sd: 'camp', st: i }); } });
-  }
-  function wish() {
-    const ok = live() || testDay() != null; const sent = (S().wish || []).length;
-    return `<div class="sd-p-head"><h2>Christmas wish list</h2><p class="muted">Wish for something you'd love to see in the game. Every wish is read. Wishes close on Christmas Day.</p></div>
-      ${ok ? `<div class="sd-wsteps" data-step="1"><p class="eyebrow">Step 1 of 3 · What are you wishing for?</p><div class="sd-wtypes">${SD.WISH_TYPES.map(([k, n, ic]) => `<button type="button" class="sd-wt" data-wt="${k}"><i>${ic}</i>${esc(n)}</button>`).join('')}</div></div>` : '<p>Wishes are closed for this year.</p>'}
-      ${sent ? `<p class="muted small">You've sent ${sent} wish${sent > 1 ? 'es' : ''} this Christmas.</p>` : ''}`;
-  }
-  function wishStep(box, type) {
-    const t = SD.WISH_TYPES.find((x) => x[0] === type) || SD.WISH_TYPES[11];
-    box.innerHTML = `<p class="eyebrow">Step 2 of 3 · ${esc(t[1])}</p>${type === 'skin' ? '<label class="sd-lab">Which card?<input class="sd-in" data-card maxlength="40" placeholder="For example: Ahsoka"></label>' : ''}<label class="sd-lab">Describe it<textarea class="sd-in" data-txt maxlength="420" rows="4" placeholder="${type === 'custom' ? 'Anything you\'d like to see' : 'Colours, theme, how it moves…'}"></textarea></label><div class="modal-actions"><button type="button" class="btn" data-wback>Back</button><button type="button" class="btn btn-primary" data-wnext>Next</button></div>`;
-    box.dataset.type = type;
-  }
+  // ---------- Wishes go to the developers with the weekly suggestions ----------
   async function wishSend(text) {
     const F = root.__hnFb; if (!F || !F.signedIn) throw new Error('offline');
     const u = await F.signedIn(); if (!u) throw new Error('offline');
     await F.fs.collection('hn/live/suggestions').add({ text: text.slice(0, 600), t: F.firebase.firestore.FieldValue.serverTimestamp(), lvl: (Player.state.account.level | 0) || 1 });
   }
-  function panel(k) {
-    if (!el) open(); const body = el.querySelector('.sd-body');
-    if (k === 'tree') { if (dayNo() >= N - 1 && live()) { christmas(false); return; } toast('Come back on Christmas Day. Something will be under the tree.'); return; }
-    if (k === 'rex') { const i = Math.min(Math.max(dayNo(), 0), N - 1); doorSheet(i, render); return; }
-    body.innerHTML = `<button type="button" class="sd-back" data-home>← Echo Base</button>${k === 'cal' ? calendar() : k === 'stall' ? stall() : k === 'cave' ? cave() : k === 'frost' ? frost() : k === 'wish' ? wish() : ''}`;
-    body.dataset.p = k; el.querySelector('.sd-scroll').scrollTop = 0; calm(body);
-  }
-  function render() { if (!el) return; const p = el.querySelector('.sd-body').dataset.p; if (p && p !== 'hub') panel(p); else home(); head(); }
-  function home() { const b = el.querySelector('.sd-body'); b.innerHTML = hub(); b.dataset.p = 'hub'; calm(b); }
-  function head() {
-    const t = testDay();
-    el.querySelector('.sd-top-s').textContent = live() ? `Door ${Math.min(dayNo(), N - 1) + 1} of 27 · ${opened()} opened` : dayNo() < 0 ? 'Opens Sunday, November 29' : 'Merry Christmas';
-    const tb = el.querySelector('.sd-tester'); tb.hidden = t == null;
-    if (t != null) tb.querySelector('b').textContent = t < N ? `Day ${t + 1} · ${SD.DAYS[t].d}` : 'After Christmas';
-  }
-  function paint() { if (el) render(); const g = document.querySelector('.sd-globe b'); if (g) g.textContent = String(Math.min(Math.max(dayNo(), 0), N - 1) + 1); }
-  function open() {
-    if (!on()) return;
-    loadArt().then(() => {
-      if (!el) {
-        el = document.createElement('div'); el.className = 'sd-root'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Snow Day at Echo Base');
-        el.innerHTML = `<div class="sd-scroll"><header class="sd-top"><button type="button" class="sd-x" data-close aria-label="Back to the galaxy">✕</button><div><b>Snow Day at Echo Base</b><small class="sd-top-s"></small></div></header>
-          <div class="sd-tester" hidden>Tester <button type="button" class="btn btn-small" data-td="-1">‹</button><b></b><button type="button" class="btn btn-small" data-td="1">›</button><button type="button" class="btn btn-small" data-treset>Reset Snow Day</button></div>
-          <div class="sd-body"></div></div>`;
-        document.body.appendChild(el);
-        el.addEventListener('click', onClick);
-      }
-      document.body.classList.add('sd-open'); home(); head();
-      requestAnimationFrame(() => el.classList.add('in'));
-      if (S().secretPop) { S().secretPop = 0; save(); setTimeout(() => { const m = modal(`<div class="sd-rev"><div class="sd-ri sq big">${uq(ART()['pfp:Snowtrooper Scarf'])}</div><p class="eyebrow">Secret found</p><h2>Snowtrooper Scarf</h2><p class="muted">Three stars on every Frostline stage. Not many pilots will find this one.</p><div class="modal-actions"><button type="button" class="btn btn-primary" data-x>Nice</button></div></div>`, { small: true, cls: 'sd-modal' }); m.root.querySelector('[data-x]').onclick = () => m.close(); }, 500); }
-    });
-  }
-  function close() { if (!el) return; el.classList.remove('in'); document.body.classList.remove('sd-open'); const n = el; el = null; setTimeout(() => n.remove(), 300); }
-  function onClick(e) {
-    const t = e.target;
-    if (t.closest('[data-close]')) return close();
-    if (t.closest('[data-home]')) { home(); return; }
-    const g = t.closest('[data-go]'); if (g) return panel(g.dataset.go);
-    const d = t.closest('[data-door]'); if (d) return doorSheet(+d.dataset.door, render);
-    const td = t.closest('[data-td]'); if (td) { const v = Math.max(0, Math.min(N, (testDay() || 0) + +td.dataset.td)); try { localStorage.setItem('swcg-sd-test', String(v)); } catch (x) { /* */ } render(); return; }
-    if (t.closest('[data-treset]')) { delete Player.state.sd26; save(); toast('Snow Day reset for this account.'); render(); return; }
-    if (t.closest('[data-talk]')) return talk();
-    const b = t.closest('[data-buy]'); if (b) { const it = SD.STALL.find((x) => x.key === b.dataset.buy); if (!it) return; if (!spendBeskar(it.cost)) { toast(`You need ${it.cost.toLocaleString('en-US')} Beskar.`); return; } S().own[it.key] = 1; save(); toast(`${it.n} is yours.`); render(); return; }
-    if (t.closest('[data-boss]')) return fight({ sd: 'boss' });
-    const st = t.closest('[data-st]'); if (st) return stage(+st.dataset.st);
-    const wt = t.closest('[data-wt]'); if (wt) return wishStep(el.querySelector('.sd-wsteps'), wt.dataset.wt);
-    if (t.closest('[data-wback]')) return panel('wish');
-    if (t.closest('[data-wnext]')) { const box = el.querySelector('.sd-wsteps'); const txt = (box.querySelector('[data-txt]').value || '').trim(); const card = box.querySelector('[data-card]') ? box.querySelector('[data-card]').value.trim() : ''; if (txt.length < 4) { toast('Tell us a little more about your wish.'); return; } const ty = SD.WISH_TYPES.find((x) => x[0] === box.dataset.type); box.dataset.txt = txt; box.dataset.card = card; box.innerHTML = `<p class="eyebrow">Step 3 of 3 · Check your wish</p><div class="sd-wcard"><i>${ty ? ty[2] : '✏'}</i><div><b>${esc(ty ? ty[1] : 'Wish')}${card ? ` · ${esc(card)}` : ''}</b><p>${esc(txt)}</p></div></div><div class="modal-actions"><button type="button" class="btn" data-wt="${esc(box.dataset.type)}">Edit</button><button type="button" class="btn btn-primary" data-wsend>Send my wish</button></div>`; return; }
-    if (t.closest('[data-wsend]')) { const box = el.querySelector('.sd-wsteps'); const h = S(); const day = new Date(now()).toDateString(); const todayN = (h.wish || []).filter((w) => w.day === day).length; if (todayN >= 3) { toast('That\'s plenty of wishes for today. Try again tomorrow.'); return; } const ty = SD.WISH_TYPES.find((x) => x[0] === box.dataset.type); const text = `[Christmas wish · ${ty ? ty[1] : 'Wish'}${box.dataset.card ? ' · ' + box.dataset.card : ''}] ${box.dataset.txt}`; (h.wish = h.wish || []).push({ day, type: box.dataset.type }); save(); box.innerHTML = '<div class="sd-wdone"><b>Wish sent</b><p>Thanks, pilot. It went straight into Santa Yoda\'s sack.</p></div>'; wishSend(text).catch(() => { (h.wishQ = h.wishQ || []).push(text); save(); }); return; }
-  }
+  const dayKey = () => new Date(now()).toDateString();
 
-  // ---------- Christmas Day: the tree ----------
-  function christmas(fromDoor) {
-    const h = S(); if (document.querySelector('.sd-xt')) return;
-    const gifts = SD.DAYS[N - 1].r;
-    const n = document.createElement('div'); n.className = 'sd-xt'; n.setAttribute('role', 'dialog'); n.setAttribute('aria-label', 'Christmas morning');
-    n.innerHTML = `<div class="sd-xt-title"><p class="eyebrow">December 25</p><h1>Merry Christmas</h1></div><div class="sd-xt-tree-w">${SD.TREE()}</div>
-      <div class="sd-xt-gifts">${gifts.map((g, i) => `<button type="button" class="sd-gift ${h.xg && h.xg[i] ? 'open' : ''}" data-g="${i}" style="--d:${(2.6 + i * .35).toFixed(2)}s" aria-label="Present ${i + 1}" disabled>${SD.PRESENT(i)}</button>`).join('')}</div>
-      <p class="sd-xt-hint">Tap the presents to open them</p><button type="button" class="btn btn-primary sd-xt-done" data-done hidden>Back to Echo Base</button>`;
-    document.body.appendChild(n); requestAnimationFrame(() => n.classList.add('in'));
-    // Unskippable intro: the tree lights up and the presents drop in, then they can be opened.
-    setTimeout(() => { n.classList.add('ready'); n.querySelectorAll('.sd-gift').forEach((b) => { b.disabled = false; }); check(); }, 5200);
-    const check = () => { const all = gifts.every((_, i) => h.xg && h.xg[i]); n.querySelector('[data-done]').hidden = !all; if (all) n.querySelector('.sd-xt-hint').textContent = 'Merry Christmas from Rex, Luthen and the whole galaxy.'; };
-    n.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-g]');
-      if (b && !b.disabled && !b.classList.contains('open')) {
-        const i = +b.dataset.g; h.xg = h.xg || {}; h.xg[i] = 1; grant(gifts[i]); save(); b.classList.add('open');
-        const f = info(gifts[i]);
-        const pop = document.createElement('div'); pop.className = 'sd-xt-pop'; pop.innerHTML = `<span class="sd-ri ${f.cur ? 'cur' : f.kind}">${f.art}</span><b>${esc(f.label)}</b>`; document.body.appendChild(pop); setTimeout(() => pop.remove(), 2600); const cap = document.createElement('span'); cap.className = 'sd-gl'; cap.textContent = f.label; b.appendChild(cap);
-        if (gifts[i][0] === 'holocron') setTimeout(() => { try { const r = Player.openPack('holocron', null, { free: true }); if (r && UI.packReveal) UI.packReveal(r, 'holocron'); } catch (x) { /* */ } }, 900);
-        check(); return;
-      }
-      if (e.target.closest('[data-done]')) { h.xmas = 1; save(); n.classList.remove('in'); setTimeout(() => n.remove(), 400); if (!fromDoor) open(); else render(); }
-    });
+  // ---------- What the screens can ask for ----------
+  const me = () => { try { return root.HN && root.HN.cos25 ? root.HN.cos25.me() : null; } catch (e) { return null; } };
+  const EXTRA = { 'x:holocron': 'holocron', 'x:astromech': 'recruit', 'x:carbonite': 'squadron', 'x:sith': 'strongbox' };
+  const API = {
+    h: S, save, now, dayNo, live, on, perf: PERF, hnLevel,
+    need, prog, ready, state, opened, missionText,
+    tester: () => testDay() != null,
+    wallet: () => ({ credits: Player.state.credits | 0, beskar: beskar(), kyber: Player.state.crystals | 0 }),
+    raid: () => { const h = S(); const r = h.raid || {}; return { runs: r.day === dayKey() ? r.runs | 0 : 0, dmg: r.dmg | 0, rank: r.rank | 0 }; },
+    myAvatar: () => { try { const m = me(); return m ? root.HN.cos25.avatar(m, 'lg') : ''; } catch (e) { return ''; } },
+    myName: () => { const m = me(); return (m && m.tag) || 'You'; },
+    myLevelLine: () => { const lv = (Player.state.account || {}).level | 0; return lv ? `Level ${lv} · your profile` : 'Your profile'; },
+    visit: () => { const h = S(); h.vis = 1; bump((i, m, hh) => { if (m.k === 'visit') add(hh, i); }); save(); },
+    equip: () => { const h = S(); h.eq = 1; bump((i, m, hh) => { if (m.k === 'equip') add(hh, i); }); save(); close(); try { if (root.Cosmetics && root.Cosmetics.open) root.Cosmetics.open(); else if (UI.App) UI.App.go('profile'); } catch (e) { /* */ } },
+    openDoor: (i) => { const h = S(); if (h.d[i] || !ready(i)) return false; h.d[i] = 1; SD.DAYS[i].r.forEach(grant); save(); advent(); return true; },
+    markDoor: (i) => { const h = S(); if (h.d[i] || !ready(i)) return false; h.d[i] = 1; save(); advent(); return true; },
+    buy: (it) => {
+      if (!spendBeskar(it.cost)) return false;
+      const h = S();
+      if (it.give) grant(it.give);
+      else if (it.key === 'x:cubes') { Player.state.luck.charmCrates = (Player.state.luck.charmCrates | 0) + 3; }
+      else if (it.key === 'x:dice') { Player.state.luck.dice = (Player.state.luck.dice | 0) + 2; }
+      else if (EXTRA[it.key]) { save(); const id = EXTRA[it.key]; return () => { try { const r = Player.openPack(id, null, { free: true }); if (r && UI.packReveal) UI.packReveal(r, id); } catch (e) { /* */ } }; }
+      else grant(it.key.split(/:(.+)/));
+      h.bought = (h.bought | 0) + 1; save(); if (UI.updateWallet) UI.updateWallet(); return true;
+    },
+    spendCredits: (n) => { if ((Player.state.credits | 0) < n) return false; Player.state.credits -= n; save(); if (UI.updateWallet) UI.updateWallet(); return true; },
+    grantOwn: (key) => { grant(key.split(/:(.+)/)); },
+    secretGen: (pick) => { const h = S(); h.gen = { pick }; save(); setTimeout(() => { if (UI.celebrateFeat) UI.celebrateFeat('sd26_gen'); }, 400); },
+    wishes: () => (S().wish || []).filter((w) => w.day === dayKey()),
+    wishSend: (type, card, txt) => {
+      const h = S(); const ty = SD.WISH_TYPES.find((x) => x[0] === type); const text = `[Christmas wish · ${ty ? ty[1] : 'Wish'}${card ? ' · ' + card : ''}] ${txt}`;
+      (h.wish = h.wish || []).push({ day: dayKey(), type: ty ? ty[1] : 'Wish', txt: String(txt).slice(0, 400) }); if (h.wish.length > 60) h.wish.splice(0, h.wish.length - 60); save();
+      wishSend(text).catch(() => { (h.wishQ = h.wishQ || []).push(text); save(); });
+    },
+    xmasGift: (i, g) => { const h = S(); h.xg = h.xg || {}; if (h.xg[i]) return; h.xg[i] = 1; if (g[0] === 'holocron') { save(); setTimeout(() => { try { const r = Player.openPack('holocron', null, { free: true }); if (r && UI.packReveal) UI.packReveal(r, 'holocron'); } catch (e) { /* */ } }, 300); return; } grant(g); },
+    xmasDone: () => { const h = S(); h.xmas = 1; save(); },
+    practice: () => { close(); try { UI.App.go('home'); } catch (e) { /* */ } toast('Win battles anywhere: they count for Rex\'s mission.'); },
+    fightStage: (i) => fight({ sd: 'camp', st: i }),
+    fightBoss: () => fight({ sd: 'boss' }),
+    close,
+    setTestDay: (v) => { try { localStorage.setItem('swcg-sd-test', String(v)); } catch (e) { /* */ } },
+    cheatDone: (i) => { const h = S(); const m = SD.DAYS[i].m; if (m.k === 'camp') { for (let k = 0; k < need(i); k++) h.cs10[k] = Math.max(h.cs10[k] | 0, 1); } else if (m.k === 'upgrade') h.p[i] = { s: 1, l: 10 }; else h.p[i] = need(i); save(); },
+    cheatAll: () => { const h = S(); for (let i = 0; i < N - 1; i++) { if (!h.d[i]) { h.d[i] = 1; SD.DAYS[i].r.forEach(grant); } } save(); advent(); },
+    reset: () => { delete Player.state.sd26; save(); },
+  };
+  // All 27 doors: a quiet extra. The finished picture becomes a win screen, plus 100 Kyber and the Advent badge.
+  function advent() {
+    const h = S(); if (h.adv || opened() < N) return;
+    h.adv = 1; grant(['win', 'Snow Globe MVP win screen']); Player.state.crystals = (Player.state.crystals || 0) + 100; save();
+    setTimeout(() => { if (UI.celebrateFeat) UI.celebrateFeat('sd26_adv'); }, 2400);
   }
+  function christmas() { open(); const t = setInterval(() => { if (ui() && ui().open()) { clearInterval(t); ui().christmas(); } }, 200); setTimeout(() => clearInterval(t), 20000); }
 
+  function badge() { const g = document.querySelector('.sd-globe b'); if (!g) return; const i = Math.min(Math.max(dayNo(), 0), N - 1); const due = live() && !S().d[i] && dayNo() < N - 1; g.hidden = !due; g.textContent = String(i + 1); }
   // ---------- Ways in: the snow globe over the galaxy, and a sign in Luthen's Gallery ----------
   function globe() {
     if (!on()) return; const map = document.querySelector('#screen .home-galaxy'); if (!map || map.querySelector('.sd-globe')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sd-globe'; b.setAttribute('aria-label', 'Snow Day at Echo Base');
     b.innerHTML = `<svg viewBox="0 0 80 90" aria-hidden="true"><defs><radialGradient id="sdgg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#bfe0ff" stop-opacity=".35"/></radialGradient><clipPath id="sdgc"><circle cx="40" cy="38" r="30"/></clipPath></defs><g clip-path="url(#sdgc)"><rect x="10" y="8" width="60" height="60" fill="#22406e"/><path d="M10 52 Q40 44 70 52 V68 H10Z" fill="#eef4ff"/><path d="M26 52 Q40 32 54 52Z" fill="#cfe0f5"/><rect x="35" y="44" width="10" height="8" fill="#ffcf7a"/><path d="M58 52 L64 40 L70 52Z" fill="#1f7a3e"/><g class="sd-gsnow">${[[20, 20], [32, 30], [50, 18], [60, 32], [28, 42], [46, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')}</g></g><circle cx="40" cy="38" r="30" fill="url(#sdgg)"/><circle cx="40" cy="38" r="30" fill="none" stroke="#dceeff" stroke-width="2"/><path d="M16 62 Q40 72 64 62 L70 80 Q40 90 10 80Z" fill="#c8a050"/><text x="40" y="80" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="8" fill="#2a1c00">SNOW DAY</text></svg><b>${Math.min(Math.max(dayNo(), 0), N - 1) + 1}</b>`;
-    b.onclick = open; map.appendChild(b);
+    b.onclick = () => open(); map.appendChild(b); badge();
   }
   function gallerySign() {
     if (!on()) return; const hero = document.querySelector('.lu25-hero'); if (!hero || hero.querySelector('.sd-sign')) return;
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'sd-sign'; b.innerHTML = '<span>❄</span> Snow Day at Echo Base <span>→</span>'; b.onclick = open; hero.appendChild(b);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sd-sign'; b.innerHTML = '<span>❄</span> Snow Day at Echo Base <span>→</span>'; b.onclick = () => open(); hero.appendChild(b);
   }
   const A = UI.App;
   if (A && !A.__sd26) {
@@ -418,7 +294,7 @@
   const flush = () => { const h = S(); if (h.pendB && root.HN && root.HN.S) { const n = h.pendB; h.pendB = 0; addBeskar(n); save(); } if (h.wishQ && h.wishQ.length) { const q = h.wishQ.splice(0); save(); q.forEach((t) => wishSend(t).catch(() => { (h.wishQ = h.wishQ || []).push(t); save(); })); } };
   // Login doors open their mission automatically; Christmas morning plays instead of the galaxy.
   const busy = () => !!document.querySelector('.app-splash, .hv-ann, .modal-backdrop, .tut-intro, .tut-coach, .walkout, .feat-show, .feat-cine, .rank-up') || (A && A.battleActive);
-  const morning = () => { try { if (!live()) return; bump((i, m, h) => { if (m.k === 'login') h.p[i] = 1; }); if (dayNo() === N - 1 && !S().xmas) { if (busy()) { setTimeout(morning, 1500); return; } christmas(false); } } catch (e) { /* */ } };
+  const morning = () => { try { if (!live()) return; bump((i, m, h) => { if (m.k === 'login' && (i < N - 1 || dayNo() >= N - 1)) h.p[i] = 1; }); if (dayNo() === N - 1 && !S().xmas) { if (busy()) { setTimeout(morning, 1500); return; } christmas(); } } catch (e) { /* */ } };
   setTimeout(morning, 3000);
 
   // ---------- Badges ----------
@@ -485,9 +361,12 @@
   .sd-wtypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.sd-wt{display:grid;gap:4px;justify-items:center;padding:12px 8px;border-radius:12px;border:1px solid #2a3c62;background:#13213f;color:#eef4ff;font:600 13px var(--font-display,system-ui);cursor:pointer}.sd-wt i{font-style:normal;font-size:24px}.sd-wt:hover{border-color:#ffd23f}
   .sd-wsteps{display:grid;gap:10px;padding:14px;border-radius:14px;background:#0e1a34;border:1px solid #2a3c62}.sd-lab{display:grid;gap:4px;font-size:13px;font-weight:600}.sd-in{font:14px var(--font-body,system-ui);padding:10px;border-radius:10px;border:1px solid #2a3c62;background:#0b1630;color:#eef4ff;width:100%;box-sizing:border-box}
   .sd-wcard{display:grid;grid-template-columns:40px 1fr;gap:10px;padding:12px;border-radius:12px;background:#13213f}.sd-wcard i{font-style:normal;font-size:28px}.sd-wcard p{margin:4px 0 0}.sd-wdone{text-align:center;padding:16px}.sd-wdone b{font:800 20px var(--font-display,system-ui);color:#3bd16f}
-  .sd-globe{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:5;width:86px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));animation:sdgf 3.4s ease-in-out infinite}.sd-globe svg{width:100%;display:block}
+  .sd-globe{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:5;width:86px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));animation:sdgf 3.4s ease-in-out infinite;will-change:transform,translate}.sd-globe svg{width:100%;display:block}
+  @media (max-width:600px){.sd-globe{top:50px;width:72px}}
+  @media (orientation:landscape) and (max-height:500px){.sd-globe{left:318px;top:2px;transform:none;width:62px;animation-name:sdgf2}}
+  @keyframes sdgf2{50%{translate:0 -4px}}
   .sd-globe b{position:absolute;top:2px;right:2px;min-width:22px;height:22px;border-radius:11px;background:#e8252f;color:#fff;font:800 12px/22px var(--font-display,system-ui);text-align:center}
-  @keyframes sdgf{50%{transform:translate(-50%,-4px)}}.sd-gsnow{animation:sdgs 4s ease-in-out infinite alternate}@keyframes sdgs{to{transform:translateY(8px)}}
+  @keyframes sdgf{50%{transform:translate(-50%,-4px)}}.sd-gsnow{animation:none}@keyframes sdgs{to{transform:translateY(8px)}}
   .sd-sign{display:inline-flex;gap:8px;align-items:center;margin-top:10px;font:700 14px var(--font-display,system-ui);padding:10px 16px;border-radius:12px;border:2px solid #eef4ff;background:linear-gradient(90deg,#b3121f,#1a6a35);color:#fff;cursor:pointer;box-shadow:0 0 18px rgba(255,255,255,.2)}
   .sd-xt{position:fixed;inset:0;z-index:49;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;justify-items:center;padding:16px 12px;background:radial-gradient(ellipse at 50% 40%,#1a2c52,#03060f);opacity:0;transition:opacity .5s;overflow:hidden}.sd-xt.in{opacity:1}
   .sd-xt-title{text-align:center;opacity:0;animation:sdfade 1s 4.2s forwards}.sd-xt-title h1{margin:0;font:800 clamp(28px,7vw,48px) var(--font-display,system-ui);color:#ffd23f;text-shadow:0 0 18px rgba(255,210,63,.5)}
@@ -525,5 +404,5 @@
     setTimeout(() => location.reload(), 1600);
     return true;
   };
-  root.SnowDay = { open, live, on, dayNo, state: S, christmas };
+  root.SnowDay = Object.assign(API, { open, christmas });
 })(window);
