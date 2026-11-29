@@ -90,7 +90,9 @@
   }
   // ---------- Scenes ----------
   const portrait = (def) => (root.Art && root.Art.unitArt ? root.Art.unitArt(def) : '');
-  const poseHtml = (k, def) => `<div class="stage ps-${k}"><i class="bgx"></i>${uniq(POSE[k] || '')}<span class="fxb"></span><span class="who">${portrait(def)}</span><span class="fxf"></span><span class="mvp">MVP</span></div>`;
+  // Your MVP wears its card skin (js/skins26.js) if it has one on.
+  const mvpArt = (def) => { try { const sk = root.Skins26 && root.Skins26.art(def); if (sk) return uniq(sk); } catch (e) { /* default art */ } return portrait(def); };
+  const poseHtml = (k, def) => `<div class="stage ps-${k}"><i class="bgx"></i>${uniq(POSE[k] || '')}<span class="fxb"></span><span class="who">${mvpArt(def)}</span><span class="fxf"></span><span class="mvp">MVP</span></div>`;
   // Luthen's library pieces (js/lib25.js): art fetched on first use, then cached.
   const L5 = () => root.Lib25 || null;
   const libWin = (wid) => (/^lib_/.test(wid || '') && L5() ? L5().cached(wid.slice(4)) : null);

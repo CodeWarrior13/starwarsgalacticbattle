@@ -62,7 +62,7 @@
   // are Luthen's Gallery pieces js/lib25/sd_*.js; frames join the frame list). Safe to run any time: it only adds.
   const slug = (n) => 'sd_' + String(n).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
   const slug2 = (n) => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-  const COSKEY = { banner: (n) => 'bn:' + slug(n), win: (n) => 'wi:lib_' + slug(n), back: (n) => 'cb:sd_cb_' + slug2(n) };
+  const COSKEY = { banner: (n) => 'bn:' + slug(n), win: (n) => 'wi:lib_' + slug(n), back: (n) => 'cb:sd_cb_' + slug2(n), crate: (n) => (n === 'Gift Box crate theme' ? 'pa:sd_giftbox' : null) };
   // Profile pictures: real picture choices (Holiday tab), drawn as a plain disc until their art arrives.
   const PFP = ['Porg in a Beanie', 'Ewok Elf', 'Grogu with a Candy Cane', 'Gonk in Lights', 'Snowtrooper Scarf', 'Wampa in a Santa Hat'];
   const pfId = (n) => 'sd_pf_' + slug2(n);
@@ -77,12 +77,15 @@
     const P = root.SD26PICS; if (!P) return;
     for (const [id, svg] of Object.entries(P.PF)) if (root.Art && root.Art.addArt) root.Art.addArt('char', id, () => svg);
     if (root.CB25 && root.CB25.add) for (const [id, svg] of Object.entries(P.CB)) root.CB25.add(id, svg);
+    // The Gift Box crate theme joins the crate scenes (js/fx25.js loads a little after the game starts).
+    const pa = () => { const FX = root.Cos25FX; if (!FX || !FX.add) return false; for (const [id, svg] of Object.entries(P.PA || {})) FX.add('pa', id, `<span class="crate sdgb"><span class="cart">${svg}</span></span>`, '.fx25 .crate.sdgb{width:200px!important;height:160px!important;margin:-80px 0 0 -100px!important}'); return true; };
+    if (!pa()) { let k = 0; const t = setInterval(() => { if (pa() || ++k > 60) clearInterval(t); }, 1000); }
     try { if (UI.App && UI.App.refresh && !(UI.App.battleActive)) UI.App.refresh(); } catch (e) { /* drawn next time */ }
   };
   // Your Snow Day pictures join the Holiday pictures you can pick.
   const wrapPf = () => { const C = root.Col25; if (!C || C.__sd26) return !!C; C.__sd26 = true; const o = C.pfOwned; C.pfOwned = () => { const own = (Player.state.sd26 && Player.state.sd26.own) || {}; return o().concat(PFP.filter((n) => own['pfp:' + n]).map(pfId)); }; return true; };
   { let k = 0; const t = setInterval(() => { if (wrapPf() || ++k > 60) clearInterval(t); }, 1000); }
-  const ownsPics = () => { const own = (Player.state.sd26 && Player.state.sd26.own) || {}; return Object.keys(own).some((k) => /^(pfp|back):/.test(k)); };
+  const ownsPics = () => { const own = (Player.state.sd26 && Player.state.sd26.own) || {}; return Object.keys(own).some((k) => /^(pfp|back|crate):/.test(k)); };
   setTimeout(() => { if (ownsPics()) loadPics(); }, 5000);
   const SHOT = { 'Candy Cane': 'sd_candy', 'Gingerbread Blaster': 'sd_ginger', 'Ornament Shot': 'sd_ornament' };
   function mirror() {
@@ -108,7 +111,7 @@
     else if (t === 'kyber') Player.state.crystals = (Player.state.crystals || 0) + a;
     else if (t === 'beskar') addBeskar(a);
     else if (t === 'holocron') { h.holo = (h.holo || 0) + 1; }
-    else { h.own[t + ':' + a] = 1; mirror(); if (t === 'pfp' || t === 'back') loadPics(); }
+    else { h.own[t + ':' + a] = 1; mirror(); if (t === 'pfp' || t === 'back' || t === 'crate') loadPics(); }
     save(); if (UI.updateWallet) UI.updateWallet();
   }
 
@@ -147,6 +150,7 @@
     const h = S();
     const ids = battle && battle.side ? battle.side('player').map((u) => u.id || (u.def && u.def.id)) : [];
     const kind = (root.BattleUI && root.BattleUI.kind) || params.kind || 'character';
+    if (params.type === 'hn' && params.hn === 'raid' && params.boss === 'raid_sdwampa') { setTimeout(() => { try { snap(hn().raidRank()); } catch (e) { /* */ } }, 2500); if (dayNo() >= 0) bump((i, m) => { if (m.k === 'boss') add(h, i); }); return; }
     if (params.sd === 'boss' || (params.sd === 'camp' && SD.FROST[params.st] && SD.FROST[params.st].boss)) bump((i, m) => { if (m.k === 'boss') add(h, i); });
     if (params.sd === 'camp' && won) campWin(params.st, battle);
     if (!won) { h.str = 0; save(); return; }
@@ -222,6 +226,8 @@
       A.__sd26b = true;
       for (const [id, pic] of Object.entries(PIC)) { if (!X.ENEMY[pic]) continue; const inner = X.ENEMY[pic]('ba' + id).replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, ''); A.addArt('char', id, () => inner); }
     }
+    // With Snow Day's own pictures ready, the wampas wear them (the plain Hoth wampa is only the fallback).
+    if (A && A.__sd26b) for (const id of ['sd_beast', 'sd_wampa']) if (D.UNIT_MAP[id]) delete D.UNIT_MAP[id].portrait;
   }
   // Enemies match the squad you bring: as many as your cards (the stage's own three first, then reinforcements),
   // at your squad's level. The Wampa King always stands in the middle.
@@ -370,13 +376,46 @@
 
   // ---------- What the screens can ask for ----------
   const me = () => { try { return root.HN && root.HN.cos25 ? root.HN.cos25.me() : null; } catch (e) { return null; } };
+  // ---------- The Wampa King raid (HoloNet, level 25 and up): globes by your rank when each raid week ends ----------
+  const hn = () => root.HN;
+  const wampaLive = () => { try { const H = hn(); return !!(H && H.raidNow && H.raidNow().id === 'raid_sdwampa'); } catch (e) { return false; } };
+  // The raid's own pictures (the festive Wampa King and his Snow Wampas), loaded the first time the HoloNet opens in a Wampa week.
+  let raidArtP = false;
+  const raidArtReady = () => { const R = root.SD26RAID; const A = root.Art; if (!R || !A || !A.addArt) return; A.addArt('char', 'sd26_king', () => R.king); A.addArt('char', 'sd26_snowwampa', () => R.beast);
+    if (D.UNIT_MAP.raid_sdwampa) D.UNIT_MAP.raid_sdwampa.portrait = 'sd26_king'; if (D.UNIT_MAP.hn_sd_wampa) D.UNIT_MAP.hn_sd_wampa.portrait = 'sd26_snowwampa';
+    try { if (UI.App && UI.App.current === 'holonet' && !UI.App.battleActive && UI.App.refresh) UI.App.refresh(); } catch (e) { /* drawn next time */ } };
+  const loadRaidArt = () => { if (raidArtP || root.SD26RAID) return; raidArtP = true; const sc = document.createElement('script'); sc.src = root.__ver ? root.__ver('js/sd26-raid.js') : 'js/sd26-raid.js'; sc.onerror = () => { raidArtP = false; }; document.head.appendChild(sc); };
+  const GLOBES = ['Hoth Snow Globe', 'Snow Globe', 'Golden Snow Globe', 'Kyber Snow Globe · rank 1', 'Kyber Snow Globe · rank 2', 'Kyber Snow Globe · rank 3'];
+  // Your latest place on each week's board, kept until that week ends.
+  function snap(rk) { if (!rk || !(rk.rank > 0) || rk.boss !== 'raid_sdwampa') return; const h = S(); const wr = h.wr = h.wr || {}; const o = wr[rk.week] || {}; if (o.aw) return; if (o.r !== rk.rank || o.d !== rk.dmg) { wr[rk.week] = { r: rk.rank, d: rk.dmg }; save(); } }
+  const globesFor = (r) => ['Hoth Snow Globe'].concat(r <= 100 ? ['Snow Globe'] : [], r <= 25 ? ['Golden Snow Globe'] : [], r <= 3 ? ['Kyber Snow Globe · rank ' + r] : []);
+  let awarding = false;
+  function weekEnd() {
+    const H = hn(); if (!H || !H.week || awarding) return; const h = S(); const wr = h.wr || {}; const w = H.week();
+    const due = Object.keys(wr).filter((k) => +k < w && !wr[k].aw); if (!due.length) return;
+    if (busy()) return; awarding = true;
+    const got = []; let best = 0;
+    for (const k of due) { const r = wr[k].r | 0; wr[k].aw = 1; if (!r) continue; best = best ? Math.min(best, r) : r;
+      const list = globesFor(r).map((g) => ['frame', g]).concat(r <= 1000 ? [['pfp', 'Wampa in a Santa Hat'], ['win', 'Snowspeeder Victory Lap']] : []);
+      for (const x of list) { const key = x[0] + ':' + x[1]; if (!h.own[key]) { grant(x); got.push(x); } } }
+    save(); awarding = false;
+    if (!best) return;
+    const name = (x) => x[0] === 'frame' ? `${x[1]} frame` : x[0] === 'pfp' ? `${x[1]} profile picture` : `${x[1]} win screen`;
+    try { const m = UI.openModal(`<div class="sd-wk"><p class="eyebrow">Snow Day · the Wampa King raid</p><h2>Raid week over: you finished #${best}</h2>${got.length ? `<p>New for your profile:</p><ul>${got.map((x) => `<li>${esc(name(x))}</li>`).join('')}</ul><p class="muted small">Find them in the Cosmetics tab.</p>` : '<p>You already have every globe this rank earns. Climb higher next week for more.</p>'}<div class="modal-actions"><button type="button" class="btn btn-primary" data-x>Nice</button></div></div>`, { small: true }); const x = m && m.root && m.root.querySelector('[data-x]'); if (x) x.onclick = () => m.close(); } catch (e) { /* shown as a toast instead */ toast(`Raid week over: you finished #${best}.`); }
+  }
+  setInterval(() => { try { if (!on()) return; if (wampaLive()) snap(hn().raidRank()); weekEnd(); } catch (e) { /* */ } }, 60000);
+  setTimeout(() => { try { if (on()) weekEnd(); } catch (e) { /* */ } }, 9000);
   const EXTRA = { 'x:holocron': 'holocron', 'x:astromech': 'recruit', 'x:carbonite': 'squadron', 'x:sith': 'strongbox' };
   const API = {
     h: S, save, now, dayNo, live, on, perf: PERF, hnLevel,
     need, prog, ready, state, opened, missionText,
     tester: () => testDay() != null,
     wallet: () => ({ credits: Player.state.credits | 0, beskar: beskar(), kyber: Player.state.crystals | 0 }),
-    raid: () => { const h = S(); const r = h.raid || {}; return { runs: r.day === dayKey() ? r.runs | 0 : 0, dmg: r.dmg | 0, rank: r.rank | 0 }; },
+    raid: () => { const H = hn(); const globes = GLOBES.filter((g) => S().own['frame:' + g]);
+      if (!wampaLive()) return { live: false, runs: 0, max: 3, dmg: 0, rank: 0, globes };
+      let rk = { rank: 0 }; try { rk = H.raidRank(); snap(rk); } catch (e) { /* board not ready */ }
+      const rec = (H.S().raids || {})[`${H.week()}:raid_sdwampa`] || {};
+      return { live: true, runs: H.bigRaid() ? Math.max(0, H.RAID_DAY_RUNS - H.raidRunsLeft()) : 0, max: H.RAID_DAY_RUNS || 3, dmg: rec.dmg | 0, rank: rk.rank | 0, globes }; },
     myAvatar: () => { try { const m = me(); return m ? root.HN.cos25.avatar(m, 'lg') : ''; } catch (e) { return ''; } },
     myName: () => { const m = me(); return (m && m.tag) || 'You'; },
     myLevelLine: () => { const lv = (Player.state.account || {}).level | 0; return lv ? `Level ${lv} · your profile` : 'Your profile'; },
@@ -408,7 +447,8 @@
     xmasDone: () => { const h = S(); h.xmas = 1; save(); },
     practice: () => { close(); try { UI.App.go('home'); } catch (e) { /* */ } toast('Win battles anywhere: they count for Rex\'s mission.'); },
     fightStage: (i) => fight({ sd: 'camp', st: i }),
-    fightBoss: () => fight({ sd: 'boss' }),
+    raidWeekEnd: () => weekEnd(), raidArtReady,
+    fightBoss: () => { if (hnLevel() && wampaLive()) { close(); try { UI.App.go('holonet', { view: 'raid' }); } catch (e) { /* */ } return; } fight({ sd: 'boss' }); },
     close,
     setTestDay: (v) => { try { localStorage.setItem('swcg-sd-test', String(v)); } catch (e) { /* */ } },
     cheatDone: (i) => { const h = S(); const m = SD.DAYS[i].m; if (m.k === 'camp') { for (let k = 0; k < need(i); k++) h.cs10[k] = Math.max(h.cs10[k] | 0, 1); } else if (m.k === 'upgrade') h.p[i] = { s: 1, l: 10 }; else h.p[i] = need(i); save(); },
@@ -438,7 +478,7 @@
   const A = UI.App;
   if (A && !A.__sd26) {
     A.__sd26 = true; const go = A.go.bind(A);
-    A.go = function (screen, params, opts) { const r = go(screen, params, opts); try { if (screen === 'home') setTimeout(globe, 60); if (back && screen !== 'battle' && screen !== 'squad' && !A.battleActive) { back = false; const to = backTo; backTo = null; setTimeout(() => open(to), 250); } } catch (e) { /* decoration only */ } return r; };
+    A.go = function (screen, params, opts) { const r = go(screen, params, opts); try { if (screen === 'holonet' && wampaLive()) loadRaidArt(); if (screen === 'home') setTimeout(globe, 60); if (back && screen !== 'battle' && screen !== 'squad' && !A.battleActive) { back = false; const to = backTo; backTo = null; setTimeout(() => open(to), 250); } } catch (e) { /* decoration only */ } return r; };
   }
   setInterval(() => { try { if (!on()) return; globe(); gallerySign(); flush(); } catch (e) { /* */ } }, 1500);
   [4000, 15000, 45000].forEach((ms) => setTimeout(mirror, ms));

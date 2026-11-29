@@ -331,6 +331,8 @@
     { id: 'raid_sarlacc', name: 'The Sarlacc', kind: 'character', faction: 'dark', rarity: 'legendary', role: 'tank', spd: 70, traits: [], home: 'tatooine', bio: 'Raid boss.' },
     // Update 2.5 Harvest Hunt: the Thanksgiving-week community raid (only that week, see raidNow).
     { id: 'raid_nuna', name: 'The Grand Nuna', kind: 'character', faction: 'dark', rarity: 'legendary', role: 'tank', spd: 92, traits: [], home: 'tatooine', bio: 'Raid boss. The Harvest Hunt, Thanksgiving week.' },
+    // Snow Day at Echo Base: the December community raid (Dec 2 to Dec 30 raid weeks, see raidNow).
+    { id: 'raid_sdwampa', name: 'The Wampa King', kind: 'character', faction: 'dark', rarity: 'legendary', role: 'tank', spd: 96, traits: [], home: 'hoth', portrait: 'wampa', bio: 'Raid boss. Snow Day at Echo Base, December.' },
     { id: 'raid_snoke', name: 'Supreme Leader Snoke', kind: 'character', faction: 'dark', rarity: 'legendary', role: 'support', spd: 120, traits: ['leader'], home: 'coruscant', bio: 'Raid boss.' },
     // Update 2.4: the first fleet raid boss. The card shows the Exegol portrait drawn in bosses22.js.
     { id: 'raid_xyston', name: 'Xyston Star Destroyer', kind: 'ship', faction: 'dark', rarity: 'legendary', role: 'tank', shape: 'xyston', portrait: 'xyston_22', spd: 96, traits: ['capital'], home: 'exegol', bio: 'Raid boss. A Sith Eternal Star Destroyer of the Final Order, built in secret under Exegol, with a planet-killing axial superlaser down its keel.' },
@@ -886,12 +888,14 @@
   D.STATUS_INFO.grabbed = { label: 'Grabbed', icon: '⛓', kind: 'debuff', desc: 'Held by the boss. Loses its turns until the minions holding it are beaten.' };
   D.STATUS_INFO.pit = { label: 'In the pit', icon: '▼', kind: 'debuff', desc: 'Dropped through Jabba\'s trapdoor. Out of the fight until the henchmen fall.' };
   D.STATUS_INFO.mind = { label: 'Mind bridged', icon: '☯', kind: 'debuff', desc: 'Snoke controls this card on its next turn: it attacks its own squad.' };
+  D.STATUS_INFO.iced = { label: 'Frozen in the wall', icon: '❄', kind: 'debuff', desc: 'The Wampa King hung this card in the ice wall. Out of the fight until his Snow Wampas are beaten.' };
   D.STATUS_INFO.xylock = { label: 'Superlaser Lock', icon: '◎', kind: 'debuff', desc: 'The Xyston\'s axial superlaser fires on this ship on the Xyston\'s next turn. Defense Up halves the blast.' };
 
   const MINIONS = [
     { id: 'hn_chest', name: 'Jabba\'s Credit Chest', role: 'tank', spd: 40, abilities: [ab('Gilded Lock', 0, 'self', [buff('defUp', 2)], 'Hardens its lock.')], ultimate: ult('Hoard', 'self', [heal(0.2)], 'Counts its credits.', '') },
     { id: 'hn_feast', name: 'The Feast Table', role: 'tank', spd: 40, abilities: [ab('Heaped High', 0, 'self', [buff('defUp', 2)], 'More food arrives.')], ultimate: ult('Second Helpings', 'self', [heal(0.2)], 'Refills itself.', '') },
     { id: 'hn_nuna_chick', name: 'Nuna Chick', role: 'attacker', spd: 124, abilities: [ab('Peck', 0, 'enemy', [dmg(0.8)], 'A sharp little peck.')], ultimate: ult('Flock', 'enemy', [dmg(1.4)], 'The whole clutch piles on.', '') },
+    { id: 'hn_sd_wampa', name: 'Snow Wampa', portrait: 'wampa', home: 'hoth', role: 'attacker', spd: 112, abilities: [ab('Claw', 0, 'enemy', [dmg(0.95)], 'A heavy claw swipe.')], ultimate: ult('Pounce', 'enemy', [dmg(1.5)], 'Leaps out of the snow.', '') },
     { id: 'hn_husk', name: 'Husk', role: 'attacker', spd: 110, abilities: [ab('Hollow Claw', 0, 'enemy', [dmg(0.9)], 'An empty, hungry strike.')], ultimate: ult('Feed the Master', 'enemy', [dmg(1.6)], 'Tears at one enemy.', '') },
     { id: 'hn_tentacle', name: 'Sarlacc Tentacle', role: 'tank', spd: 90, abilities: [ab('Lash', 0, 'enemy', [dmg(0.8)], 'Whips one enemy.')], ultimate: ult('Constrict', 'enemy', [dmg(1.4), debuff('stun', 1, 0.5)], 'Squeezes one enemy.', '') },
     { id: 'hn_praetorian', name: 'Praetorian Guard', role: 'tank', spd: 128, abilities: [ab('Vibro-Voulge', 0, 'enemy', [dmg(1.0)], 'Precise, crimson strike.'), ab('Guard Stance', 3, 'self', [buff('taunt', 2), buff('defUp', 2)], 'Protects the Supreme Leader.')], ultimate: ult('Bladestorm', 'allEnemies', [dmg(1.0)], 'Spinning blades.', '') },
@@ -951,6 +955,12 @@
     id: 'raid_nuna', name: 'The Grand Nuna', sub: 'Harvest Hunt · Thanksgiving week', planet: 'tatooine', pool: 850000, color: '#ff8a3a', event: true,
     slots: ['hn_nuna_chick', 'hn_nuna_chick', 'raid_nuna', 'hn_feast', 'hn_nuna_chick'], start: [2, 3],
     mech: [['Gobble', 'Every turn it gobbles one buff off one of your cards.'], ['Feather Storm', 'Its tail fan hits every card.'], ['Stuffed', 'Every 4th turn it eats from the feast table and heals back much of the damage you dealt, unless you smash the table first.'], ['Nuna Chicks', 'A clutch hatches: a new chick joins every 3 turns.']],
+  });
+  // Snow Day at Echo Base: the Wampa King holds the raid weeks from Wed Dec 2 to Wed Dec 30 (event: true keeps it out of the rotation).
+  RAIDS.push({
+    id: 'raid_sdwampa', name: 'The Wampa King', sub: 'Snow Day at Echo Base · December', planet: 'hoth', pool: 850000, color: '#9ad0ff', event: true,
+    slots: ['hn_sd_wampa', 'hn_sd_wampa', 'raid_sdwampa', 'hn_sd_wampa', 'hn_sd_wampa'], start: [1, 2],
+    mech: [['Avalanche Roar', 'Every 3 turns his roar brings the cave ceiling down on every card, with a chance to Stun.'], ['Pack Call', 'A Snow Wampa answers his roar and joins the fight every 3 turns.'], ['Frozen in the Wall', 'Every 4th turn he hangs one card in the ice wall. It\'s out of the fight until his Snow Wampas are beaten.'], ['Blizzard at 50%', 'The cave freezes over: every card loses 3% health on each of his turns, and he hits harder.']],
   });
   const v24 = () => !!(root.Update24 && root.Update24.on());
   // The 2.4 ranked ladder (wider leagues, new gains) and placement battles wait
@@ -1020,6 +1030,7 @@
   const BOSS_KIT = {
     raid_jabba: { role: 'tank', spd: 88, abilities: [ab('Tail Slam', 0, 'enemy', [dmg(1.3)], 'Crushes one enemy.'), ab('Mocking Laughter', 3, 'allEnemies', [debuff('offDown', 2, 0.7)], 'Ho ho ho. Offense Down on every enemy.')], ultimate: ult('Bounty on Your Heads', 'allEnemies', [dmg(1.7), debuff('defDown', 2)], 'Puts a price on everyone: heavy damage and Defense Down.', 'Bo shuda!') },
     raid_nuna: { role: 'tank', spd: 92, abilities: [ab('Peck and Gobble', 0, 'enemy', [dmg(1.3)], 'Pecks one card and gobbles one of its buffs.'), ab('Feather Storm', 3, 'allEnemies', [dmg(0.9)], 'The tail fan whips a storm of feathers into every card.')], ultimate: ult('Thunderous Gobble', 'allEnemies', [dmg(1.4), debuff('offDown', 2, 0.7)], 'A gobble so loud every card loses its nerve.', 'GOBBLE!') },
+    raid_sdwampa: { role: 'tank', spd: 96, abilities: [ab('Icy Swipe', 0, 'enemy', [dmg(1.3)], 'Rakes one card with frozen claws.'), ab('Avalanche Roar', 3, 'allEnemies', [dmg(0.8), debuff('stun', 1, 0.25)], 'The roar brings the ceiling down on every card, with a chance to Stun.')], ultimate: ult('Snow Cave', 'allEnemies', [dmg(1.6), debuff('offDown', 2, 0.6)], 'Drags the whole squad into the dark of his cave.', 'RAAWR!') },
     raid_nihilus: { role: 'attacker', spd: 136, abilities: [ab('Void Strike', 0, 'enemy', [dmg(1.4)], 'A strike that empties the target.'), ab('Drain Life', 3, 'enemy', [dmg(1.8), { ...heal(0.04), on: 'self' }], 'Drinks one enemy\'s life.')], ultimate: ult('Feast on the World', 'allEnemies', [dmg(2.0), { ...heal(0.06), on: 'self' }], 'Tears the life out of every enemy and feeds on it.', '…') },
     raid_sarlacc: { role: 'tank', spd: 70, abilities: [ab('Acid Spray', 0, 'allEnemies', [dmg(0.8), debuff('burn', 2, 0.4)], 'Digestive acid over everyone.'), ab('Quake', 3, 'allEnemies', [dmg(0.6), debuff('stun', 1, 0.3)], 'The pit heaves.')], ultimate: ult('Swallow', 'allEnemies', [dmg(2.0)], 'The beak opens and the whole pit pulls inward.', '') },
     raid_snoke: { role: 'support', spd: 120, abilities: [ab('Force Lightning', 0, 'enemy', [dmg(1.3), debuff('stun', 1, 0.25)], 'Lightning from the throne.'), ab('Supreme Command', 3, 'allAllies', [buff('offUp', 2)], 'His guards strike harder.')], ultimate: ult('Bow Before Me', 'allEnemies', [dmg(1.8), debuff('offDown', 2)], 'Pulls every enemy to its knees.', 'Pathetic.') },
@@ -1122,7 +1133,7 @@
   // ---------- squads ----------
   const entry = (id) => {
     const u = card(id) || Player.unit(id);
-    return u ? { id, level: u.level, stars: u.stars, ...(u.elite ? { elite: true } : {}) } : null;
+    return u ? { id, level: u.level, stars: u.stars, ...(u.elite ? { elite: true } : {}), ...(root.Skins26 && root.Skins26.code(id) ? { sk: 1 } : {}) } : null;
   };
   const pool = (kind) => [
     ...D.UNITS.filter((u) => u.kind === kind && Player.owns(u.id)),
@@ -1489,7 +1500,10 @@
   };
   // Raid weeks start Wednesday 6 p.m. Central: the Grand Nuna holds the week that has Thanksgiving in it (2.5 only).
   const nunaWeek = (w) => { try { if (localStorage.getItem('swcg-nuna-test') === '1') return true; } catch (e) { /* storage blocked */ } return !!(root.Update25 && root.Update25.on()) && [Date.UTC(2026, 10, 26, 18), Date.UTC(2027, 10, 25, 18)].some((t) => Math.floor(t / WEEK) === w); };
-  const raidNow = () => { const w = week(); if (nunaWeek(w)) return RAIDS.find((r) => r.id === 'raid_nuna'); const list = raidList(w); return list[w % list.length]; };
+  // Snow Day: the Wampa King holds the raid weeks from Wed Dec 2 to Wed Dec 30 (6 p.m. Central). Testers with the Snow Day preview get him now.
+  const SD_WK0 = Math.floor(Date.UTC(2026, 11, 3) / WEEK), SD_WK1 = Math.floor(Date.UTC(2026, 11, 24) / WEEK);
+  const sdWeek = (w) => { try { if (/^\d+$/.test(localStorage.getItem('swcg-sd-test') || '')) return true; } catch (e) { /* storage blocked */ } return w >= SD_WK0 && w <= SD_WK1; };
+  const raidNow = () => { const w = week(); if (sdWeek(w)) return RAIDS.find((r) => r.id === 'raid_sdwampa'); if (nunaWeek(w)) return RAIDS.find((r) => r.id === 'raid_nuna'); const list = raidList(w); return list[w % list.length]; };
   function raidTotals() {
     const w = week();
     const boss = raidNow().id;
@@ -1514,6 +1528,12 @@
       if (nx.me !== prev.me || nx.top !== prev.top || nx.s !== prev.s) { h.rtop[w] = nx; const ks = Object.keys(h.rtop).map(Number).sort((a, b) => a - b); while (ks.length > 12) delete h.rtop[ks.shift()]; }
     } catch (e) { /* bookkeeping only */ }
     return { rows, bots, dealt: Math.min(p, dealt), left: Math.max(0, p - dealt), pool: p, mine: local.dmg, fallen: dealt >= p };
+  }
+  // Your place on this week's raid board (real raiders and the rest of the field), 0 before your first hit.
+  function raidRank() {
+    const t = raidTotals(); if (!(t.mine > 0)) return { rank: 0, of: 0, dmg: 0, boss: raidNow().id, week: week() };
+    const others = t.rows.filter((r) => r.uid !== Net.me && r.uid !== 'me').map((r) => r.dmg).concat((t.bots || []).map((b) => b.dmg));
+    return { rank: 1 + others.filter((d) => d > t.mine).length, of: others.length + 1, dmg: t.mine, boss: raidNow().id, week: week() };
   }
   const NUNA_FROM = Date.UTC(2026, 10, 29, 5), NUNA_DOWN = Date.UTC(2026, 10, 30, 6);
   const nunaEarly = (R, w) => R.id === 'raid_nuna' && w === Math.floor(NUNA_FROM / WEEK) && Date.now() + (S().weekShift || 0) * WEEK > NUNA_FROM;
@@ -1610,7 +1630,7 @@
     };
     const pick = (b, list) => list[Math.floor(b.rng() * list.length)];
     const AXIAL_MULT = 6;
-    const free = (b) => b.living('player').filter((u) => !u.statuses.grabbed && !u.statuses.pit);
+    const free = (b) => b.living('player').filter((u) => !u.statuses.grabbed && !u.statuses.pit && !u.statuses.iced);
 
     const baseBegin = BP.beginTurn;
     BP.beginTurn = function (unit) {
@@ -1619,7 +1639,7 @@
       if (!R) return out;
       const ev = out.events;
       // Held cards lose their turn; the Sarlacc digests what it holds too long.
-      if (unit.side === 'player' && unit.alive && !out.skipped && (unit.statuses.grabbed || unit.statuses.pit)) {
+      if (unit.side === 'player' && unit.alive && !out.skipped && (unit.statuses.grabbed || unit.statuses.pit || unit.statuses.iced)) {
         out.skipped = true; unit.tm = 0;
         if (unit.statuses.grabbed && R.boss === 'raid_sarlacc') {
           unit.hnHeld = (unit.hnHeld || 0) + 1;
@@ -1629,7 +1649,7 @@
             return out;
           }
           ev.push({ type: 'log', text: `${unit.def.name} is held by a tentacle (${unit.hnHeld}/3).`, side: 'enemy' });
-        } else ev.push({ type: 'log', text: `${unit.def.name} is ${unit.statuses.pit ? 'stuck in the pit' : 'held'} and loses their turn.`, side: 'enemy' });
+        } else ev.push({ type: 'log', text: `${unit.def.name} is ${unit.statuses.pit ? 'stuck in the pit' : unit.statuses.iced ? 'frozen in the ice wall' : 'held'} and loses their turn.`, side: 'enemy' });
       }
       // Bridge the Minds: the card lashes out at its own squad.
       if (unit.side === 'player' && unit.alive && !out.skipped && unit.statuses.mind) {
@@ -1672,6 +1692,19 @@
           const dealt = Math.max(0, (this.hnStartHp || unit.hp) - unit.hp);
           if (table && table.alive && dealt > 0) { const back = Math.round(dealt * 0.4); unit.hp = Math.min(unit.maxHp, unit.hp + back); ev.push({ type: 'heal', uid: unit.uid, amount: back, hp: unit.hp }, { type: 'log', text: 'Stuffed! The Grand Nuna feasts and heals back ' + back.toLocaleString('en-US') + '.', side: 'enemy' }); }
           else if (table && !table.alive) ev.push({ type: 'log', text: 'The Grand Nuna reaches for the feast… the table is smashed. No seconds!', side: 'player' });
+        }
+      } else if (unit.def.raid === 'raid_sdwampa') {
+        // Pack Call: a Snow Wampa answers every 3 turns.
+        if (T % 3 === 0 && waiting.length) { spawn(this, pick(this, waiting), ev, 'RAAWR! A Snow Wampa answers the Wampa King\'s roar.'); ev.push({ type: 'b22', uid: unit.uid, text: 'RAAWR!' }); }
+        // Frozen in the Wall: every 4th turn one card is hung in the ice, until the Snow Wampas are beaten.
+        if (T % 4 === 0 && enemies.some((u) => u.alive && u.id === 'hn_sd_wampa')) {
+          const f = free(this);
+          if (f.length > 1) { const t = pick(this, f); t.statuses.iced = 99; ev.push({ type: 'status', uid: t.uid, status: 'iced', turns: 99 }, { type: 'hnfx', fx: 'grab', uid: t.uid }, { type: 'log', text: `The Wampa King hangs ${t.def.name} in the ice wall!`, side: 'enemy' }); }
+        }
+        // Blizzard at half health: the cave freezes over.
+        if (unit.enraged) {
+          if (!R.blizzard) { R.blizzard = true; unit.atk = Math.round(unit.atk * 1.25); ev.push({ type: 'log', text: 'Blizzard! The cave freezes over and the Wampa King hits harder.', side: 'enemy' }); }
+          for (const u of this.living('player')) { const a = Math.max(1, Math.round(u.maxHp * 0.03)); if (u.hp > a + 1) this.applyDamage(u, a, false, ev, 'hazard'); }
         }
       } else if (unit.def.raid === 'raid_nihilus') {
         const pct = unit.enraged ? 0.1 : 0.05;
@@ -1752,6 +1785,7 @@
       const guards = enemies.filter((u) => u.alive && !u.def.raid && u.id !== 'hn_chest');
       if (R.boss === 'raid_jabba' && !guards.length) release(this, 'pit', ev, 'The henchmen are down: everyone climbs out of the pit!');
       if (R.boss === 'raid_sarlacc' && !guards.length) release(this, 'grabbed', ev, 'The tentacles are gone: every held card breaks free!');
+      if (R.boss === 'raid_sdwampa' && !guards.length) release(this, 'iced', ev, 'The Snow Wampas are down: every frozen card breaks out of the ice!');
       return out;
     };
     // Snoke's Supreme Will fails if an ultimate lands on him.
@@ -1764,6 +1798,7 @@
         const guards = this.side('enemy').filter((u) => u.alive && !u.def.raid && u.id !== 'hn_chest');
         if (!guards.length && this.hnRaid.boss === 'raid_jabba') release(this, 'pit', events, 'The henchmen are down: everyone climbs out of the pit!');
         if (!guards.length && this.hnRaid.boss === 'raid_sarlacc') release(this, 'grabbed', events, 'The tentacles are gone: every held card breaks free!');
+        if (!guards.length && this.hnRaid.boss === 'raid_sdwampa') release(this, 'iced', events, 'The Snow Wampas are down: every frozen card breaks out of the ice!');
       }
       return r;
     };
@@ -1782,7 +1817,7 @@
   }
 
   const divOf23 = (rating) => [...DIVS_23].reverse().find((d) => rating >= d.min) || DIVS_23[0];
-  root.HN = { rank24, divOf23, BETA, v22, bigRaid, raidRunsLeft, useRaidRun, RAID_DAY_RUNS, raidToughen, toughPool, xp, grantBase, HN_IDS, HOW, RAIDS, LEAGUES, DIVS, toNewR, toOldR, syncLadder, LEAGUE_REWARD, S, save, owns, card, grant, entry, pool, squad, squadEntries, squadPower, powerOf, avgLevel, divOf, opponents, payout, arenaResult, claimDivisions, week, raidNow, raidTotals, bankRaid, claimRaid, Net, rng, botSquad, BOT_NAMES, BOT_AVS, BOT_NAMES_2, BOT_NAMES_X };
+  root.HN = { sdWeek, raidRank, rank24, divOf23, BETA, v22, bigRaid, raidRunsLeft, useRaidRun, RAID_DAY_RUNS, raidToughen, toughPool, xp, grantBase, HN_IDS, HOW, RAIDS, LEAGUES, DIVS, toNewR, toOldR, syncLadder, LEAGUE_REWARD, S, save, owns, card, grant, entry, pool, squad, squadEntries, squadPower, powerOf, avgLevel, divOf, opponents, payout, arenaResult, claimDivisions, week, raidNow, raidTotals, bankRaid, claimRaid, Net, rng, botSquad, BOT_NAMES, BOT_AVS, BOT_NAMES_2, BOT_NAMES_X };
   // Revivers: cards that can bring a fallen ally back. Boss raids are the one place
   // two of them may share a squad (never more than two).
   const REV_CAP = 2;
@@ -3022,6 +3057,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       </div>
       ${t.fallen ? `<div class="hn-free"><span class="grow"><b>${esc(r.name)} has fallen!</b> ${rec && rec.dmg ? (rec.claimed ? 'Rewards claimed. A new boss arrives next week.' : 'You helped: claim your rewards.') : 'You didn\'t land a hit this week.'}</span>${rec && rec.dmg && !rec.claimed ? '<button type="button" class="hn-btn gold" data-hn="claim">Claim</button>' : ''}</div>` : ''}
       <div class="hn-sec"><h3>Damage this week</h3><div class="hn-board">${t.rows.concat(t.bots || []).sort((a, b2) => b2.dmg - a.dmg).slice(0, 10).map((x, i) => `<div class="${x.name === 'You' || x.uid === HN.Net.me ? 'me' : ''}"><span>${i + 1}. ${esc(x.name)}</span><b>${fmt(x.dmg)}</b></div>`).join('')}</div><p class="muted small" style="margin:0">Top damage when the boss falls earns Krrsantan. Everyone who hit it gets 500 Beskar and an Elite bounty puck, with a chance at Aurra Sing or the Fang Fighter.</p></div>
+      ${r.id === 'raid_sdwampa' ? `<div class="hn-free"><span class="grow"><b>Snow Day rewards.</b> When each raid week ends, your place on this board earns Snow Globe frames: everyone who hits him gets the Hoth Snow Globe, the Wampa in a Santa Hat picture and the Snowspeeder Victory Lap win screen. Top 100, top 25 and top 3 earn more. ${HN.raidRank().rank ? `You're #${HN.raidRank().rank} right now.` : ''}</span></div>` : ''}
       ${squadBox(HN.raidSquad(kind), kind, HN.squadPower(HN.raidEntries(kind)), kind === 'ship' ? 'Your raid fleet' : 'Your raid squad', true)}
       <div class="hn-sec"><h3>Fight alongside</h3><div class="hn-allies">${al.map((a) => `<button type="button" class="hn-ally ${a.id === allyPick ? 'on' : ''}" data-hn="ally" data-id="${a.id}"><b>${esc(a.name)} ${a.real ? '<span class="hn-chip">player</span>' : ''}</b><div class="minis">${a.squad.map((e) => mini(e.id)).join('')}</div></button>`).join('')}</div></div>
       ${(() => { const big = HN.bigRaid(); const left = big ? HN.raidRunsLeft() : 1; const out = big && left <= 0; return `<button type="button" class="hn-btn gold" data-hn="raidgo" style="justify-self:center;padding:12px 28px" ${t.fallen || !ids.length || out ? 'disabled' : ''}>${t.fallen ? 'Boss defeated' : out ? 'No runs left today' : 'Start raid'}</button>${big && !t.fallen ? `<small class="muted" style="display:block;text-align:center;margin-top:4px">${Math.max(0, left)} of ${HN.RAID_DAY_RUNS} runs left today · 5 minutes each</small>` : ''}`; })()}`;
@@ -3909,7 +3945,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // 2.3: True Strength friendly battles bring every card's real level and stars.
   const trueOn = () => frTest() || !!(root.Update23 && root.Update23.on && root.Update23.on());
   const MAXLV = () => D.MAX_LEVEL || 50;
-  const realEntry = (e) => ({ id: e.id, level: Math.max(1, Math.min(MAXLV(), Math.round(+e.level) || 1)), stars: Math.max(1, Math.min(D.MAX_STARS, Math.round(+e.stars) || 1)) });
+  const realEntry = (e) => ({ id: e.id, level: Math.max(1, Math.min(MAXLV(), Math.round(+e.level) || 1)), stars: Math.max(1, Math.min(D.MAX_STARS, Math.round(+e.stars) || 1)), ...(e.sk === 1 ? { sk: 1 } : {}) });
   const levelOf = (ts) => (ts ? realEntry : atDuelLevel);
   const BUILD_MS = 60000;
   const kindName = (k) => (k === 'ship' ? 'Fleet' : 'Ground');
@@ -4116,7 +4152,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       if (!live(P)) return;
       if (!mine) return leave(P, 'You left the duel.');
       P.mine = mine;
-      say(P.peer, { id: P.id, step: 'squad', squad: mine });
+      say(P.peer, { id: P.id, step: 'squad', squad: mine.map((e) => (root.Skins26 && root.Skins26.code(e.id) ? { ...e, sk: 1 } : e)) });
       if (P.theirs) return fight(P);
       waitFor(P, `Waiting for <b>${esc(P.who)}</b> to finish their squad…`, BUILD_MS + 20000);
     });
@@ -4220,7 +4256,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // bigger collection.
   const DUEL_LEVEL = 20;
   const DUEL_STARS = 3;
-  const atDuelLevel = (e) => ({ id: e.id, level: DUEL_LEVEL, stars: DUEL_STARS });
+  const atDuelLevel = (e) => ({ id: e.id, level: DUEL_LEVEL, stars: DUEL_STARS, ...(e.sk === 1 ? { sk: 1 } : {}) });
   Duel.LEVEL = DUEL_LEVEL; Duel.STARS = DUEL_STARS;
   const duelPow = (id) => D.power(D.UNIT_MAP[id], DUEL_LEVEL, DUEL_STARS);
   function buildSquad(kind, opt, done) {
@@ -6378,7 +6414,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const strong = owned.slice().sort((a, b) => power(b, col[b]) - power(a, col[a])).slice(0, 5);
     const all = D.UNITS.filter((u) => !u.boss && (!u.exclusive || u.rarity === 'secret') && !u.raid && (D.UNIT_MAP[u.id] === u));
     const pool = [...all.filter((u) => !hnSet.has(u.id)), ...HN.HN_IDS.map((id) => D.UNIT_MAP[id]).filter(Boolean)];
-    const mini = (id, c) => UI.unitCard(D.UNIT_MAP[id], { tag: 'div', owned: true, level: c.level, stars: c.stars, hideShards: true, holoCode: c.h }).replace('class="ucard', `data-pc="${id}" class="ucard`);
+    const mini = (id, c) => UI.unitCard(D.UNIT_MAP[id], { tag: 'div', owned: true, level: c.level, stars: c.stars, hideShards: true, holoCode: c.h, skinCode: c.k }).replace('class="ucard', `data-pc="${id}" class="ucard`);
     let tab = 'overview';
     let chip = 'ground';
     let sort = 'power';
@@ -6391,7 +6427,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       const fu = fav && use[fav];
       return `<div class="pc-tiles">${unpl ? '' : `<div><b>${fmt(p.rating)}</b><span>Rating</span></div>`}<div><b>${fmt(st.best || p.rating)}</b><span>Best</span></div><div><b>${fmt(st.w || 0)}–${fmt(st.l || 0)}</b><span>Arena · ${wr}%</span></div><div><b>${fmt(st.dw || 0)}–${fmt(st.dl || 0)}</b><span>Live duels</span></div><div><b>${HN.streakFlame(st.ws | 0, true)}</b><span>Arena win streak</span></div><div><b>${HN.streakFlame(st.ds | 0, true)}</b><span>Duel win streak</span></div></div>
         <h3 class="pc-h">Favorite card <small>most used</small></h3>
-        ${f ? `<div class="pc-fav"><div class="pt${f.h && root.HoloCard && root.HoloCard.clsT ? root.HoloCard.clsT(f.h) : ''}">${UI.portrait(D.UNIT_MAP[fav])}${f.h && root.HoloCard && root.HoloCard.fxT ? root.HoloCard.fxT(f.h) : ''}</div><div><h4>${esc(D.UNIT_MAP[fav].name)}</h4><div class="sub">${esc(D.RARITIES[D.UNIT_MAP[fav].rarity].label)} · Lv ${f.level} · ${'★'.repeat(f.stars)}</div>
+        ${f ? `<div class="pc-fav"><div class="pt${f.h && root.HoloCard && root.HoloCard.clsT ? root.HoloCard.clsT(f.h) : ''}">${UI.portrait(D.UNIT_MAP[fav], { skinCode: f.k })}${f.h && root.HoloCard && root.HoloCard.fxT ? root.HoloCard.fxT(f.h) : ''}</div><div><h4>${esc(D.UNIT_MAP[fav].name)}</h4><div class="sub">${esc(D.RARITIES[D.UNIT_MAP[fav].rarity].label)} · Lv ${f.level} · ${'★'.repeat(f.stars)}</div>
           <div class="nums"><div><b>${fmt(fu.b)}</b><span>battles</span></div><div><b>${fu.b ? Math.round((fu.w / fu.b) * 100) : 0}%</b><span>win rate</span></div><div><b>${fmt(power(fav, f))}</b><span>power</span></div></div></div></div>` : '<p class="pc-empty">Not enough battles yet to pick a favorite.</p>'}
         <h3 class="pc-h">Strongest cards <small>by power</small></h3>
         ${strong.length ? `<div class="pc-strong pc-grid">${strong.map((id) => mini(id, col[id])).join('')}</div>` : '<p class="pc-empty">No cards to show yet.</p>'}

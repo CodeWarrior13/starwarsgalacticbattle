@@ -126,6 +126,7 @@
     ['hyper', 'Hyperspace Drop', '#8fb8ff', (s) => [s.c.fleet || 0, 200], 'Win 200 all-ship battles'],
     ['bacta', 'Bacta Tank', '#5affc8', { beskar: 3000 }, "Luthen's Gallery · 3,000 Beskar"],
     ['sarlacc', 'Sarlacc Pit', '#e8a060', { kyber: 230 }, "Luthen's Gallery · 230 Kyber"],
+    ['sd_giftbox', 'Gift Box', '#e8252f', 'event', 'Snow Day at Echo Base'],
   ].map(([id, n, c, get, how]) => ({ id, n, c, get, how }));
   // Event exclusives: on sale on Luthen's Exclusives shelf only while their event runs
   // (midnight to midnight Central), then gone for good. Owners keep them.
@@ -214,8 +215,10 @@
   function lookNow() {
     const c = C(); const ti = eq.ti();
     return { fr: eq.fr(), ti: ti && ti.id ? { id: ti.id, t: ti.t } : null, po: c.eq.po || null, wi: eq.wi(), in: eq.in(), co: colNow(),
-      pk: Object.fromEntries(CRATES.map(([id]) => [id, eq.pa(id)])), cbk: Object.fromEntries(CBCRATES().map(([id]) => [id, eq.cb(id)])) };
+      pk: Object.fromEntries(CRATES.map(([id]) => [id, eq.pa(id)])), cbk: Object.fromEntries(CBCRATES().map(([id]) => [id, eq.cb(id)])), ...skinsNow() };
   }
+  // Card skins (js/skins26.js) that are on go into a set too; a look saved with none turns them all off when worn.
+  const skinsNow = () => { const k = root.Skins26 && root.Skins26.eqList ? root.Skins26.eqList() : []; return k.length ? { sk: k } : {}; };
   // Puts a saved look back on. A piece you no longer own falls back to the default one, so the set is always complete.
   function wearLook(L) {
     const c = C(); let missed = 0;
@@ -228,6 +231,7 @@
     if (L.co && root.Col25) { if (root.Col25.wear(L.co)) root.Col25.outline(); else { missed++; root.Col25.wear('default'); root.Col25.outline(); } }
     for (const [cid, id] of Object.entries(L.pk || {})) { if (id === 'default' || own('pa', PACKS, id)) c.pk[cid] = id; else { missed++; c.pk[cid] = 'default'; } }
     for (const [cid, id] of Object.entries(L.cbk || {})) { if (id === 'default' || own('cb', CBACKS, id)) c.cbk[cid] = id; else { missed++; c.cbk[cid] = 'default'; } }
+    if (root.Skins26 && root.Skins26.setEq) missed += root.Skins26.setEq(L.sk || []);
     if (L.wi && L.wi.startsWith('lib_') && root.Lib25) root.Lib25.load(L.wi.slice(4));
     if (L.in && L.in !== 'vs' && root.Lib25) root.Lib25.load(L.in);
     save();
@@ -382,12 +386,12 @@
         const L = x.look; const wearing = sameLook(L, now);
         const ti = L.ti ? TMAP[L.ti.id] : null; const col = root.Col25 && L.co ? root.Col25.COL[L.co] : null;
         return `<div class="c25-set${wearing ? ' on' : ''}${v26() && x.bg ? ' sbg-' + x.bg : ''}"><div class="c25-stop"><span class="c25-snum">${i + 1}</span><span class="c25-sav">${HN().cos25.avatar({ ...me, frame: L.fr }, 'md')}</span><div class="c25-snm"><b>${esc(x.n)}</b><small>${wearing ? 'Wearing now' : 'Saved'}</small></div><button type="button" class="c25-sren" data-rset="${i}" aria-label="Rename ${esc(x.n)}">✎</button></div>
-          <div class="c25-schips">${chip('Title', ti ? ti.n + (L.ti.t ? ' · ' + (TIER[L.ti.t] ? TIER[L.ti.t][1] : '') : '') : 'None', ti ? (TCOL[L.ti.t] || '#d8b46a') : '#5a6a7e')}${chip('Pose', L.po ? nm(POSES, L.po, 'Your MVP\'s type') : 'Your MVP\'s type', '#ff8ad8')}${chip('Win screen', nm(WINS, L.wi, 'Medal Ceremony'), '#7ac8ff')}${chip('Intro', nm(INTROS, L.in, 'Lightsaber VS'), '#9affc0')}${col ? chip('Attack colour', col.n || L.co, col.glow || col.c || '#ffd23f') : ''}</div>
+          <div class="c25-schips">${chip('Title', ti ? ti.n + (L.ti.t ? ' · ' + (TIER[L.ti.t] ? TIER[L.ti.t][1] : '') : '') : 'None', ti ? (TCOL[L.ti.t] || '#d8b46a') : '#5a6a7e')}${chip('Pose', L.po ? nm(POSES, L.po, 'Your MVP\'s type') : 'Your MVP\'s type', '#ff8ad8')}${chip('Win screen', nm(WINS, L.wi, 'Medal Ceremony'), '#7ac8ff')}${chip('Intro', nm(INTROS, L.in, 'Lightsaber VS'), '#9affc0')}${L.sk && L.sk.length ? chip('Card skins', L.sk.length + ' on', '#ffd23f') : ''}${col ? chip('Attack colour', col.n || L.co, col.glow || col.c || '#ffd23f') : ''}</div>
           <div class="c25-srow"><small>Crates</small>${CRATES.map(([cid, cn]) => `<span class="c25-scr" title="${esc(cn)}: ${esc(nm(PACKS, (L.pk || {})[cid], 'Default'))}">${crateIcon(cid)}</span>`).join('')}<small>Backs</small>${CBCRATES().map(([cid, cn]) => `<span class="c25-sbk" title="${esc(cn)}: ${esc(nm(CBACKS, (L.cbk || {})[cid], 'Default'))}">${cbArt((L.cbk || {})[cid] || 'default')}</span>`).join('')}</div>
           <div class="c25-sbtns">${wearing ? '<button type="button" class="c25-btn" disabled>Wearing</button>' : `<button type="button" class="c25-btn" data-wset="${i}">Wear this set</button>`}<button type="button" class="c25-ghost" data-sset="${i}">Save over</button></div>${v26() ? `<div class="c25-sbg" role="group" aria-label="Set colour"><small>Colour</small>${SET_BG.map(([id, nm, c]) => `<button type="button" class="c25-sdot${x.bg === id ? ' on' : ''}" style="--c:${c}" data-sbg="${i}:${id}" aria-label="${nm}" aria-pressed="${x.bg === id}"></button>`).join('')}</div>` : ''}</div>`;
       };
       const shuf = v26() && n ? `<button type="button" class="c25-shuf${C().shuf ? ' on' : ''}" data-shuf aria-pressed="${!!C().shuf}"><span><b>Shuffle in battles</b><small>${savedSets().length > 1 ? 'Wears a random saved set before every battle' : 'Save at least two sets to shuffle between them'}</small></span><i class="c25-tg"></i></button>` : '';
-      $('[data-grid]').innerHTML = `<div class="c25-sets"><p class="c25-shint">Save your whole look and switch with one tap: frame, title, pose, win screen, intro, attack colour, and every crate's theme and card back.</p>${shuf}${sets().map(card).join('')}</div>`;
+      $('[data-grid]').innerHTML = `<div class="c25-sets"><p class="c25-shint">Save your whole look and switch with one tap: frame, title, pose, win screen, intro, attack colour, and every crate's theme and card back${root.Skins26 && root.Skins26.has && root.Skins26.has() ? ', plus your card skins' : ''}.</p>${shuf}${sets().map(card).join('')}</div>`;
       $('[data-grid]').querySelectorAll('svg').forEach((v) => { try { if (v.pauseAnimations) { v.pauseAnimations(); v.setCurrentTime(1.2); } } catch (e) { /* not animated */ } });
       R.querySelector('.c25-bar').style.display = 'none'; $('[data-det]').style.display = 'none';
       counts();
