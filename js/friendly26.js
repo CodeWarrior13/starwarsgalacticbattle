@@ -94,6 +94,10 @@
     return hit[0] || ids[0];
   }
   const entries = (ids) => ids.map((id) => ({ id, level: LV.level, stars: LV.stars }));
+  // Card skins (js/skins26.js): a card you picked shows your skin to the other player too (looks only).
+  const skOn = (id) => !!(root.Skins26 && root.Skins26.code && root.Skins26.code(id));
+  const mineSk = (ids) => entries(ids).map((e) => (skOn(e.id) ? { ...e, sk: 1 } : e));
+  const theirSk = (P, ids) => entries(ids).map((e) => ((P.theirSk || {})[e.id] ? { ...e, sk: 1 } : e));
 
   // ---------- A draft card: the picture on the front; the back reads like the collection's card back ----------
   function cardBack(def) {
@@ -185,16 +189,16 @@
     if (P.fm === 'mirror') { const sq = entries(mirrorSquad(P.seed, P.kind)); P.mine = sq; P.theirs = sq.map((e) => ({ ...e })); return reveal(P, A); }
     if (P.fm === 'draft') {
       P.ui26 = screen({ title: 'Draft Duel', who: P.who, cards: draftPool(P.seed, P.kind), order: ORDER(P.host), secs: 15,
-        onPick: (id, k) => A.say(P, { step: 'dpick', card: id, k }),
+        onPick: (id, k) => A.say(P, { step: 'dpick', card: id, k, ...(skOn(id) ? { sk: 1 } : {}) }),
         onStall: () => { if (A.live(P)) { P.ui26.close(); A.timedOut(P, `${P.who} took too long, so the battle was called off.`); } },
         onLeave: () => A.leave(P, 'You left the friendly battle.'),
-        onDone: (mine, theirs) => { if (!A.live(P)) return; P.mine = entries(mine); P.theirs = entries(theirs); A.fight(P); } });
+        onDone: (mine, theirs) => { if (!A.live(P)) return; P.mine = mineSk(mine); P.theirs = theirSk(P, theirs); A.fight(P); } });
       return;
     }
     if (P.fm === 'triple') {
       P.ui26 = screen({ title: 'Triple Draft', who: P.who, rounds: trios(P.seed, P.host ? 'A' : 'B', P.kind), secs: 8,
         onLeave: () => A.leave(P, 'You left the friendly battle.'),
-        onDone: (mine) => { if (!A.live(P)) return; P.mine = entries(mine); A.say(P, { step: 'squad', squad: P.mine }); if (P.theirs) A.fight(P); else A.waitFor(P, `Waiting for <b>${esc(P.who)}</b> to finish their picks…`, 60000); } });
+        onDone: (mine) => { if (!A.live(P)) return; P.mine = mineSk(mine); A.say(P, { step: 'squad', squad: P.mine }); if (P.theirs) A.fight(P); else A.waitFor(P, `Waiting for <b>${esc(P.who)}</b> to finish their picks…`, 60000); } });
     }
   }
   // Mirror Match: show both players the squad for a moment, then fight.
@@ -203,7 +207,7 @@
     setTimeout(() => { m.close(); if (A.live(P)) A.fight(P); }, 3200);
   }
   function msg(P, step, d, A) {
-    if (step === 'dpick' && P.fm === 'draft') { if (P.ui26 && typeof d.card === 'string' && D.UNIT_MAP[d.card]) P.ui26.theirPick(d.card); return true; }
+    if (step === 'dpick' && P.fm === 'draft') { if (P.ui26 && typeof d.card === 'string' && D.UNIT_MAP[d.card]) { if (d.sk === 1) (P.theirSk = P.theirSk || {})[d.card] = 1; P.ui26.theirPick(d.card); } return true; }
     if ((step === 'cancel' || step === 'no') && P.ui26) { P.ui26.close(); }
     return false;
   }

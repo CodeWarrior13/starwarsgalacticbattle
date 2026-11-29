@@ -434,7 +434,6 @@
         <div class="cs-cap" aria-live="polite"><b></b><span></span></div>
         <div class="cs-title"><small>Snow Day at Echo Base</small>Christmas Day</div>
         <div class="cs-end"><p>Your presents are under the tree.</p><div class="row">${after ? '<button type="button" class="btn primary" data-cs="open">Open your presents</button>' : ''}<button type="button" class="btn" data-cs="play">Watch again</button>${after ? '' : '<button type="button" class="btn ghost" data-cs="done">Close</button>'}</div></div>
-        <button type="button" class="cs-skip" data-cs="skip">Skip ›</button>
       </div></div>`;
       ROOT.appendChild(host); ROOT.classList.add('cs-on');
       host.addEventListener('click', onClick);
@@ -453,9 +452,9 @@
       STEPS.forEach(([t, c]) => timers.push(setTimeout(() => { if (!host) return; if (c[0] === '-') cs.classList.remove(c.slice(1)); else cs.classList.add(c); if (c === 'end') { cs.classList.remove('playing'); say('', ''); } }, t + (t ? lead : 0))));
       LINES.forEach(([t, w, l]) => timers.push(setTimeout(() => say(w, l), t + lead)));
     }
-    function skip() { clear(); if (!host) return; host.querySelector('.cs').className = 'cs go-l go-r go-s lit drop end'; say('', ''); }
     function onClick(e) { const b = e.target.closest('[data-cs]'); if (!b) return; const k = b.dataset.cs;
-      if (k === 'play') play(); else if (k === 'skip') skip();
+      // No skipping: the scene plays through, then it can be watched again or closed.
+      if (k === 'play') play();
       else if (k === 'done') { teardown(); render(); }
       else if (k === 'open') { const f = after; after = null; teardown(); if (f) f(); else render(); } }
     return { play: (then) => { teardown(); after = then || null; play(); }, stop: teardown, on: () => !!host };
