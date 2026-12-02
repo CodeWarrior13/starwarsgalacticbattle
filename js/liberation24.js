@@ -90,8 +90,8 @@
     // badge (every main and optional boss beaten).
     { id: 'bendu', name: 'The Bendu', kind: 'character', faction: 'light', rarity: 'secret', role: 'tank', spd: 96, traits: ['jedi', 'native'], exclusive: true,
       store: { cap: 2, ally: 0.25 },
-      abilities: [A('Ancient Strike', 0, 'enemy', [dmg(1.15)], 'Deal damage to one enemy.'), A('Absorb', 3, 'self', [buff('absorb', 2), buff('taunt', 2)], 'For 2 turns he draws every attack (Taunt) and takes 50% less damage, but stores the full amount.'), A('Feed the Storm', 4, 'self', [{ type: 'store', pct: 0.2 }, heal(0.12)], 'Add 20% of his max health to his Stored Power and heal 12%.')],
-      ultimate: U('The One in the Middle', 'allEnemies', [{ type: 'release', mult: 1.4 }], 'Unleash everything he has stored (plus 40%), split across every enemy, and Stun the strongest. His store empties.', 'I am the one in the middle.') },
+      abilities: [A('Ancient Strike', 0, 'enemy', [dmg(1.15)], 'Deal damage to one enemy.'), A('Absorb', 3, 'self', [buff('absorb', 2), buff('taunt', 2)], 'For 2 turns he draws every attack (Taunt) and takes 50% less damage, but stores the full amount. Each hit also charges his ultimate.'), A('Feed the Storm', 4, 'self', [{ type: 'store', pct: 0.2 }, heal(0.12)], 'Add 20% of his max health to his Stored Power and heal 12%.')],
+      ultimate: U('The One in the Middle', 'allEnemies', [{ type: 'release', mult: 1.4 }], 'Unleash everything he has stored (plus 40%, and never less than 50% of his max health), split across every enemy, and Stun the strongest. His store empties.', 'I am the one in the middle.') },
   ];
 
   // Bosses: main (liberates the world) and optional.
@@ -919,10 +919,11 @@
           // enemy (the first target's turn through runs the whole release).
           const foes = this.opponents(source);
           if (target !== foes[0]) return;
-          const pool = Math.round((source.__store || 0) * eff.mult);
+          // Dec 2 balance: the release always lands with real weight, at least 50% of his max health split
+          // across the enemies, even when little is stored yet. More stored still means a bigger release.
+          const pool = Math.max(Math.round((source.__store || 0) * eff.mult), Math.round(source.maxHp * 0.5));
           source.__store = 0;
           delete source.statuses.stored;
-          if (!pool) { say(events, `${source.def.name} has nothing stored yet.`, source.side); return; }
           const share = Math.max(1, Math.round(pool / foes.length));
           events.push({ type: 'b22', uid: source.uid, text: 'Released!' });
           say(events, `${source.def.name} releases ${pool} stored power!`, source.side);
@@ -971,7 +972,8 @@
         // share of what hits his allies.
         if (target.def.store && amount > 0) {
           this.__storeAdd(target, amount, events);
-          if (target.statuses.absorb) amount = Math.max(1, Math.round(amount * 0.5));
+          // While Absorbing, every hit he takes also charges his ultimate (Dec 2 balance), so it comes round sooner.
+          if (target.statuses.absorb) { amount = Math.max(1, Math.round(amount * 0.5)); if (this.chargeUlt) this.chargeUlt(target, 4); }
         } else if (amount > 0) {
           for (const b of this.living(target.side)) if (b !== target && b.def.store) this.__storeAdd(b, amount * b.def.store.ally, events);
         }
