@@ -2114,6 +2114,8 @@ kbd { font-family: var(--font-display); font-size: 11px; padding: 1px 6px; borde
   body.in-battle .battle { height: calc(100dvh - 96px); min-height: 0; gap: 8px; }
   body.in-battle .field { min-height: 0; container-type: size; padding: 10px 12px; }
   body.in-battle .field .bcard { width: clamp(54px, min(15.5vw, calc(29cqh - 26px)), 138px); }
+  /* The boss stands out: a bigger card than its guards (Dec 2). */
+  body.in-battle .field .bcard.boss { width: clamp(64px, min(19vw, calc(34cqh - 26px)), 172px); }
   body.in-battle .actions { min-height: 0; padding: 8px 12px; }
   body.in-battle .battle-log { max-height: 104px; }
 }
@@ -4167,3 +4169,31 @@ html, body, button, a, label, summary, [role="button"], [role="tab"], [data-ck],
 .c25-shuf.on { border-color: rgba(255, 210, 63, .6); }
 .c25-shuf.on .c25-tg { background: #ffd23f; }
 .c25-shuf.on .c25-tg::after { transform: translateX(20px); background: #1a1204; }
+
+/* Performance mode, round 2 (Dec 2): everything still moving on the Collection and in battles stands still.
+   Card shine bands, mythic frame pulse, ship engine glow, saber/art glows and the idle bob of battle cards. */
+body.perf-on .ucard::after, body.perf-on .bigcard .bigface.front::after { animation: none !important; opacity: 0 !important; }
+body.perf-on .ucard.rarity-mythic, body.perf-on .flip.r-mythic .flip-front { animation: none !important; }
+body.perf-on .eng { animation: none !important; }
+body.perf-on .ucard .art-saber, body.perf-on .bcard .art-saber, body.perf-on .ucard [style*="drop-shadow"], body.perf-on .bcard [style*="drop-shadow"] { filter: none !important; }
+body.perf-on .bcard { animation: none !important; }
+body.perf-on .ucard.rarity-mythic .portrait, body.perf-on .ucard.rarity-secret .portrait, body.perf-on .ucard.holo .portrait { will-change: auto; }
+
+/* Badge pop-up (Dec 2): slower and bigger. A dark hush, then the medal drops in, the rings roll out twice,
+   the name lands, and only then can it be tapped away. */
+.feat-show.slow { animation: fade-in 0.6s; }
+.feat-show.slow::before { content: ''; position: absolute; inset: 0; background: #000; animation: fs-hush 1.2s ease-out forwards; z-index: 2; pointer-events: none; }
+@keyframes fs-hush { 0% { opacity: 1; } 100% { opacity: 0; } }
+.feat-show.slow .fs-badge.pop { animation: fs-pop-slow 1.8s 0.5s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes fs-pop-slow { 0% { transform: scale(0) rotate(-360deg); opacity: 0; } 55% { transform: scale(1.25) rotate(10deg); opacity: 1; } 75% { transform: scale(0.95) rotate(-3deg); } 100% { transform: none; } }
+.feat-show.slow .fs-ring { animation-duration: 2.6s; animation-delay: calc(1.2s + var(--k) * 0.3s); animation-iteration-count: 2; }
+.feat-show.slow .fs-spark { animation-duration: 2.2s; animation-delay: calc(1.3s + var(--d) * 2); }
+.feat-show.slow .fs-text { animation: jp-sub 0.9s 1.9s both; }
+.feat-show.slow .fs-text b { font-size: clamp(28px, 6vw, 52px); }
+.feat-show.slow .pc-skip { opacity: 0; transition: opacity 0.4s; }
+.feat-show.slow.can-close .pc-skip { opacity: 1; }
+.feat-show.slow:not(.can-close) { cursor: default; }
+body.perf-on .feat-show.slow .fs-spark { display: none; }
+
+/* Long boss names fit their plate (Dec 2): slightly smaller text on the boss card. */
+.bcard.boss .portrait .nameplate { font-size: 0.82em; line-height: 1.1; }

@@ -697,7 +697,54 @@
     if (meta()) { markLinked(); check(); awardLater(); }
     maybeOffer();
   }
-  root.Account = { settingsHtml, bind, enabled, offer, upload, check, profile, profileHtml, bindProfile, paintChip, meta: () => meta() };
+  // ---------- First launch: "Already have an account?" (Dec 2) ----------
+  // The very first screen on a new device, before the friend code and the tutorial. Logging in loads your
+  // saved game and drops you right back where you were (the training is skipped, because that save already
+  // finished it). "I'm new" carries on as before; making an account is offered later, as it always was.
+  // Light on purpose: one still star field (two slow twinkle layers), Rex's card art and plain buttons.
+  const AF_CSS = `.modal-backdrop:has(.af-modal){background:radial-gradient(ellipse at 50% 30%,#12244a,#02040c 70%)}
+.af-modal{max-width:440px!important;background:linear-gradient(180deg,rgba(14,24,48,.92),rgba(6,10,22,.96))!important;border:1px solid rgba(143,232,255,.28)!important;box-shadow:0 0 40px rgba(60,140,255,.25)!important;position:relative;overflow:hidden}
+.acct-first{position:relative;display:grid;gap:14px;text-align:center}
+.af-stars{position:absolute;inset:-20px;pointer-events:none;opacity:.55;background-image:radial-gradient(1.5px 1.5px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 20%,#cfe8ff,transparent),radial-gradient(1.5px 1.5px at 85% 60%,#fff,transparent),radial-gradient(1px 1px at 35% 80%,#fff,transparent),radial-gradient(1px 1px at 55% 50%,#9ad0ff,transparent);animation:af-tw 4s ease-in-out infinite alternate}
+@keyframes af-tw{to{opacity:.25}}
+.af-logo{margin:0;display:grid;gap:2px}.af-logo b{font:800 26px var(--font-display,Oxanium,sans-serif);letter-spacing:.18em;color:#ffe81f;text-shadow:0 0 18px rgba(255,210,63,.45)}.af-logo small{font:700 11px var(--font-display,Oxanium,sans-serif);letter-spacing:.3em;text-transform:uppercase;color:#8fe8ff}
+.af-rex{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;text-align:left}
+.af-pic{width:84px;height:84px;border-radius:50%;overflow:hidden;border:2px solid #5ab4ff;box-shadow:0 0 16px rgba(90,180,255,.45);display:block;background:#0c2030}.af-pic svg{width:100%;height:100%;display:block}
+.af-bub{position:relative;background:#eef4ff;color:#0a1428;border-radius:14px;padding:10px 12px}.af-bub::before{content:'';position:absolute;left:-8px;top:24px;border:8px solid transparent;border-left:0;border-right-color:#eef4ff}
+.af-bub b{display:block;font:800 12px var(--font-display,Oxanium,sans-serif);letter-spacing:.1em;color:#1f5aa8;text-transform:uppercase}.af-bub p{margin:4px 0 0;font-size:14px;line-height:1.4}
+.af-new{display:flex;justify-content:center}.af-go{min-width:70%}
+@media (prefers-reduced-motion:reduce){.af-stars{animation:none}}
+body.perf-on .af-stars{animation:none}`;
+  function firstScreen(done) {
+    if (!enabled() || ls('swcg-first-asked')) return done();
+    const s = root.Player && root.Player.state;
+    if (!s || (s.account && s.account.level > 1) || meta()) return done();
+    const sp = document.querySelector('.app-splash');
+    if (sp && !sp.classList.contains('out')) { setTimeout(() => firstScreen(done), 400); return; }
+    ls('swcg-first-asked', '1');
+    const rex = root.Art && root.GameData && root.GameData.UNIT_MAP.captain_rex ? root.Art.unitArt(root.GameData.UNIT_MAP.captain_rex) : '';
+    const m = UI().openModal(`<div class="acct acct-first">
+      <div class="af-stars" aria-hidden="true"></div>
+      <p class="af-logo"><b>STAR WARS</b><small>Galactic Card Battles</small></p>
+      <div class="af-rex"><span class="af-pic">${rex}</span><div class="af-bub"><b>Captain Rex</b><p>Welcome to the fleet, pilot. Have you flown with us before? Log in and I'll have your squad, cards and ships waiting right where you left them.</p></div></div>
+      ${choices().replace('Use email and password', 'Log in with email')}
+      <div class="af-new"><button type="button" class="btn btn-primary af-go" data-acct="new">I'm new here: start training</button></div>
+      <p class="muted small acct-fine">No account needed to play. You can save your game to one any time later from Settings.</p></div>`, { small: true, cls: 'acct-modal af-modal', dismissable: false });
+    if (!document.getElementById('af-css')) { const st = document.createElement('style'); st.id = 'af-css'; st.textContent = AF_CSS; document.head.appendChild(st); }
+    preload();
+    m.root.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-acct]');
+      if (!b) return;
+      if (b.dataset.acct === 'new') { m.close(); return done(); }
+      if (b.dataset.acct === 'email') { m.close(); emailForm('login'); return watchBack(done); }
+      if (b.dataset.acct === 'google') { const r = await run(google, b); if (r === 'ok' || r === 'redirect') { m.close(); watchBack(done); } }
+    });
+  }
+  // A login with no saved game behind it (or Back on the email form) carries on with the new-player start.
+  function watchBack(done) {
+    const t = setInterval(() => { if (!document.querySelector('.acct-modal, .modal-backdrop')) { clearInterval(t); done(); } }, 600);
+  }
+  root.Account = { firstScreen, settingsHtml, bind, enabled, offer, upload, check, profile, profileHtml, bindProfile, paintChip, meta: () => meta() };
   // Everything that ships with update 2.1 checks this.
   root.Update21 = { on: enabled };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));

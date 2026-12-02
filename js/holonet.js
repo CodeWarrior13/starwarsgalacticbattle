@@ -3126,7 +3126,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   };
 
   // ---------- captured log ----------
-  const CAP_ROWS = [['guild', 'Guild jobs', 300], ['elite', 'Elite contracts', 600], ['high', 'High-value targets', 1000], ['legend', 'Legendary contract', 1500], ['gold', 'Most Wanted', 3000]];
+  // Dec 2: finishing a row pays much more (it was far below what the pucks cost). Rows finished before get the difference once.
+  const CAP_ROWS = [['guild', 'Guild jobs', 1500], ['elite', 'Elite contracts', 3000], ['high', 'High-value targets', 5000], ['legend', 'Legendary contract', 7500], ['gold', 'Most Wanted', 12000]];
+  const CAP_OLD = { guild: 300, elite: 600, high: 1000, legend: 1500, gold: 3000 };
+  setTimeout(function capTopUp() { try { const h = S(); if (!h.capRows || h.capTop2) return; let add = 0; for (const [t, , v] of CAP_ROWS) if (h.capRows[t]) add += v - (CAP_OLD[t] || v); h.capTop2 = 1; if (add > 0) { h.beskar += add; HN.save(); if (UI.toast) UI.toast(`Bounty row rewards went up: +${add.toLocaleString("en-US")} Beskar for the rows you already finished.`); } else HN.save(); } catch (e) { setTimeout(capTopUp, 5000); } }, 8000);
   VIEWS.captured = () => `${head('CAPTURED', 'Every target you bring in is logged here. Finish a row for Beskar.', true)}${VIEWS.capturedBody()}`;
   // Bodies are shared with the Databank tabs.
   VIEWS.capturedBody = () => {

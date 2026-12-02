@@ -684,7 +684,9 @@
   // If the tour's window ever vanishes (a reload of the screen, another pop-up), it starts again later.
   let lost = 0;
   setInterval(() => { if (touring && !root.Player.state.cos25tour && !qs('.tut-intro, .tut-coach, .c25, .c25-pop')) { if (++lost > 5) { touring = false; lost = 0; } } else lost = 0; }, 2000);
-  setInterval(() => { if (!touring && ready() && !root.Player.state.cos25tour && root.Player.state.tutorial && root.Player.state.tutorial.done && clearScreen() && (UI.App.current === 'home' || UI.App.current === 'campaign')) tour(); }, 2000);
+  // Dec 2: Captain Rex's Cosmetics tour no longer plays by itself, for anyone (it came back after switching accounts).
+  // Every save is marked as having had it, so nothing waits on it either.
+  { const mark = () => { try { const P = root.Player; if (P && P.state && !P.state.cos25tour) { P.state.cos25tour = 1; P.save(); } } catch (e) { /* later */ } }; mark(); setInterval(mark, 5000); }
   // The casino file (which owns the shop tabs) can load after this one: queue the pane for it.
   if (root.Shops25) root.Shops25.add('luthen', gallery); else (root.__shops25q = root.__shops25q || []).push(['luthen', gallery]);
   // Casino wins feed the casino titles.
