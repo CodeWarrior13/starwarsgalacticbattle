@@ -4149,3 +4149,19 @@ body.perf-on .eng { animation: none !important; }
 body.perf-on .ucard .art-saber, body.perf-on .bcard .art-saber, body.perf-on .ucard [style*="drop-shadow"], body.perf-on .bcard [style*="drop-shadow"] { filter: none !important; }
 body.perf-on .bcard { animation: none !important; }
 body.perf-on .ucard.rarity-mythic .portrait, body.perf-on .ucard.rarity-secret .portrait, body.perf-on .ucard.holo .portrait { will-change: auto; }
+
+/* Badge pop-up (Dec 2): slower and bigger. A dark hush, then the medal drops in, the rings roll out twice,
+   the name lands, and only then can it be tapped away. */
+.feat-show.slow { animation: fade-in 0.6s; }
+.feat-show.slow::before { content: ''; position: absolute; inset: 0; background: #000; animation: fs-hush 1.2s ease-out forwards; z-index: 2; pointer-events: none; }
+@keyframes fs-hush { 0% { opacity: 1; } 100% { opacity: 0; } }
+.feat-show.slow .fs-badge.pop { animation: fs-pop-slow 1.8s 0.5s cubic-bezier(.2,.9,.3,1.3) both; }
+@keyframes fs-pop-slow { 0% { transform: scale(0) rotate(-360deg); opacity: 0; } 55% { transform: scale(1.25) rotate(10deg); opacity: 1; } 75% { transform: scale(0.95) rotate(-3deg); } 100% { transform: none; } }
+.feat-show.slow .fs-ring { animation-duration: 2.6s; animation-delay: calc(1.2s + var(--k) * 0.3s); animation-iteration-count: 2; }
+.feat-show.slow .fs-spark { animation-duration: 2.2s; animation-delay: calc(1.3s + var(--d) * 2); }
+.feat-show.slow .fs-text { animation: jp-sub 0.9s 1.9s both; }
+.feat-show.slow .fs-text b { font-size: clamp(28px, 6vw, 52px); }
+.feat-show.slow .pc-skip { opacity: 0; transition: opacity 0.4s; }
+.feat-show.slow.can-close .pc-skip { opacity: 1; }
+.feat-show.slow:not(.can-close) { cursor: default; }
+body.perf-on .feat-show.slow .fs-spark { display: none; }

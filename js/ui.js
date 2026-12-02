@@ -3016,7 +3016,8 @@
     return `<div class="fs-badge ${cls} secret" style="--m1:${FEAT_TIER[x.tier || 1][1]};--m2:${FEAT_TIER[x.tier || 1][2]}"><span class="fs-medal"><span class="fs-ico">${root.Icons.svg(x.icon)}</span></span></div>`;
   };
 
-  function playFeat(x) {
+  function playFeat(x) { featQ.push(x); featNext(); }
+  function playFeatBase(x) {
     if (HOOKS.scenes[x.id]) return HOOKS.scenes[x.id](x);
     if (x.secret) return featCutscene(x);
     const tier = x.tier || 1;
@@ -3030,9 +3031,21 @@
       <span class="pc-skip">Tap to close</span>
     </div>`);
     document.body.appendChild(node);
-    const close = () => { node.classList.add('out'); setTimeout(() => node.remove(), 400); };
-    setTimeout(() => node.addEventListener('click', close), 600);
+    // A slower, bigger entrance, and it can't be tapped away until it has been read (about 3.5 seconds).
+    node.classList.add('slow');
+    const close = () => { node.classList.add('out'); setTimeout(() => { node.remove(); featNext(); }, 400); };
+    setTimeout(() => { node.classList.add('can-close'); node.addEventListener('click', close); }, 3500);
   }
+  // Badge pop-ups wait their turn: never during a battle, a crate or reward screen, a cutscene or any pop-up,
+  // and only once the screen has stayed clear for a moment. One at a time.
+  const featQ = [];
+  let featBusy = false;
+  const featClear = () => { const A = UI.App || {}; return !A.battleActive && A.current !== 'battle' && !(root.BattleUI && root.BattleUI.loadingScene) && !document.querySelector('.modal-backdrop, .walkout, .crate-cine, .pack-stage, .reveal-stage, .feat-show, .feat-cine, .rank-up, .tut-intro, .tut-coach, .hyperspace, .fx25-ov, .wp25, .tc-scene, .hv-ann, #sdg-host, .cs-host, .app-splash, .hc, .xt'); };
+  function featNext() {
+    if (featBusy) return; const x = featQ.shift(); if (!x) return; featBusy = true; let calm = 0;
+    const t = setInterval(() => { calm = featClear() ? calm + 1 : 0; if (calm >= 5) { clearInterval(t); featBusy = false; playFeatNow(x); } }, 300);
+  }
+  function playFeatNow(x) { playFeatBase(x); if (!document.querySelector('.feat-show')) featNext(); }
 
   // SVG with its SMIL animations stripped: badge grids stay still and cheap; the
   // badge only animates once you tap it open.
