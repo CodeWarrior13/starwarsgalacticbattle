@@ -77,7 +77,7 @@
         'FIXED|Badge pop-ups wait until the screen is clear, play one at a time, and stay up long enough to enjoy.',
         'FIXED|Boss cards are bigger on computers, and long boss names fit their plate.',
         'FIXED|The Cosmetics tour no longer replays after switching accounts.',
-        'IMPROVED|New art for K-2SO: a real neck, broad shoulders and a chest plate.',
+        'IMPROVED|K-2SO stands a little taller in his card art, with a shorter neck.',
       ],
     },
     {
