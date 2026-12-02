@@ -724,15 +724,22 @@
     node.classList.add('play');
     const REVEAL = 7600;
     let done = false;
+    // The first time it plays (when the Bendu is earned) it can't be skipped, and the reveal stays up
+    // at least 5 seconds so the badge and the Bendu can be read. Replays from the badge can be skipped.
+    const firstTime = !!benduWaiting;
+    let readyAt = Infinity;
+    if (firstTime) node.querySelector('.pc-skip').textContent = '';
     const reveal = (skip) => {
       if (node.classList.contains('reveal')) return;
       node.classList.add('reveal'); if (skip) node.classList.add('skip');
-      node.querySelector('.pc-skip').textContent = 'Tap to close';
+      readyAt = Date.now() + (firstTime ? 5000 : 800);
+      node.querySelector('.pc-skip').textContent = '';
+      at(firstTime ? 5000 : 800, () => { node.querySelector('.pc-skip').textContent = 'Tap to close'; });
       if (S) { S.play('burst'); S.play('reveal_mythic'); }
     };
     node.addEventListener('click', () => {
-      if (!node.classList.contains('reveal')) return reveal(true);
-      if (done) return;
+      if (!node.classList.contains('reveal')) { if (firstTime) return; return reveal(true); }
+      if (done || Date.now() < readyAt) return;
       done = true;
       timers.forEach(clearTimeout);
       node.classList.add('out');
