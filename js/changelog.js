@@ -77,7 +77,9 @@
         'FIXED|Badge pop-ups wait until the screen is clear, play one at a time, and stay up long enough to enjoy.',
         'FIXED|Boss cards are bigger on computers, and long boss names fit their plate.',
         'FIXED|The Cosmetics tour no longer replays after switching accounts.',
-        'IMPROVED|K-2SO stands a little taller in his card art, with a shorter neck.',
+        'IMPROVED|New card art for IG-88, IG-11, 2-1B and the Second Sister, and K-2SO gets a shorter neck.',
+        'NEW|Report a bug: Settings › More › Report a bug. Pick where it happened, how often and whether you could keep playing, and tell the team what went wrong. Follow it in My reports, where each bug gets a short name, and get a heads-up when it\'s fixed.',
+        'NEW|If something breaks, Captain Rex checks in once and offers to send the details for you.',
       ],
     },
     {

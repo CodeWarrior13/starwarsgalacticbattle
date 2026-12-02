@@ -67,6 +67,7 @@
     },
 
     recover(e) {
+      try { if (root.Bugs) setTimeout(() => root.Bugs.crash(e), 600); } catch (x) { /* report prompt is optional */ }
       try { console.error('[battle]', e); localStorage.setItem('swcg-last-battle-err', new Date().toISOString() + ' ' + String((e && (e.stack || e.message)) || e).slice(0, 900)); } catch (x) { /* storage blocked */ }
       this.loadingScene = false;
       this.ended = true;
