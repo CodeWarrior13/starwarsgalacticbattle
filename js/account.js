@@ -697,7 +697,39 @@
     if (meta()) { markLinked(); check(); awardLater(); }
     maybeOffer();
   }
-  root.Account = { settingsHtml, bind, enabled, offer, upload, check, profile, profileHtml, bindProfile, paintChip, meta: () => meta() };
+  // ---------- First launch: "Already have an account?" (Dec 2) ----------
+  // The very first screen on a new device, before the friend code and the tutorial. Logging in loads your
+  // saved game and drops you right back where you were (the training is skipped, because that save already
+  // finished it). "I'm new" carries on as before; making an account is offered later, as it always was.
+  function firstScreen(done) {
+    if (!enabled() || ls('swcg-first-asked')) return done();
+    const s = root.Player && root.Player.state;
+    if (!s || (s.account && s.account.level > 1) || meta()) return done();
+    const sp = document.querySelector('.app-splash');
+    if (sp && !sp.classList.contains('out')) { setTimeout(() => firstScreen(done), 400); return; }
+    ls('swcg-first-asked', '1');
+    const m = UI().openModal(`<div class="acct acct-first">
+      <div class="acct-hero">${root.Icons ? root.Icons.svg('holocron') : ''}</div>
+      <p class="eyebrow">Welcome, pilot</p>
+      <h2>Played before?</h2>
+      <p class="muted">Log in to your saved account and pick up right where you left off: your cards, currencies, campaign and HoloNet.</p>
+      ${choices().replace('Use email and password', 'Log in with email')}
+      <div class="modal-actions" style="justify-content:center"><button type="button" class="btn btn-primary" data-acct="new">I'm new here</button></div>
+      <p class="muted small acct-fine">New? No account needed to play. You can save your game to an account any time later in Settings.</p></div>`, { small: true, cls: 'acct-modal', dismissable: false });
+    preload();
+    m.root.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-acct]');
+      if (!b) return;
+      if (b.dataset.acct === 'new') { m.close(); return done(); }
+      if (b.dataset.acct === 'email') { m.close(); emailForm('login'); return watchBack(done); }
+      if (b.dataset.acct === 'google') { const r = await run(google, b); if (r === 'ok' || r === 'redirect') { m.close(); watchBack(done); } }
+    });
+  }
+  // A login with no saved game behind it (or Back on the email form) carries on with the new-player start.
+  function watchBack(done) {
+    const t = setInterval(() => { if (!document.querySelector('.acct-modal, .modal-backdrop')) { clearInterval(t); done(); } }, 600);
+  }
+  root.Account = { firstScreen, settingsHtml, bind, enabled, offer, upload, check, profile, profileHtml, bindProfile, paintChip, meta: () => meta() };
   // Everything that ships with update 2.1 checks this.
   root.Update21 = { on: enabled };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));

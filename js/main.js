@@ -227,7 +227,11 @@
     });
     App.go('home');
     // First open (or a save from before the tutorial existed): run it once.
-    if (root.Player.tutorialPending() && root.Tutorial) root.Tutorial.start();
+    if (root.Player.tutorialPending() && root.Tutorial) {
+      // A new device first asks "Played before?": logging in reloads into the saved game instead.
+      if (root.Account && root.Account.firstScreen) root.Account.firstScreen(() => root.Tutorial.start());
+      else root.Tutorial.start();
+    }
     // After an update, show what's new once.
     if (root.Changelog) root.Changelog.check();
   }
