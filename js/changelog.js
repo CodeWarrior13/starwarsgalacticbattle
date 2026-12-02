@@ -68,7 +68,7 @@
         'FIXED|Smoother on every screen: the shops fit phones without scrolling sideways, and every screen was checked on phones, tablets and computers, upright and sideways.',
         'FIXED|Taps feel smoother: no more faint blue box flashing when you switch tabs.',
         'BALANCE|The Bendu hits harder: a released store always lands for at least half his health, and every hit he soaks while Absorbing charges his ultimate.',
-        'IMPROVED|Bounty puck sets pay far more for finishing a row, up to 10,000 Beskar for the last one. Rows you already finished are topped up.',
+        'IMPROVED|Bounty puck sets pay far more for finishing a row, up to 12,000 Beskar for Most Wanted. Rows you already finished are topped up.',
         'NEW|A welcome screen the first time you open the game on a new device: log in with Google or email to bring your progress over, or start training with Captain Rex.',
         'IMPROVED|Snow Day on phones held upright: Echo Base fills the screen and scrolls sideways; double-tap to zoom in or out. The small shortcut buttons at the bottom are gone.',
         'IMPROVED|Performance mode now covers Snow Day, skins, Cosmetics, the HoloNet and the casino, and stops the card shine and glows in your Collection and in battles.',
