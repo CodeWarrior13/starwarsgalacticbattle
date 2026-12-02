@@ -2581,6 +2581,7 @@
         ${row('data-replay-tut', 'rank', 'Replay tutorial', 'Play the first missions again')}
         ${row('data-code-entry', 'kyber', 'Enter a code', 'Redeem a gift code')}
         ${root.Suggest && root.Suggest.settingsHtml() ? row('data-suggest', 'sabacc', 'Suggestion box', 'Send an idea to the team') : ''}
+        ${root.Bugs ? root.Bugs.settingsRows(row) : ''}
       </div></section>
       <section class="set-sec st5-danger"><h3>Danger zone</h3><p class="muted small">Wipes every card, currency and badge on this device. This can't be undone.</p><button class="btn btn-danger btn-small" type="button" data-reset>Reset all progress</button></section>`;
     const m = openModal(`<div class="st5">
@@ -2627,6 +2628,7 @@
       ${root.Install ? root.Install.settingsHtml() : ''}
       ${root.Account ? root.Account.settingsHtml() : ''}
       ${root.Suggest ? root.Suggest.settingsHtml() : ''}
+      ${root.Bugs ? root.Bugs.settingsHtml() : ''}
       <section class="set-sec">
         <h3>${root.Icons.svg('holocron')} Account</h3>
         <dl class="set-info">

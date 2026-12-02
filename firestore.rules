@@ -151,6 +151,27 @@ service cloud.firestore {
         allow read, write: if isMe(uid);
       }
 
+      // Bug reports: anyone signed in can send one; nobody can change one. The owner's daily
+      // run reads them and clears reports more than 2 days old.
+      match /bugs/{id} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && data().keys().hasAll(['tk', 'area', 'often', 'play', 'text', 't', 'lvl', 'v'])
+          && data().keys().hasOnly(['tk', 'area', 'often', 'play', 'text', 't', 'lvl', 'v', 'scr', 'dev', 'ori', 'perf', 'err', 'taps', 'snap'])
+          && data().text is string && data().text.size() >= 10 && data().text.size() <= 600
+          && data().tk is string && data().tk.size() == 8
+          && data().t == request.time && data().lvl is int
+          && shortText('area', 12) && shortText('often', 10) && shortText('play', 10) && shortText('v', 24)
+          && shortText('scr', 30) && shortText('dev', 10) && shortText('ori', 10) && shortText('err', 400) && shortText('snap', 1500)
+          && (!('perf' in data()) || data().perf is bool)
+          && (!('taps' in data()) || (data().taps is list && data().taps.size() <= 10));
+        allow delete: if signedIn() && resource.data.t < request.time - duration.value(2, 'd');
+      }
+      // Each player's hourly bug report counter.
+      match /blim/{uid} {
+        allow read, write: if isMe(uid);
+      }
+
       // Card usage counter: each player's squads once a day, card ids only.
       match /usage/{uid} {
         allow read: if signedIn();
