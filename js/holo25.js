@@ -131,7 +131,9 @@
 .bigcard .h25-tag{top:10px;left:10px;font-size:11px;padding:3px 7px 2px;border-radius:6px}
 .pc-fav .pt{position:relative}
 .ucard.foil-on .f39-sheen,.ucard.foil-on .f39-glint{animation-play-state:paused}.ucard.foil-on:hover .f39-sheen,.ucard.foil-on:hover .f39-glint,.ucard.foil-on:focus-visible .f39-sheen{animation-play-state:running}
-body.perf-on .f39-sheen,body.perf-on .f39-glint{animation:none!important}
+body.perf-on .f39-sheen,body.perf-on .f39-glint{animation:none!important;display:none}
+.ucard.foil-on:not(:hover):not(:focus-visible) .f39-sheen,.ucard.foil-on:not(:hover):not(:focus-visible) .f39-glint{display:none}
+.bcard .f39-sheen,.bcard .f39-glint,.bcard .h25-tag,.tmt-chip .f39-box,.to-chip .f39-box{display:none!important}.bcard .f39-box{animation:none!important;will-change:auto}
 .hp25{margin:12px auto 0;max-width:420px;background:rgba(10,16,30,.92);border:1px solid #2a3448;border-radius:14px;padding:12px;display:grid;gap:10px;color:#e8ecf3;font-size:13px;text-align:left}
 .hp25 h4{margin:0;font:800 14px var(--font-display,Oxanium,sans-serif);letter-spacing:.06em}.hp25 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.hp25-own{color:#7afcff;font:800 11px var(--font-display,Oxanium,sans-serif)}
 .hp25-sw{width:42px;height:24px;border-radius:12px;border:0;background:#2a3448;position:relative;cursor:pointer;padding:0}.hp25-sw.on{background:#3ab8ff}.hp25-sw::after{content:'';position:absolute;top:4px;left:4px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}.hp25-sw.on::after{left:22px}

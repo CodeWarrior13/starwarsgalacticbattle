@@ -56,6 +56,8 @@
       const b = document.body;
       if (b) {
         b.classList.toggle('perf-on', this.on);
+        // Newer screens (Snow Day, skins, Cosmetics, HoloNet, casino) check this name.
+        b.classList.toggle('perf-lite', this.on);
         Object.keys(DEVICES).forEach((k) => b.classList.toggle(`dev-${k}`, k === this.device()));
       }
     },

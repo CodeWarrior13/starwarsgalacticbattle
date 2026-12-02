@@ -4140,3 +4140,12 @@ html, body, button, a, label, summary, [role="button"], [role="tab"], [data-ck],
 .c25-rn input { width: 100%; }
 .c25-sets *, .c25-sets *::before, .c25-sets *::after { animation-delay: -1.2s !important; animation-play-state: paused !important; }
 .c25-padlock { width: 22px; height: 26px; display: block; }
+
+/* Performance mode, round 2 (Dec 2): everything still moving on the Collection and in battles stands still.
+   Card shine bands, mythic frame pulse, ship engine glow, saber/art glows and the idle bob of battle cards. */
+body.perf-on .ucard::after, body.perf-on .bigcard .bigface.front::after { animation: none !important; opacity: 0 !important; }
+body.perf-on .ucard.rarity-mythic, body.perf-on .flip.r-mythic .flip-front { animation: none !important; }
+body.perf-on .eng { animation: none !important; }
+body.perf-on .ucard .art-saber, body.perf-on .bcard .art-saber, body.perf-on .ucard [style*="drop-shadow"], body.perf-on .bcard [style*="drop-shadow"] { filter: none !important; }
+body.perf-on .bcard { animation: none !important; }
+body.perf-on .ucard.rarity-mythic .portrait, body.perf-on .ucard.rarity-secret .portrait, body.perf-on .ucard.holo .portrait { will-change: auto; }

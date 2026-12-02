@@ -358,7 +358,12 @@
     updateTurnOrder() {
       this.updateTrack();
       const order = this.battle.predictOrder(7);
-      $('[data-order]', this.view).innerHTML = '<span class="label">Next</span>' + order.map((uid) => {
+      // Only redraw the "Next" row when the order (or who's still standing) changed: each chip is a full picture.
+      const key = order.join(',') + '|' + order.map((uid) => (this.battle.get(uid).alive ? 1 : 0)).join('');
+      const box = $('[data-order]', this.view);
+      if (box && box.__key === key) return;
+      if (box) box.__key = key;
+      box.innerHTML = '<span class="label">Next</span>' + order.map((uid) => {
         const u = this.battle.get(uid);
         return `<span class="to-chip ${u.side}" title="${esc(u.def.name)}">${portrait(u.def, { plate: false, skin: u.side === 'player' && root.Player.owns(u.def.id) })}</span>`;
       }).join('');
