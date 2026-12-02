@@ -1514,5 +1514,113 @@
 
   // The full drawing kit, for content drawn outside this file (the HoloNet's cards).
   root.ArtX = { P, E, C, R, L, shade, LG, RG, shoulders, neck, head, eyes, brows, nose, mouth, saber, blaster, glowEyes, stars, SCENES, SHIPS };
+  // ---------- Card art redos, Dec 2026 (approved): IG-88, IG-11, 2-1B, Second Sister ----------
+  {
+    const add = (k, fn) => { CHAR[k] = fn; };
+    const glow = (c, s, inner) => `<g style="filter:drop-shadow(0 0 ${s || 2}px ${c})">${inner}</g>`;
+    const rim = (d, c, o) => P(d, 'none', `stroke="${c}" stroke-width="1.1" opacity="${o || 0.7}"`);
+    const pistons = (y1, y2, c, c2) => R(45, y1, 3.2, y2 - y1, c) + R(51.8, y1, 3.2, y2 - y1, c) + R(47.6, y1 + 2, 4.8, y2 - y1 - 4, c2 || '#1a1c20')
+      + [0.3, 0.6].map((t) => R(44.4, y1 + (y2 - y1) * t, 11.2, 1.6, '#6a6f78', 'rx=".6"')).join('');
+    const blasterRifle = (x, y, rot, col) => `<g transform="translate(${x} ${y}) rotate(${rot})">${R(-4, -2.4, 30, 4.8, col || '#1e2025', 'rx="1.2"')}${R(22, -1.3, 10, 2.6, col || '#1e2025')}${R(2, 2, 4, 8, col || '#1e2025', 'rx="1"')}${R(6, -5, 10, 2.6, '#3a3d45', 'rx="1"')}</g>`;
+    let gq = 0; const LGk = (stops) => { const id = 'rdg' + (++gq); return [`url(#${id})`, `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`]; };
+
+    // Bounty-hunter ship hold: metal bulkheads, pipes, rivets, warning lights and a grated floor.
+    const hold = () => R(0, 0, 100, 100, '#1b1d22') + R(0, 0, 100, 100, '#5a1414', 'opacity=".18"')
+      + [0, 26, 74].map((x) => R(x + 1, 6, 24, 62, '#262930', 'rx="1.5"') + R(x + 4, 10, 18, 22, '#2d3038', 'rx="1"') + R(x + 4, 36, 18, 28, '#2d3038', 'rx="1"')
+        + [[x + 3, 8], [x + 23, 8], [x + 3, 66], [x + 23, 66]].map(([a, b]) => C(a, b, 0.7, '#4a4e58')).join('')).join('')
+      + R(30, 4, 40, 66, '#121318') + R(33, 8, 34, 58, '#3a0e0e') + R(33, 8, 34, 58, '#ff3a2a', 'opacity=".12"')
+      + R(0, 2, 100, 3, '#33363e') + R(0, 68, 100, 3, '#33363e') + L(0, 14, 100, 14, '#3d414a', 2.2) + L(0, 18, 30, 18, '#2a2d34', 1.4) + L(70, 18, 100, 18, '#2a2d34', 1.4)
+      + [12, 88].map((x) => `<g style="filter:drop-shadow(0 0 2px #ff3030)">${R(x - 3, 24, 6, 2, '#ff4a3a', 'rx="1"')}</g>`).join('')
+      + R(0, 70, 100, 30, '#24262c') + [74, 80, 87, 95].map((y) => L(0, y, 100, y, '#30333a', 0.8)).join('') + [10, 25, 40, 55, 70, 85].map((x) => L(x, 70, x - 6 + (x - 50) * 0.2, 100, '#30333a', 0.7)).join('')
+      + R(0, 60, 100, 40, '#000', 'opacity=".22"');
+    const joint = (x, y, r, c) => C(x, y, r, c || '#4a4e56') + C(x, y, r * 0.45, '#2a2d33');
+    const seg = (x1, y1, x2, y2, c, w) => L(x1, y1, x2, y2, c, w) + L(x1, y1, x2, y2, '#000', w * 0.35, 'opacity=".25"');
+
+    // A detailed hand blaster: body, ringed barrel, scope, muzzle, grip and trigger guard.
+    const pistol = (x, y, rot, flip) => `<g transform="translate(${x} ${y}) rotate(${rot})${flip ? ' scale(1 -1)' : ''}">`
+      + R(-3, -2.6, 13, 5.2, '#2a2c31', 'rx="1.2"') + R(9, -1.6, 10, 3.2, '#1c1e22') + [11.5, 14.5].map((bx) => R(bx, -2, 1.2, 4, '#4a4e56')).join('') + R(18.5, -2.1, 2.4, 4.2, '#3a3d45', 'rx=".6"')
+      + R(0, -5.6, 8, 2.6, '#3a3d45', 'rx="1"') + C(8.6, -4.3, 1.1, '#5ab4ff') + L(-2, -1.8, 9, -1.8, '#6a6f78', 0.5)
+      + R(-1, 2.2, 4, 7, '#1c1e22', 'rx="1"', ) + P('M3 2.4 Q6.4 3 6 6.6 L5 6.6 Q5.2 4 3 3.6Z', '#3a3d45') + '</g>';
+
+    add('ig88', () => hold()
+      + blasterRifle(20, 94, -64, '#1e2025')
+      + seg(36, 80, 31, 100, '#6a7079', 3.4) + seg(64, 80, 69, 100, '#6a7079', 3.4) + joint(36, 80, 3.4, '#7a8089') + joint(64, 80, 3.4, '#7a8089')
+      + P('M37 78 L63 78 L59 100 L41 100Z', '#5e646d') + shade('M50 78 L63 78 L59 100 L50 100Z', 0.18)
+      + [83, 88, 93, 98].map((y) => L(42, y, 58, y, '#3c4048', 1)).join('') + R(48.6, 79, 2.8, 21, '#3c4048')
+      // Bandolier: leather strap with stitching, a buckle and steel shell loops with copper caps.
+      + P('M37 80 L63 97 L61 100.5 L35 83.5Z', '#3a2a1e') + `<path d="M36.4 81.6 L62.4 98.6" stroke="#6a5038" stroke-width=".35" stroke-dasharray="1 .8" fill="none"/>`
+      + [0, 1, 2, 3, 4].map((i) => { const cx = 40 + i * 4.6, cy = 82.6 + i * 3; return R(cx - 1.1, cy - 2.6, 2.2, 4, '#8a9098', `rx=".5" transform="rotate(34 ${cx} ${cy})"`) + C(cx - 1.2, cy - 2.2, 0.75, '#a8723e'); }).join('')
+      + R(51, 87.6, 5, 4.4, '#9aa1ab', 'rx=".8" transform="rotate(34 53.5 89.8)"') + R(52.2, 88.7, 2.6, 2.2, '#3a2a1e', 'transform="rotate(34 53.5 89.8)"')
+      + R(39, 76, 22, 3.4, '#4a4e56', 'rx="1.6"')
+      + R(48.2, 52, 3.6, 24, '#6a7079') + [56, 61, 66, 71].map((y) => R(46.8, y, 6.4, 1.5, '#8a9098', 'rx=".6"')).join('')
+      // Head: a slimmer, shorter cylinder sized to the thin neck and body.
+      + R(44.2, 17, 11.6, 36, '#8a9098', 'rx="2.4"') + shade('M50 17 H55.8 V53 H50Z', 0.16) + E(50, 17, 5.8, 1.8, '#aab1ba')
+      + R(44.2, 23, 11.6, 6.4, '#3a3e45') + [46, 48, 50, 52, 54].map((x) => glow('#ff3030', 1.5, C(x, 26.2, 0.9, '#ff4040'))).join('')
+      + [35, 41, 47].map((y) => L(45, y, 55, y, '#5d6674', 0.7)).join('') + L(50, 29.4, 50, 51, '#5d6674', 0.5) + R(44.2, 50, 11.6, 3, '#6c727b', 'rx="1"')
+      + rim('M55.2 19 V51', '#ff9a8a', 0.5));
+    add('ig11', () => SCENES.desert()
+      + P('M37 78 L63 78 L59 100 L41 100Z', '#7a6856') + shade('M50 78 L63 78 L59 100 L50 100Z', 0.18) + [84, 90, 96].map((y) => L(42, y, 58, y, '#4a4036', 1)).join('')
+      + seg(36, 80, 27, 92, '#8a7660', 3.2) + seg(27, 92, 22, 74, '#8a7660', 2.8) + joint(36, 80, 3.2, '#7a6856') + joint(27, 92, 2.6, '#6a5a48')
+      + seg(64, 80, 73, 92, '#8a7660', 3.2) + seg(73, 92, 78, 74, '#8a7660', 2.8) + joint(64, 80, 3.2, '#7a6856') + joint(73, 92, 2.6, '#6a5a48')
+      + pistol(21, 78, -82) + pistol(79, 78, -98, 1)
+      + P('M38 79 L62 95 L60 98.5 L36 82.5Z', '#4a3a28') + [0, 1, 2].map((i) => R(41 + i * 6.4, 81.5 + i * 4.3, 4, 4, '#5e4a32', `rx=".8" transform="rotate(34 ${43 + i * 6.4} ${83.5 + i * 4.3})"`) + C(43 + i * 6.4, 83.5 + i * 4.3, 1.1, '#9aa1ab')).join('')
+      + R(39, 76, 22, 3.4, '#5a4c3e', 'rx="1.6"')
+      // Short neck: one column, a ball joint and two rings.
+      + R(48.2, 62, 3.6, 14, '#7a6856') + C(50, 62.5, 2.6, '#5a4c3e') + [67, 71].map((y) => R(46.8, y, 6.4, 1.5, '#a08a70', 'rx=".6"')).join('')
+      // Head: slimmer and shorter so it sits in proportion on the thin frame.
+      + P('M44.4 33 C44.4 26 55.6 26 55.6 33 L55.6 62 L44.4 62Z', '#8a7660') + shade('M50 26 C53 26 55.6 28 55.6 33 L55.6 62 L50 62Z', 0.16)
+      + R(44, 37, 12, 5.6, '#3e352c', 'rx="1"') + [46, 48, 50, 52, 54].map((x) => glow('#5ab4ff', 1.5, C(x, 39.8, 0.85, '#a6ddff'))).join('')
+      + [48, 53].map((y) => L(45, y, 55, y, '#4a4036', 0.7)).join('') + R(45, 58.5, 10, 2.6, '#5a4c3e', 'rx="1"')
+      + rim('M55 29 C55.6 30.5 55.6 32 55.6 33 V60', '#fff1c8', 0.6));
+
+    // B1: the original body and head. The torso sits higher for a shorter, open neck
+    // (two rods with a gap and a joint knuckle), and a backpack behind the shoulder carries the antenna.
+    add('two_onebee', () => SCENES.medbay()
+      + P('M20 100 L26 70 C32 64 68 64 74 70 L80 100Z', '#3a3f48') + P('M34 70 L66 70 L62 96 L38 96Z', '#8fb8d0', 'opacity=".45"')
+      + [74, 80, 86].map((y) => L(38, y, 62, y, '#58d6ff', 1, 'opacity=".8"')).join('') + L(44, 70, 44, 96, '#c43b2e', 1.2) + L(56, 70, 56, 96, '#3b6fd6', 1.2)
+      + joint(25, 74, 3.4, '#5d6674') + seg(25, 74, 13, 66, '#5d6674', 3) + joint(13, 66, 2.3, '#4a4f58') + seg(13, 66, 14, 52, '#7a808a', 2.3)
+      + `<g transform="translate(14 52) rotate(10)">${R(-2.2, -9, 4.4, 9, '#d8dde3', 'rx="1.5"')}${R(-1.6, -7, 3.2, 4.5, '#58d6ff', 'opacity=".85"')}${L(0, -9, 0, -13, '#9aa1ab', 1)}</g>`
+      + joint(75, 74, 3.4, '#5d6674') + seg(75, 74, 87, 66, '#5d6674', 3) + joint(87, 66, 2.3, '#4a4f58') + seg(87, 66, 86, 52, '#7a808a', 2.3)
+      + L(86, 52, 83, 46, '#c8ced6', 0.9) + L(86, 52, 89, 46, '#c8ced6', 0.9) + L(86, 52, 86, 44, '#e8ecf0', 1.1)
+      + R(46, 52, 8, 14, '#4a4f58')
+      + P('M37 40 C37 26 43 21 50 21 C57 21 63 26 63 40 L61 52 C57 56 43 56 39 52Z', '#5d636d') + shade('M50 21 C57 21 63 26 63 40 L61 52 C57 56 50 56 50 56Z', 0.18)
+      + C(50, 38, 6, '#1a1c20') + `<g style="filter:drop-shadow(0 0 2px #ff5a3a)">${C(50, 38, 2.6, '#ff6a4a')}</g>` + R(44, 47, 12, 3, '#2a2d33', 'rx="1"') + L(40, 30, 60, 30, '#3a3f48', 0.8));
+    add('second_sister', () => {
+      const blade = (x1, y1, x2, y2) => {
+        const dx = x2 - x1, dy = y2 - y1, n = Math.hypot(dx, dy), tx = x2 + dx / n * 1.6, ty = y2 + dy / n * 1.6;
+        return `<g class="art-saber" style="filter:drop-shadow(0 0 3px #ff2020) drop-shadow(0 0 7px #ff2020)">`
+          + L(x1, y1, x2, y2, '#ff3030', 7, 'opacity=".35"') + L(x1, y1, x2, y2, '#ff4a4a', 4.4, 'opacity=".85"')
+          + L(x1, y1, x2, y2, '#ffd8d0', 2.2) + L(x1, y1, tx, ty, '#fff', 1.2) + '</g>';
+      };
+      const [cg, cgd] = LGk([[0, '#3a3f4e'], [0.5, '#262a35'], [1, '#14161c']]);
+      return SCENES.fortress() + cgd
+        // Cape: a folded hood behind the neck, then cloth that hangs from shoulder clasps and widens to the floor.
+        + P('M38 58 C40 52 60 52 62 58 L64 66 L36 66Z', '#16181e') + `<path d="M40 58 Q50 54 60 58" stroke="#2a2d36" stroke-width="1.2" fill="none"/>`
+        + P('M34 66 C24 70 14 80 8 92 L4 100 L96 100 L92 92 C86 80 76 70 66 66Z', cg)
+        + [[22, 74, 16, 100], [29, 70, 26, 100], [71, 70, 74, 100], [78, 74, 84, 100]].map(([a, b, c, d]) => P(`M${a} ${b} Q${(a + c) / 2 - 2} ${(b + d) / 2} ${c} ${d} L${c + 3} ${d} Q${(a + c) / 2 + 1} ${(b + d) / 2} ${a + 2} ${b}Z`, '#000', 'opacity=".35"')
+          + `<path d="M${a + 3} ${b + 1} Q${(a + c) / 2 + 2} ${(b + d) / 2} ${c + 4.5} ${d}" stroke="#5a6070" stroke-width=".8" fill="none" opacity=".7"/>`).join('')
+        + P('M30 66 C34 62 40 61 44 63 L42 72 C37 71 33 71 28 73Z', '#2e323c') + P('M70 66 C66 62 60 61 56 63 L58 72 C63 71 67 71 72 73Z', '#2e323c')
+        + rim('M30 66 C34 62 40 61 44 63', '#8a93a6', 0.6) + rim('M70 66 C66 62 60 61 56 63', '#8a93a6', 0.6)
+        + rim('M34 66 C24 70 14 80 8 92', '#c0303a', 0.9) + rim('M66 66 C76 70 86 80 92 92', '#c0303a', 0.9)
+        // Armour: chest plates, a belt, the clasps and a clear Inquisitorius crest.
+        + P('M30 100 C31 86 36 74 41 70 L59 70 C64 74 69 86 70 100Z', '#1a1c22')
+        + P('M38 72 L62 72 L60 84 L50 88 L40 84Z', '#2c3038') + shade('M50 72 L62 72 L60 84 L50 88Z', 0.18) + `<path d="M40 77 L60 77 M41 81 L59 81" stroke="#3e434d" stroke-width=".7" fill="none"/>`
+        + R(36, 92, 28, 3.2, '#3a1418') + R(47.5, 91.6, 5, 4, '#8a9098', 'rx=".6"')
+        + C(37.5, 70, 2.2, '#9aa1ab', 'stroke="#2a2d33" stroke-width=".6"') + C(62.5, 70, 2.2, '#9aa1ab', 'stroke="#2a2d33" stroke-width=".6"') + L(37.5, 70, 62.5, 70, '#5a6068', 0.6)
+        + C(50, 79.5, 5.2, '#0e0f12', 'stroke="#c8ced6" stroke-width="1"') + C(50, 79.5, 3.6, 'none', 'stroke="#b01e24" stroke-width="1.2"')
+        + [0, 60, 120, 180, 240, 300].map((a) => { const r = a * Math.PI / 180; return L(50 + Math.cos(r) * 1.3, 79.5 + Math.sin(r) * 1.3, 50 + Math.cos(r) * 3.6, 79.5 + Math.sin(r) * 3.6, '#c8ced6', 0.7); }).join('') + C(50, 79.5, 1.2, '#c8ced6')
+        + R(44.5, 58, 11, 13, '#1c1f24') + R(43, 63, 14, 2, '#2e3138')
+        + P('M34 44 C34 26 41 19 50 19 C59 19 66 26 66 44 L64 58 C60 64 40 64 36 58Z', '#22262c')
+        + shade('M50 19 C59 19 66 26 66 44 L64 58 C60 64 50 64 50 64Z', 0.22)
+        + P('M36 38 L64 38 L62 45 L38 45Z', '#07080a') + glow('#ff2a2a', 2.4, R(38.5, 40.5, 23, 2.4, '#ff4040', 'rx="1"'))
+        + `<path d="M39 28 L61 28 M50 19 L50 28 M42 50 L58 50 M44 54 L56 54" stroke="#4a505a" stroke-width="1" fill="none"/>` + P('M46 57 L54 57 L52.5 63 L47.5 63Z', '#8a1a1a')
+        + rim('M38 26 C40 21 45 19.2 50 19 C55 19.2 60 21 62 26', '#ff7a6a', 0.85) + rim('M34.3 42 C34.5 50 35.5 56 36 58', '#ff7a6a', 0.6) + rim('M65.7 42 C65.5 50 64.5 56 64 58', '#ff7a6a', 0.6)
+        + blade(16.8, 77, 10, 99) + blade(23.2, 59, 30, 37)
+        + C(20, 68, 5.2, '#2a2d33', 'stroke="#b8bec6" stroke-width="1.3"') + C(20, 68, 3.2, '#14161a', 'stroke="#6a707a" stroke-width=".7"')
+        + [0, 60, 120, 180, 240, 300].map((a) => { const r = a * Math.PI / 180; return L(20 + Math.cos(r) * 3.4, 68 + Math.sin(r) * 3.4, 20 + Math.cos(r) * 5, 68 + Math.sin(r) * 5, '#8a9098', 0.8); }).join('')
+        + `<g transform="rotate(17 20 68)">${R(18.6, 58.4, 2.8, 4.2, '#c8ced6', 'rx=".5"')}${R(18.6, 73.4, 2.8, 4.2, '#c8ced6', 'rx=".5"')}${R(18.2, 58.4, 3.6, 1, '#6a707a')}${R(18.2, 76.6, 3.6, 1, '#6a707a')}</g>`;
+    });
+  }
+
   root.Art = { kit: { P, E, C, R, L, shade, SCENES, shoulders, SHIPS }, addArt: (kind, key, fn) => { (kind === 'ship' ? SHIPS : CHAR)[key] = fn; ART_CACHE.clear(); }, unitArt, shipOnly, cardBack, ICONS, crateArt, setCrateStyle: (v) => { CRATE_STYLE = ['holo', 'faction'].includes(v) ? v : 'relic'; }, get crateStyle() { return CRATE_STYLE; }, merchantArt, get SHIP_SHAPES() { return Object.keys(SHIPS); }, get CHARACTER_IDS() { return Object.keys(CHAR); } };
 })(typeof window !== 'undefined' ? window : globalThis);
