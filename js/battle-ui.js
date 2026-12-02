@@ -2611,4 +2611,21 @@
   };
 
   root.BattleUI = BattleUI;
+
+  // A window over the battle (chat, Rex's intel, settings, badges, any pop-up): the battle keeps playing,
+  // but its ultimates and hit effects are hidden so nothing flashes through what you're reading.
+  // Only checked while a battle is on screen, a few times a second.
+  (function coverWatch() {
+    const OPEN = '.rx-wrap, .dchat-panel:not([hidden]), #modal-root .modal-backdrop, .b25-sheet, .xq-panel';
+    let was = false;
+    setInterval(() => {
+      const inB = document.body.classList.contains('in-battle');
+      const now = inB && !!document.querySelector(OPEN);
+      if (now !== was) { was = now; document.body.classList.toggle('bt-cover', now); }
+    }, 250);
+    const st = document.createElement('style');
+    st.textContent = `body.bt-cover .cine,body.bt-cover .hn-cine,body.bt-cover .storm-layer,body.bt-cover .sig-layer,body.bt-cover .fx-layer,body.bt-cover .battle .b22-pop,body.bt-cover .col25-fx{visibility:hidden!important}
+body.bt-cover .rx-wrap,body.bt-cover .dchat{z-index:9700!important}`;
+    document.head.appendChild(st);
+  })();
 })(window);

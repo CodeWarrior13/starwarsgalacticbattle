@@ -1759,7 +1759,8 @@
       // 60, so the backdrop never takes more (30 on phones and tablets).
       // Battle backdrops are scenery behind the fight: 24 a second on every
       // device (20 in Performance mode) looks the same and leaves the work to the battle.
-      const fps = P().on ? 20 : 24;
+      // Behind a window (chat, Rex's intel, a pop-up) nobody is watching the scenery: 6 a second is plenty.
+      const fps = document.body.classList.contains('bt-cover') ? 6 : P().on ? 20 : 24;
       if (fps < 60 && now - this.last < 1000 / fps - 4) return requestAnimationFrame(this.frame);
       this.dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
