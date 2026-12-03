@@ -27,6 +27,7 @@ body.h26b .sd-globe{display:none}
 .h26-banner .h26-pic{flex:none;width:64px;height:64px;position:relative;z-index:1}
 .h26-banner .h26-pic.h26-globe{width:62px;height:70px;transform-origin:50% 92%;animation:h26rock 4.2s ease-in-out infinite}.h26-banner .h26-pic svg{width:100%;height:100%;display:block}
 @keyframes h26rock{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.h26-banner.h26-off .h26-pic.h26-globe,.h26-banner.h26-off .h26-lights{animation-play-state:paused}.h26-banner .h26-pic.h26-globe{will-change:transform;backface-visibility:hidden}
 body.perf-on .h26-banner .h26-pic.h26-globe,body.perf-lite .h26-banner .h26-pic.h26-globe{animation:none}
 @media (prefers-reduced-motion:reduce){.h26-banner .h26-pic.h26-globe{animation:none}}
 .h26-banner .h26-t{display:grid;gap:3px;min-width:0;flex:1;position:relative;z-index:1}
@@ -81,6 +82,8 @@ body.perf-on .h26-snow::before,body.perf-on .h26-snow::after,body.perf-lite .h26
       b.innerHTML = `${LIGHTS}<span class="h26-pic">${PIC}</span><span class="h26-t"><b>Life Day at Echo Base</b><small></small><span class="h26-dots"></span></span>`;
       b.onclick = () => { if (SD() && SD().open) SD().open(); };
       box.insertBefore(b, box.firstChild);
+      // Nothing moves unless the banner is actually on screen and the tab is visible.
+      if (root.IntersectionObserver) { const io = new IntersectionObserver((es) => es.forEach((e) => b.classList.toggle('h26-off', !e.isIntersecting))); io.observe(b); }
     }
     // The Snow Day snow globe moves into the banner, rocking gently (still in Performance mode).
     const pic = b.querySelector('.h26-pic');
