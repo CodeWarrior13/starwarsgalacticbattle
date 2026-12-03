@@ -164,12 +164,27 @@ service cloud.firestore {
           && shortText('area', 12) && shortText('often', 10) && shortText('play', 10) && shortText('v', 24)
           && shortText('scr', 30) && shortText('dev', 10) && shortText('ori', 10) && shortText('err', 400) && shortText('snap', 1500)
           && (!('perf' in data()) || data().perf is bool)
-          && (!('taps' in data()) || (data().taps is list && data().taps.size() <= 10));
+          && (!('taps' in data()) || (data().taps is list && data().taps.size() <= 10))
+          && blimBumped();
         allow delete: if signedIn() && resource.data.t < request.time - duration.value(2, 'd');
       }
-      // Each player's hourly bug report counter.
+      // A report only goes in if the sender's hourly counter goes up in the same write.
+      function blimPath() { return /databases/$(database)/documents/hn/$(env)/blim/$(request.auth.uid); }
+      function blimBumped() {
+        return existsAfter(blimPath())
+          && (!exists(blimPath()) || getAfter(blimPath()).data != get(blimPath()).data);
+      }
+      // Each player's hourly bug report counter: at most 2 reports per hour, counted on the server.
+      // h is the hour number (ms / 3,600,000); the device's clock may be off by up to an hour.
       match /blim/{uid} {
-        allow read, write: if isMe(uid);
+        allow read: if isMe(uid);
+        allow create, update: if isMe(uid) && data().keys().hasOnly(['h', 'n'])
+          && data().h is int && data().n is int && data().n >= 1 && data().n <= 2
+          && data().h >= math.floor(request.time.toMillis() / 3600000) - 1
+          && data().h <= math.floor(request.time.toMillis() / 3600000) + 1
+          && ((resource == null && data().n == 1)
+            || (resource != null && resource.data.h != data().h && data().h > resource.data.h && data().n == 1)
+            || (resource != null && resource.data.h == data().h && data().n == resource.data.n + 1));
       }
 
       // Card usage counter: each player's squads once a day, card ids only.

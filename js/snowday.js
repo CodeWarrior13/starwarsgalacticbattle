@@ -469,8 +469,22 @@
     if (!on()) return; const map = document.querySelector('#screen .home-galaxy'); if (!map || map.querySelector('.sd-globe')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sd-globe'; b.setAttribute('aria-label', 'Snow Day at Echo Base');
     b.innerHTML = `<svg viewBox="0 0 80 90" aria-hidden="true"><defs><radialGradient id="sdgg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#bfe0ff" stop-opacity=".35"/></radialGradient><clipPath id="sdgc"><circle cx="40" cy="38" r="30"/></clipPath></defs><g clip-path="url(#sdgc)"><rect x="10" y="8" width="60" height="60" fill="#22406e"/><path d="M10 52 Q40 44 70 52 V68 H10Z" fill="#eef4ff"/><path d="M26 52 Q40 32 54 52Z" fill="#cfe0f5"/><rect x="35" y="44" width="10" height="8" fill="#ffcf7a"/><path d="M58 52 L64 40 L70 52Z" fill="#1f7a3e"/><g class="sd-gsnow">${[[20, 20], [32, 30], [50, 18], [60, 32], [28, 42], [46, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')}</g></g><circle cx="40" cy="38" r="30" fill="url(#sdgg)"/><circle cx="40" cy="38" r="30" fill="none" stroke="#dceeff" stroke-width="2"/><path d="M16 62 Q40 72 64 62 L70 80 Q40 90 10 80Z" fill="#c8a050"/><text x="40" y="80" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="8" fill="#2a1c00">SNOW DAY</text></svg><b>${Math.min(Math.max(dayNo(), 0), N - 1) + 1}</b>`;
-    b.onclick = () => open(); map.appendChild(b); badge();
+    b.onclick = () => open(); map.appendChild(b); badge(); requestAnimationFrame(placeGlobe);
   }
+  // The globe sits by Hoth, where Echo Base is. If Hoth isn't on the map it stays at the top.
+  function placeGlobe() {
+    const g = document.querySelector('#screen .home-galaxy .sd-globe'); if (!g) return;
+    const map = g.parentElement; const h = map.querySelector('[data-planet="hoth"]');
+    const m = map.getBoundingClientRect(); const r = h && h.getBoundingClientRect();
+    if (!r || !r.width || (innerWidth > innerHeight && innerHeight <= 500)) { g.classList.remove('at-hoth'); g.style.left = g.style.top = ''; return; }
+    g.classList.add('at-hoth');
+    const gw = g.offsetWidth || 60, gh = g.offsetHeight || 66;
+    const left = Math.max(4, Math.min(m.width - gw - 4, r.left - m.left - gw * 0.8));
+    const top = Math.max(4, Math.min(m.height - gh - 4, r.top - m.top - gh * 0.7));
+    g.style.left = Math.round(left) + 'px'; g.style.top = Math.round(top) + 'px';
+  }
+  addEventListener('resize', () => requestAnimationFrame(placeGlobe));
+  setInterval(placeGlobe, 2000);
   function gallerySign() {
     if (!on()) return; const hero = document.querySelector('.lu25-hero'); if (!hero || hero.querySelector('.sd-sign')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sd-sign'; b.innerHTML = '<span>❄</span> Snow Day at Echo Base <span>→</span>'; b.onclick = () => open(); hero.appendChild(b);
@@ -555,6 +569,7 @@
   .sd-globe{position:absolute;left:50%;top:6px;transform:translateX(-50%);z-index:5;width:86px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));animation:sdgf 3.4s ease-in-out infinite;will-change:transform,translate}.sd-globe svg{width:100%;display:block}
   @media (max-width:600px){.sd-globe{top:50px;width:72px}}
   @media (orientation:landscape) and (max-height:500px){.sd-globe{left:318px;top:2px;transform:none;width:62px;animation-name:sdgf2}}
+  .sd-globe.at-hoth{transform:none;width:64px;animation-name:sdgf2}@media (max-width:600px){.sd-globe.at-hoth{width:56px}}@media (orientation:landscape) and (max-height:500px){.sd-globe.at-hoth{width:52px}}
   @keyframes sdgf2{50%{translate:0 -4px}}
   .sd-globe b{position:absolute;top:2px;right:2px;min-width:22px;height:22px;border-radius:11px;background:#e8252f;color:#fff;font:800 12px/22px var(--font-display,system-ui);text-align:center}
   @keyframes sdgf{50%{transform:translate(-50%,-4px)}}.sd-gsnow{animation:none}@keyframes sdgs{to{transform:translateY(8px)}}
