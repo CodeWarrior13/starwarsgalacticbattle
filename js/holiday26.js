@@ -25,6 +25,10 @@ body.h26b .sd-globe{display:none}
 .h26-banner:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}
 .h26-banner .h26-lights{position:absolute;left:0;right:0;top:0;height:16px;pointer-events:none}
 .h26-banner .h26-pic{flex:none;width:64px;height:64px;position:relative;z-index:1}
+.h26-banner .h26-pic.h26-globe{width:62px;height:70px;transform-origin:50% 92%;animation:h26rock 4.2s ease-in-out infinite}.h26-banner .h26-pic svg{width:100%;height:100%;display:block}
+@keyframes h26rock{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+body.perf-on .h26-banner .h26-pic.h26-globe,body.perf-lite .h26-banner .h26-pic.h26-globe{animation:none}
+@media (prefers-reduced-motion:reduce){.h26-banner .h26-pic.h26-globe{animation:none}}
 .h26-banner .h26-t{display:grid;gap:3px;min-width:0;flex:1;position:relative;z-index:1}
 .h26-banner b{font:800 18px/1.1 var(--font-display);letter-spacing:.03em;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .h26-banner small{font:600 12.5px var(--font-body);color:#d6e8ff}
@@ -78,6 +82,9 @@ body.perf-on .h26-snow::before,body.perf-on .h26-snow::after,body.perf-lite .h26
       b.onclick = () => { if (SD() && SD().open) SD().open(); };
       box.insertBefore(b, box.firstChild);
     }
+    // The Snow Day snow globe moves into the banner, rocking gently (still in Performance mode).
+    const pic = b.querySelector('.h26-pic');
+    if (pic && !pic.dataset.globe) { const gs = document.querySelector('.sd-globe svg'); if (gs) { pic.innerHTML = ''; pic.appendChild(gs.cloneNode(true)); pic.dataset.globe = '1'; pic.classList.add('h26-globe'); } }
     paint(b);
     const map = box.querySelector('.home-galaxy');
     if (on() && map && !map.querySelector('.h26-snow')) { const sn = document.createElement('div'); sn.className = 'h26-snow'; sn.setAttribute('aria-hidden', 'true'); map.appendChild(sn); }
