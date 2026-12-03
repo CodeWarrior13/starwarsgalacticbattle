@@ -79,7 +79,9 @@
         'IMPROVED|New card art for IG-88, IG-11, 2-1B and the Second Sister, and K-2SO gets a shorter neck.',
         'NEW|Report a bug: Settings › More › Report a bug. Pick where it happened, how often and whether you could keep playing, and tell the team what went wrong. Follow it in My reports, where each bug gets a short name, and get a heads-up when it\'s fixed.',
         'NEW|If something breaks, Captain Rex checks in once and offers to send the details for you.',
-        'IMPROVED|Snow Day: advent doors you\'ve earned but not opened yet get a green ring, and the snow globe now sits by Hoth, home of Echo Base.',
+        'IMPROVED|Snow Day: advent doors you\'ve earned but not opened yet get a green ring, and a Life Day at Echo Base banner on Home shows your doors and takes you straight there.',
+        'NEW|Snow Day Hero badge: open every advent door, clear all 10 Frostline stages and take on the Wampa King in a raid.',
+        'NEW|Life Day comes to the whole galaxy from Dec 12 to Dec 29: falling snow over the map, holiday colours and Life Day loading screens.',
       ],
     },
     {

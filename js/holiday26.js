@@ -3,19 +3,23 @@
 // Off until the owner approves (APPROVED below); testers preview it with localStorage 'swcg-hol26-test' = '1'.
 (function (root) {
   'use strict';
-  const APPROVED = false;
+  const APPROVED = true; // Owner approved Dec 3, 2026.
   // Sat Dec 12, 2026 12:00 AM Central → Wed Dec 30, 2026 12:00 AM Central (Dec 31 stays clear before New Year).
   const FROM = Date.UTC(2026, 11, 12, 6), TO = Date.UTC(2026, 11, 30, 6);
   const test = () => { try { return localStorage.getItem('swcg-hol26-test') === '1'; } catch (e) { return false; } };
   const on = () => test() || (APPROVED && Date.now() >= FROM && Date.now() < TO);
-  root.Holiday26 = { on, from: FROM, to: TO };
-  if (!on()) return;
+  // The Echo Base banner shows whenever Snow Day is running (and through Dec 29); it replaces the snow globe.
+  const bannerOn = () => on() || (Date.now() < TO && !!(root.SnowDay && root.SnowDay.on && root.SnowDay.on()));
+  root.Holiday26 = { on, bannerOn, from: FROM, to: TO };
 
   const css = `
 body.hol26{--line:#26405e;--light:#7fd8ff}
 body.hol26 .topbar,body.hol26 header.top{box-shadow:inset 0 -3px 0 0 transparent}
 body.hol26 .h26-rule{position:fixed;left:0;right:0;top:0;height:3px;z-index:60;pointer-events:none;background:repeating-linear-gradient(90deg,#e8333f 0 14px,#f4f1ea 14px 20px,#1f9a54 20px 34px,#f4f1ea 34px 40px)}
 body.hol26 .btn-primary{box-shadow:inset 0 -3px 0 rgba(200,30,45,.55)}
+body.h26b .sd-globe{display:none}
+.h26-banner{transition:transform .15s ease,border-color .15s ease}.h26-banner:hover{border-color:#ffd23f;transform:translateY(-1px)}.h26-banner:active{transform:translateY(1px)}
+.h26-banner .h26-t small{white-space:normal}
 .h26-banner{display:flex;align-items:center;gap:14px;width:100%;position:relative;overflow:hidden;border:1px solid #7fb8e0;border-radius:14px;padding:10px 14px;margin:0 0 12px;min-height:84px;color:#fff;text-align:left;cursor:pointer;font:inherit;
   background:radial-gradient(ellipse at 12% 40%,rgba(232,51,63,.55),transparent 55%),radial-gradient(ellipse at 88% 60%,rgba(31,154,84,.5),transparent 55%),linear-gradient(100deg,#0c1a30,#10243f 55%,#0b1626)}
 .h26-banner:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}
@@ -37,8 +41,10 @@ body.hol26 .btn-primary{box-shadow:inset 0 -3px 0 rgba(200,30,45,.55)}
 body.perf-on .h26-snow::before,body.perf-on .h26-snow::after,body.perf-lite .h26-snow::before,body.perf-lite .h26-snow::after{animation:none}
 @media (prefers-reduced-motion:reduce){.h26-snow::before,.h26-snow::after{animation:none}}`;
   const st = document.createElement('style'); st.id = 'hol26-css'; st.textContent = css; document.head.appendChild(st);
-  document.body.classList.add('hol26');
-  const rule = document.createElement('div'); rule.className = 'h26-rule'; rule.setAttribute('aria-hidden', 'true'); document.body.appendChild(rule);
+  if (on()) {
+    document.body.classList.add('hol26');
+    const rule = document.createElement('div'); rule.className = 'h26-rule'; rule.setAttribute('aria-hidden', 'true'); document.body.appendChild(rule);
+  }
 
   // Banner art: a lit ornament over a snow dome, and a string of lights. Drawn once.
   const PIC = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="h26o" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#ff8a94"/><stop offset=".55" stop-color="#e8333f"/><stop offset="1" stop-color="#8a1420"/></radialGradient></defs>'
@@ -60,19 +66,21 @@ body.perf-on .h26-snow::before,body.perf-on .h26-snow::after,body.perf-lite .h26
     b.classList.toggle('dot', ready > 0);
   }
   function banner() {
+    if (!bannerOn()) { document.body.classList.remove('h26b'); return; }
+    document.body.classList.add('h26b');
     const A = (root.UI && root.UI.App) || {};
     const box = document.querySelector('#screen');
     if (!box || A.current !== 'home') return;
     let b = box.querySelector('.h26-banner');
     if (!b) {
-      b = document.createElement('button'); b.type = 'button'; b.className = 'h26-banner';
-      b.innerHTML = `${LIGHTS}<span class="h26-pic">${PIC}</span><span class="h26-t"><b>Life Day at Echo Base</b><small></small><span class="h26-dots"></span></span><span class="h26-go">Open ›</span>`;
+      b = document.createElement('button'); b.type = 'button'; b.className = 'h26-banner'; b.setAttribute('aria-label', 'Open Life Day at Echo Base');
+      b.innerHTML = `${LIGHTS}<span class="h26-pic">${PIC}</span><span class="h26-t"><b>Life Day at Echo Base</b><small></small><span class="h26-dots"></span></span>`;
       b.onclick = () => { if (SD() && SD().open) SD().open(); };
       box.insertBefore(b, box.firstChild);
     }
     paint(b);
     const map = box.querySelector('.home-galaxy');
-    if (map && !map.querySelector('.h26-snow')) { const sn = document.createElement('div'); sn.className = 'h26-snow'; sn.setAttribute('aria-hidden', 'true'); map.appendChild(sn); }
+    if (on() && map && !map.querySelector('.h26-snow')) { const sn = document.createElement('div'); sn.className = 'h26-snow'; sn.setAttribute('aria-hidden', 'true'); map.appendChild(sn); }
   }
   setInterval(banner, 1500);
   setTimeout(banner, 600);
