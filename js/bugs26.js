@@ -188,7 +188,7 @@
     const cur = await lim.get();
     const c = cur.exists ? cur.data() : null;
     const n = c && c.h === hour ? c.n + 1 : 1;
-    if (n > LIM) return 'limit';
+    if (n > LIM && !f.test) return 'limit';
     const tk = code();
     const doc = { tk, area: f.area, often: f.often, play: f.play, text: f.text, t: F.firebase.firestore.FieldValue.serverTimestamp(), lvl: (P().state.account.level | 0) || 1, v: version() };
     if (f.details) {
@@ -200,7 +200,7 @@
     b.set(F.fs.collection('hn/live/bugs').doc(), doc);
     await b.commit();
     const s = P().state;
-    s.bugs = (s.bugs || []).concat({ tk, t: Date.now(), area: f.area, txt: f.text.slice(0, 80) }).slice(-20);
+    s.bugs = (s.bugs || []).concat(Object.assign({ tk, t: Date.now(), area: f.area, txt: f.text.slice(0, 80) }, f.test ? { test: 1 } : {})).slice(-20);
     P().save();
     return tk;
   }
@@ -328,6 +328,17 @@
   const calmNow = () => { const A = (UI() && UI().App) || {}; return !document.hidden && !A.battleActive && A.current !== 'battle' && !(root.BattleUI && root.BattleUI.loadingScene) && !document.querySelector(CLEAR); };
   function squashed(r, i) {
     const s = P().state;
+    // Owner's bug test: no credits, just a check that each step worked. The last one switches test mode off.
+    if (r.test) {
+      r.done = 1;
+      const left = (s.bugs || []).filter((x) => x.test && !x.done).length;
+      if (!left) { try { localStorage.removeItem('swcg-bugtest'); localStorage.removeItem('swcg-bugtest-sent'); } catch (e) { /* storage blocked */ } }
+      P().save();
+      show(`<div class="bg-hero">${icon('trophy')}</div><p class="bg-eyebrow">Bug test</p><h2>"${esc(i.name || words(r.txt, 34))}" is fixed!</h2>
+        <p class="bg-big" style="font-size:30px">${left ? 'Test step passed' : 'Test complete'}</p><p class="bg-muted">${left ? `${left} more to go.` : 'Test successful: every report came back fixed. Test mode is now off on this device.'}</p>
+        <div class="bg-acts"><button type="button" class="btn btn-primary" data-x>Nice</button></div>`, (e) => { if (e.target.closest('[data-x]')) close(); });
+      return;
+    }
     const pay = i.first && !r.paid;
     if (pay) { s.credits += REWARD; r.paid = 1; }
     r.done = 1;
@@ -377,5 +388,24 @@
   });
   setTimeout(watchFixed, 4000);
 
-  root.Bugs = { open, mine, crash, settingsHtml, settingsRows, _taps: () => tapList() };
+  // Owner test mode: a code in Settings › More › Enter a code turns js/bugtest26.js on or off on this
+  // device only, to check the whole report → daily run → fix loop with real faults.
+  const codeT = () => String.fromCharCode(66, 85, 71, 72, 85, 78, 84);
+  const testOn = () => { try { return localStorage.getItem('swcg-bugtest') === '1'; } catch (e) { return false; } };
+  if (testOn()) loadScript('js/bugtest26.js').catch(() => {});
+  const hookCode = () => {
+    if (!UI() || !UI().hooks) return setTimeout(hookCode, 500);
+    const before = UI().hooks.redeem;
+    UI().hooks.redeem = (c) => {
+      if (c !== codeT()) return before ? before(c) : false;
+      const was = testOn();
+      try { if (was) localStorage.removeItem('swcg-bugtest'); else localStorage.setItem('swcg-bugtest', '1'); } catch (e) { /* storage blocked */ }
+      if (UI().toast) UI().toast(was ? 'Bug test mode OFF on this device. Reloading…' : 'Bug test mode ON on this device: 3 bugs are hiding in the game. Reloading…');
+      setTimeout(() => location.reload(), 1600);
+      return true;
+    };
+  };
+  hookCode();
+
+  root.Bugs = { open, mine, crash, settingsHtml, settingsRows, _taps: () => tapList(), _test: (f) => send(Object.assign({ often: 'always', play: 'yes', details: true, scr: screenName(), taps: tapList() }, f, { test: 1 })) };
 })(typeof window !== 'undefined' ? window : globalThis);
