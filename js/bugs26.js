@@ -377,5 +377,24 @@
   });
   setTimeout(watchFixed, 4000);
 
+  // Owner test mode: a code in Settings › More › Enter a code turns js/bugtest26.js on or off on this
+  // device only, to check the whole report → daily run → fix loop with real faults.
+  const codeT = () => String.fromCharCode(66, 85, 71, 72, 85, 78, 84);
+  const testOn = () => { try { return localStorage.getItem('swcg-bugtest') === '1'; } catch (e) { return false; } };
+  if (testOn()) loadScript('js/bugtest26.js').catch(() => {});
+  const hookCode = () => {
+    if (!UI() || !UI().hooks) return setTimeout(hookCode, 500);
+    const before = UI().hooks.redeem;
+    UI().hooks.redeem = (c) => {
+      if (c !== codeT()) return before ? before(c) : false;
+      const was = testOn();
+      try { if (was) localStorage.removeItem('swcg-bugtest'); else localStorage.setItem('swcg-bugtest', '1'); } catch (e) { /* storage blocked */ }
+      if (UI().toast) UI().toast(was ? 'Bug test mode OFF on this device. Reloading…' : 'Bug test mode ON on this device: 3 bugs are hiding in the game. Reloading…');
+      setTimeout(() => location.reload(), 1600);
+      return true;
+    };
+  };
+  hookCode();
+
   root.Bugs = { open, mine, crash, settingsHtml, settingsRows, _taps: () => tapList() };
 })(typeof window !== 'undefined' ? window : globalThis);
