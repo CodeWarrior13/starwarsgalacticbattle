@@ -16,6 +16,9 @@ body.hol26{--line:#26405e;--light:#7fd8ff}
 body.hol26 .topbar,body.hol26 header.top{box-shadow:inset 0 -3px 0 0 transparent}
 body.hol26 .h26-rule{position:fixed;left:0;right:0;top:0;height:3px;z-index:60;pointer-events:none;background:repeating-linear-gradient(90deg,#e8333f 0 14px,#f4f1ea 14px 20px,#1f9a54 20px 34px,#f4f1ea 34px 40px)}
 body.hol26 .btn-primary{box-shadow:inset 0 -3px 0 rgba(200,30,45,.55)}
+body.hol26 .sd-globe{display:none}
+.h26-banner{transition:transform .15s ease,border-color .15s ease}.h26-banner:hover{border-color:#ffd23f;transform:translateY(-1px)}.h26-banner:active{transform:translateY(1px)}
+.h26-banner .h26-t small{white-space:normal}
 .h26-banner{display:flex;align-items:center;gap:14px;width:100%;position:relative;overflow:hidden;border:1px solid #7fb8e0;border-radius:14px;padding:10px 14px;margin:0 0 12px;min-height:84px;color:#fff;text-align:left;cursor:pointer;font:inherit;
   background:radial-gradient(ellipse at 12% 40%,rgba(232,51,63,.55),transparent 55%),radial-gradient(ellipse at 88% 60%,rgba(31,154,84,.5),transparent 55%),linear-gradient(100deg,#0c1a30,#10243f 55%,#0b1626)}
 .h26-banner:focus-visible{outline:2px solid #ffd23f;outline-offset:2px}
@@ -65,8 +68,8 @@ body.perf-on .h26-snow::before,body.perf-on .h26-snow::after,body.perf-lite .h26
     if (!box || A.current !== 'home') return;
     let b = box.querySelector('.h26-banner');
     if (!b) {
-      b = document.createElement('button'); b.type = 'button'; b.className = 'h26-banner';
-      b.innerHTML = `${LIGHTS}<span class="h26-pic">${PIC}</span><span class="h26-t"><b>Life Day at Echo Base</b><small></small><span class="h26-dots"></span></span><span class="h26-go">Open ›</span>`;
+      b = document.createElement('button'); b.type = 'button'; b.className = 'h26-banner'; b.setAttribute('aria-label', 'Open Life Day at Echo Base');
+      b.innerHTML = `${LIGHTS}<span class="h26-pic">${PIC}</span><span class="h26-t"><b>Life Day at Echo Base</b><small></small><span class="h26-dots"></span></span>`;
       b.onclick = () => { if (SD() && SD().open) SD().open(); };
       box.insertBefore(b, box.firstChild);
     }
