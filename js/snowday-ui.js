@@ -95,7 +95,9 @@
       if (i === 27) return opened() >= N ? '' : `<g><rect x="${x + 1}" y="${y + 1}" width="58" height="78" rx="5" fill="#3a1a3a" stroke="#ffd23f" stroke-width="1.6"/><text x="${x + 30}" y="${y + 46}" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="22" fill="#ffd23f">★</text></g>`;
       if (S.d[i] && i !== fresh) return '';
       if (i === fresh) return `<g class="fresh"><rect x="${x}" y="${y}" width="60" height="80" fill="none" stroke="#ffd23f" stroke-width="4" class="fresh-glow"/><g class="fresh-door"><svg x="${x + 1}" y="${y + 1}" width="58" height="78" viewBox="0 0 60 80" preserveAspectRatio="none">${uq(SD.DOOR(i)).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg></g></g>`;
-      return `<svg x="${x + 1}" y="${y + 1}" width="58" height="78" viewBox="0 0 60 80" preserveAspectRatio="none">${uq(SD.DOOR(i)).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg>`;
+      // A still green ring on doors whose mission is done but that haven't been opened yet (no animation, no cost).
+      const rd = ready(i) ? `<rect x="${x + 1.5}" y="${y + 1.5}" width="57" height="77" rx="4" fill="none" stroke="#3bd16f" stroke-width="4"/>` : '';
+      return `<svg x="${x + 1}" y="${y + 1}" width="58" height="78" viewBox="0 0 60 80" preserveAspectRatio="none">${uq(SD.DOOR(i)).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '')}</svg>${rd}`;
     }).join('');
     return `${globeInner()}<g>${doors}</g>`;
   }
