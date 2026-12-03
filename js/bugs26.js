@@ -294,17 +294,32 @@
     const list = tidy().slice().reverse();
     const ST = { s: ['s', 'Sent'], l: ['l', 'Looking into it'], f: ['f', 'Fixed'], n: ['n', 'Not a bug'] };
     const ago = (t) => { const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? 'sent today' : d === 1 ? 'sent yesterday' : `sent ${d} days ago`; };
+    // A live countdown: fixed reports leave 2 days after this device first saw them fixed, Not a bug after 1 day.
+    const leaveAt = (r, i) => (r.fx ? r.fx + (i.st === 'f' ? 2 : 1) * DAY : 0);
+    const left = (at) => {
+      const ms = at - Date.now();
+      if (ms <= 60000) return 'Leaves this list in under a minute';
+      const d = Math.floor(ms / DAY), h = Math.floor((ms % DAY) / 3600000), m = Math.floor((ms % 3600000) / 60000);
+      const part = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+      return 'Leaves this list in ' + (d ? `${part(d, 'day')}${h ? ' ' + part(h, 'hour') : ''}` : h ? `${part(h, 'hour')}${m ? ' ' + part(m, 'minute') : ''}` : part(m, 'minute'));
+    };
     const rows = list.map((r) => {
       const i = info(r);
       const [c, n] = ST[i.st] || ST.s;
-      const sub = i.st === 'n' && i.why ? i.why : i.st === 'f' ? 'Leaves this list in 2 days' : i.st === 'n' ? 'Leaves this list in 1 day' : ago(r.t);
-      return `<div class="bg-row"><b>${esc(i.name || `"${words(r.txt, 34)}"`)}</b><span class="bg-st ${c}">${n}</span><small>${esc(AREA_N[r.area] || 'Bug')} · ${esc(sub)}</small></div>`;
+      const at = (i.st === 'f' || i.st === 'n') ? leaveAt(r, i) : 0;
+      const sub = at ? `${i.st === 'n' && i.why ? esc(i.why) + ' · ' : ''}<span data-left="${at}">${left(at)}</span>` : esc(ago(r.t));
+      return `<div class="bg-row"><b>${esc(i.name || `"${words(r.txt, 34)}"`)}</b><span class="bg-st ${c}">${n}</span><small>${esc(AREA_N[r.area] || 'Bug')} · ${sub}</small></div>`;
     }).join('');
-    show(`<p class="bg-eyebrow">Settings › My reports</p><h2>My reports</h2>${rows || '<p class="bg-empty">No reports right now. Thanks for keeping an eye out!</p>'}
+    const d = show(`<p class="bg-eyebrow">Settings › My reports</p><h2>My reports</h2>${rows || '<p class="bg-empty">No reports right now. Thanks for keeping an eye out!</p>'}
       <div class="bg-acts"><button type="button" class="btn" data-x>Close</button><button type="button" class="btn btn-primary" data-new>Report a bug</button></div>`, (e) => {
       if (e.target.closest('[data-x]')) return close();
       if (e.target.closest('[data-new]')) open();
     });
+    // Ticks once a minute, only while this window is open.
+    const tick = setInterval(() => {
+      if (!d.isConnected) return clearInterval(tick);
+      d.querySelectorAll('[data-left]').forEach((x) => { x.textContent = left(+x.dataset.left); });
+    }, 30000);
   }
 
   // The "Bug squashed" pop-up: never in the first 25 seconds of a session, never during a battle,
