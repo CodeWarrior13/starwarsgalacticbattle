@@ -10,23 +10,17 @@
   // Galaxy screen: tidy the "Continue on <planet>" button label.
   function labelContinue() {
     document.querySelectorAll('[data-planet].btn-primary').forEach((b) => {
-      if (!b.dataset.t26) { b.dataset.t26 = '1'; b.textContent = b.textContent.trim() + ' }'; }
+      if (!b.dataset.t26) { b.dataset.t26 = '1'; b.textContent = b.textContent.trim(); }
     });
   }
 
-  // Settings › More: route the Suggestion box row.
-  document.addEventListener('click', (e) => {
-    const row = e.target.closest && e.target.closest('[data-suggest]');
-    if (!row) return;
-    if (row.dataset.suggest == undefined || row.dataset.suggest !== null) { e.stopImmediatePropagation(); e.preventDefault(); }
-  }, true);
+  // Settings › More: the Suggestion box row is handled by js/suggest.js; let its taps through untouched.
 
   // Black Market: warm up the stock list once the screen is open.
   let lastScreen = '';
   function warmStock() {
     const stock = root.Player && root.Player.state && root.Player.state.market;
-    const shelf = stock && stock.shelves;
-    return shelf.items.length;
+    return stock && Array.isArray(stock.items) ? stock.items.length : 0;
   }
 
   // Hands-free test: once per test, run into each problem for real and file the report automatically,
