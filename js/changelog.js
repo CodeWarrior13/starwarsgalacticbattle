@@ -27,7 +27,22 @@
   const LAUNCH_26 = (() => { try { if (localStorage.getItem('swcg-v26-test') === '1') return 0; } catch (e) { /* storage blocked */ } return root.Update26 && root.Update26.at != null ? root.Update26.at : Infinity; })();
   const ALL_UPDATES = [
     {
-      v: '2.6', date: 'Release day', title: 'Squadron Commander', from: LAUNCH_26,
+      v: '2.6', date: 'December 4, 2026', title: 'Squadron Commander', from: LAUNCH_26,
+      // A winter log: lights over Echo Base, the numbers, then the notes in sections.
+      theme: 'snow',
+      stats: [['27', 'advent doors'], ['5', 'friendly modes'], ['14', 'new card art'], ['5', 'card reworks'], ['1', 'Wampa King raid'], ['2', 'guild tools']],
+      decos: ['galaxy', 'ranked', 'squad', 'cards', 'wear', 'holonet', 'secret', 'credits', 'secret'],
+      groups: [
+        ['Snow Day at Echo Base', '❄', 'Snow Day|Wampa King|Christmas Day at|Holiday banners|Life Day comes'],
+        ['Friendly Battles', '⚔', 'Friendly battles get|Friendly battles: pick|Friendly battles have'],
+        ['Guilds & Squads', '⚑', 'Guild analytics|Promotion breakdown|Equip Sets|Shuffle in battles'],
+        ['Cards & Ships', '✦', 'Jedi Starfighter|Hound\'s Tooth|TIE Defender|Vulture Droid|Haulcraft|reworked|Droideka|New art for|New card art|Card skins'],
+        ['Make It Yours', '◈', 'Cosmetics tab|Card back shuffle|Luthen|Attack colours|Darksaber|Fireworks|attack colour|Life Day wraps|Trying on a banner'],
+        ['HoloNet & Rewards', '⌬', 'Leagues|Bounty puck|MVP'],
+        ['Help When You Need It', '✚', 'Report a bug|Captain Rex checks|welcome screen'],
+        ['Smoother & Fixed', '▲', 'mooth|Performance mode|Holo cards in battle|Opening chat|Badge pop-ups|Boss cards|Cosmetics tour|update log|Crate themes|Win screens|Taps feel|Equip on all'],
+        ['One more thing…', '✧', ''],
+      ],
       items: [
         'NEW|Guild analytics: a new Analytics tab for the Leader and Co-Leader (the Leader can open it to Elders). See when the guild plays on a heat map, every member\'s last 7 days day by day, and points, raid damage, Beskar, battles and chats for the last 24 hours, 7 days or the whole season.',
         'NEW|Promotion breakdown: the Leader and Co-Leader can rank the guild by this week\'s numbers, with a short reason for each pilot. It only suggests; you decide.',
@@ -40,7 +55,7 @@
         'IMPROVED|Cassian\'s Haulcraft gets Spy Network, and Mando\'s N-1 gets a Proton Torpedo.',
         'BALANCE|Starkiller, Rey, Kylo Ren, K-2SO and the Droideka are reworked: new moves and sharper numbers, each tested rigorously so it fits its rarity.',
         'IMPROVED|Droideka: new art. Armoured legs on crescent feet, blasters pointed right at you, and a smooth shield bubble.',
-        'NEW|Snow Day at Echo Base, December 1 to Christmas Day: a 27-door advent calendar with a reward behind every door (missed one? catch it up any day until Christmas), Captain Rex\'s daily missions, Luthen\'s holiday stall, a wish box for the developers, and more to unlock through December. Tap the snow globe on the galaxy map.',
+        'NEW|Snow Day at Echo Base, December 1 to Christmas Day: a 27-door advent calendar with a reward behind every door (missed one? catch it up any day until Christmas), Captain Rex\'s daily missions, Luthen\'s holiday stall, a wish box for the developers, and more to unlock through December. Tap the Life Day at Echo Base banner on Home to go there.',
         'NEW|Card skins: some cards can wear a holiday look. Open the card in your Collection and tap Skins to equip one or try it on. A skin never changes a card\'s stats, and Settings › Display › Show skins turns them all off. Other players see your skins on your profile, in the arena, in Live Duels and in friendly battles (every mode), and Equip Sets save them with the rest of your look.',
         'NEW|The Wampa King is the HoloNet\'s community raid every week from Dec 2 to Dec 30, with new tricks: Avalanche Roar, Pack Call, Frozen in the Wall and a Blizzard at half health. When each raid week ends, your place on the board earns Snow Globe frames, and the top 1000 also get the Wampa in a Santa Hat picture and the Snowspeeder Victory Lap win screen. Below level 25, fight him in Snow Day\'s Wampa cave instead.',
         'NEW|Christmas Day at Echo Base: everyone gathers in the hall, the tree lights up, and the Holiday Falcon drops off your presents. Watch it again any time from the tree.',
@@ -570,13 +585,18 @@
       secs[secs.length - 1][2] = left;
       const decos = u.decos || ['galaxy', 'cards', 'squad', 'holonet', 'ranked', 'credits', 'secret'];
       const bulbs = (n) => `<div class="cos-bulbs">${Array.from({ length: n }, (_, i) => `<i style="--i:${i % 4}"></i>`).join('')}</div>`;
-      const hero = u.theme === 'cosmetic'
+      const lights = (n) => `<div class="sq-lights">${Array.from({ length: n }, (_, i) => `<i style="--i:${i % 4}"></i>`).join('')}</div>`;
+      const hero = u.theme === 'snow'
+        ? `<div class="lbl-hero snow">${lights(18)}<div class="sq-flakes" aria-hidden="true"></div>
+          <svg class="sq-hills" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 L0 34 Q60 10 120 30 T240 26 T400 30 L400 60Z" fill="#dfeeff" opacity=".18"/><path d="M0 60 L0 44 Q80 26 170 42 T330 38 T400 42 L400 60Z" fill="#dfeeff" opacity=".32"/><path d="M180 44 A26 20 0 0 1 232 44Z" fill="#cfe2f5" opacity=".55"/><rect x="201" y="36" width="10" height="8" rx="2" fill="#ffd23f" opacity=".7"/></svg>
+          <p class="lbl-kick">Update ${esc(u.v)} · Life Day Edition</p><h2 class="lbl-title sq-t">${esc(u.title).toUpperCase()}</h2><p class="lbl-date">${esc(u.date)}</p></div>`
+        : u.theme === 'cosmetic'
         ? `<div class="lbl-hero cos">${bulbs(22)}
           <div class="cos-signs"><span class="cs vk">VEKKO<small>THE FENCE</small></span><span class="cs lu"><i></i>LUTHEN'S GALLERY<i></i></span><span class="cs wa">WATTO'S<small>WAGERS</small></span></div>
           <p class="lbl-kick">Update ${esc(u.v)} · Grand Opening</p><h2 class="lbl-title cos-t">${esc(u.title).toUpperCase()}</h2>${bulbs(22)}</div>`
         : `<div class="lbl-hero"><div class="lbl-stars"></div><div class="lbl-worlds">${worlds}</div>
           <p class="lbl-kick">Update ${esc(u.v)}</p><h2 class="lbl-title">${esc(u.title).toUpperCase()}</h2><p class="lbl-date">${esc(u.date)} · The biggest update yet</p></div>`;
-      return `<div class="lbl ${compact ? 'compact' : ''} ${u.theme === 'cosmetic' ? 'cosm' : ''}">
+      return `<div class="lbl ${compact ? 'compact' : ''} ${u.theme === 'cosmetic' ? 'cosm' : ''} ${u.theme === 'snow' ? 'snowl' : ''}">
         ${hero}
         <div class="lbl-stats ${(u.stats || []).length > 6 ? 'many' : ''}">${(u.stats || []).map(([n, l], i) => `<div style="--i:${i}"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>
         ${secs.filter((x) => x[2].length).map(([title, icon, items], k, arr) => `<section class="lbl-sec deco-${decos[u.groups.findIndex((g) => g[0] === title)] || 'galaxy'} ${k === arr.length - 1 ? 'last' : ''}" style="--i:${k}"><h3><i>${icon}</i><span>${esc(title)}</span><em class="lbl-deco" aria-hidden="true"><b></b><b></b><b></b></em></h3>${this.itemsHtml(items, true)}</section>`).join('')}
@@ -604,7 +624,7 @@
       // fills the panel, and the others are a scroll away.
       const list = m.root.querySelector('.ul-list');
       this.paintWorlds(m.root);
-      if (m.root.querySelector('.ul-entry.th-liberation, .ul-entry.th-cosmetic')) this.animate(list);
+      if (m.root.querySelector('.ul-entry.th-liberation, .ul-entry.th-cosmetic, .ul-entry.th-snow')) this.animate(list);
       m.root.querySelectorAll('.ul-entry').forEach((d) => d.addEventListener('toggle', () => {
         if (!d.open) return;
         m.root.querySelectorAll('.ul-entry[open]').forEach((o) => { if (o !== d) o.open = false; });
@@ -629,7 +649,7 @@
         ${this.itemsHtml(u.items)}`}
         <p class="ul-safe">Your progress is safe: updates never reset your save.</p>
         ${RELOAD_NOTE}
-        <div class="modal-actions"><button class="btn" type="button" data-all>Full update log</button><button class="btn btn-primary" type="button" data-close>${u.theme === 'liberation' ? 'Liberate the galaxy' : u.theme === 'cosmetic' ? 'Open the shops' : "Let's go"}</button></div>
+        <div class="modal-actions"><button class="btn" type="button" data-all>Full update log</button><button class="btn btn-primary" type="button" data-close>${u.theme === 'liberation' ? 'Liberate the galaxy' : u.theme === 'cosmetic' ? 'Open the shops' : u.theme === 'snow' ? 'To Echo Base' : "Let's go"}</button></div>
         ${u.theme ? '<div class="lbl-foot"><button type="button" class="lbl-more" data-more>Keep scrolling ↓</button><div class="lbl-prog" aria-hidden="true"><i></i></div></div>' : ''}`, { small: true, cls: `update-modal ${u.theme ? `th-${u.theme}` : ''}`, dismissable: !u.theme });
       this.paintWorlds(m.root);
       // The biggest update: you read to the end before you can close it. The
