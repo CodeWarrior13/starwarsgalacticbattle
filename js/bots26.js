@@ -43,7 +43,7 @@
     else if (rnd() < p.lower && !PROPER.has(t.split(/[\s,.!?']/)[0].toLowerCase())) t = t.charAt(0).toLowerCase() + t.slice(1);
     if (p.id === 'grinder') t = t.replace(/[!.]+$/, '');
     if (p.id === 'nerd' && k > 0.7 && !/^ok so/i.test(t)) t = `ok so ${PROPER.has(t.split(/[\s,.!?']/)[0].toLowerCase()) ? t : t.charAt(0).toLowerCase() + t.slice(1)}`;
-    if (p.em.length && rnd() < p.emoji && !/\p{Extended_Pictographic}\s*$/u.test(t)) t += ` ${pick(p.em, hash(t))}`;
+    if (p.em.length && rnd() < p.emoji && !/\p{Extended_Pictographic}\s*$/u.test(t) && !/\b(?:bye|later|see ya|delete that|online|internet|careful|sorry|988|adult|trust)\b/i.test(t)) t += ` ${pick(p.em, hash(t))}`;
     return t.slice(0, 160);
   }
 
@@ -72,8 +72,8 @@
 
   // ---------- Privacy: never ask for, keep or repeat personal details ----------
   const PERSONAL = [/\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b/, /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i, /\bmy (?:real )?name is\b/i, /\bi live (?:in|at|on)\b/i, /\bmy (?:home )?address\b/i, /\bi'?m \d{1,2}\s*(?:years?|yrs?|y\/?o)\b/i, /\bmy school is\b|\bi go to [a-z ]+ (?:school|elementary|middle|high)\b/i, /\b(?:snap|snapchat|insta|instagram|tiktok|discord|whatsapp)\b.*\b(?:is|me|add)\b/i, /\bpassword\b/i, /\bmy (?:phone|number)\b/i];
-  const ASK_PERSONAL = [/\bhow old are you\b/i, /\bwhere (?:do )?you live\b/i, /\bwhat'?s your (?:real )?name\b/i, /\bwhat school\b/i, /\b(?:your|ur) (?:snap|insta|discord|number)\b/i];
-  const PRIV = ["hey dude, I'm sure you're cool but somebody out there could use that for bad stuff. don't put that online", "bro delete that lol. never put your number or email in a game chat, not everyone on here is nice", "careful with that, people can do sketchy stuff with info like that. keep it to yourself", "yo don't share that kind of stuff on here, for real. you don't know who's reading", "not trying to be weird but don't post personal stuff in chats. there's some bad people online"];
+  const ASK_PERSONAL = [/\bhow old are you\b/i, /\bwhere (?:do )?you live\b/i, /\bwhat'?s your (?:real|full|last) name\b/i, /\bwhat school\b/i, /\b(?:your|ur) (?:snap|insta|discord|number)\b/i];
+  const PRIV = ["hey dude, I'm sure you're cool but somebody out there could use that for bad stuff. don't put that online", "bro delete that lol. never put your real name, number or email in a game chat, not everyone on here is nice", "careful with that, people can do sketchy stuff with info like that. keep it to yourself", "yo don't share that kind of stuff on here, for real. you don't know who's reading", "not trying to be weird but don't post personal stuff in chats. there's some bad people online"];
   const PRIV_ME = ["nah I don't share personal stuff online", "I don't do personal info on the internet", "not something I share online", "nope, I keep that stuff off the internet", "I don't give that out online, sorry"];
 
   // ---------- Memory (tiny, game-only, fades after 3 weeks) ----------
@@ -91,13 +91,18 @@
     const lv = t.match(/what (?:unlocks|do (?:i|you) get) at (?:level |lvl |lv )?(\d{1,2})/i);
     if (lv && root.BattleUI && root.BattleUI.levelUnlocks) { const n = +lv[1]; const hit = root.BattleUI.levelUnlocks().filter((x) => x.level === n).map((x) => x.name); return hit.length ? `level ${n} gets you ${hit.join(' and ')}` : `nothing big at ${n} I think, the next unlocks are a few levels up`; }
     if (/raid/i.test(t) && /(tip|help|how|beat|squad|team)/i.test(t)) { const r = raidBoss(); return pick([`for ${r.name}: stun before ${r.ground} uses its big move, and save heals for after. fleet side, focus ${r.fleet} last`, `bring a tank with taunt for ${r.ground}, it hits hard. do both fronts every day`], hash(t)); }
+    if (/raid/i.test(t) && /\b(?:boss|who|what|which)\b/i.test(t)) { const r = raidBoss(); return pick([`this week it's ${r.name}: ${r.ground} on the ground and ${r.fleet} in space`, `${r.name} this week. ${r.ground} on the ground, ${r.fleet} for the fleet side`], hash(t)); }
     if (/(best|good) (?:squad|team)/i.test(t)) return p.id === 'veteran' ? 'tank, healer, two attackers and one support. then match doctrines, a whole squad with the same trait gets the bonus' : 'mix a tank, a healer and attackers, then try to match doctrines so the whole squad gets the bonus';
-    const c = /\b(is|are|how good|thoughts on|opinion on|rate)\b/i.test(t) && findCard(t);
+    const c = /\b(is|are|how good|thoughts on|opinion on|rate|like|think of|use)\b/i.test(t) && findCard(t);
     if (c) { const r = c.rarity; return pick([`${c.name} is solid for a ${r}. ${c.abilities[1] ? `${c.abilities[1].name} is the move that matters` : 'easy to use'}`, `${c.name}? ${r === 'common' || r === 'rare' ? 'better than people think, especially with its doctrine' : 'yeah strong, build around it'}`], hash(c.id + t)); }
     return null;
   }
   // The lore nerd explains why things work the way they do.
   const NERD = ['the Vulture Droid walking on four legs actually makes sense, four legs is the most stable way to stand', 'the TIE Defender has three wings so it\'s steadier than a normal TIE, that\'s why it can carry shields', 'Droidekas roll because a ball is the fastest way to move on a flat floor, then they unfold and plant', 'the Jedi Starfighter uses an astromech in the wing because the cockpit is too small for one inside', 'Turn Meter is basically initiative, faster cards just get more turns, that\'s why speed is so good'];
+
+  // Questions about who's behind the name get a shrug, never a yes.
+  const WHO_RE = /\b(?:are|r) (?:you|u)(?: guys| all|all)? (?:a |an )?(?:bots?|ai|robots?|npcs?|real|humans?|computers?|fake)\b|\b(?:you'?re|ur|youre) (?:a |an )?(?:bot|ai|npc|robot)\b|\bis this (?:a )?bot\b/i;
+  const WHO = ['lol what', 'what kind of question is that 😂', 'huh? anyway you on for raids?', 'lmao ok', 'bro what', 'last I checked I\'m just someone who plays this way too much'];
 
   // ---------- Small talk ----------
   const TALK = {
@@ -112,7 +117,11 @@
     music: ['what do you listen to while you play?', 'the cantina song is stuck in my head now lol', 'I play with the game music on, the battle theme slaps'],
     games: ['what else do you play?', 'this is the only game I play rn honestly', 'I play other stuff sometimes but always come back here'],
     sports: ['did your team win?', "I don't really watch sports lol", 'nice, you play or just watch?'],
-    weather: ["it's freezing here lol", 'perfect gaming weather', "rain = staying in and raiding"],
+    snowday: ['opened today\'s door yet?', 'the wampa raid is no joke, bring a tank', 'echo base looks so cozy with the snow lol', 'I check the advent door first thing every day'],
+    snowdayPast: ['snow day was fun, cant wait for next year', 'miss the advent doors already'],
+    morning: ['morning!', 'gm!', 'morning, raids reset btw', 'gm, early grind huh'],
+    night: ['gn!', 'night! gg today', 'sleep well', 'gn, see you tomorrow'],
+    weather: ["it's freezing here lol", 'perfect gaming weather', "bad weather = staying in and raiding"],
     tired: ['same lol', 'get some sleep! the raid will still be here', "I'm running on like no sleep", 'one more battle then bed (it is never one more)'],
     bored: ["wanna do a friendly?", 'same, the raid helps lol', 'go open some crates', 'try a new squad, keeps it fun'],
     holiday: ['happy holidays!', 'harvest hunt has been fun this year', 'cant wait for life day stuff', 'eat a lot for me lol'],
@@ -146,6 +155,10 @@
     if (/\b(?:music|song|listen|playlist)\b/i.test(t)) return pick(TALK.music, k);
     if (/\b(?:fortnite|minecraft|roblox|other games?|xbox|playstation|switch)\b/i.test(t)) return pick(TALK.games, k);
     if (/\b(?:football|soccer|basketball|baseball|hockey|game last night)\b/i.test(t)) return pick(TALK.sports, k);
+    if (/\bwampa\b/i.test(t)) return pick(['the wampa raid is no joke, bring a tank', 'wampa king hits so hard lol', 'did you do your wampa hits today?'], k);
+    if (/\bsnow ?day\b|\badvent\b|\becho base\b/i.test(t)) return pick(root.SnowDay && root.SnowDay.on && root.SnowDay.on() ? TALK.snowday : TALK.snowdayPast, k);
+    if (/^\s*(?:good ?morning|gm|morning)\b/i.test(t)) return pick(TALK.morning, k);
+    if (/^\s*(?:good ?night|gn|night|nite)\b/i.test(t)) return pick(TALK.night, k);
     if (/\b(?:snow\w*|rain\w*|cold|freezing|hot outside|weather|storm\w*)\b/i.test(t)) return pick(TALK.weather, k);
     if (/\b(?:tired|sleepy|exhausted|bedtime|going to bed)\b/i.test(t)) return pick(TALK.tired, k);
     if (/\b(?:bored|boring|nothing to do)\b/i.test(t)) return pick(TALK.bored, k);
@@ -197,7 +210,8 @@
     HN.save();
     setTimeout(() => A.redraw(), t - Date.now() + 150);
   }
-  const DONE_RE = /\b(?:i'?m done|im done|i quit|rage ?quit(?:ting)?|gtg|g2g|gotta go|got to go|bye|cya|see ya|later|stop asking|no more|enough)\b/i;
+  const DONE_ONLY = /^\s*(?:ok\s+|alright\s+)?(?:later|laters|l8r)\s*[.!]*\s*$/i;
+  const DONE_RE = /\b(?:i'?m done|im done|i quit|rage ?quit(?:ting)?|gtg|g2g|gotta go|got to go|bye|cya|see ya|(?:see you|talk to you|catch you|ttyl) later|stop asking|no more|enough)\b/i;
   const BATTLE_RE = /\b(?:wanna|want to|lets|let's|can we|u want|you want)\b.*\b(?:battle|fight|1v1|duel|play|friendly)\b|\b(?:1v1|rematch|fight me|battle me|duel me)\b/i;
   function dm(uid, text) {
     const p = persOf(uid); const t = String(text).toLowerCase(); const k = hash(uid + t);
@@ -205,7 +219,9 @@
     const st = S(); st.botCool = st.botCool || {};
     if (PERSONAL.some((re) => re.test(text))) return voice(p, pick(PRIV, k));
     if (ASK_PERSONAL.some((re) => re.test(text))) return voice(p, pick(PRIV_ME, k));
-    if (DONE_RE.test(t)) { st.botCool[uid] = Date.now() + 6 * 3600000; HN.save(); return voice(p, pick(['all good, gg! catch you later', 'fair lol, gg. later!', 'ok ok no more, see ya', 'np, good games today'], k)); }
+    if (DONE_RE.test(t) || DONE_ONLY.test(t)) { st.botCool[uid] = Date.now() + 6 * 3600000; HN.save(); return voice(p, pick(['all good, gg! catch you later', 'fair lol, gg. later!', 'ok ok no more, see ya', 'np, good games today'], k)); }
+    if (WHO_RE.test(t)) return voice(p, pick(WHO, k));
+    if (/\bwhat'?s (?:your|ur) name\b|\bwhat (?:should i|do i) call (?:you|u)\b/i.test(t)) { const n = nameOf(uid); return voice(p, n ? pick([`${n}, it's on my profile lol`, `just ${n}`, `${n} is fine`], k) : 'just my tag lol'); }
     const s = slangAsk(t);
     if (s) return voice(p, `${s} means ${GLOSS[s]}${p.id === 'helper' || p.id === 'rookie' ? '! no worries, everyone has to learn it once' : ''}`);
     if (BATTLE_RE.test(t)) return battleAsk(uid, /fleet|ship|space/i.test(t) ? 'ship' : 'character', true);
@@ -217,7 +233,7 @@
     const g = gameAnswer(text, p); if (g) return voice(p, g);
     const sm = smallTalk(text, k); if (sm) return voice(p, sm);
     if (p.id === 'nerd' && rnd() < 0.3) return voice(p, pick(NERD, k));
-    if (/\?\s*$/.test(t)) return voice(p, pick(['hmm good question', 'not sure tbh', 'probably yeah', 'maybe after this match', 'idk honestly', 'I think so?', 'depends lol', 'no idea, try it and see'], k));
+    if (/\?\s*$/.test(t)) return voice(p, pick(['hmm good question', 'not sure tbh', 'maybe after this match', 'idk honestly', 'depends lol', 'no idea, try it and see'], k));
     return voice(p, pick(['lol', 'true', 'haha yeah', 'facts', 'same', 'nice', 'fr', 'real', 'yeah', 'lmao', 'wait really?', 'oh nice', 'ngl same', 'haha', `yeah ${my || ''}`.trim()], k));
   }
   // Follow-ups from memory: "how'd the test go?" a day or two later.
@@ -389,6 +405,7 @@
       let lead = null; let line = null; let must = false;
       if (PERSONAL.some((re) => re.test(t))) { lead = choose(['helper', 'veteran']); line = `${my ? `${my}, ` : ''}${pick(PRIV, hash(t))}`; must = true; }
       else if (ASK_PERSONAL.some((re) => re.test(t))) { lead = choose(['joker', 'helper']); line = pick(PRIV_ME, hash(t)); must = true; }
+      else if (WHO_RE.test(t)) { lead = choose(['joker', 'rival', 'hype']); line = pick(WHO, hash(t)); }
       else { const sl = slangAsk(t); if (sl) { lead = choose(['helper', 'rookie', 'nerd']); line = `${sl} = ${GLOSS[sl]}${my ? ` ${my}` : ''}`; } }
       if (!line) { const g = gameAnswer(t, persOf(crew[0])); if (g) { lead = choose(['veteran', 'nerd', 'helper']); line = g; } }
       if (!line) { const sm = smallTalk(t, hash(t)); if (sm && rnd() < 0.6) { lead = choose(['rookie', 'joker', 'hype', 'helper']); line = /^(hey|yo|hi|sup)/i.test(sm) && my ? `${sm.replace(/!$/, '')} ${my}!` : sm; } }
