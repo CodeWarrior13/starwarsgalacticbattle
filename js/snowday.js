@@ -418,6 +418,7 @@
   setInterval(() => { try { if (!on()) return; if (wampaLive()) snap(hn().raidRank()); weekEnd(); } catch (e) { /* */ } }, 60000);
   setTimeout(() => { try { if (on()) weekEnd(); } catch (e) { /* */ } }, 9000);
   const EXTRA = { 'x:holocron': 'holocron', 'x:astromech': 'recruit', 'x:carbonite': 'squadron', 'x:sith': 'strongbox' };
+  const LIMITS = { 'x:kyber': 10, 'x:credits': 20, 'x:sith': 8, 'x:holocron': 15, 'x:astromech': 15, 'x:carbonite': 15, 'x:cubes': 10, 'x:dice': 10 };
   const API = {
     h: S, save, now, dayNo, live, on, perf: PERF, hnLevel,
     need, prog, ready, state, opened, missionText,
@@ -435,9 +436,14 @@
     equip: () => { const h = S(); h.eq = 1; bump((i, m, hh) => { if (m.k === 'equip') add(hh, i); }); save(); close(); try { if (root.Cos25 && root.Cos25.open) root.Cos25.open(); } catch (e) { /* */ } },
     openDoor: (i) => { const h = S(); if (h.d[i] || !ready(i)) return false; h.d[i] = 1; SD.DAYS[i].r.forEach(grant); save(); advent(); return true; },
     markDoor: (i) => { const h = S(); if (h.d[i] || !ready(i)) return false; h.d[i] = 1; save(); advent(); return true; },
+    // Luthen's stall: how many of each repeatable item one pilot can buy across the whole event.
+    limit: (key) => LIMITS[key] || 0,
+    left: (key) => { const n = LIMITS[key]; if (!n) return Infinity; const bc = S().bc || {}; return Math.max(0, n - (bc[key] | 0)); },
     buy: (it) => {
+      if (LIMITS[it.key] && API.left(it.key) <= 0) return 'soldout';
       if (!spendBeskar(it.cost)) return false;
       const h = S();
+      if (LIMITS[it.key]) { h.bc = h.bc || {}; h.bc[it.key] = (h.bc[it.key] | 0) + 1; }
       if (it.give) grant(it.give);
       else if (it.key === 'x:cubes') { Player.state.luck.charmCrates = (Player.state.luck.charmCrates | 0) + 3; }
       else if (it.key === 'x:dice') { Player.state.luck.dice = (Player.state.luck.dice | 0) + 2; }
