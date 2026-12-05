@@ -256,6 +256,7 @@
       out.push({ id, from, to: { stars: u.stars, level: u.level } });
     }
     if (out.length) Player.save();
+    try { const n = out.reduce((t, o) => t + Math.max(0, Player.unit(o.id).stars - o.from.stars), 0); if (n && root.SnowDay && root.SnowDay.upgraded) root.SnowDay.upgraded('star', n); } catch (e) { /* */ }
     return out.sort((a, b) => D.power(D.UNIT_MAP[b.id], b.to.level, b.to.stars) - D.power(D.UNIT_MAP[a.id], a.to.level, a.to.stars));
   }
 

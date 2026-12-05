@@ -179,11 +179,23 @@
       return r;
     };
   }
+  let upgraded = () => {};
   if (!Player.__sd26) {
     Player.__sd26 = true;
     const op = Player.openPack.bind(Player); Player.openPack = function (...a) { const r = op(...a); try { if (r) bump((i, m, h) => { if (m.k === 'crates') add(h, i); }); } catch (e) { /* */ } return r; };
-    const lu = Player.levelUp.bind(Player); Player.levelUp = function (...a) { const r = lu(...a); try { if (r) bump((i, m, h) => { if (m.k === 'upgrade') { const p = h.p[i] || (h.p[i] = {}); p.l = (p.l | 0) + 1; } }); } catch (e) { /* */ } return r; };
-    const su = Player.starUp.bind(Player); Player.starUp = function (...a) { const r = su(...a); try { if (r) bump((i, m, h) => { if (m.k === 'upgrade') { const p = h.p[i] || (h.p[i] = {}); p.s = (p.s | 0) + 1; } }); } catch (e) { /* */ } return r; };
+    // Door 7 counts every way a card can level up or be promoted: Train, shards, Aurodium ingots,
+    // Elite, Promote all and HoloNet cards.
+    let inner = 0;
+    const lvlUp = (n = 1) => { try { bump((i, m, h) => { if (m.k === 'upgrade') { const p = h.p[i] && typeof h.p[i] === 'object' ? h.p[i] : (h.p[i] = {}); p.l = (p.l | 0) + n; } }); } catch (e) { /* */ } };
+    const starUp = (n = 1) => { try { bump((i, m, h) => { if (m.k === 'upgrade') { const p = h.p[i] && typeof h.p[i] === 'object' ? h.p[i] : (h.p[i] = {}); p.s = (p.s | 0) + n; } }); } catch (e) { /* */ } };
+    const lu = Player.levelUp.bind(Player); Player.levelUp = function (...a) { const r = lu(...a); if (r) lvlUp(); return r; };
+    const su = Player.starUp.bind(Player); Player.starUp = function (...a) { const r = su(...a); if (r && !inner) starUp(); return r; };
+    for (const fn of ['starUpAurodium', 'eliteUp']) {
+      if (typeof Player[fn] !== 'function') continue;
+      const base = Player[fn].bind(Player);
+      Player[fn] = function (...a) { inner++; let r; try { r = base(...a); } finally { inner--; } if (r) starUp(); return r; };
+    }
+    upgraded = (kind, n = 1) => { if (n > 0) (kind === 'star' ? starUp : lvlUp)(n); };
   }
   UI.hooks.battleEnd.push((b, p, w) => { try { onBattle(b, p, w); if (p && p.sd) back = true; } catch (e) { /* bookkeeping only */ } cur = null; });
 
@@ -621,6 +633,6 @@
     setTimeout(() => location.reload(), 1600);
     return true;
   };
-  root.SnowDay = Object.assign(API, { open, christmas, picsReady: () => API_picsReady() });
+  root.SnowDay = Object.assign(API, { upgraded: (k, n) => upgraded(k, n), open, christmas, picsReady: () => API_picsReady() });
   if (root.SD26PICS) API_picsReady();
 })(window);

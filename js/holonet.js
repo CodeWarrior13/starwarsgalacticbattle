@@ -3245,8 +3245,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     m.root.addEventListener('click', (e) => {
       const x = e.target.closest('[data-x]');
       if (!x || x.disabled) return;
-      if (x.dataset.x === 'lvl') { S().beskar -= lvlCost; c.level += 1; HN.save(); HN.Net.publish(); sound('rankup'); m.close(); after(); inspect(id, after); }
-      if (x.dataset.x === 'star') { c.shards -= starNeed; c.stars += 1; HN.save(); HN.Net.publish(); sound('rankup'); m.close(); after(); inspect(id, after); }
+      if (x.dataset.x === 'lvl') { S().beskar -= lvlCost; c.level += 1; HN.save(); if (root.SnowDay && root.SnowDay.upgraded) root.SnowDay.upgraded('lvl'); HN.Net.publish(); sound('rankup'); m.close(); after(); inspect(id, after); }
+      if (x.dataset.x === 'star') { c.shards -= starNeed; c.stars += 1; HN.save(); if (root.SnowDay && root.SnowDay.upgraded) root.SnowDay.upgraded('star'); HN.Net.publish(); sound('rankup'); m.close(); after(); inspect(id, after); }
       if (x.dataset.x === 'watch') { m.close(); BUI.preview(id, () => go('vault')); }
       if (x.dataset.x === 'forge') { const r = root.HNBonus.forge(id); if (!r.ok) return toast(r.why); HN.Net.publish(); sound('rankup'); toast(`${def.name} forged to tier ${r.tier}!${r.tier === root.HNBonus.TIERS ? ` ${root.HNBonus.passiveOf(id).name} unlocked.` : ''}`); m.close(); after(); inspect(id, after); }
     });
