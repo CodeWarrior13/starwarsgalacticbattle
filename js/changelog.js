@@ -78,6 +78,7 @@
         'NEW|Friendly battles: pick Ground, Fleet or Mix (one Ground battle and one Fleet battle), and One battle or Best of 3. A score card after each battle shows the series so far; if wins are level, the squad with more health left takes it.',
         'NEW|Friendly battles have a battle clock: 30 seconds a turn and 10 minutes a battle (7 in Triple Draft). Run out of time in a draft and a pick is made for you that fills what your squad still needs.',
         'NEW|Luthen\'s Gallery: a live countdown to the next collection (Monday 12 AM Central) and a peek at what\'s coming.',
+        'IMPROVED|Luthen\'s Gallery turns over as a whole: the countdown sits at the top, and every shelf changes under it each Monday at 12 AM Central, Featured pieces included (4 of 6 on the plinth each week, so each one comes back within two weeks).',
         'IMPROVED|The update log scrolls much smoother, and only the numbers that matter light up.',
         'FIXED|Crate themes and card backs: Equip on all now covers Black Market buys and Beskar pucks too. Daily stock, restocks and flash deals open in your crate theme with your card back, and puck card backs show whole instead of cropped.',
         'FIXED|Win screens on phones held upright: the whole scene now fits on screen, with VICTORY underneath instead of on top of it.',
