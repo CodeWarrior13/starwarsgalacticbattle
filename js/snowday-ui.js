@@ -139,7 +139,7 @@
       : `<div class="today"><button type="button" class="today-rex" data-act="rex" aria-label="Talk to Rex">${X.REX({ full: 1 })}</button><div class="today-c"><p class="eyebrow">Door ${t + 1} · ${esc(x.d)} · ${esc(x.t)}</p><p>${esc(missionText(t))}</p><div class="bar"><i style="width:${S.d[t] ? 100 : Math.round(prog(t) / need(t) * 100)}%"></i></div><small>${S.d[t] ? 'Opened ✓' : ready(t) ? 'Done! Tap the door to open it.' : `${prog(t)} / ${need(t)}`}</small></div><button type="button" class="btn primary" data-door="${t}">${S.d[t] ? 'Opened ✓' : ready(t) ? 'Open the door' : 'View door'}</button></div>`;
     return `<section class="hub">
       <header class="hub-head"><button type="button" class="btn ghost" data-act="galaxy">← Galaxy</button><div><h1>Snow Day at Echo Base</h1><p>${opened()} of 27 doors opened</p></div>${wallet()}</header>
-      <div class="stage-w"><div class="stage zoom" data-stage-z><div class="stz">${layered(X.HUB({ cal }), "hubl")}<div class="hubsnow" aria-hidden="true"></div><div class="hubsnow s2" aria-hidden="true"></div>${HOT.map(([k, n, x1, y1, x2, y2, c]) => `<button type="button" class="hot ${c || ''}" data-act="${k}" style="left:${x1 / 4.8}%;top:${y1 / 2.7}%;width:${(x2 - x1) / 4.8}%;height:${(y2 - y1) / 2.7}%" aria-label="${esc(n)}"><span>${esc(n)}</span></button>`).join('')}</div></div><span class="stz-arr l" aria-hidden="true">‹</span><span class="stz-arr r" aria-hidden="true">›</span><span class="stz-tip"><b class="z-in">👆 Swipe left or right to look around</b><b class="z-out">Double-tap to zoom in</b><b class="z-in z2">Double-tap to see all of Echo Base</b></span></div>
+      <div class="stage-w"><div class="stage zoom" data-stage-z><div class="stz">${layered(X.HUB({ cal }), "hubl")}<div class="hubsnow" aria-hidden="true"></div><div class="hubsnow s2" aria-hidden="true"></div>${HOT.map(([k, n, x1, y1, x2, y2, c]) => `<button type="button" class="hot ${c || ''}" data-act="${k}" style="left:${x1 / 4.8}%;top:${y1 / 2.7}%;width:${(x2 - x1) / 4.8}%;height:${(y2 - y1) / 2.7}%" aria-label="${esc(n)}"><span>${esc(n)}</span></button>`).join('')}</div></div><span class="stz-arr l" aria-hidden="true">‹</span><span class="stz-arr r" aria-hidden="true">›</span><span class="stz-tip"><b class="z-in">👆 Swipe to look around · double-tap to see it all</b><b class="z-out">Double-tap to zoom in</b></span></div>
       ${tday}
       <p class="catch">Missed a door? Claim it any day until Christmas Day, 11:59 PM Central.</p>
     </section>`;
@@ -602,7 +602,11 @@
     LAYER_CACHE.forEach((v) => Object.values(v).forEach((u) => u && URL.revokeObjectURL(u))); LAYER_CACHE.clear();
     HOST.remove(); HOST = null; ROOT = null; cur = null; PANEL = null; document.body.style.overflow = bodyOverflow || '';
   }
-  const EXTRA_CSS = `.sdg .stz{position:relative}.sdg .stz-tip,.sdg .stz-arr{display:none}
+  const EXTRA_CSS = `.sdg .sdg-scroll .scr{overflow:clip}
+.sdg-scroll .scr>.p-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;border-radius:18px 18px 0 0;box-shadow:0 8px 16px -8px rgba(0,0,0,.6)}
+@media (max-width:480px){.sdg-scroll .scr>.p-head h2{font-size:16px}}
+@media (max-height:520px){.sdg-scroll .scr>.p-head{flex-wrap:nowrap;padding:6px 12px;gap:8px}.sdg-scroll .scr>.p-head p{display:none}.sdg-scroll .scr>.p-head h2{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sdg-scroll .scr>.p-head .wallet{flex:0 0 auto;width:auto;order:0;flex-wrap:nowrap}}
+.sdg .stz{position:relative}.sdg .stz-tip,.sdg .stz-arr{display:none}
 @media (max-width:600px) and (orientation:portrait){
 .sdg .hub .stage{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x pan-y;overscroll-behavior-x:contain}.sdg .hub .stage::-webkit-scrollbar{display:none}
 .sdg .hub .stage.zoom .stz{width:max(100%,min(225%,calc((100svh - 380px) * 1.78)))}

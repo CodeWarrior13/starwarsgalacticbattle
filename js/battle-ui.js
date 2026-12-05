@@ -214,7 +214,7 @@
           <div class="turn-order" data-order></div>
           <span class="spacer"></span>
           <button class="btn btn-small" type="button" data-help title="Keyboard controls (?)">⌨</button>
-          <button class="btn btn-small toggle" type="button" data-auto title="Let the AI play your turns (A)">Auto</button>
+          ${this.noAuto() ? '' : '<button class="btn btn-small toggle" type="button" data-auto title="Let the AI play your turns (A)">Auto</button>'}
           <button class="btn btn-small" type="button" data-speed title="Animation speed (F)">${this.speed}×</button>
           <button class="btn btn-small btn-danger" type="button" data-retreat>Retreat</button>
   <div class="tm-track" data-tmtrack aria-label="Turn Meter: who moves next"><span class="tmt-lbl">Turn<br>Meter</span><div class="tmt-lane"><i class="tmt-mid"></i><span class="tmt-go">GO</span></div></div>
@@ -265,7 +265,7 @@
         this.cards[u.uid] = card;
         $(`[data-row="${u.side}"]`, view).appendChild(card);
       }
-      $('[data-auto]', view).classList.toggle('on', !!this.prefs.auto);
+      if ($('[data-auto]', view)) $('[data-auto]', view).classList.toggle('on', !!this.prefs.auto);
 
       view.addEventListener('click', (e) => this.onClick(e));
       document.addEventListener('keydown', this.onKey);
@@ -636,7 +636,11 @@
       }
     },
 
+    // Placement battles are played by hand: no Auto.
+    noAuto() { return !!(this.params && (this.params.hn === 'place' || this.params.noAuto)); },
+
     toggleAuto() {
+      if (this.noAuto()) return;
       this.prefs.auto = !this.prefs.auto;
       savePrefs(this.prefs);
       const btn = $('[data-auto]', this.view);
@@ -745,7 +749,7 @@
         if (skipped || b.winner()) continue;
 
         let action;
-        if (actor.side === 'player' && (!this.prefs.auto || (this.isTutorial() && !root.Tutorial.allowAuto))) {
+        if (actor.side === 'player' && (!this.prefs.auto || this.noAuto() || (this.isTutorial() && !root.Tutorial.allowAuto))) {
           action = await this.awaitPlayer(actor);
         } else {
           this.renderActions(actor);
