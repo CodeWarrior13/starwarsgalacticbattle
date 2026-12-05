@@ -85,5 +85,5 @@
     const start = () => { try { new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && (n.matches('[data-l5]') || n.querySelector('[data-l5]'))) { schedule(); return; } }).observe(document.body, { childList: true, subtree: true }); } catch (e) { /* fill on demand only */ } schedule(); };
     if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   }
-  root.Lib25 = { CAT, BY, load, put, fill, html, play, week, nextTurn, names, cached: (id) => art[id] || null };
+  root.Lib25 = { CAT, BY, load, put, fill, html, play, week, weekNo, nextTurn, names, cached: (id) => art[id] || null };
 })(typeof window !== 'undefined' ? window : globalThis);
