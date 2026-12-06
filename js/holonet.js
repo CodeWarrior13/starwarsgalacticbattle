@@ -1952,6 +1952,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 .hn-opp .who small { display: block; color: #9fc4d8; font-size: 12px; }
 .hn-opp .minis { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
 .hn-opp .minis .mini { width: 34px; height: 34px; }
+.hn-opp .pl-roles { gap: 6px; }
+.hn-opp .pl-r { display: grid; justify-items: center; gap: 2px; width: 50px; }
+.hn-opp .pl-r small { font: 700 9.5px/1.1 var(--font-display, sans-serif); letter-spacing: .02em; white-space: nowrap; color: #cfd8e8; }
+.hn-opp .pl-r-attacker small { color: #ff9a8a; } .hn-opp .pl-r-tank small { color: #8ac8ff; } .hn-opp .pl-r-support small { color: #d8b0ff; } .hn-opp .pl-r-healer small { color: #8ff0b0; }
 .hn-opp .go { display: grid; gap: 6px; justify-items: end; }
 .hn-opp-id { display: grid; justify-items: center; gap: 2px; } .hn-opp-id .pf-av { width: 44px; height: 44px; } .hn-opp-id .hn-badge { width: 30px; height: auto; margin-top: -10px; position: relative; z-index: 1; }
 .g-pollbtn { padding: 6px 10px; flex: none; }
@@ -2937,7 +2941,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const boss = n === P.GAMES - 1;
     return `<div class="hn-sec pl-box">${top}
       <div class="hn-opp ${boss ? 'pl-boss' : ''}"><div class="hn-opp-id">${pic}</div>
-        <div class="who"><b>${esc(o.name)}</b><span class="tag">${o.elite ? 'ELITE BOSS TRIAL' : boss ? 'BOSS TRIAL' : `PLACEMENT ${n + 1}`}</span><small>${o.theme ? `${esc(o.theme)} · ` : ''}⚡ ${fmt(HN.squadPower(o.squad))}</small><div class="minis">${o.squad.map((e) => mini(e.id)).join('')}</div></div>
+        <div class="who"><b>${esc(o.name)}</b><span class="tag">${o.elite ? 'ELITE BOSS TRIAL' : boss ? 'BOSS TRIAL' : `PLACEMENT ${n + 1}`}</span><small>${o.theme ? `${esc(o.theme)} · ` : ''}⚡ ${fmt(HN.squadPower(o.squad))}</small><div class="minis pl-roles">${o.squad.map((e) => { const d = D.UNIT_MAP[e.id]; const rn = { attacker: 'Attacker', tank: 'Tank', support: 'Support', healer: 'Healer' }[d.role] || d.role; return `<span class="pl-r pl-r-${esc(d.role)}" title="${esc(d.name)} · ${esc(rn)}">${mini(e.id)}<small>${D.ROLE_ICONS[d.role] || ''} ${esc(rn)}</small></span>`; }).join('')}</div></div>
         <div class="go"><button type="button" class="hn-btn ${boss ? 'gold' : ''}" data-hn="placego" ${ids.length ? '' : 'disabled'}>${boss ? 'Boss Trial' : 'Fight'}</button></div></div></div>`;
   }
   function placeAttack() {
