@@ -10,6 +10,7 @@ service cloud.firestore {
     function nowMs() { return request.time.toMillis(); }
     function today() { return math.floor(nowMs() / 86400000); }
     function changed() { return data().diff(resource.data).affectedKeys(); }
+    function isOwner() { return signedIn() && request.auth.uid == 'M8I8PJMG2uNFh6EKzANDCgfwE053'; }
     function saveText() { return data().save is string && data().save.size() > 2 && data().save.size() <= 1000000 && data().save != 'null'; }
 
     match /accounts/{uid} {
@@ -19,11 +20,11 @@ service cloud.firestore {
           && data().rev is int && data().lvl is int && data().lvl >= 1 && data().lvl <= 100
           && (!('down' in data()) || data().down == true);
       }
-      allow read: if isMe(uid);
+      allow read: if isMe(uid) || isOwner();
       allow create: if isMe(uid) && accountOk() && data().rev == 1;
-      allow update: if isMe(uid) && accountOk()
+      allow update: if (isMe(uid) || isOwner()) && accountOk()
         && data().rev == resource.data.get('rev', 0) + 1
-        && (data().lvl >= resource.data.get('lvl', 0) - 1 || data().get('down', false) == true);
+        && (data().lvl >= resource.data.get('lvl', 0) - 1 || data().get('down', false) == true || isOwner());
       allow delete: if isMe(uid);
     }
 
@@ -38,7 +39,7 @@ service cloud.firestore {
           && (!('v' in data()) || (data().v is string && data().v.size() <= 24))
           && data().t == request.time;
       }
-      allow read: if false;
+      allow read: if isOwner();
       allow create: if isMe(uid) && int(day) == today() && backupOk();
       allow update: if isMe(uid) && int(day) == today() && backupOk()
         && request.time > resource.data.t + duration.value(1, 'h')
@@ -339,9 +340,11 @@ service cloud.firestore {
             && shortText('v', 24)
             && data().t == request.time && data().st == 'open';
         }
-        allow read: if isMe(uid);
+        allow read: if isMe(uid) || isOwner();
         allow create: if isMe(uid) && acctOk();
-        allow update: if isMe(uid) && acctOk() && request.time > resource.data.t + duration.value(1, 'd');
+        allow update: if (isMe(uid) && acctOk() && request.time > resource.data.t + duration.value(1, 'd'))
+          || (isOwner() && changed().hasOnly(['st', 'note']) && data().st in ['open', 'seen', 'fixed']
+            && (!('note' in data()) || (data().note is string && data().note.size() <= 300)));
         allow delete: if false;
       }
       match /usage/{uid} {
