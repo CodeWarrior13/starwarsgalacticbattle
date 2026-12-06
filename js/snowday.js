@@ -188,14 +188,33 @@
     let inner = 0;
     const lvlUp = (n = 1) => { try { bump((i, m, h) => { if (m.k === 'upgrade') { const p = h.p[i] && typeof h.p[i] === 'object' ? h.p[i] : (h.p[i] = {}); p.l = (p.l | 0) + n; } }); } catch (e) { /* */ } };
     const starUp = (n = 1) => { try { bump((i, m, h) => { if (m.k === 'upgrade') { const p = h.p[i] && typeof h.p[i] === 'object' ? h.p[i] : (h.p[i] = {}); p.s = (p.s | 0) + n; } }); } catch (e) { /* */ } };
-    const lu = Player.levelUp.bind(Player); Player.levelUp = function (...a) { const r = lu(...a); if (r) lvlUp(); return r; };
-    const su = Player.starUp.bind(Player); Player.starUp = function (...a) { const r = su(...a); if (r && !inner) starUp(); return r; };
+    let seenL = 0, seenS = 0;
+    const lu = Player.levelUp.bind(Player); Player.levelUp = function (...a) { const r = lu(...a); if (r) { seenL++; lvlUp(); } return r; };
+    const su = Player.starUp.bind(Player); Player.starUp = function (...a) { const r = su(...a); if (r && !inner) { seenS++; starUp(); } return r; };
     for (const fn of ['starUpAurodium', 'eliteUp']) {
       if (typeof Player[fn] !== 'function') continue;
       const base = Player[fn].bind(Player);
-      Player[fn] = function (...a) { inner++; let r; try { r = base(...a); } finally { inner--; } if (r) starUp(); return r; };
+      Player[fn] = function (...a) { inner++; let r; try { r = base(...a); } finally { inner--; } if (r) { seenS++; starUp(); } return r; };
     }
-    upgraded = (kind, n = 1) => { if (n > 0) (kind === 'star' ? starUp : lvlUp)(n); };
+    upgraded = (kind, n = 1) => { if (n > 0) { if (kind === 'star') seenS += n; else seenL += n; (kind === 'star' ? starUp : lvlUp)(n); } };
+    // Safety net for the upgrade door: watch the collection's total stars and levels, and count any
+    // rise the hooks above didn't see (an upgrade from another screen or an older page). A huge jump
+    // is a sign-in or account switch, not upgrades, so it only resets the baseline.
+    const totals = () => { let st = 0, lv = 0; for (const u of Object.values(Player.state.units || {})) { st += u.stars | 0; lv += u.level | 0; } return { st, lv }; };
+    let base = null;
+    const watch = () => {
+      try {
+        const t = totals();
+        if (!base) { base = t; seenS = 0; seenL = 0; return; }
+        const dS = t.st - base.st, dL = t.lv - base.lv;
+        if (dS >= 0 && dL >= 0 && dS <= 12 && dL <= 40) { const xs = dS - seenS, xl = dL - seenL; if (xs > 0) starUp(xs); if (xl > 0) lvlUp(xl); }
+        base = t; seenS = 0; seenL = 0;
+      } catch (e) { /* */ }
+    };
+    setTimeout(watch, 1500); setInterval(() => { if (!document.hidden) watch(); }, 4000);
+    // One-time repair (Dec 6): the first version of the upgrade door missed promotions paid with ingots,
+    // Promote all, Elite and HoloNet cards. Anyone who has done the level-ups gets the promotion counted.
+    try { const h = S(); if (!h.fix7) { SD.DAYS.forEach((x, i) => { const pp = h.p[i]; if (x.m.k === 'upgrade' && !h.d[i] && pp && typeof pp === 'object' && (pp.l | 0) >= 5 && !(pp.s | 0)) pp.s = 1; }); h.fix7 = 1; save(); } } catch (e) { /* */ }
   }
   UI.hooks.battleEnd.push((b, p, w) => { try { onBattle(b, p, w); if (p && p.sd) back = true; } catch (e) { /* bookkeeping only */ } cur = null; });
 
