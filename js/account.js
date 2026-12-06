@@ -175,16 +175,18 @@
   }
 
   function choose(there, ms, here) {
+    // Suggest whichever side has more progress (higher level, then more cards).
+    const devFirst = here.lvl > there.lvl || (here.lvl === there.lvl && here.cards > there.cards);
     return new Promise((resolve) => {
       const m = UI().openModal(`<div class="acct">
         <h2>This account already has a saved game</h2>
         <p class="muted small">Pick the progress to keep. The other one is replaced.</p>
         <div class="acct-pick">
-          <button type="button" class="acct-opt on" data-pick="cloud"><b>Saved account</b><span>Level ${there.lvl} · ${there.cards} cards · ${fmtN(there.credits)} credits${there.tag ? ` · ${esc(there.tag)}` : ''}</span><small>Last saved ${esc(ago(ms))}</small></button>
-          <button type="button" class="acct-opt" data-pick="device"><b>This device</b><span>Level ${here.lvl} · ${here.cards} cards · ${fmtN(here.credits)} credits${here.tag ? ` · ${esc(here.tag)}` : ''}</span><small>Playing now</small></button>
+          <button type="button" class="acct-opt ${devFirst ? '' : 'on'}" data-pick="cloud"><b>Saved account</b><span>Level ${there.lvl} · ${there.cards} cards · ${fmtN(there.credits)} credits${there.tag ? ` · ${esc(there.tag)}` : ''}</span><small>Last saved ${esc(ago(ms))}</small></button>
+          <button type="button" class="acct-opt ${devFirst ? 'on' : ''}" data-pick="device"><b>This device</b><span>Level ${here.lvl} · ${here.cards} cards · ${fmtN(here.credits)} credits${here.tag ? ` · ${esc(here.tag)}` : ''}</span><small>Playing now</small></button>
         </div>
-        <div class="modal-actions"><button type="button" class="btn btn-primary" data-ok>Keep the saved account</button></div></div>`, { small: true, dismissable: false });
-      let pick = 'cloud';
+        <div class="modal-actions"><button type="button" class="btn btn-primary" data-ok>${devFirst ? "Keep this device's progress" : 'Keep the saved account'}</button></div></div>`, { small: true, dismissable: false });
+      let pick = devFirst ? 'device' : 'cloud';
       m.root.addEventListener('click', (e) => {
         const o = e.target.closest('[data-pick]');
         if (o) {
@@ -248,7 +250,7 @@
       if (!u && F.authKnown && !F.authKnown()) return false; // still loading the sign-in
       if (!u || u.uid !== m.uid || u.isAnonymous) { lost(); return false; }
       const raw = ls(SAVE_KEY);
-      if (!raw) return false;
+      if (!raw || raw === 'null') return false;
       const mine = seq;
       const ms = Date.now();
       const lvl = (root.Player && root.Player.state && root.Player.state.account.level) | 0;
@@ -257,6 +259,8 @@
         const d = await tx.get(r);
         const c = d.exists ? d.data() : null;
         if (c && !force && c.rev > (m.rev || 0) && c.dev !== devId()) return { conflict: c };
+        // Safety: a save with less progress than the cloud never replaces it without asking.
+        if (c && !force && (c.lvl | 0) > lvl + 1) return { conflict: c };
         const rev = c ? c.rev + 1 : 1;
         tx.set(r, { save: raw, rev, ms, dev: devId(), lvl, v: 1, t: F.firebase.firestore.FieldValue.serverTimestamp() });
         return { rev };
@@ -310,7 +314,10 @@
       const c = d.data();
       if (c.rev > (m.rev || 0) && c.dev !== devId()) {
         if (ls(DIRTY) === '1') return conflict(c);
-        return applyCloud(c, `Synced: loaded your latest save (level ${sum(c.save).lvl}).`);
+        // Safety: if the cloud copy has less progress than this device, ask instead of replacing it.
+        const cs = sum(c.save), hs = sum(ls(SAVE_KEY) || '{}');
+        if (cs.lvl < hs.lvl || (cs.lvl === hs.lvl && cs.cards < hs.cards)) return conflict(c);
+        return applyCloud(c, `Synced: loaded your latest save (level ${cs.lvl}).`);
       }
       if (ls(DIRTY) === '1') upload();
       else { state = 'saved'; paint(); }

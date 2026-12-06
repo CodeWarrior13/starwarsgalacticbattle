@@ -89,7 +89,8 @@
     return mine.slice().sort((a, b) => (sc[b.uid] || 0) - (sc[a.uid] || 0) || (b.alive - a.alive))[0];
   }
   // ---------- Scenes ----------
-  const portrait = (def) => (root.Art && root.Art.unitArt ? root.Art.unitArt(def) : '');
+  // uniq: a hidden copy of the same card art elsewhere on the page must not steal its clip paths and gradients (Maul's face).
+  const portrait = (def) => (root.Art && root.Art.unitArt ? uniq(root.Art.unitArt(def)) : '');
   // Your MVP wears its card skin (js/skins26.js) if it has one on.
   const mvpArt = (def) => { try { const sk = root.Skins26 && root.Skins26.art(def); if (sk) return uniq(sk); } catch (e) { /* default art */ } return portrait(def); };
   const poseHtml = (k, def) => `<div class="stage ps-${k}"><i class="bgx"></i>${uniq(POSE[k] || '')}<span class="fxb"></span><span class="who">${mvpArt(def)}</span><span class="fxf"></span><span class="mvp">MVP</span></div>`;

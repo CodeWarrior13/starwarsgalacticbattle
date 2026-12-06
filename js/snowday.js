@@ -77,6 +77,8 @@
     const P = root.SD26PICS; if (!P) return;
     for (const [id, svg] of Object.entries(P.PF)) if (root.Art && root.Art.addArt) root.Art.addArt('char', id, () => svg);
     if (root.CB25 && root.CB25.add) for (const [id, svg] of Object.entries(P.CB)) root.CB25.add(id, svg);
+    // Card backs already on screen (Cosmetics, Try it on) waiting for this file get their real art now.
+    try { if (root.CB25) document.querySelectorAll('[data-cbwait]').forEach((el) => { if (root.CB25.has(el.dataset.cbwait)) el.outerHTML = root.CB25.svg(el.dataset.cbwait); }); } catch (e) { /* drawn next time */ }
     // The Gift Box crate theme joins the crate scenes (js/fx25.js loads a little after the game starts).
     const pa = () => { const FX = root.Cos25FX; if (!FX || !FX.add) return false; for (const [id, svg] of Object.entries(P.PA || {})) FX.add('pa', id, `<span class="crate sdgb"><span class="cart">${svg}</span></span>`, '.fx25 .crate.sdgb{width:200px!important;height:160px!important;margin:-80px 0 0 -100px!important}'); return true; };
     if (!pa()) { let k = 0; const t = setInterval(() => { if (pa() || ++k > 60) clearInterval(t); }, 1000); }
@@ -203,6 +205,7 @@
     const totals = () => { let st = 0, lv = 0; for (const u of Object.values(Player.state.units || {})) { st += u.stars | 0; lv += u.level | 0; } return { st, lv }; };
     let base = null;
     const watch = () => {
+      if (!Player.state) return;
       try {
         const t = totals();
         if (!base) { base = t; seenS = 0; seenL = 0; return; }
@@ -214,7 +217,8 @@
     setTimeout(watch, 1500); setInterval(() => { if (!document.hidden) watch(); }, 4000);
     // One-time repair (Dec 6): the first version of the upgrade door missed promotions paid with ingots,
     // Promote all, Elite and HoloNet cards. Anyone who has done the level-ups gets the promotion counted.
-    try { const h = S(); if (!h.fix7) { SD.DAYS.forEach((x, i) => { const pp = h.p[i]; if (x.m.k === 'upgrade' && !h.d[i] && pp && typeof pp === 'object' && (pp.l | 0) >= 5 && !(pp.s | 0)) pp.s = 1; }); h.fix7 = 1; save(); } } catch (e) { /* */ }
+    const fix7 = () => { if (!Player.state) return setTimeout(fix7, 1000); try { const h = S(); if (!h.fix7) { SD.DAYS.forEach((x, i) => { const pp = h.p[i]; if (x.m.k === 'upgrade' && !h.d[i] && pp && typeof pp === 'object' && (pp.l | 0) >= 5 && !(pp.s | 0)) pp.s = 1; }); h.fix7 = 1; save(); } } catch (e) { /* */ } };
+    setTimeout(fix7, 3000);
   }
   UI.hooks.battleEnd.push((b, p, w) => { try { onBattle(b, p, w); if (p && p.sd) back = true; } catch (e) { /* bookkeeping only */ } cur = null; });
 
@@ -658,6 +662,6 @@
     setTimeout(() => location.reload(), 1600);
     return true;
   };
-  root.SnowDay = Object.assign(API, { upgraded: (k, n) => upgraded(k, n), open, christmas, picsReady: () => API_picsReady() });
+  root.SnowDay = Object.assign(API, { upgraded: (k, n) => upgraded(k, n), open, christmas, picsReady: () => API_picsReady(), pics: () => loadPics() });
   if (root.SD26PICS) API_picsReady();
 })(window);
