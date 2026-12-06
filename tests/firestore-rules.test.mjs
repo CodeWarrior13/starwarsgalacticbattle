@@ -173,5 +173,20 @@ await t('champion', setDoc(doc(BOB, `${H}/champion/bob`), { season: 1, name: 'x'
 await t('beta env arena', setDoc(doc(BOB, `hn/beta/arena/bob`), { rating: 1 }), true);
 await t('signed out reads (no)', getDoc(doc(anon, `${H}/arena/bob`)), false);
 await t('unknown path (no)', setDoc(doc(BOB, `secret/x`), { a: 1 }), false);
+
+// ---------- owner restore tool ----------
+const OWN = as('M8I8PJMG2uNFh6EKzANDCgfwE053');
+await seed('accounts/vic', { save: '{"lvl":1}', rev: 7, ms: now, dev: 'd', lvl: 1, v: 1, t: new Date() });
+await seed(`backups/vic/days/${today - 1}`, { save: '{"lvl":46}', lvl: 46, cards: 112, t: new Date(now - DAY) });
+await seed(`${H}/acct/vic`, { text: 'lost everything this morning', email: 'v@x.com', lvl: 1, cards: 3, t: new Date(), st: 'open' });
+await t('owner reads backup', getDoc(doc(OWN, `backups/vic/days/${today - 1}`)), true);
+await t('player reads others backup (no)', getDoc(doc(BOB, `backups/vic/days/${today - 1}`)), false);
+await t('owner reads account', getDoc(doc(OWN, 'accounts/vic')), true);
+await t('owner restores account', setDoc(doc(OWN, 'accounts/vic'), { save: '{"lvl":46}', rev: 8, ms: now, dev: 'owner', lvl: 46, v: 1, t: serverTimestamp() }), true);
+await t('other player writes account (no)', setDoc(doc(BOB, 'accounts/vic'), { save: '{"lvl":50}', rev: 9, ms: now, dev: 'x', lvl: 50, v: 1, t: serverTimestamp() }), false);
+await t('owner reads report', getDoc(doc(OWN, `${H}/acct/vic`)), true);
+await t('owner marks fixed', updateDoc(doc(OWN, `${H}/acct/vic`), { st: 'fixed', note: 'restored Dec 5 backup' }), true);
+await t('owner edits report text (no)', updateDoc(doc(OWN, `${H}/acct/vic`), { text: 'changed' }), false);
+await t('owner writes backup (no)', setDoc(doc(OWN, `backups/vic/days/${today}`), { save: '{}x', lvl: 2, cards: 1, t: serverTimestamp() }), false);
 console.log(`passed ${pass}, failed ${fail}`); R.forEach((x) => console.log(x));
 await env.cleanup(); process.exit(fail ? 1 : 0);
