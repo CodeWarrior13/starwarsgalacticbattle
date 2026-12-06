@@ -88,6 +88,32 @@
     try { ls('swcg-acct-msg', `Welcome back! Your account is restored (level ${lvl}, ${nCards} cards).`); } catch (e) { /* */ }
     location.reload();
   }
+  // One-time top-up for the owner's account (approved Dec 6): what the HoloNet profile never recorded.
+  // Snow Day doors 1-7 opened with their cosmetics, every Christmas stall cosmetic, and the currencies
+  // the owner remembers (Aurodium 1,120; at least 1,000 Kyber).
+  const OWNER = 'M8I8PJMG2uNFh6EKzANDCgfwE053';
+  function topup() {
+    const P = root.Player; const A = root.Account; const SD = root.SnowDay; const SDD = root.SnowDayData;
+    if (!P || !P.state || !A || !A.meta || !SD || !SDD || !SD.grantOwn) return;
+    const m = A.meta(); if (!m || m.uid !== OWNER) return;
+    if (ls(`swcg-topup26-${m.uid}`)) return;
+    if ((P.state.account.level | 0) < 25) return; // only after the restore has run
+    try { SD.state(0); } catch (e) { /* sets up the Snow Day save */ }
+    const sd = P.state.sd26; if (!sd || !Array.isArray(sd.d)) return;
+    const COS = new Set(['banner', 'skin', 'pfp', 'back', 'frame', 'shot', 'win', 'crate']);
+    for (let i = 0; i < 7; i++) {
+      sd.d[i] = 1;
+      for (const [t, v] of SDD.DAYS[i].r) if (COS.has(t)) SD.grantOwn(`${t}:${v}`);
+    }
+    for (const k of ['skin:falcon', 'banner:Gingerbread Cantina', 'frame:Ornament Ring', 'shot:Ornament Shot']) SD.grantOwn(k);
+    P.state.aurodium = Math.max(P.state.aurodium | 0, 1120);
+    P.state.crystals = Math.max(P.state.crystals | 0, 1000);
+    P.save();
+    ls(`swcg-topup26-${m.uid}`, 'done');
+    try { if (UI().toast) UI().toast('Snow Day doors 1-7 and your Christmas items are back.'); } catch (e) { /* */ }
+    try { if (A.upload) A.upload(true); } catch (e) { /* */ }
+  }
+  setInterval(() => { try { topup(); } catch (e) { /* */ } }, 4000);
   const start = () => { if (!root.Player || !root.Player.state || !root.UI || !root.UI.confirmBox) return setTimeout(start, 1500); setTimeout(() => { run().catch(() => {}); }, 2500); };
   start();
   root.Restore26 = { run, decodeCol };
