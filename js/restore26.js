@@ -30,6 +30,38 @@
   // A fair restock of currencies (the profile doesn't record them), scaled by account level.
   const pack = (lvl) => ({ credits: 25000 * lvl, crystals: 60 * lvl, beskar: 800 * lvl, aurodium: 4 * lvl });
 
+  // Badges the profile listed are kept with the save, so a restored player shows every badge they had
+  // even where the counter behind it (battles won, crates opened, tower floors...) started over.
+  const bkey = (b) => (b && (b.id || String(b.name || '').split(' · ')[0])) || '';
+  function keepBadges(s, ball) {
+    const k = s.kept26 = s.kept26 || { ball: [] };
+    const have = new Set(k.ball.map(bkey));
+    for (const b of ball || []) {
+      if (!b || !b.name || have.has(bkey(b))) continue;
+      have.add(bkey(b));
+      k.ball.push({ id: String(b.id || ''), tier: b.tier | 0 || 1, icon: String(b.icon || 'badge'), name: String(b.name).slice(0, 60), desc: String(b.desc || '').slice(0, 90), ...(b.level ? { level: b.level | 0 } : {}), ...(b.secret ? { secret: true } : {}) });
+    }
+    k.ball = k.ball.slice(0, 120);
+  }
+  function keptHook(list, s) {
+    const kept = s && s.kept26 && s.kept26.ball; if (!kept || !kept.length) return;
+    const at = new Map(list.map((x) => [bkey(x), x]));
+    for (const b of kept) {
+      const x = at.get(bkey(b));
+      if (x) { if (!(x.have >= x.need)) x.have = x.need; continue; }
+      list.push({ ...b, have: 1, need: 1 });
+    }
+  }
+  const hookUp = () => { const U = root.UI; if (!U || !U.hooks || !U.hooks.post) return setTimeout(hookUp, 500); if (!U.hooks.post.includes(keptHook)) U.hooks.post.push(keptHook); };
+  hookUp();
+  // Leagues reached, from the best rating (frames, the Legend title and badge come from these).
+  function setLeagues(h, best) {
+    const HN = root.HN; if (!HN || !Array.isArray(HN.DIVS) || !best) return;
+    const reach = HN.DIVS.filter((d) => best >= d.min);
+    h.leagues = [...new Set([...(h.leagues || []), ...reach.map((d) => d.league).filter((l) => l !== 'bronze')])];
+    h.divs = [...new Set([...(h.divs || []), ...reach.map((d) => d.key)])];
+  }
+
   async function run() {
     const P = root.Player; const A = root.Account;
     if (!P || !P.state || !A || !A.meta) return;
@@ -81,6 +113,8 @@
     h.beskar = (h.beskar | 0) + cash.beskar;
     h.prof = { ...(h.prof || {}), tag: doc.tag || '', av: doc.av || '', frame: doc.frame || 'recruit', ban: doc.ban || '', ...(doc.ti ? { ti: doc.ti } : {}) };
     if (doc.guild) h.guild = doc.guild;
+    keepBadges(s, ball);
+    setLeagues(h, h.best);
     s.restored26 = { at: Date.now(), from: 'arena', level: lvl, cards: nCards };
     P.save();
     ls(`swcg-restore26-${m.uid}`, 'done');
@@ -136,7 +170,61 @@
     try { if (UI().toast) UI().toast('Your card backs, titles, frames, blasters and Harvest relics are back.'); } catch (e) { /* */ }
     try { if (A.upload) A.upload(true); } catch (e) { /* */ }
   }
-  setInterval(() => { try { topup(); topup2(); } catch (e) { /* */ } }, 4000);
+  // Third top-up (Dec 6, from the owner's list): every badge the profile showed, the titles that go with
+  // them (Legend included), every hidden piece found and every code entered, the 53-day login streak,
+  // and the guild checked against the server.
+  let busy3 = false;
+  async function topup3() {
+    const P = root.Player; const A = root.Account; const HN = root.HN;
+    if (busy3 || !P || !P.state || !A || !A.meta || !HN || !HN.S) return;
+    const m = A.meta(); if (!m || m.uid !== OWNER) return;
+    if (ls(`swcg-topup26c-${m.uid}`) || !ls(`swcg-topup26b-${m.uid}`)) return;
+    if ((P.state.account.level | 0) < 25) return;
+    busy3 = true;
+    let doc = null;
+    try { if (root.__hnLoadFb && !root.__hnFb) await root.__hnLoadFb(); const F = root.__hnFb; if (F) { await F.signedIn(); const d = await F.fs.doc(`hn/live/arena/${m.uid}`).get(); if (d.exists) doc = d.data(); } } catch (e) { doc = null; }
+    const s = P.state; const h = HN.S();
+    const ball = (doc && Array.isArray(doc.ball)) ? doc.ball : [];
+    keepBadges(s, ball);
+    const has = (id) => (s.kept26.ball || []).some((b) => b.id === id);
+    // Guild: membership lives on the profile row; put it back if the save lost it.
+    if (doc && doc.guild && (!h.guild || (/^npc_/.test(h.guild) && !/^npc_/.test(doc.guild)))) h.guild = doc.guild;
+    // Leagues up to Legend (the Legend title, badge and league frames).
+    h.best = Math.max(h.best | 0, (doc && doc.st && doc.st.best) | 0, h.rating | 0);
+    setLeagues(h, h.best);
+    h.leagues = [...new Set([...(h.leagues || []), 'silver', 'gold', 'kyber', 'legend'])];
+    // Every hidden piece found and every code entered.
+    const ten = () => Array.from({ length: 10 }, (_, i) => i);
+    const z = s.z = s.z || {}; z.kt = z.kt || [];
+    Object.assign(z, { hf: ten(), hp: 1, cf: ten(), ca: ten(), cc: 1, ccV: 2, kf: ten(), ka: ten(), kc: 1 });
+    const flag = { xq_dad: 'f', xq_jj: 'j', xq_kr: 'k', xq_sv: 'b', xq_m4: 'm4', xq_m5: 'm5', xq_ss: 'ss' };
+    for (const [id, k] of Object.entries(flag)) if (has(id)) z[k] = 1;
+    if (z.k && !z.km) z.km = 11.9;
+    try { if (P.grantCard && !s.units.holo_gatekeeper) P.grantCard('holo_gatekeeper', false); } catch (e) { /* */ }
+    try { if (P.grantCard && z.k && !s.units.falcon_kessel) P.grantCard('falcon_kessel', false); } catch (e) { /* */ }
+    if (has('secret_found') || has('secret_all')) { s.secret = s.secret || {}; s.secret.found = true; if (has('secret_all')) { s.secret.beaten = s.secret.beaten || {}; for (const b of (root.GameData.SECRET_BOSSES || [])) s.secret.beaten[b.id] = s.secret.beaten[b.id] || 1; } }
+    // Titles: Rookie, Legend, Liberator, Recruiter, plus any title whose badge was on the profile.
+    h.cos = h.cos || {}; const c = h.cos; c.t = c.t || {}; c.seen = c.seen || {}; c.kit = c.kit || 1;
+    const T = { rookie: 'silver', legend: 'aurora', liberator: 'holo', recruiter: 'silver' };
+    if (has('b25_high_roller')) T.high_roller = 'gold';
+    if (has('b25_guardian')) T.guardian = 'kyber';
+    for (const [id, tier] of Object.entries(T)) if (!c.t[id]) { c.t[id] = [tier]; c.seen['ti:' + id] = 1; }
+    s.invites = s.invites || { paid: 0, n: 0 }; s.invites.squad = true; s.invites.recruiter = true;
+    // Daily login streak: 53 days, carried on through today.
+    const d = s.daily = s.daily || { streak: 0, last: null, best: 0 };
+    const today = P.dayKey(); const y = new Date(); y.setDate(y.getDate() - 1);
+    if (d.last === today) d.streak = Math.max(d.streak | 0, 54);
+    else { d.streak = Math.max(d.streak | 0, 53); d.last = P.dayKey(y); }
+    d.best = Math.max(d.best | 0, d.streak);
+    try { if (root.UI && root.UI.markFeatSeen) for (const id of ['xq_hp', 'xq_cc', 'xq_ky', ...Object.keys(flag)]) root.UI.markFeatSeen(id); } catch (e) { /* */ }
+    if (HN.save) HN.save();
+    P.save();
+    ls(`swcg-topup26c-${m.uid}`, 'done');
+    busy3 = false;
+    try { if (UI().toast) UI().toast('Your badges, titles, codes and 53-day login streak are back.'); } catch (e) { /* */ }
+    try { if (A.upload) A.upload(true); } catch (e) { /* */ }
+  }
+  setInterval(() => { try { topup(); topup2(); topup3().catch(() => { busy3 = false; }); } catch (e) { /* */ } }, 4000);
   const start = () => { if (!root.Player || !root.Player.state || !root.UI || !root.UI.confirmBox) return setTimeout(start, 1500); setTimeout(() => { run().catch(() => {}); }, 2500); };
   start();
   root.Restore26 = { run, decodeCol };
