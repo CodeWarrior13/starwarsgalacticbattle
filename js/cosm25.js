@@ -162,9 +162,16 @@
     ['endor', 'Endor Celebration', '#ffd23f', { kyber: 200, ev: 'starwars' }, "Event exclusive · Star Wars Day"],
     ['lifeday', 'Life Day Lights', '#7affa0', { kyber: 200, ev: 'lifeday' }, "Event exclusive · Life Day"],
   ].map(([id, n, c, get, how]) => ({ id, n, c, get, how }));
-  const cbArt = (id) => (id !== 'default' && root.CB25 && root.CB25.has(id) ? root.CB25.svg(id) : (root.Art && root.Art.cardBack ? root.Art.cardBack('light') : ''));
+  const cbArt = (id) => {
+    if (id !== 'default' && root.CB25 && root.CB25.has(id)) return root.CB25.svg(id);
+    // Snow Day backs live in js/sd26-pics.js, loaded on demand: show the back's colour until it arrives, then swap the art in.
+    if (/^sd_cb_/.test(id) && root.SnowDay && root.SnowDay.pics) { root.SnowDay.pics(); const x = CBACKS.find((y) => y.id === id); return `<span data-cbwait="${esc(id)}" style="display:block;width:100%;height:100%;border-radius:inherit;background:${x ? x.c : '#333'}"></span>`; }
+    return root.Art && root.Art.cardBack ? root.Art.cardBack('light') : '';
+  };
+  // Each copy of a back gets its own ids, so its patterns and gradients never point at another copy on the page.
+  let cbN = 0; const cbUq = (svg) => { const p = 'cbu' + (++cbN).toString(36) + '_'; return String(svg || '').replace(/id="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`).replace(/href="#([^"]+)"/g, `href="#${p}$1"`); };
   // Three cards dealt face down in the back, then flipped: the Try it on for a card back.
-  const cbDemo = (id) => `<div class="c25-cbd">${['luke', 'vader', 'grogu'].map((u, i) => { const d = D.UNIT_MAP[u] || D.UNIT_MAP.luke; return `<span class="c25-cbf" style="--i:${i}"><span class="in"><span class="bk">${cbArt(id)}</span><span class="fr">${root.Art.unitArt(d)}</span></span></span>`; }).join('')}</div>`;
+  const cbDemo = (id) => `<div class="c25-cbd">${['luke', 'vader', 'grogu'].map((u, i) => { const d = D.UNIT_MAP[u] || D.UNIT_MAP.luke; return `<span class="c25-cbf" style="--i:${i}"><span class="in"><span class="bk">${cbUq(cbArt(id))}</span><span class="fr">${root.Art.unitArt(d)}</span></span></span>`; }).join('')}</div>`;
   // Luthen's library (js/lib25.js): win screens join the list, battle intros get their own tab.
   const LIB = root.Lib25 ? root.Lib25.CAT : [];
   for (const x of LIB) if (x.k === 'wi') WINS.push({ id: 'lib_' + x.id, n: x.n, c: x.c, get: x.sd ? 'event' : x.cost, how: x.sd ? 'Snow Day at Echo Base' : "Luthen's Gallery · weekly rotation", lib: x.id });
@@ -714,7 +721,7 @@
   const shufAt = (slot, i) => { if (!deal || deal.slot !== slot || Date.now() - deal.t > 600000) shufRoll(slot, 10); return deal ? deal.seq[(i || 0) % deal.seq.length] : null; };
   const shufOn = () => on() && root.CB25 && v26() && !!C().cbShuf && shufLvOk();
   if (UI.hooks) UI.hooks.cardBackRoll = (slot, n) => { try { if (shufOn() && slot) shufRoll(slot, n); } catch (e) { /* keep opening */ } };
-  if (UI.hooks) UI.hooks.cardBack = (packId, idx) => { try { if (packId && shufOn()) { const sid = shufAt(packId, idx); if (sid) return sid === 'default' ? '' : root.CB25.svg(sid); } if (!on() || !packId || !root.CB25) return ''; const id = slotVal(C().cbk, packId); const x = CBACKS.find((y) => y.id === id); if (!x || id === 'default' || !ownsItem('cb', x)) return ''; return root.CB25.svg(id); } catch (e) { return ''; } };
+  if (UI.hooks) UI.hooks.cardBack = (packId, idx) => { try { if (packId && shufOn()) { const sid = shufAt(packId, idx); if (sid) return sid === 'default' ? '' : cbUq(root.CB25.svg(sid)); } if (!on() || !packId || !root.CB25) return ''; const id = slotVal(C().cbk, packId); const x = CBACKS.find((y) => y.id === id); if (!x || id === 'default' || !ownsItem('cb', x)) return ''; return cbUq(root.CB25.svg(id)); } catch (e) { return ''; } };
   // Shuffle: wear a random saved set as each battle starts (tutorial battles keep your look).
   if (root.BattleUI && root.BattleUI.start && !root.BattleUI.start.__c26) {
     const st = root.BattleUI.start.bind(root.BattleUI);

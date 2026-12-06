@@ -6,5 +6,7 @@ window.BugFix = {
     BF6MYUAN: ['f', 'Stray } on Continue button', 1, 'Fixed: the Continue button label no longer gets an extra } added.'],
     NQW6F8BE: ['f', 'Suggestion box does nothing', 1, 'Fixed: tapping Suggestion box opens it again.'],
     ACSUCH48: ['f', 'Black Market error message', 1, 'Fixed: opening the Black Market no longer shows an error.'],
+    FYXY83K9: ['f', 'Red wrapping paper back shows black', 1, 'Fixed: Snow Day card backs show their real red and green paper in Try it on and when you open crates.'],
+    LRU7H476: ['f', 'Faceless Maul in Dark Loom pose', 1, 'Fixed: Darth Maul has his face again in the Dark Loom MVP pose.'],
   },
 };
