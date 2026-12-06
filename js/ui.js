@@ -2721,12 +2721,13 @@
     }
     if (s.account.level >= D.MAX_ACCOUNT_LEVEL) list.push({ id: 'grinder', secret: true, tier: 7, icon: 'spire', name: 'Galactic Grinder', desc: 'New features coming soon', have: 1, need: 1 });
     for (const f of HOOKS.feats) list.push(...f(s));
+    for (const f of HOOKS.post) { try { f(list, s); } catch (e) { /* a bad hook never hides badges */ } }
     return list;
   }
 
   // Extension points for content modules: extra feats, crests, showcase
   // scenes, custom card reveals, end-of-battle checks and code redemption.
-  const HOOKS = { feats: [], crests: {}, scenes: {}, reveal: null, battleEnd: [], redeem: null, codeLength: 10 };
+  const HOOKS = { feats: [], post: [], crests: {}, scenes: {}, reveal: null, battleEnd: [], redeem: null, codeLength: 10 };
 
   // Settings > Enter a code. One real text field (so phone keyboards, paste
   // and autocorrect can't scatter letters across boxes) drawn as letter
