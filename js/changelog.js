@@ -48,6 +48,7 @@
         'NEW|Promotion breakdown: the Leader and Co-Leader can rank the guild by this week\'s numbers, with a short reason for each pilot. It only suggests; you decide.',
         'NEW|Equip Sets get colours: give each set a blue, green, yellow, orange or purple backdrop.',
         'NEW|Shuffle in battles: turn it on and a random saved set goes on before every battle and duel.',
+        'IMPROVED|New card art for Han Solo: a slimmer build in his black vest and open white shirt, and a cream and peach gas giant with its moon behind him.',
         'NEW|Open a card on PC and it leans toward your mouse in every direction, slow and smooth, with a shine that follows you. Holo cards go further: the foil band slides with your mouse in that finish\'s colours. Performance mode keeps a simple lift.',
         'IMPROVED|Jedi Starfighter: new card art and battle look, Twin Laser Burst, and a new move, Force Sense. Astromech Repair now cleanses the squad.',
         'IMPROVED|Hound\'s Tooth: new card art and battle look, a deadlier hunt, and a new move, Scent of the Prey.',

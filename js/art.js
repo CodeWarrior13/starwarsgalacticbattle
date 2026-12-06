@@ -180,10 +180,22 @@
     + E(50, 57, 8.5, 6.5, '#a57a50') + C(43, 48, 2.8, '#0c0806') + C(57, 48, 2.8, '#0c0806') + C(44, 47, 0.8, '#fff') + C(58, 47, 0.8, '#fff')
     + P('M47.5 53.5 L52.5 53.5 L50 56.5Z', '#1a0f08') + L(35, 36, 65, 36, '#8a4a20', 1);
 
-  CHAR.han_solo = () => SCENES.space(3)
-    + shoulders('#ece6d8') + P('M4 100 C6 84 22 76 38 75 L44 100Z', '#1d1d22') + P('M96 100 C94 84 78 76 62 75 L56 100Z', '#1d1d22')
-    + `<path d="M44 75 L50 86 L56 75" stroke="#b8b0a0" stroke-width="1" fill="none"/>`
-    + neck('#e2b48f') + head('#e2b48f') + eyes() + brows('#4a2f1c') + nose() + mouth('smirk')
+  // Han Solo (owner-approved Dec 6, 2026): a slimmer build with square shoulders, his black vest over the
+  // open white shirt and a short neck; the little blue planet became a gas giant in cream and peach bands
+  // with a small moon, top left so the HS badge never covers it.
+  CHAR.han_solo = () => SCENES.space(3).replace(/<circle cx="82" cy="18" r="10"[^>]*\/>|<path d="M72 18 A10 10[^>]*\/>/g, '')
+    + '<defs><clipPath id="hs6p"><circle cx="22" cy="24" r="14"/></clipPath><radialGradient id="hs6s" cx=".3" cy=".3" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".25"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>'
+    + `<g clip-path="url(#hs6p)">${R(4, 6, 40, 40, '#efb48e')}${[[10, 2, '#f6dcb4', 2.4], [14, 1.6, '#d98a74', 1.6], [18, 2.2, '#f2d0a0', 2.8], [23, 1.4, '#c87a68', 1.4], [27, 2, '#f6e0bc', 2.2], [31, 1.6, '#d6907a', 1.8], [35, 1.2, '#e8c094', 2.2]].map(([y, w, c, t]) => `<path d="M2 ${y + 2} Q22 ${y + 2 + w} 44 ${y + 1}" stroke="${c}" stroke-width="${t}" fill="none"/>`).join('')}`
+    + P('M10 22 q3 -2.4 6 0 q-3 1.2 -6 0Z', '#fff3e0', 'opacity=".7"') + P('M24 31 q4 -2 8 0 q-4 1.4 -8 0Z', '#fff3e0', 'opacity=".6"') + P('M18 15 q3 -1.6 6 0 q-3 1 -6 0Z', '#fff3e0', 'opacity=".55"')
+    + C(22, 24, 14, 'url(#hs6s)') + '</g>' + C(42, 9, 2, '#c8c0b4') + P('M42 7 A2 2 0 0 1 42 11 A1.4 2 0 0 0 42 7Z', '#000', 'opacity=".35"')
+    + P('M22 108 C22.4 88 25.4 73 31 67 Q34.6 62.4 43 61.2 L50 64 L57 61.2 Q65.4 62.4 69 67 C74.6 73 77.6 88 78 108Z', '#ece6d8')
+    + P('M50 64 L57 61.2 Q65.4 62.4 69 67 C74.6 73 77.6 88 78 108 L50 108Z', '#000', 'opacity=".08"')
+    + P('M31 67 Q34.6 62.4 43 61.2 L44.4 66 L41.4 108 L22 108 C22.4 88 25.4 73 31 67Z', '#1d1d22')
+    + P('M69 67 Q65.4 62.4 57 61.2 L55.6 66 L58.6 108 L78 108 C77.6 88 74.6 73 69 67Z', '#1d1d22')
+    + P('M44.6 57.6 L50 64 L55.4 57.6 L56.6 61.4 L50 67 L43.4 61.4Z', '#f4efe6')
+    + '<path d="M46.4 62.4 L50 70 L53.6 62.4" stroke="#b8b0a0" stroke-width=".9" fill="none"/>'
+    + P('M44.8 52 L55.2 52 L55.6 60 Q50 62.2 44.4 60Z', '#e2b48f') + P('M44.6 55.6 L55.4 55.6 L55.6 60 Q50 62.2 44.4 60Z', '#000', 'opacity=".2"')
+    + head('#e2b48f') + eyes() + brows('#4a2f1c') + nose() + mouth('smirk')
     + P('M36.5 43 C35 29 42 26 51 26.5 C60 27 66 31 63.5 42 C62 36 57 33 50 33.5 C44 34 40 37 38 44Z', '#5a3a22') + P('M44 27 C52 25 60 28 62 34 C56 30 50 30 44 31Z', '#6e4a2c')
     + blaster(64, 92, -32, '#1c1d21');
 
