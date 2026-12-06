@@ -224,7 +224,34 @@
     try { if (UI().toast) UI().toast('Your badges, titles, codes and 53-day login streak are back.'); } catch (e) { /* */ }
     try { if (A.upload) A.upload(true); } catch (e) { /* */ }
   }
-  setInterval(() => { try { topup(); topup2(); topup3().catch(() => { busy3 = false; }); } catch (e) { /* */ } }, 4000);
+  // Fourth top-up (Dec 6, from the owner's list): the Guild Banner, Legend's Halo, Raid Breaker and Season
+  // Wreath frames; the guild points that kept the guild at level 2 (Holo Projection banner); poses Saber
+  // Salute, Dark Loom, Command Point and Victory Roll (worn); Cantina Cheer; both card backs re-checked.
+  let busy4 = false;
+  async function topup4() {
+    const P = root.Player; const A = root.Account; const HN = root.HN;
+    if (busy4 || !P || !P.state || !A || !A.meta || !HN || !HN.S) return;
+    const m = A.meta(); if (!m || m.uid !== OWNER) return;
+    if (ls(`swcg-topup26d-${m.uid}`) || !ls(`swcg-topup26c-${m.uid}`)) return;
+    busy4 = true;
+    let doc = null;
+    try { if (root.__hnLoadFb && !root.__hnFb) await root.__hnLoadFb(); const F = root.__hnFb; if (F) { await F.signedIn(); const d = await F.fs.doc(`hn/live/arena/${m.uid}`).get(); if (d.exists) doc = d.data(); } } catch (e) { doc = null; }
+    const h = HN.S();
+    h.soc = h.soc || {};
+    h.soc.frames = [...new Set([...(h.soc.frames || ['recruit']), 'guild', 'legendhalo', 'raidbreaker', 'wreath'])];
+    h.soc.gpl = Math.max(h.soc.gpl | 0, (doc && doc.gpl) | 0, 500);
+    h.cos = h.cos || {}; const c = h.cos; c.own = c.own || {}; c.eq = c.eq || {}; c.seen = c.seen || {};
+    for (const k of ['po:jedi', 'po:sith', 'po:leader', 'po:shipl', 'wi:cantina', 'cb:stationplans', 'cb:beskar']) { c.own[k] = 1; if (c.seen[k] == null) c.seen[k] = 1; }
+    c.eq.po = 'shipl';
+    if (HN.save) HN.save();
+    P.save();
+    ls(`swcg-topup26d-${m.uid}`, 'done');
+    busy4 = false;
+    try { if (UI().toast) UI().toast('Your frames, guild banner, poses and win screens are back.'); } catch (e) { /* */ }
+    try { if (A.upload) A.upload(true); } catch (e) { /* */ }
+    try { if (HN.Net && HN.Net.publish) HN.Net.publish(); } catch (e) { /* */ }
+  }
+  setInterval(() => { try { topup(); topup2(); topup3().catch(() => { busy3 = false; }); topup4().catch(() => { busy4 = false; }); } catch (e) { /* */ } }, 4000);
   const start = () => { if (!root.Player || !root.Player.state || !root.UI || !root.UI.confirmBox) return setTimeout(start, 1500); setTimeout(() => { run().catch(() => {}); }, 2500); };
   start();
   root.Restore26 = { run, decodeCol };

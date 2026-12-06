@@ -239,7 +239,37 @@
     sv.innerHTML = `<path d="${d}" fill="none" stroke="${ld ? '#1f4a1f' : '#eaf8ff'}" stroke-width="${ld ? 0.9 : 1}" vector-effect="non-scaling-stroke"/>${bulbs}`;
     bolt.appendChild(sv);
   };
+  // Ornament Shot: a big glass bauble lands on the target, wobbles, cracks and smashes into glass, gold and glitter.
+  const smash = (ui, pos) => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const col = ['#e8102e', '#ffd23f', '#1f7a3e'][(Math.random() * 3) | 0];
+    const big = document.createElementNS(NS, 'svg'); big.setAttribute('viewBox', '-20 -24 40 44');
+    big.innerHTML = `<defs><radialGradient id="c26orn" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${col}"/><stop offset="1" stop-color="#3a0008"/></radialGradient></defs><circle r="15" fill="url(#c26orn)"/><path d="M-15 0 Q0 6 15 0" stroke="#ffd23f" stroke-width="1.6" fill="none" opacity=".85"/><path d="M-13 -7 Q0 -2 13 -7" stroke="#fff2c0" stroke-width=".9" fill="none" opacity=".6"/><rect x="-4" y="-20" width="8" height="6" rx="1.2" fill="#ffd23f"/><path d="M-2 -20 q2 -4 4 0" stroke="#ffd23f" stroke-width="1.2" fill="none"/><ellipse cx="-5.5" cy="-6" rx="3.4" ry="2.2" fill="#fff" opacity=".55"/><path d="M2 -12 L-1 -3 L4 2 L0 10" stroke="#fff" stroke-width=".8" fill="none" opacity="0" class="c26-crk"/>`;
+    big.style.cssText = `position:absolute;left:${pos.x}px;top:${pos.y}px;width:60px;height:66px;pointer-events:none;z-index:8;overflow:visible`;
+    ui.fx.appendChild(big);
+    const crk = big.querySelector('.c26-crk');
+    big.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.15)', opacity: 1, offset: .35 }, { transform: 'translate(-50%,-50%) scale(1) rotate(-8deg)', offset: .55 }, { transform: 'translate(-50%,-50%) scale(1) rotate(7deg)', offset: .75 }, { transform: 'translate(-50%,-50%) scale(1.08) rotate(0deg)', opacity: 1 }], { duration: 420, easing: 'ease-out', fill: 'forwards' });
+    setTimeout(() => { if (crk) crk.setAttribute('opacity', '1'); }, 300);
+    setTimeout(() => {
+      big.remove();
+      const flash = document.createElement('div');
+      flash.style.cssText = `position:absolute;left:${pos.x}px;top:${pos.y}px;width:96px;height:96px;border-radius:50%;pointer-events:none;z-index:7;background:radial-gradient(circle,#fff 0,${col} 35%,transparent 70%)`;
+      ui.fx.appendChild(flash);
+      flash.animate([{ transform: 'translate(-50%,-50%) scale(.3)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.6)', opacity: 0 }], { duration: 380, easing: 'ease-out' }).onfinish = () => flash.remove();
+      const n = 16;
+      for (let i = 0; i < n; i++) {
+        const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '-6 -6 12 12');
+        const kind = i % 4;
+        s.innerHTML = kind === 3 ? '<path d="M0 -4 L1 -1 L4 0 L1 1 L0 4 L-1 1 L-4 0 L-1 -1Z" fill="#fff2c0"/>' : kind === 2 ? '<rect x="-2.6" y="-1.8" width="5.2" height="3.6" rx=".8" fill="#ffd23f"/>' : `<path d="M-4 -3 L4 -1 L-1 4Z" fill="${col}" stroke="#fff" stroke-width=".5" stroke-opacity=".7"/>`;
+        s.style.cssText = `position:absolute;left:${pos.x}px;top:${pos.y}px;width:${kind === 2 ? 12 : 17}px;height:${kind === 2 ? 12 : 17}px;pointer-events:none;z-index:8`;
+        ui.fx.appendChild(s);
+        const a = (i / n) * Math.PI * 2 + Math.random() * 0.4; const d = 44 + Math.random() * 40;
+        s.animate([{ transform: 'translate(-50%,-50%) scale(1) rotate(0deg)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d + 22}px)) scale(.7) rotate(${(Math.random() * 540 - 270) | 0}deg)`, opacity: 0 }], { duration: 700 + Math.random() * 250, easing: 'cubic-bezier(.15,.7,.4,1)' }).onfinish = () => s.remove();
+      }
+    }, 440);
+  };
   const burst = (ui, pos) => {
+    if (cur && cur.fx === 'ornament' && !perf() && ui.fx && pos) return smash(ui, pos);
     if (cur && v26() && (cur.fx === 'lifeday' || cur.id === 'hoth') && !perf() && ui.fx && pos) return ring(ui, pos);
     if (cur && v26() && cur.fx === 'endor' && !perf() && ui.fx && pos) return rockets(ui, pos);
     if (!cur || !cur.fx || !GLYPH[cur.fx] || perf() || !ui.fx || !pos) return;
