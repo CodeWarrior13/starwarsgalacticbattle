@@ -113,7 +113,30 @@
     try { if (UI().toast) UI().toast('Snow Day doors 1-7 and your Christmas items are back.'); } catch (e) { /* */ }
     try { if (A.upload) A.upload(true); } catch (e) { /* */ }
   }
-  setInterval(() => { try { topup(); } catch (e) { /* */ } }, 4000);
+  // Second top-up (Dec 6, from the owner's list): card backs, win screens, battle intro, crate theme,
+  // titles, frames, every attack colour that could be owned by now, and the finished Harvest Hunt.
+  function topup2() {
+    const P = root.Player; const A = root.Account; const SD = root.SnowDay; const HN = root.HN;
+    if (!P || !P.state || !A || !A.meta || !SD || !SD.grantOwn || !HN || !HN.S) return;
+    const m = A.meta(); if (!m || m.uid !== OWNER) return;
+    if (ls(`swcg-topup26b-${m.uid}`) || !ls(`swcg-topup26-${m.uid}`)) return;
+    if ((P.state.account.level | 0) < 25) return;
+    const h = HN.S(); h.cos = h.cos || {}; const c = h.cos; c.own = c.own || {}; c.t = c.t || {}; c.seen = c.seen || {};
+    for (const k of ['cb:mustafar', 'cb:beskar', 'cb:stationplans', 'cb:hyperspace', 'cb:coruscant', 'cb:cloudcity', 'cb:kessel', 'wi:boonta', 'wi:lib_cloud_city_gala', 'in:asteroid_chase', 'pa:bacta']) { c.own[k] = 1; if (c.seen[k] == null) c.seen[k] = 0; }
+    for (const id of ['smuggler', 'scoundrel']) c.t[id] = ['silver', 'gold', 'kyber'];
+    for (const k of ['back:R2-D2 Wrapping Paper', 'back:Droid Pair Wrapping Paper']) SD.grantOwn(k);
+    h.soc = h.soc || {}; h.soc.frames = [...new Set([...(h.soc.frames || ['recruit']), 'squadron', 'recruiter', 'linked'])];
+    const b = P.state.b25 = P.state.b25 || {}; b.own = b.own || {};
+    for (const id of ['kyber', 'sith', 'gold', 'teal', 'emerald', 'amethyst', 'darksaber', 'prism', 'lava', 'hoth', 'dusk', 'mist', 'nebula', 'spice', 'carbonite', 'dune', 'harvest', 'sd_candy', 'sd_ginger', 'sd_ornament']) b.own[id] = 1;
+    const hv = P.state.hv25 = P.state.hv25 || {}; hv.d = [1, 1, 1, 1, 1, 1, 1]; hv.paid = 1; hv.p = hv.p || {};
+    P.state.linked = P.state.linked || true;
+    if (HN.save) HN.save();
+    P.save();
+    ls(`swcg-topup26b-${m.uid}`, 'done');
+    try { if (UI().toast) UI().toast('Your card backs, titles, frames, blasters and Harvest relics are back.'); } catch (e) { /* */ }
+    try { if (A.upload) A.upload(true); } catch (e) { /* */ }
+  }
+  setInterval(() => { try { topup(); topup2(); } catch (e) { /* */ } }, 4000);
   const start = () => { if (!root.Player || !root.Player.state || !root.UI || !root.UI.confirmBox) return setTimeout(start, 1500); setTimeout(() => { run().catch(() => {}); }, 2500); };
   start();
   root.Restore26 = { run, decodeCol };
