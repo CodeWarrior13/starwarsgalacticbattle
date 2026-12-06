@@ -205,6 +205,7 @@
     const totals = () => { let st = 0, lv = 0; for (const u of Object.values(Player.state.units || {})) { st += u.stars | 0; lv += u.level | 0; } return { st, lv }; };
     let base = null;
     const watch = () => {
+      if (!Player.state) return;
       try {
         const t = totals();
         if (!base) { base = t; seenS = 0; seenL = 0; return; }
@@ -216,7 +217,8 @@
     setTimeout(watch, 1500); setInterval(() => { if (!document.hidden) watch(); }, 4000);
     // One-time repair (Dec 6): the first version of the upgrade door missed promotions paid with ingots,
     // Promote all, Elite and HoloNet cards. Anyone who has done the level-ups gets the promotion counted.
-    try { const h = S(); if (!h.fix7) { SD.DAYS.forEach((x, i) => { const pp = h.p[i]; if (x.m.k === 'upgrade' && !h.d[i] && pp && typeof pp === 'object' && (pp.l | 0) >= 5 && !(pp.s | 0)) pp.s = 1; }); h.fix7 = 1; save(); } } catch (e) { /* */ }
+    const fix7 = () => { if (!Player.state) return setTimeout(fix7, 1000); try { const h = S(); if (!h.fix7) { SD.DAYS.forEach((x, i) => { const pp = h.p[i]; if (x.m.k === 'upgrade' && !h.d[i] && pp && typeof pp === 'object' && (pp.l | 0) >= 5 && !(pp.s | 0)) pp.s = 1; }); h.fix7 = 1; save(); } } catch (e) { /* */ } };
+    setTimeout(fix7, 3000);
   }
   UI.hooks.battleEnd.push((b, p, w) => { try { onBattle(b, p, w); if (p && p.sd) back = true; } catch (e) { /* bookkeeping only */ } cur = null; });
 

@@ -135,6 +135,8 @@
 
     save() {
       const store = storage();
+      // Never write before the save has loaded: an empty state here would wipe the player's progress.
+      if (!this.state || typeof this.state !== 'object') return;
       try {
         if (store) store.setItem(SAVE_KEY, JSON.stringify(this.state));
       } catch (e) {
