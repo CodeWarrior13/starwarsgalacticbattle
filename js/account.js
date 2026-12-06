@@ -262,9 +262,13 @@
         // Safety: a save with less progress than the cloud never replaces it without asking.
         if (c && !force && (c.lvl | 0) > lvl + 1) return { conflict: c };
         const rev = c ? c.rev + 1 : 1;
-        tx.set(r, { save: raw, rev, ms, dev: devId(), lvl, v: 1, t: F.firebase.firestore.FieldValue.serverTimestamp() });
+        if (lvl < 1) return { skip: true };
+        // A chosen save with less progress than the cloud says so; the server refuses lower saves without it.
+        const down = !!(c && force && (c.lvl | 0) > lvl + 1);
+        tx.set(r, { save: raw, rev, ms, dev: devId(), lvl, v: 1, t: F.firebase.firestore.FieldValue.serverTimestamp(), ...(down ? { down: true } : {}) });
         return { rev };
       });
+      if (out.skip) { state = 'idle'; return false; }
       if (out.conflict) { state = 'idle'; await conflict(out.conflict); return false; }
       const nm = meta();
       if (nm && nm.uid === m.uid) { nm.rev = out.rev; nm.at = ms; setMeta(nm); }
