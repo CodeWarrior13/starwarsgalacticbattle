@@ -118,9 +118,10 @@
   }
 
   // ---------- Missions ----------
-  const need = (i) => { const m = SD.DAYS[i].m; if (m.k === 'upgrade') return allMaxStars() ? 10 : 6; if (m.k === 'login' || m.k === 'equip' || m.k === 'visit') return 1; if (m.k === 'duel') return hnLevel() ? m.n : m.low; if (m.k === 'camp') return m.n >= 6 ? 10 : m.n; return m.n; };
+  // Door 7 (the upgrade door) is a free door for everyone since Dec 7: no mission, its reward is ready to open.
+  const need = (i) => { const m = SD.DAYS[i].m; if (m.k === 'upgrade') return 1; if (m.k === 'login' || m.k === 'equip' || m.k === 'visit') return 1; if (m.k === 'duel') return hnLevel() ? m.n : m.low; if (m.k === 'camp') return m.n >= 6 ? 10 : m.n; return m.n; };
   const allMaxStars = () => { const u = Object.values(Player.state.units || {}); return u.length > 0 && u.every((x) => (x.stars | 0) >= (D.MAX_STARS || 7)); };
-  const prog = (i) => { const h = S(); const m = SD.DAYS[i].m; if (m.k === 'camp') return Math.min(need(i), h.cs10.filter(Boolean).length); if (m.k === 'upgrade') { const p = h.p[i] || {}; return allMaxStars() ? Math.min(10, p.l | 0) : Math.min(1, p.s | 0) + Math.min(5, p.l | 0); } return Math.min(need(i), h.p[i] | 0); };
+  const prog = (i) => { const h = S(); const m = SD.DAYS[i].m; if (m.k === 'camp') return Math.min(need(i), h.cs10.filter(Boolean).length); if (m.k === 'upgrade') return 1; return Math.min(need(i), h.p[i] | 0); };
   const ready = (i) => prog(i) >= need(i);
   const missionText = (i) => { const m = SD.DAYS[i].m; const n = need(i);
     switch (m.k) {
@@ -130,7 +131,7 @@
       case 'duel': return hnLevel() ? (m.arena ? `Win ${n} Live Duels or arena battles.` : 'Win a friendly battle or a Live Duel.') : `Win ${n} battles${m.arena ? ' in the campaign' : ''}.`;
       case 'ults': return `Use ${n} ultimates.`;
       case 'help': return `Use ${n} abilities that help an ally (heal, shield or buff).`;
-      case 'upgrade': return allMaxStars() ? 'Level up your cards 10 times (all your cards are fully promoted).' : 'Promote any card by 1 star, and level up your cards 5 times.';
+      case 'upgrade': return 'Free door! No mission for this one: open it and the reward is yours.';
       case 'boss': return n > 1 ? `Fight ${n} full battles against the Wampa King.` : 'Fight one full battle against the Wampa King.';
       case 'streak': return `Win ${n} battles in a row without a loss.`;
       case 'camp': return n >= 10 ? 'Clear all 10 Frostline stages.' : `Clear the first ${n} Frostline stages.`;
@@ -540,6 +541,9 @@
   const flush = () => { mirror(); const h = S(); if (h.pendB && root.HN && root.HN.S) { const n = h.pendB; h.pendB = 0; addBeskar(n); save(); } if (h.wishQ && h.wishQ.length) { const q = h.wishQ.splice(0); save(); q.forEach((t) => wishSend(t).catch(() => { (h.wishQ = h.wishQ || []).push(t); save(); })); } };
   // Login doors open their mission automatically; Christmas morning plays instead of the galaxy.
   const busy = () => !!document.querySelector('.app-splash, .hv-ann, .modal-backdrop, .tut-intro, .tut-coach, .walkout, .feat-show, .feat-cine, .rank-up') || (A && A.battleActive);
+  // Door 7 is a free door (Dec 7): everyone who hasn't opened it gets its reward automatically, once, when the screen is clear.
+  const free7 = () => { try { if (!on() || !Player.state) return; const h = S(); if (h.d[6] || dayNo() < 6) return; if (busy()) { setTimeout(free7, 4000); return; } if (API.openDoor(6)) toast('Snow Day door 7 is on the house: the Ewok Elf profile picture and 25 Kyber are yours.'); } catch (e) { /* */ } };
+  setTimeout(free7, 8000);
   const morning = () => { try { if (!live()) return; bump((i, m, h) => { if (m.k === 'login' && (i < N - 1 || dayNo() >= N - 1)) h.p[i] = 1; }); if (dayNo() === N - 1 && !S().xmas) { if (busy()) { setTimeout(morning, 1500); return; } christmas(); } } catch (e) { /* */ } };
   setTimeout(morning, 3000);
 
