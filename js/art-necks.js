@@ -313,6 +313,33 @@
   };
   out.darth_maul = maul(false); out.darth_maul_x = maul(true);
 
+  // Pre Vizsla (HoloNet card): the same neck, collar and helmet build as the Mandalorian, in Death Watch
+  // blue-grey with the Death Watch marks, his rangefinder and the Darksaber.
+  const preVizsla = () => {
+    const [hg, hgd] = LG([[0, '#9ab4cc'], [.6, '#5f7f9f'], [1, '#3a536d']], 0, 0, 1, .5);
+    const [pg, pgd] = LG([[0, '#8aa4bc'], [1, '#3e5670']], 0, 0, 1, 1);
+    let s = hgd + pgd + SCENES.city();
+    // flight suit and armour
+    s += P('M0 100 C2 82 14 70 32 66 L68 66 C86 70 98 82 100 100Z', '#22303e') + shade('M50 66 L68 66 C86 70 98 82 100 100 L58 100Z', .22)
+      + P('M35 68 L65 68 L63 98 L37 98Z', '#1a2430') + P('M37 70 L49 70 L48.5 84 L38 86Z', pg) + P('M63 70 L51 70 L51.5 84 L62 86Z', pg) + hl('M37 70 L49 70 L48.8 72 L37.2 72Z', .3)
+      + P('M38 88 L62 88 L61 96 L39 96Z', pg) + L(44, 88, 44, 96, '#2b3c4e', .6) + L(56, 88, 56, 96, '#2b3c4e', .6)
+      + P('M38 66 C24 65 10 72 5 86 L24 90 C28 80 32 74 40 71Z', pg) + P('M62 66 C76 65 90 72 95 86 L76 90 C72 80 68 74 60 71Z', pg)
+      + shade('M68 72 C76 72 86 78 90 86 L77 89Z', .18) + hl('M64 66.6 C74 66 84 70 90 76 L86 76 C80 72 72 69 64 69Z', .3) + hl('M36 66.6 C26 66 16 70 10 76 L14 76 C20 72 28 69 36 69Z', .2)
+      + P('M14 78 L20 76 L22 82 L16 84Z M80 78 L86 80 L84 84 L78 82Z', '#2b3c4e');
+    // neck and collar
+    s += R(42, 56, 16, 14, '#1a2430') + shade('M50 56 H58 V70 H50Z', .22) + P('M38 64 Q50 70 62 64 L64 70 Q50 75 36 70Z', '#2b3c4e');
+    // helmet with the Death Watch marks and his rangefinder
+    const helm = 'M33.5 44 C33.5 26 41 18.5 50 18.5 C59 18.5 66.5 26 66.5 44 L66.5 58 C66.5 61 64 63 61 63 L39 63 C36 63 33.5 61 33.5 58Z';
+    s += P(helm, hg) + hl('M37 30 C39.5 23 45 20 50 19.8 L50 23 C46 23.5 41.5 26 39.5 32Z', .45) + shade('M58 22 C63 25 66.5 32 66.5 44 L66.5 58 C66.5 61 64 63 61 63 L56 63 L58 40Z', .14)
+      + P('M37.2 38 L62.8 38 L62.8 42.8 L53.4 42.8 L53.4 58.5 L46.6 58.5 L46.6 42.8 L37.2 42.8Z', '#0e0f11')
+      + P('M35.6 30 L41 25 L43 33Z', '#2b3c4e') + P('M64.4 30 L59 25 L57 33Z', '#2b3c4e') + P('M56 47 L63.5 49 L57.6 53Z', '#2b3c4e') + P('M44 47 L36.5 49 L42.4 53Z', '#2b3c4e')
+      + L(66, 40, 70, 20, '#3a3d42', 1.3) + R(68, 17.4, 4, 5, '#3a3d42', 'rx=".6"') + C(70, 18.4, .6, '#ff5a4a');
+    // the Darksaber
+    s += `<g class="art-saber" style="filter:drop-shadow(0 0 1.4px #ffffff) drop-shadow(0 0 3px #9ab4d8)">${L(84, 6, 66, 76, '#f4f8ff', 4.4)}${L(84, 6, 66, 76, '#08090c', 2.6)}</g>`
+      + L(66, 76, 63.5, 86, '#9aa1ab', 3.4) + L(65.2, 79, 64.6, 81.5, '#2a2d33', 3.6);
+    return s;
+  };
+  root.PreVizslaArt = preVizsla;
   const reg = { vader: () => vader(false), din_djarin: () => mando(false), stormtrooper: () => trooper(false), yoda: () => yoda(false), c3po: () => c3po(false), darth_maul: () => maul(false) };
   for (const id in reg) Art.addArt('char', id, reg[id]);
 })(window);

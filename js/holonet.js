@@ -27,7 +27,7 @@
     + P('M46.5 50 L53.5 50 L50 54Z', '#0c0806') + P('M43.5 58 Q50 63 56.5 58 Q50 60.5 43.5 58Z', '#140806') + R(46, 58.4, 2, 2, '#efe4c8') + R(52, 58.4, 2, 2, '#efe4c8')
     + L(56, 31, 61, 41, '#7a4a32', 1.4) + L(59.5, 30, 63.5, 38, '#7a4a32', 1.2) + L(41, 60, 44, 67, '#7a4a32', 1));
 
-  add('char', 'hn_pre_vizsla', () => SCENES.city()
+  add('char', 'hn_pre_vizsla', () => (root.PreVizslaArt ? root.PreVizslaArt() : '') || SCENES.city()
     + armorChest('#5f7f9f', '#22303e', '#33475c') + P('M42 80 L58 80 L56 88 L44 88Z', '#2b3c4e')
     + mandoHelmet('#6f8faf', '#3a536d', { extra: P('M36 30 L41 25 L43 33Z', '#2b3c4e') + P('M64 30 L59 25 L57 33Z', '#2b3c4e') + P('M56 44 L64 47 L58 51Z', '#2b3c4e') + L(66, 40, 70, 20, '#3a3d42', 1.3) + R(68, 18, 4, 5, '#3a3d42') })
     + `<g style="filter:drop-shadow(0 0 1.4px #ffffff) drop-shadow(0 0 3px #9ab4d8)">${L(84, 6, 66, 76, '#f4f8ff', 4.4)}${L(84, 6, 66, 76, '#08090c', 2.6)}</g>`
