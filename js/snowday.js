@@ -450,7 +450,7 @@
     raid: () => { const H = hn(); const globes = GLOBES.filter((g) => S().own['frame:' + g]);
       if (!wampaLive()) return { live: false, runs: 0, max: 3, dmg: 0, rank: 0, globes };
       let rk = { rank: 0 }; try { rk = H.raidRank(); snap(rk); } catch (e) { /* board not ready */ }
-      const rec = (H.S().raids || {})[`${H.week()}:raid_sdwampa`] || {};
+      const rec = (H.S().raids || {})[`${H.raidWk ? H.raidWk() : H.week()}:raid_sdwampa`] || {};
       return { live: true, runs: H.bigRaid() ? Math.max(0, H.RAID_DAY_RUNS - H.raidRunsLeft()) : 0, max: H.RAID_DAY_RUNS || 3, dmg: rec.dmg | 0, rank: rk.rank | 0, globes }; },
     myAvatar: () => { try { const m = me(); return m ? root.HN.cos25.avatar(m, 'lg') : ''; } catch (e) { return ''; } },
     myName: () => { const m = me(); return (m && m.tag) || 'You'; },
