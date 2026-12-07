@@ -6863,6 +6863,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (HN.a26) { try { body.a26 = HN.a26(); } catch (e) { /* skip */ } }
     // 2.6: your attack colour, so the other player sees it in Live Duels and friendlies.
     if (root.Update26 && root.Update26.on() && root.Col25) { try { body.ac = root.Col25.equipped().id; } catch (e) { /* skip */ } }
+    // 2.7: extra public fields (the friend-request switch).
+    if (HN.pub27) { try { HN.pub27(body); } catch (e) { /* skip */ } }
     // Player collections: what you own, your most-used cards and every badge.
     const PC = root.PlayerCollections;
     if (PC && PC.on()) { body.col = PC.encode(); body.use = PC.encodeUse(); body.ball = allBadges(); }
@@ -10489,6 +10491,7 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
     if (have && have.ok) return st(`${F.otherName(have)} is already your friend.`, 'bad');
     if (have && have.by === Net.me) return st('Request already sent.', 'bad');
     if (have) return accept(have, st);
+    if (HN.nofr && (await HN.nofr(uid))) return st('This pilot is temporarily not accepting friend requests.', 'bad');
     const [a, b] = Net.me < uid ? [Net.me, uid] : [uid, Net.me];
     const mine = myTag();
     const theirs = cleanNm(q);
@@ -10817,6 +10820,7 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
     if (have && have.by === Net.me) return 'Request sent';
     if (have) { await accept(have); return 'Friends!'; }
     if (F.friends().length + F.outgoing().length >= MAX) return `Friends list full (${MAX})`;
+    if (HN.nofr && (await HN.nofr(uid))) { UI.toast('This pilot is temporarily not accepting friend requests.'); return 'Not accepting requests'; }
     const [a, b] = Net.me < uid ? [Net.me, uid] : [uid, Net.me];
     const mine = myTag(), theirs = cleanNm(nm);
     const body = { a, b, by: Net.me, ok: false, na: a === Net.me ? mine : theirs, nb: b === Net.me ? mine : theirs, t: Date.now() };
