@@ -1,0 +1,172 @@
+// Update 2.7 Guilds 2.0, stage 1: join requirements. Off until 2.7 ships (js/update27.js).
+// Leaders and co-leaders set up to 3 requirements from 7 types (account level, ranked league, full team,
+// rarity owned, fully promoted cards, battles won, ranked win rate), starting from a preset and
+// customising after. The guild finder shows a tick or a cross for each requirement and the top picks
+// you already qualify for. Invites skip requirements, and members keep their place when the bar changes.
+(function (root) {
+  'use strict';
+  if (!(root.Update27 && root.Update27.on())) return;
+  const HN = root.HN; const UI = root.UI;
+  if (!HN || !HN.social || !HN.VIEWS || !HN.clicks || !UI) return;
+  if (HN.__g27) return; HN.__g27 = true;
+  const SO = HN.social; const Net = HN.Net; const V = HN.VIEWS; const CL = HN.clicks; const D = root.GameData;
+  const { esc, fmt, toast } = UI;
+  const S = () => HN.S();
+
+  // ---------- requirement types ----------
+  const LEAGUES = ['Bronze', 'Silver', 'Gold', 'Kyber', 'Legend'];
+  const LKEY = ['bronze', 'silver', 'gold', 'kyber', 'legend'];
+  const RARS = ['Epic', 'Legendary', 'Mythic', 'Secret'];
+  const RKEY = ['epic', 'legendary', 'mythic', 'secret'];
+  const SIDES = ['Ground', 'Fleet', 'Both'];
+  const STR = [20, 25, 30, 35, 40, 45, 50, 51];
+  const strName = (s) => (s === 51 ? 'Maxed' : s === 50 ? 'Lv 50' : `Lv ${s}+`);
+  const WINS = [50, 100, 200, 250, 500, 1000, 1500, 2000, 2500, 5000];
+  const RATE = [45, 50, 55, 60, 65, 70];
+
+  // What I bring: read from my own game.
+  const me = () => {
+    const P = root.Player.state; const h = S();
+    const lvl = (P.account && P.account.level) | 0;
+    let league = 0; try { const d = HN.divOf23 ? HN.divOf23(h.rating | 0) : null; league = Math.max(0, LKEY.indexOf(d && d.league)); } catch (e) { /* */ }
+    const team = (kind) => { let e = []; try { e = HN.squadEntries(kind) || []; } catch (x) { e = []; } const l = e.map((x) => x.level | 0); while (l.length < 5) l.push(0); const avg = Math.round(l.slice(0, 5).reduce((a, b) => a + b, 0) / 5); const maxed = e.filter((x) => (x.level | 0) >= 50 && (x.stars | 0) >= 7).length; return { avg, maxed }; };
+    const rar = RKEY.map((r) => Object.keys(P.units || {}).filter((id) => D.UNIT_MAP[id] && D.UNIT_MAP[id].rarity === r).length);
+    const seven = Object.values(P.units || {}).filter((u) => (u.stars | 0) >= (D.MAX_STARS || 7)).length;
+    const wins = ((P.stats && P.stats.battlesWon) | 0) + (h.wins | 0);
+    const games = (h.wins | 0) + (h.losses | 0);
+    const rate = games ? Math.round(((h.wins | 0) / games) * 100) : 0;
+    return { lvl, league, gt: team('character'), ft: team('ship'), rar, seven, wins, rate };
+  };
+  const teamOk = (p, side, s) => { const ok = (t) => (s === 51 ? t.maxed >= 5 : t.avg >= s); return side === 2 ? ok(p.gt) && ok(p.ft) : ok(side === 1 ? p.ft : p.gt); };
+  const TYPES = {
+    level: { name: 'Account level', def: { v: 30 }, text: (q) => `Level ${q.v}+`, have: (p) => p.lvl, need: (q) => q.v },
+    league: { name: 'Ranked league', def: { v: 2 }, text: (q) => `${LEAGUES[q.v]} league${q.v < 4 ? '+' : ''}`, have: (p) => p.league, need: (q) => q.v },
+    team: { name: 'Full team', def: { side: 0, s: 40 }, text: (q) => `${SIDES[q.side]} team ${strName(q.s)}`, have: (p, q) => (teamOk(p, q.side, q.s) ? 1 : 0), need: () => 1 },
+    rarity: { name: 'Rarity owned', def: { n: 5, r: 1 }, text: (q) => `${q.n} ${RARS[q.r]}${q.r < 3 ? '+' : ''}`, have: (p, q) => p.rar.slice(q.r).reduce((a, b) => a + b, 0), need: (q) => q.n },
+    stars: { name: 'Fully promoted', def: { n: 3 }, text: (q) => `${q.n} cards at 7★`, have: (p) => p.seven, need: (q) => q.n },
+    wins: { name: 'Battles won', def: { v: 500 }, text: (q) => `${fmt(q.v)}${q.v === 5000 ? '+' : ''} wins`, have: (p) => p.wins, need: (q) => q.v },
+    rate: { name: 'Ranked win rate', def: { v: 55 }, text: (q) => `${q.v}%+ win rate`, have: (p) => p.rate, need: (q) => q.v },
+  };
+  const ORDER = ['level', 'league', 'team', 'rarity', 'stars', 'wins', 'rate'];
+  // Keep a requirement inside the steps each type allows (anything odd from the server is dropped).
+  const clean = (q) => {
+    if (!q || !TYPES[q.t]) return null;
+    const n = (x, lo, hi) => Math.max(lo, Math.min(hi, x | 0));
+    if (q.t === 'level') return { t: 'level', v: n(q.v, 25, 50) };
+    if (q.t === 'league') return { t: 'league', v: n(q.v, 1, 4) };
+    if (q.t === 'team') return { t: 'team', side: n(q.side, 0, 2), s: STR.includes(q.s | 0) ? q.s | 0 : 40 };
+    if (q.t === 'rarity') return { t: 'rarity', n: n(q.n, 1, 30), r: n(q.r, 0, 3) };
+    if (q.t === 'stars') return { t: 'stars', n: n(q.n, 1, 30) };
+    if (q.t === 'wins') return { t: 'wins', v: WINS.includes(q.v | 0) ? q.v | 0 : 500 };
+    if (q.t === 'rate') return { t: 'rate', v: RATE.includes(q.v | 0) ? q.v | 0 : 55 };
+    return null;
+  };
+  const reqsOf = (g) => (Array.isArray(g && g.reqs) ? g.reqs.map(clean).filter(Boolean).slice(0, 3) : []);
+  const meets = (p, q) => TYPES[q.t].have(p, q) >= TYPES[q.t].need(q);
+  const PRESETS = [
+    ['open', 'Open to all', []],
+    ['casual', 'Casual', [{ t: 'level', v: 30 }]],
+    ['active', 'Active', [{ t: 'level', v: 35 }, { t: 'wins', v: 500 }]],
+    ['comp', 'Competitive', [{ t: 'league', v: 2 }, { t: 'team', side: 0, s: 40 }]],
+    ['elite', 'Elite', [{ t: 'league', v: 4 }, { t: 'team', side: 2, s: 51 }, { t: 'rarity', n: 8, r: 1 }]],
+  ];
+  const TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const CROSS = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  const chips = (g, p) => { const R = reqsOf(g); if (!R.length) return '<span class="r27 none">No requirements</span>'; return R.map((q) => { const ok = meets(p, q); return `<span class="r27 ${ok ? 'ok' : 'no'}" title="${ok ? 'You meet this' : 'Not yet'}">${ok ? TICK : CROSS}${esc(TYPES[q.t].text(q))}</span>`; }).join(''); };
+  const allMet = (g, p) => reqsOf(g).every((q) => meets(p, q));
+
+  // ---------- the finder: ticks and crosses on every guild, and top picks ----------
+  const baseGuilds = V.guilds;
+  V.guilds = (...a) => {
+    const html = baseGuilds(...a);
+    if (!Net.ready) return html;
+    let p; try { p = me(); } catch (e) { return html; }
+    const box = document.createElement('div'); box.innerHTML = html;
+    const byKey = new Map(SO.G.guilds.map((g) => [`${g.name} ${g.tag}`.toLowerCase(), g]));
+    box.querySelectorAll('.g-row[data-gkey]').forEach((row) => { const g = byKey.get(row.dataset.gkey); const nm = row.querySelector('.nm'); if (g && nm) nm.insertAdjacentHTML('beforeend', `<span class="r27s">${chips(g, p)}</span>`); });
+    const picks = SO.G.guilds.filter((g) => !(g.bl || []).includes(Net.me) && SO.modeOf(g) !== 'invite' && SO.sizeOf(g.id) < SO.maxMembers(g.id) && reqsOf(g).length && allMet(g, p) && g.id !== S().apply)
+      .map((g) => ({ g, sc: reqsOf(g).length * 1000 + SO.guildLevel(g.id).lv * 50 + SO.sizeOf(g.id) })).sort((a, b) => b.sc - a.sc).slice(0, 3);
+    if (picks.length && !S().guild) {
+      const find = box.querySelector('.g-find');
+      const sec = `<div class="hn-sec r27-top"><h3>Top picks for you</h3><p class="muted small" style="margin:0 0 6px">You meet every requirement of these guilds.</p><div class="g-list">${picks.map(({ g }) => `<div class="g-row" style="--gc:${g.color}">${SO.emblem(g, 36)}<span class="nm"><b style="color:${g.color}">[${esc(g.tag)}] ${esc(g.name)}</b><small>Level ${SO.guildLevel(g.id).lv} · ${SO.sizeOf(g.id)}/${SO.maxMembers(g.id)} members · ${SO.MODES[SO.modeOf(g)]}</small><span class="r27s">${chips(g, p)}</span></span><button type="button" class="hn-btn gold" data-hn="gjoin" data-id="${esc(g.id)}">${SO.modeOf(g) === 'request' ? 'Request' : 'Join'}</button></div>`).join('')}</div></div>`;
+      if (find) find.insertAdjacentHTML('afterend', sec); else box.insertAdjacentHTML('afterbegin', sec);
+    }
+    return box.innerHTML;
+  };
+
+  // ---------- joining: requirements are checked first; invites skip them ----------
+  const baseJoin = CL.gjoin;
+  CL.gjoin = (b, ...rest) => {
+    const g = SO.gmap.get(b && b.dataset && b.dataset.id);
+    if (g && !SO.approved(g) && !S().guild) {
+      const p = me(); const miss = reqsOf(g).filter((q) => !meets(p, q));
+      if (miss.length) return toast(`Not yet: ${g.name} asks for ${miss.map((q) => TYPES[q.t].text(q)).join(', ')}.`);
+    }
+    return baseJoin(b, ...rest);
+  };
+
+  // ---------- the editor (leader and co-leader, on the Members tab) ----------
+  let draft = null; // { gid, reqs }
+  const canEdit = (gid) => { const r = SO.roleOf(Net.me, gid); return r === 'leader' || r === 'co'; };
+  const sel = (k, i, opts, v) => `<select class="pf-in r27-sel" data-r27="${k}" data-i="${i}">${opts.map(([val, n]) => `<option value="${val}" ${String(val) === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
+  const fields = (q, i) => {
+    if (q.t === 'level') return sel('v', i, Array.from({ length: 26 }, (_, k) => [25 + k, `Level ${25 + k}+`]), q.v);
+    if (q.t === 'league') return sel('v', i, LEAGUES.map((n, k) => [k, `${n}${k < 4 ? '+' : ''}`]).slice(1), q.v);
+    if (q.t === 'team') return sel('side', i, SIDES.map((n, k) => [k, n]), q.side) + sel('s', i, STR.map((s) => [s, strName(s)]), q.s);
+    if (q.t === 'rarity') return sel('n', i, [1, 2, 3, 5, 8, 10, 15, 20].map((n) => [n, `${n}`]), q.n) + sel('r', i, RARS.map((n, k) => [k, `${n}${k < 3 ? '+' : ''}`]), q.r);
+    if (q.t === 'stars') return sel('n', i, [1, 2, 3, 5, 8, 10, 15, 20].map((n) => [n, `${n} at 7★`]), q.n);
+    if (q.t === 'wins') return sel('v', i, WINS.map((n) => [n, `${fmt(n)}${n === 5000 ? '+' : ''} wins`]), q.v);
+    if (q.t === 'rate') return sel('v', i, RATE.map((n) => [n, `${n}%+`]), q.v);
+    return '';
+  };
+  const editor = (gid) => {
+    const g = SO.gmap.get(gid) || {};
+    if (!draft || draft.gid !== gid) draft = { gid, reqs: reqsOf(g) };
+    const R = draft.reqs; const used = new Set(R.map((q) => q.t));
+    const same = JSON.stringify(R) === JSON.stringify(reqsOf(g));
+    const p = me();
+    return `<div class="hn-sec r27-ed" data-noswipe><h3>Join requirements</h3>
+      <p class="muted small" style="margin:0 0 8px">Pick a preset, then change anything. Up to 3. Invited pilots skip them, and members already in the guild keep their place.</p>
+      <div class="r27-pre">${PRESETS.map(([k, n, list]) => `<button type="button" class="hn-btn ${JSON.stringify(list) === JSON.stringify(R) ? 'gold' : 'ghost'}" data-hn="r27pre" data-k="${k}">${esc(n)}</button>`).join('')}</div>
+      <div class="r27-list">${R.map((q, i) => `<div class="r27-row"><b>${esc(TYPES[q.t].name)}</b><span class="r27-f">${fields(q, i)}</span><span class="r27 ${meets(p, q) ? 'ok' : 'no'}" title="You">${meets(p, q) ? TICK : CROSS}You</span><button type="button" class="hn-btn ghost" data-hn="r27del" data-i="${i}" aria-label="Remove">✕</button></div>`).join('') || '<p class="muted small" style="margin:0">No requirements: anyone can join (or ask to, if you review requests).</p>'}</div>
+      ${R.length < 3 ? `<div class="r27-add">${sel('add', -1, [['', '+ Add a requirement'], ...ORDER.filter((t) => !used.has(t)).map((t) => [t, TYPES[t].name])], '')}</div>` : ''}
+      <div class="r27-save"><button type="button" class="hn-btn gold" data-hn="r27save" ${same ? 'disabled' : ''}>Save requirements</button>${same ? '' : '<button type="button" class="hn-btn ghost" data-hn="r27undo">Undo changes</button>'}</div></div>`;
+  };
+  const baseGuild = V.guild;
+  V.guild = (...a) => {
+    const html = baseGuild(...a);
+    try {
+      const gid = SO.myGuildId();
+      if (!gid || !Net.ready || !canEdit(gid) || (SO.gtabNow && SO.gtabNow() !== 'members') || /^npc_/.test(gid)) return html;
+      const at = html.indexOf('<div class="hn-sec g-set">');
+      return at >= 0 ? html.slice(0, at) + editor(gid) + html.slice(at) : html + editor(gid);
+    } catch (e) { return html; }
+  };
+  const redraw = () => SO.rerender();
+  CL.r27pre = (b) => { const pr = PRESETS.find((x) => x[0] === b.dataset.k); if (!pr || !draft) return; draft.reqs = pr[2].map((q) => ({ ...q })); redraw(); };
+  CL.r27del = (b) => { if (!draft) return; draft.reqs.splice(+b.dataset.i, 1); redraw(); };
+  CL.r27undo = () => { draft = null; redraw(); };
+  CL.r27save = async () => {
+    const gid = SO.myGuildId(); if (!gid || !draft || !canEdit(gid)) return;
+    const reqs = draft.reqs.map(clean).filter(Boolean).slice(0, 3);
+    if (await SO.writeGuild(gid, { reqs })) { draft = null; toast(reqs.length ? `Requirements saved: ${reqs.map((q) => TYPES[q.t].text(q)).join(', ')}.` : 'Requirements removed: anyone can join.'); redraw(); }
+    else toast('Could not save. Try again.');
+  };
+  document.addEventListener('change', (e) => {
+    const t = e.target.closest && e.target.closest('[data-r27]'); if (!t || !draft) return;
+    const k = t.dataset.r27; const i = +t.dataset.i; const v = t.value;
+    if (k === 'add') { if (!v || draft.reqs.length >= 3) return; draft.reqs.push({ t: v, ...TYPES[v].def }); }
+    else if (draft.reqs[i]) { draft.reqs[i] = clean({ ...draft.reqs[i], [k]: +v }) || draft.reqs[i]; }
+    redraw();
+  });
+
+  // ---------- styles ----------
+  const css = document.createElement('style');
+  css.textContent = `.r27s{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.r27{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;line-height:1;padding:3px 7px 3px 5px;border-radius:999px;border:1px solid #2a3c62;color:#a9bbd8;white-space:nowrap}
+.r27 svg{width:11px;height:11px}.r27.ok{color:#3bd16f;border-color:#1f6a3a;background:#0e2a18}.r27.no{color:#ff8a8a;border-color:#6a2a2a;background:#2a0e12}.r27.none{color:#8fe8ff}
+.r27-pre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.r27-list{display:grid;gap:8px}.r27-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
+.r27-f{display:flex;gap:6px;flex-wrap:wrap}.r27-sel{width:auto;min-height:36px}.r27-add{margin-top:8px}.r27-save{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+@media (max-width:520px){.r27-row{grid-template-columns:minmax(0,1fr) auto auto}.r27-row .r27-f{grid-column:1/-1;order:3}}`;
+  document.head.appendChild(css);
+  HN.g27 = { TYPES, PRESETS, me, meets, reqsOf, clean };
+})(window);
