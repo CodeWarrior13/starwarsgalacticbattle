@@ -1071,6 +1071,128 @@
       + [[132, 42, 0.12, -96], [146, 50, 0.11, -100], [70, 78, 0.14, -84], [84, 85, 0.12, -88], [98, 44, 0.11, -92]].map(([zx, zy, k, a]) => z95(zx, zy, k, a)).join('')
       + bolt(66, 70, 50, 62, '#ff5a4a', 0.4); };
   for (const k of ['r27_crimson', 'r27_firstlight']) if (root.Art && root.Art.addArt) root.Art.addArt('char', k, CARD[k]);
+  // ---------- Trench Run, round 2 ----------
+  const SKIN = '#d8a888';
+  // The Death Star gunner's helmet from A New Hope: a black dome rising to a pointed crest ridge front to back,
+  // flared at the back and sides, the face showing beneath, a chin strap.
+  const gunnerHead = (x, y, s, o = {}) => T(x, y, s, P('M-9.4 2 C-10 -9 -5.4 -15 0 -15.6 C5.4 -15 10 -9 9.4 2 L11.6 6 L-11.6 6Z', '#17171d', 'stroke="#4a4a58" stroke-width=".5"')
+    + P('M-1.3 -15.4 L0 -18 L1.3 -15.4 L1.6 2 L-1.6 2Z', '#2e2e38') + L(0, -17.6, 0, 1, '#6a6a78', 0.4)
+    + P('M-6 -13 C-4 -15 -2 -16 -1 -16.4', 'none', 'stroke="#5a5a68" stroke-width=".9" opacity=".8" stroke-linecap="round"')
+    + P('M-11 6 L-13 9 L-8 8Z M11 6 L13 9 L8 8Z', '#0c0c10')
+    + P('M-6 2 L6 2 L5.4 10 C4 13 -4 13 -5.4 10Z', o.skin || SKIN) + P('M-6 2 L6 2 L6 3.6 L-6 3.6Z', '#0c0c10')
+    + R(-3.6, 5.2, 2.2, 0.7, '#2a1a14') + R(1.4, 5.2, 2.2, 0.7, '#2a1a14') + L(-1, 9.6, 1, 9.6, '#8a5a4a', 0.4)
+    + P('M-5.6 4 L-5 11 L-3 12.6', 'none', 'stroke="#0c0c10" stroke-width=".8"') + P('M5.6 4 L5 11 L3 12.6', 'none', 'stroke="#0c0c10" stroke-width=".8"'));
+  const gunnerBody = (x, y, s) => T(x, y, s, P('M-14 20 C-13 10 -8 7 0 7 C8 7 13 10 14 20Z', '#16161a') + P('M-4 7 L0 14 L4 7Z', '#0a0a0c') + R(-2.6, 7, 5.2, 4, '#0a0a0c') + R(5, 11, 4, 2, '#3a3e48') + R(5.6, 11.4, 0.8, 0.8, '#ff4a4a') + R(7, 11.4, 0.8, 0.8, '#4a8aff'));
+  const gunner = (x, y, s) => gunnerBody(x, y, s) + gunnerHead(x, y, s);
+  // A Death Star console bank: angled top with switch rows, screens and the big firing levers.
+  const consoleDS = (x, y, w, seed, o = {}) => { const r = rnd(seed); const cols = ['#ff4a4a', '#4aff7a', '#ffd23f', '#4a8aff', '#e8e8f0'];
+    return P(`M${x} ${y} H${x + w} L${x + w - 2} ${y + 10} H${x + 2}Z`, '#2a2e36') + P(`M${x - 1} ${y - 4} H${x + w + 1} L${x + w} ${y} H${x}Z`, '#4a505c') + R(x + 2, y + 10, w - 4, 6, '#1e2128')
+      + Array.from({ length: Math.floor(w / 1.6) }, (_, i) => R(x + 0.6 + i * 1.6, y - 3.2 + (i % 2) * 1.4, 1, 0.7, cols[Math.floor(r() * 5)], 'opacity=".9"')).join('')
+      + Array.from({ length: Math.floor(w / 6) }, (_, i) => R(x + 1.6 + i * 6, y + 2, 4.4, 3.2, '#0a1a10') + R(x + 2 + i * 6, y + 2.6, 3.6, 0.5, '#4aff7a', 'opacity=".8"') + R(x + 2 + i * 6, y + 3.6, 2.4, 0.5, '#4aff7a', 'opacity=".6"')).join('')
+      + Array.from({ length: Math.floor(w / 3) }, (_, i) => C(x + 1.6 + i * 3, y + 7.4, 0.5, cols[Math.floor(r() * 5)])).join('')
+      + (o.levers ? o.levers.map((lx) => L(lx, y - 4, lx - 1, y - 10, '#8a929e', 0.7) + C(lx - 1, y - 10.4, 1, '#1a1a1e')).join('') : ''); };
+  // Gunnery Chief card: crested helmet, rank plaque and code cylinders, hands on the firing levers,
+  // a targeting screen locked on Alderaan, the green tributary beams behind.
+  CARD.r27_gunchief = () => bg([[0, '#06080a'], [1, '#10141a']])
+    + Array.from({ length: 5 }, (_, i) => R(i * 20 + 1, 2, 18, 26, '#161a20', 'stroke="#0a0c10" stroke-width=".6"') + Array.from({ length: 6 }, (_, k) => R(i * 20 + 3, 5 + k * 3.6, 6, 1.4, ['#ff4a4a', '#4aff7a', '#ffd23f'][(i + k) % 3], 'opacity=".55"') + R(i * 20 + 11, 5 + k * 3.6, 6, 1.4, '#2a2e36')).join('')).join('')
+    + `<g ${glow('#4aff7a', 4)}>${[[74, 0, 96, 50], [86, 0, 98, 46], [100, 4, 100, 48]].map(([a, b, c, d]) => L(a, b, c, d, '#4aff7a', 1.6) + L(a, b, c, d, '#e8ffe8', 0.5)).join('')}</g>`
+    + R(4, 32, 26, 20, '#0a1a10', 'stroke="#3a4048" stroke-width="1"') + C(17, 42, 6, '#5a8ab0') + P('M13 40 q3 -2 6 0 q-1 3 -4 3Z', '#6a9a5a') + C(17, 42, 8, 'none', 'stroke="#4aff7a" stroke-width=".5"') + L(17, 32, 17, 52, '#4aff7a', 0.3) + L(4, 42, 30, 42, '#4aff7a', 0.3) + R(6, 34, 8, 1.2, '#4aff7a', 'opacity=".8"')
+    + P('M6 100 C8 80 26 70 50 70 C74 70 92 80 94 100Z', '#16161a') + P('M40 70 L50 82 L60 70Z', '#0a0a0c') + R(58, 76, 14, 8, '#3a3e48') + Array.from({ length: 6 }, (_, i) => R(59 + i * 2.2, 77, 1.4, 2.4, ['#ff4a4a', '#4a8aff', '#ffd23f', '#ff4a4a', '#4aff7a', '#4a8aff'][i])).join('') + R(59, 80.6, 12, 2, '#5a606c')
+    + [24, 28].map((cx) => R(cx, 74, 2, 7, '#c8ccd4', 'rx=".6"')).join('')
+    + gunnerHead(50, 50, 1.9)
+    + consoleDS(0, 92, 100, 9) + [[30, 90], [70, 90]].map(([lx, ly]) => R(lx - 1.2, ly - 12, 2.4, 12, '#8a929e') + E(lx, ly - 13, 4, 2.4, '#1a1a1e') + E(lx, ly - 13, 3.4, 1.6, '#d8a888')).join('');
+  CARD.r27_gunner = () => bg([[0, '#06080c'], [1, '#12161c']])
+    + Array.from({ length: 6 }, (_, i) => R(i * 17, 2, 15, 30, '#161a20', 'stroke="#0a0c10" stroke-width=".6"') + Array.from({ length: 7 }, (_, k) => R(i * 17 + 2, 5 + k * 3.6, 4, 1.2, ['#ff4a4a', '#4aff7a', '#ffd23f', '#4a8aff'][(i * 2 + k) % 4], 'opacity=".6"') + R(i * 17 + 7.6, 5 + k * 3.6, 5, 1.2, '#262a32')).join('')).join('')
+    + R(0, 32, 100, 2, '#3a3e48') + gunnerBody(50, 54, 2.2) + gunnerHead(50, 54, 2.2) + consoleDS(2, 88, 96, 5, { levers: [30, 70] }) + R(0, 96, 100, 4, '#0a0c10');
+  // Turbolaser tower card: the tower on the trench rim, both barrels aimed down the bolt line.
+  const tower = (x, y, s, tx, ty) => { const a = Math.atan2(ty - y, tx - x); const deg = (a * 180 / Math.PI).toFixed(1); const len = 9 * s;
+    const bx = x + Math.cos(a) * len; const by = y - 2 * s + Math.sin(a) * len;
+    return T(x, y, s, P('M-6 8 L6 8 L5 0 L-5 0Z', '#5a606c') + P('M-6 8 L-5 0 L-3 0 L-4 8Z', '#3a3e48') + R(-4, 2, 8, 1, '#2a2e36') + R(-4, 4.4, 8, 1, '#2a2e36') + C(3, 6, 0.4, '#ff4a4a')
+      + E(0, -0.4, 5, 2, '#7a808c') + P('M-4 -0.4 C-4 -5 4 -5 4 -0.4Z', '#8a909c') + R(-1.4, -4, 2.8, 1.2, '#0a1a10') + R(-1, -3.7, 2, 0.5, '#4aff7a'))
+      + `<g transform="rotate(${deg} ${x} ${y - 2 * s})">${R(x, y - 3.2 * s, len, 0.9 * s, '#3a3e48')}${R(x, y - 1.6 * s, len, 0.9 * s, '#4a505a')}${R(x + len - 1.4 * s, y - 3.4 * s, 1.4 * s, 3 * s, '#22262c')}</g>`
+      + bolt(bx, by, tx, ty, '#4aff7a', 0.6 * s); };
+  CARD.r27_turret = () => bg([[0, '#04060a'], [1, '#0e1016']]) + starsIn(83, 40, 100, 50)
+    + R(0, 64, 100, 36, '#2a2e36') + Array.from({ length: 10 }, (_, i) => R(i * 10 + 1, 66 + (i % 2) * 3, 8, 6, '#343842') + R(i * 10 + 2, 76, 6, 8, '#22262c') + R(i * 10 + 3, 88, 4, 2, '#ffe6a8', 'opacity=".5"')).join('') + R(0, 64, 100, 1.6, '#5a606c')
+    + tower(46, 52, 2.2, 96, 6) + gameShip('tie', 90, 18, 0.12) + gameShip('tie', 18, 20, 0.1) + `<g ${glow('#ffb43a', 3)}>${C(94, 8, 2.4, '#ffb43a', 'opacity=".7"')}</g>`;
+  // Vader's TIE Advanced x1 from behind: bent wings with solar grids, the long rear hull, twin ion engines glowing.
+  const tieAdvRear = (x, y, s) => T(x, y, s, [-1, 1].map((k) => P(`M${k * 11} -16 L${k * 22} -2 L${k * 22} 2 L${k * 11} 16 L${k * 14} 16 L${k * 25} 2 L${k * 25} -2 L${k * 14} -16Z`, '#1a1d24')
+      + P(`M${k * 12} -15 L${k * 22.6} -2 L${k * 24} -2 L${k * 13.4} -15Z`, '#3a4050') + P(`M${k * 12} 15 L${k * 22.6} 2 L${k * 24} 2 L${k * 13.4} 15Z`, '#2a2f3a')
+      + P(`M${k * 11} -16 L${k * 22} -2 L${k * 22} 2 L${k * 11} 16`, 'none', 'stroke="#9aa2ae" stroke-width=".5"') + P(`M${k * 14} -16 L${k * 25} -2 L${k * 25} 2 L${k * 14} 16`, 'none', 'stroke="#6a727e" stroke-width=".5"') + L(k * 11, -16, k * 14, -16, '#8a929e', 0.6) + L(k * 11, 16, k * 14, 16, '#8a929e', 0.6) + L(k * 22, -2, k * 25, -2, '#8a929e', 0.5) + L(k * 22, 2, k * 25, 2, '#8a929e', 0.5)
+      + Array.from({ length: 4 }, (_, i) => L(k * (12 + i * 2.6), -15 + i * 3.2, k * (14 + i * 2.6), -15 + i * 3.2, '#4a5262', 0.2) + L(k * (12 + i * 2.6), 15 - i * 3.2, k * (14 + i * 2.6), 15 - i * 3.2, '#4a5262', 0.2)).join('')
+      + P(`M${k * 4} -1.4 L${k * 12.4} -2.4 L${k * 12.4} 2.4 L${k * 4} 1.4Z`, '#5a606c') + R(k > 0 ? 9 : -11.4, -3.4, 2.4, 6.8, '#4a505a')).join('')
+    + C(0, 0, 6.4, '#6a707c') + C(0, 0, 6.4, 'none', 'stroke="#2a2e36" stroke-width=".6"') + C(-1.6, -1.8, 2.4, '#9aa0ac', 'opacity=".5"')
+    + E(0, 0.4, 5, 4.6, '#3a3e48') + R(-4.4, -1.2, 8.8, 2.4, '#2a2e36') + [-2.4, 2.4].map((ex) => `<g ${glow('#ff6a4a', 2.4)}>${E(ex, 0, 1.6, 1.4, '#ff7a5a')}${E(ex, 0, 0.8, 0.6, '#ffe0c8')}</g>`).join('')
+    + L(-5, -4, 5, -4, '#2a2e36', 0.3) + L(-5, 4, 5, 4, '#2a2e36', 0.3));
+  const tieRear = (x, y, s) => T(x, y, s, [-1, 1].map((k) => P(`M${k * 9} -14 L${k * 12} -7 L${k * 12} 7 L${k * 9} 14 L${k * 7} 7 L${k * 7} -7Z`, '#1a1d24') + P(`M${k * 9} -14 L${k * 12} -7 L${k * 12} 7 L${k * 9} 14`, 'none', 'stroke="#8a929e" stroke-width=".7"')
+      + L(k * 7, 0, k * 12, 0, '#4a5262', 0.3) + L(k * 9, -14, k * 9, 14, '#4a5262', 0.3) + P(`M${k * 3.6} -1 L${k * 8} -1.4 L${k * 8} 1.4 L${k * 3.6} 1Z`, '#5a606c')).join('')
+    + C(0, 0, 4.4, '#5a606c') + C(0, 0, 3, '#3a3e48') + `<g ${glow('#ff6a4a', 2)}>${C(-1.2, 0, 0.9, '#ff7a5a')}${C(1.2, 0, 0.9, '#ff7a5a')}</g>`);
+  const xwingRear = (x, y, s) => T(x, y, s, [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([kx, ky]) => L(0, 0, kx * 12, ky * 7, '#c8ccd4', 1.4) + C(kx * 5, ky * 3, 1.3, '#9aa0aa') + `<g ${glow('#ff6a5a', 1.6)}>${C(kx * 5, ky * 3, 0.7, '#ffb0a0')}</g>` + L(kx * 12, ky * 7, kx * 15, ky * 7, '#8a8f96', 0.5)).join('') + C(0, 0, 2.6, '#d8dce0') + R(-1.8, -0.6, 3.6, 1.2, '#c84a3a'));
+  // The Death Star trench seen from inside, vanishing at the far end: tiered walls packed with panels, lit ports,
+  // pipes and ledges; a floor channel with conduits; turbolaser towers on both rims firing where their barrels point.
+  S.trench_f = () => { const rr = rnd(97); const RIM0 = 6; const VX0 = 74; const VX1 = 86; const VY0 = 32; const VY1 = 44; const FL0 = 96;
+    const lw = (f, v) => { const yT = RIM0 + (VY0 - RIM0) * f; const yB = FL0 + (VY1 - FL0) * f; return [VX0 * f, yT + (yB - yT) * v]; };
+    const rw = (f, v) => { const [xx, yy] = lw(f, v); return [160 - xx, yy]; };
+    const fl = (f, u) => { const xl = VX0 * f; const xr = 160 - VX0 * f; return [xl + (xr - xl) * u, FL0 + (VY1 - FL0) * f]; };
+    const q = (fn, f0, f1, a0, a1, c, ex = '') => { const p = [fn(f0, a0), fn(f1, a0), fn(f1, a1), fn(f0, a1)]; return P('M' + p.map(([a, b]) => `${a.toFixed(2)} ${b.toFixed(2)}`).join(' L') + 'Z', c, ex); };
+    const F = Array.from({ length: 19 }, (_, i) => 1 - 1 / (1 + i * 0.42));
+    let g = bg([[0, '#010204'], [1, '#05070c']], 160, 40) + starsIn(53, 50, 160, 34, 0.9);
+    // walls and floor base
+    g += P(`M0 ${RIM0} L${VX0} ${VY0} L${VX0} ${VY1} L0 ${FL0}Z`, '#4a505a') + P(`M160 ${RIM0} L${VX1} ${VY0} L${VX1} ${VY1} L160 ${FL0}Z`, '#3a3f48') + P(`M0 ${FL0} L${VX0} ${VY1} L${VX1} ${VY1} L160 ${FL0}Z`, '#2a2e36');
+    g += R(VX0, VY0, VX1 - VX0, VY1 - VY0, '#0a0c10') + C(80, 41, 0.8, '#ffb43a', glow('#ffb43a', 1.4));
+    for (let i = 0; i < F.length - 1; i++) { const f0 = F[i]; const f1 = F[i + 1];
+      for (const [fn, dark] of [[lw, 0], [rw, 1]]) {
+        g += q(fn, f0, f1, 0, 1, i % 2 ? (dark ? '#363a42' : '#464c56') : (dark ? '#3e434c' : '#525862'));
+        // ledges, tiers and panels
+        g += q(fn, f0, f1, 0.18, 0.22, dark ? '#262a32' : '#2e333c') + q(fn, f0, f1, 0.5, 0.53, dark ? '#262a32' : '#2e333c') + q(fn, f0, f1, 0.78, 0.8, '#22262c');
+        for (let k = 0; k < 5; k++) { const a = 0.24 + rr() * 0.5; const h = 0.04 + rr() * 0.12; const s0 = f0 + (f1 - f0) * rr() * 0.4; const s1 = s0 + (f1 - f0) * (0.2 + rr() * 0.4);
+          g += q(fn, s0, Math.min(s1, f1), a, a + h, rr() > 0.5 ? (dark ? '#2e323a' : '#5e646e') : (dark ? '#42464e' : '#3a4048')); }
+        // lit ports
+        for (let k = 0; k < 3; k++) { const a = 0.06 + rr() * 0.7; const s0 = f0 + (f1 - f0) * rr() * 0.7; g += q(fn, s0, s0 + (f1 - f0) * 0.12, a, a + 0.02, rr() > 0.3 ? '#ffe6a8' : '#9ad0ff', 'opacity=".85"'); }
+        // pipes along the wall
+        g += q(fn, f0, f1, 0.62, 0.635, '#6a707a') + q(fn, f0, f1, 0.66, 0.672, '#5a606a') + q(fn, f0, f1, 0.9, 0.915, '#5a606a');
+        const [ax, ay] = fn(f0, 0); const [bx, by] = fn(f0, 1); g += L(ax, ay, bx, by, '#1e2228', 0.3 * (1 - f0) + 0.08);
+      }
+      // floor: panels, a central channel with conduits, cross ribs and lights
+      g += q(fl, f0, f1, 0.42, 0.58, '#16181e') + q(fl, f0, f1, 0.45, 0.47, '#4a505a') + q(fl, f0, f1, 0.53, 0.55, '#4a505a') + q(fl, f0, f1, 0.495, 0.505, '#ffb43a', 'opacity=".35"');
+      g += q(fl, f0, f0 + (f1 - f0) * 0.12, 0, 0.42, '#22262c') + q(fl, f0, f0 + (f1 - f0) * 0.12, 0.58, 1, '#22262c');
+      for (let k = 0; k < 3; k++) { const u = rr() > 0.5 ? 0.06 + rr() * 0.3 : 0.62 + rr() * 0.3; const s0 = f0 + (f1 - f0) * rr() * 0.5; g += q(fl, s0, s0 + (f1 - f0) * 0.3, u, u + 0.06 + rr() * 0.06, rr() > 0.5 ? '#343840' : '#1e2228'); }
+      if (i % 2 === 0) g += q(fl, f0, f0 + (f1 - f0) * 0.06, 0.2, 0.24, '#ff4a3a', 'opacity=".7"') + q(fl, f0, f0 + (f1 - f0) * 0.06, 0.76, 0.8, '#ff4a3a', 'opacity=".7"');
+    }
+    // rim edges
+    g += L(0, RIM0, VX0, VY0, '#8a909c', 0.6) + L(160, RIM0, VX1, VY0, '#6a707c', 0.6);
+    // turbolaser towers on both rims, barrels on their targets
+    g += tower(14, 9, 1.1, 60, 60) + tower(146, 9, 1.1, 96, 62) + tower(40, 19, 0.7, 88, 50) + tower(124, 18, 0.7, 72, 55) + tower(60, 27, 0.45, 84, 46);
+    // the ships: an X-wing running ahead, Vader's TIE Advanced and two wingmen closing in, more TIEs dropping in from above
+    g += xwingRear(80, 44, 0.32) + xwingRear(84, 41, 0.2);
+    g += bolt(70, 66, 79, 46, '#4aff7a', 0.4) + bolt(90, 66, 82, 46, '#4aff7a', 0.4);
+    g += tieAdvRear(80, 66, 0.95) + tieRear(58, 74, 0.8) + tieRear(104, 76, 0.85) + tieRear(70, 52, 0.4) + tieRear(94, 50, 0.38) + tieRear(14, 30, 0.45) + tieRear(150, 34, 0.4);
+    return g; };
+  // The superlaser control room: ceiling beams and light strips, walls of panels and indicator banks, the green
+  // tributary beam shaft, the targeting screen on Alderaan, consoles with gunners at the levers, side desks with terminals.
+  S.trench_g = () => { let g = bg([[0, '#07090c'], [1, '#0c0f14']], 160, 90);
+    g += R(0, 0, 160, 8, '#0a0c10') + Array.from({ length: 9 }, (_, i) => P(`M${i * 20 - 4} 0 L${i * 20 + 4} 0 L${i * 20 + 2} 8 L${i * 20 - 2} 8Z`, '#1a1e24')).join('') + [2.4, 5.6].map((yy) => R(0, yy, 160, 0.6, '#dce4ee', 'opacity=".35"')).join('');
+    // wall panels, two tiers, with indicator banks
+    g += Array.from({ length: 16 }, (_, i) => { const px = i * 10; return R(px + 0.4, 9, 9.2, 15, '#1a1e24', 'stroke="#0a0c10" stroke-width=".4"') + R(px + 0.4, 25, 9.2, 15, '#161a20', 'stroke="#0a0c10" stroke-width=".4"')
+      + Array.from({ length: 4 }, (_, k) => R(px + 1.6, 11 + k * 3.2, 2.4, 1, ['#ff4a4a', '#4aff7a', '#ffd23f', '#4a8aff'][(i + k) % 4], 'opacity=".75"') + R(px + 4.6, 11 + k * 3.2, 4, 1, '#2a2e36')).join('')
+      + R(px + 1.4, 27, 7.2, 4, '#0a1a10') + R(px + 2, 28, 5, 0.5, '#4aff7a', 'opacity=".7"') + R(px + 2, 29.2, 3, 0.5, '#4aff7a', 'opacity=".5"') + Array.from({ length: 4 }, (_, k) => C(px + 2 + k * 2, 34, 0.5, '#e8e8f0', 'opacity=".6"')).join('') + R(px + 1.4, 36, 7.2, 2, '#2a2e36'); }).join('');
+    g += R(0, 24, 160, 1, '#3a3e48') + R(0, 40, 160, 1.6, '#4a505c');
+    // tributary beam shaft in the centre
+    g += P('M62 8 H98 L94 46 H66Z', '#040806') + `<g ${glow('#4aff7a', 5)}>${[[66, 8, 78, 46], [80, 8, 80, 46], [94, 8, 82, 46]].map(([a, b, c, d]) => L(a, b, c, d, '#4aff7a', 2) + L(a, b, c, d, '#e8ffe8', 0.6)).join('')}</g>`
+      + E(80, 46, 18, 3, '#4aff7a', 'opacity=".25"') + P('M62 8 H98 L94 46 H66Z', 'none', 'stroke="#4a505c" stroke-width="1.2"') + [18, 28, 38].map((yy) => L(62 + (yy - 8) * 0.105, yy, 98 - (yy - 8) * 0.105, yy, '#2a3a2e', 0.4)).join('');
+    // targeting screens: Alderaan in the reticle
+    g += [[30, 30], [130, 30]].map(([sx, sy], n) => R(sx - 11, sy - 8, 22, 14, '#04100a', 'stroke="#5a606c" stroke-width=".8"') + C(sx, sy - 1, 4.4, n ? '#0a2a14' : '#3a6a9a') + (n ? '' : P(`M${sx - 2} ${sy - 2} q2 -2 4 0 q-1 2 -3 2Z`, '#5a8a4a')) + C(sx, sy - 1, 6, 'none', 'stroke="#4aff7a" stroke-width=".4"') + L(sx - 10, sy - 1, sx + 10, sy - 1, '#4aff7a', 0.25) + L(sx, sy - 7, sx, sy + 5, '#4aff7a', 0.25) + R(sx - 10, sy + 3.6, 6, 0.8, '#4aff7a', 'opacity=".8"') + (n ? Array.from({ length: 5 }, (_, k) => R(sx - 8 + k * 3.4, sy + 2 - k * 1.2, 2, 1 + k * 1.2, '#4aff7a', 'opacity=".6"')).join('') : '')).join('');
+    // floor grating with reflections
+    g += R(0, 46, 160, 44, '#121418') + Array.from({ length: 13 }, (_, i) => L(80 + (i - 6) * 10, 46, 80 + (i - 6) * 40, 90, '#1e2228', 0.4)).join('') + [50, 56, 64, 76].map((yy) => L(0, yy, 160, yy, '#1e2228', 0.4)).join('') + P('M66 46 H94 L104 70 H56Z', '#4aff7a', 'opacity=".05"');
+    // side desks with terminals and seated officers' chairs
+    g += [[2, 1], [126, -1]].map(([dx]) => R(dx, 54, 32, 3, '#3a3e48') + R(dx + 1, 57, 30, 10, '#22262c') + R(dx + 2, 58, 6, 8, '#1a1d22') + R(dx + 24, 58, 6, 8, '#1a1d22')
+      + [4, 14, 24].map((mx) => R(dx + mx, 46, 7, 7.4, '#2a2e36') + R(dx + mx + 0.6, 46.6, 5.8, 5, '#06140c') + R(dx + mx + 1, 47.4, 4, 0.5, '#4aff7a', 'opacity=".8"') + R(dx + mx + 1, 48.6, 2.6, 0.5, '#ffd23f', 'opacity=".7"') + R(dx + mx + 1, 49.8, 3.4, 0.5, '#4aff7a', 'opacity=".6"') + R(dx + mx + 3, 53.4, 1, 0.8, '#3a3e48')).join('')
+      + Array.from({ length: 14 }, (_, k) => R(dx + 1 + k * 2.2, 54.6, 1.4, 0.6, ['#ff4a4a', '#4aff7a', '#e8e8f0'][k % 3], 'opacity=".7"')).join('')).join('');
+    // the main firing consoles, gunners standing at the levers
+    g += gunner(58, 52, 0.62) + gunner(80, 50, 0.7) + gunner(102, 52, 0.62) + gunner(30, 60, 0.7) + gunner(130, 60, 0.7);
+    g += consoleDS(44, 62, 72, 3, { levers: [48, 69, 91, 112] }) + consoleDS(16, 70, 30, 7, { levers: [19, 41] }) + consoleDS(114, 70, 30, 11, { levers: [119, 141] });
+    g += R(0, 86, 160, 4, '#0a0c10');
+    return g; };
+  for (const k of ['r27_gunchief', 'r27_gunner', 'r27_turret']) if (root.Art && root.Art.addArt) root.Art.addArt('char', k, CARD[k]);
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   root.Raid27Art = { cards: CARD, scenes: S, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
