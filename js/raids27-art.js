@@ -522,6 +522,72 @@
     // Dark Troopers, standing in formation
     + [[34, 66, 1.05], [52, 62, 0.9], [108, 62, 0.9], [126, 66, 1.05]].map(([x, y, k], i) => darkTrooper(x, y, k, i < 2 ? 1 : -1)).join('')
     + E(80, 90, 70, 6, '#000', 'opacity=".25"');
+
+  // ---------- Thrawn, round 2 ----------
+  // The Chimaera: an Imperial-class Star Destroyer, three-quarter view from above, bow to the left.
+  const isd2 = (x, y, s) => {
+    let g = '';
+    // hull: lit top face, dark flank, the hull trench along the centreline
+    g += P('M-70 14 L66 -10 L70 -6 L70 4 L-66 20Z', '#5e6876');
+    g += P('M-70 14 L66 -10 L70 -6 L-60 18Z', '#3e4652');
+    g += P('M-70 14 L52 -22 L66 -10Z', '#e4e8ee') + P('M-70 14 L52 -22 L40 -18 L-62 12Z', '#f2f4f7') + P('M-70 14 L66 -10 L56 -12 L-60 13Z', '#c4ccd8');
+    g += L(-66, 13.6, 58, -16.6, '#aab2be', 0.35) + L(-60, 14.4, 62, -11.4, '#9aa4b2', 0.3);
+    g += Array.from({ length: 12 }, (_, i) => L(-62 + i * 10, 13.6 - i * 2.9, -58 + i * 10.4, 15.4 - i * 2.2, '#c0c8d4', 0.18)).join('');
+    g += greebles(-60, 12.4, 50, -19, 90, 31, '#d0d6de', '#a0a8b4') + greebles(-58, 15, 60, -9.6, 60, 37, '#b8c0cc', '#8a94a4');
+    // turbolaser batteries along the edge
+    g += Array.from({ length: 12 }, (_, i) => { const tx = -54 + i * 9.4; const ty = 13.4 - i * 2.06; return E(tx, ty, 1.3, 0.6, '#7a8494') + L(tx + 0.3, ty - 0.3, tx + 2.6, ty - 1, '#4a525e', 0.3); }).join('');
+    // flank: rows of ports, the docking bay
+    g += windows(-58, 18.4, 66, -3.6, 40, '#ffe6a8', 0.9, 0.4, 0.85) + windows(-54, 19.6, 66, -0.6, 32, '#ffd27a', 0.7, 0.3, 0.55) + P('M-10 15.6 L6 12.6 L6 14.6 L-10 17.6Z', '#ffb86a', 'opacity=".55"');
+    // the ziggurat superstructure
+    const step = (x1, y1, w, h, k) => P(`M${x1} ${y1} L${x1 + w} ${y1 - w * 0.22} L${x1 + w} ${y1 - w * 0.22 - h} L${x1} ${y1 - h}Z`, k ? '#b8c0cc' : '#a8b0bc') + P(`M${x1} ${y1 - h} L${x1 + w} ${y1 - w * 0.22 - h} L${x1 + w + 4} ${y1 - w * 0.22 - h + 1.2} L${x1 + 4} ${y1 - h + 1.2}Z`, '#e0e4ea') + windows(x1 + 1, y1 - h * 0.5, x1 + w - 1, y1 - w * 0.22 - h * 0.5, Math.round(w / 2.4), '#ffe6a8', 0.6, 0.3, 0.7);
+    g += step(18, -4, 34, 3, 0) + step(24, -7.6, 26, 3, 1) + step(30, -11, 18, 3, 0) + step(34, -14.2, 12, 3, 1);
+    // the bridge tower with its two deflector globes
+    g += P('M38 -17 L44 -18.4 L45 -25 L39 -23.6Z', '#a8b0bc') + P('M44 -18.4 L47 -18 L48 -24.6 L45 -25Z', '#7a8494');
+    g += P('M33 -25 L52 -29 L55 -28 L36 -24Z', '#e8ecf2') + P('M33 -25 L36 -24 L36 -22 L33 -23Z', '#8a94a4') + P('M36 -24 L55 -28 L55 -26 L36 -22Z', '#a8b0bc') + windows(36.6, -23.5, 54.4, -27.2, 14, '#8fd0ff', 0.8, 0.45, 0.9);
+    g += L(38, -29, 38, -31, '#a8b0bc', 0.6) + L(50, -31.6, 50, -33.6, '#a8b0bc', 0.6) + C(38, -32.2, 1.6, '#e4e8ee') + C(50, -34.8, 1.6, '#e4e8ee') + C(37.6, -32.6, 0.6, '#fff', 'opacity=".7"') + C(49.6, -35.2, 0.6, '#fff', 'opacity=".7"');
+    // stern engines
+    g += P('M66 -10 L72 -9 L72 4 L70 4Z', '#4a525e') + [[71, -6], [71, -1.4], [71, 2.6]].map(([ex, ey], i) => C(ex, ey, i === 1 ? 2.2 : 1.7, '#2a3038') + `<g ${glow('#8fd0ff', 3)}>${C(ex, ey, i === 1 ? 1.7 : 1.3, '#8fd0ff')}${C(ex, ey, 0.6, '#fff')}</g>`).join('');
+    g += C(-69.4, 14, 0.45, '#ff3a3a') + C(52, -22, 0.4, '#ff3a3a');
+    return T(x, y, s, g);
+  };
+  const LOTHAL = { sea1: '#5a8a6a', sea2: '#1a3428', land1: '#b8a85a', land2: '#8a9a4a', land3: '#f0e0a0', rim: '#d8e8a0', seed: 21, lands: 8, clouds: 6 };
+  CARD.r27_chimaera = () => bg([[0, '#03040c'], [1, '#0a1022']]) + nebula([[70, 20, 30, 12, '#2a3a8a', 0.14]]) + starsIn(17, 70, 100, 100)
+    + world(16, 90, 36, LOTHAL) + C(86, 14, 4, '#d8d0c0') + C(85, 13.4, 4, '#0a1022', 'opacity=".35"')
+    + isd2(54, 52, 0.66) + gameShip('tiedefender', 18, 24, 0.12) + gameShip('tiedefender', 28, 16, 0.09) + gameShip('tie', 84, 74, 0.1);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_chimaera', CARD.r27_chimaera);
+  S.thrawn_f = () => bg([[0, '#02030a'], [1, '#060a18']], 160, 90) + nebula([[110, 18, 54, 18, '#2a3a8a', 0.12], [30, 14, 30, 10, '#3a2a6a', 0.08]]) + starsIn(13, 140, 160, 90)
+    + world(24, 84, 46, LOTHAL) + C(148, 10, 5, '#d8d0c0') + C(146.6, 9.4, 5, '#060a18', 'opacity=".4"') + C(136, 18, 2.4, '#c8c0b0')
+    + farShip(140, 70, 0.9, '#2a3242') + farShip(64, 10, 0.6, '#2a3242')
+    + isd2(96, 40, 0.9)
+    + [[46, 20, 0.12], [56, 14, 0.1], [140, 54, 0.12], [128, 64, 0.1], [150, 46, 0.09]].map(([x, y, k]) => gameShip('tiedefender', x, y, k)).join('') + gameShip('tie', 70, 70, 0.1) + gameShip('tiebomber', 82, 76, 0.1)
+    + bolt(48, 24, 30, 36, '#4aff7a', 0.5) + bolt(126, 62, 108, 52, '#4aff7a', 0.5) + bolt(62, 30, 76, 34, '#ff3a3a', 0.5) + bolt(20, 50, 34, 44, '#ff3a3a', 0.5);
+  // Thrawn's bridge: the long viewport, the crew pits, consoles thick with lights and levers, his art on holo plinths.
+  const consoleBank = (x, y, w, seed) => { const r2 = rnd(seed); let o = P(`M${x} ${y} H${x + w} L${x + w - 2} ${y + 10} H${x + 2}Z`, '#0e1526') + R(x + 1, y + 0.6, w - 2, 3.4, '#16213a');
+    for (let i = 0; i < Math.floor(w / 1.8); i++) o += R((x + 1.4 + i * 1.8).toFixed(1), (y + 1.1 + (i % 2) * 1.4).toFixed(1), 1, 0.8, ['#4a8aff', '#ffd23f', '#4aff9a', '#ff4a4a', '#8fd0ff'][Math.floor(r2() * 5)], `opacity="${(0.6 + r2() * 0.4).toFixed(2)}"`);
+    o += R(x + 2, y + 4.6, w * 0.38, 2.4, '#0a2a4a') + P(`M${x + 2.4} ${y + 6.4} L${x + 4} ${y + 5.2} L${x + 5.6} ${y + 6} L${x + 7} ${y + 5}`, 'none', 'stroke="#4aff9a" stroke-width=".3"') + C(x + w * 0.62, y + 5.8, 1.1, '#0a2a4a') + C(x + w * 0.62, y + 5.8, 0.7, 'none', 'stroke="#4a8aff" stroke-width=".25"');
+    for (let k = 0; k < 4; k++) { const lx = x + w * 0.74 + k * 1.3; o += L(lx, y + 7.4, lx + (k % 2 ? 0.5 : -0.5), y + 5, '#8a94a4', 0.35) + C(lx + (k % 2 ? 0.5 : -0.5), y + 4.8, 0.4, k === 1 ? '#ff4a4a' : '#c8d0dc'); }
+    return o; };
+  const officer = (x, y, s, f = 1) => T(x, y, s, `<g transform="scale(${f} 1)">` + R(-2.4, -9, 4.8, 9, '#4a5a6a') + R(-2.6, -9, 5.2, 1.2, '#3a4a5a') + C(0, -11, 1.8, '#d8b090') + P('M-2 -12 C-2 -14.6 2 -14.6 2 -12Z', '#3a4a5a') + R(-1.4, -7.6, 1.2, 0.6, '#ff4a4a') + R(0.2, -7.6, 1.2, 0.6, '#4a8aff') + '</g>');
+  S.thrawn_g = () => bg([[0, '#0a1228'], [1, '#050812']], 160, 90)
+    // viewport: space, the planet, another Destroyer in formation, TIEs on patrol
+    + P('M14 4 L146 4 L154 44 L6 44Z', '#02040a') + T(6, 4, 1, starsIn(9, 70, 148, 40, 0.9)) + world(124, 46, 28, LOTHAL) + nebula([[50, 16, 30, 8, '#2a3a8a', 0.12]])
+    + T(66, 24, 0.42, isd2(0, 0, 1).replace(/^<g[^>]*>/, '<g>')) + gameShip('tie', 34, 30, 0.06) + gameShip('tie', 40, 26, 0.05) + gameShip('tiedefender', 96, 16, 0.06)
+    // window frame struts
+    + [30, 50, 70, 90, 110, 130].map((x) => P(`M${x - 1} 4 L${x + 1} 4 L${x + 1 + (x - 80) * 0.11} 44 L${x - 1 + (x - 80) * 0.11} 44Z`, '#1a2640')).join('') + R(10, 3, 140, 2, '#1a2640') + R(4, 43, 152, 3, '#26344e')
+    // side bulkheads with lit panels and Thrawn's art on plinths
+    + P('M0 0 H14 L6 44 L0 50Z', '#1a2236') + P('M160 0 H146 L154 44 L160 50Z', '#161e30')
+    + [[4, 14], [4, 26]].map(([x, y]) => R(x - 2, y, 6, 8, '#0e1526') + R(x - 1, y + 1, 4, 1, '#4a8aff', 'opacity=".7"') + R(x - 1, y + 3, 3, 0.6, '#ffd23f', 'opacity=".6"')).join('')
+    + [[22, 52, '#4ad8ff'], [138, 52, '#ff8a4a']].map(([x, y, c]) => R(x - 3, y - 2, 6, 10, '#1a2236') + R(x - 3.6, y - 2.6, 7.2, 1, '#2a3a5a') + `<g opacity=".75">${P(`M${x - 3} ${y - 3} L${x - 4} ${y - 14} L${x + 4} ${y - 14} L${x + 3} ${y - 3}Z`, c, 'opacity=".12"')}${x < 80 ? P(`M${x} ${y - 13} L${x + 2.4} ${y - 8} L${x} ${y - 4} L${x - 2.4} ${y - 8}Z`, c, 'opacity=".7"') : C(x, y - 9, 2.6, c, 'opacity=".6"') + C(x, y - 9, 1.2, '#fff', 'opacity=".5"')}</g>`).join('')
+    // command walkway and the crew pits either side
+    + R(0, 46, 160, 44, '#121a2c') + P('M56 46 L104 46 L118 90 L42 90Z', '#1a2438') + L(56, 46, 42, 90, '#2a3a5a', 0.6) + L(104, 46, 118, 90, '#2a3a5a', 0.6)
+    + Array.from({ length: 8 }, (_, i) => L(58 - i * 2, 50 + i * 5, 102 + i * 2, 50 + i * 5, '#22304a', 0.4)).join('')
+    + P('M0 52 L52 52 L40 90 L0 90Z', '#0a0f1c') + P('M160 52 L108 52 L120 90 L160 90Z', '#0a0f1c')
+    + consoleBank(2, 58, 22, 3) + consoleBank(26, 58, 18, 4) + consoleBank(116, 58, 18, 5) + consoleBank(136, 58, 22, 6)
+    + consoleBank(4, 74, 26, 7) + consoleBank(130, 74, 26, 8)
+    + [[12, 66], [34, 66], [124, 66], [146, 66], [18, 82], [142, 82]].map(([x, y], i) => officer(x, y, 0.9, i % 2 ? -1 : 1)).join('')
+    // the holotable at the end of the walkway
+    + T(80, 62, 1, E(0, 2, 10, 2.4, '#0e1526') + E(0, 1.4, 9, 1.8, '#1a2a4a') + P('M-8 1 L-6 -10 L6 -10 L8 1Z', '#4a8aff', 'opacity=".12"') + E(0, -6, 4, 4, 'none', 'stroke="#8fd0ff" stroke-width=".35" opacity=".8"') + E(0, -6, 4, 1.4, 'none', 'stroke="#8fd0ff" stroke-width=".3" opacity=".7"') + L(0, -10, 0, -2, '#8fd0ff', 0.2, 'opacity=".6"'))
+    + E(80, 90, 60, 4, '#000', 'opacity=".3"');
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   S.jabba_g_game = stage('jabbas_palace');
