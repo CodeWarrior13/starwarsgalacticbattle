@@ -646,10 +646,96 @@
     + [[16, 66], [40, 66], [120, 66], [144, 66], [20, 82], [140, 82]].map(([x, y], i) => droidOp(x, y, 0.95, i % 2 ? -1 : 1)).join('')
     + T(80, 60, 1, E(0, 2, 11, 2.6, '#120e18') + E(0, 1.4, 10, 2, '#2a1a10') + P('M-9 1 L-7 -11 L7 -11 L9 1Z', '#ffb43a', 'opacity=".1"') + C(0, -6, 3.4, 'none', 'stroke="#ffb43a" stroke-width=".35"') + E(10, -6, 0, 0, '#000') + P('M-6 -4 L-2 -8 L3 -5 L6 -9', 'none', 'stroke="#ff6a3a" stroke-width=".35"') + [[-5, -8], [4, -3], [-2, -2]].map(([a, b]) => C(a, b, 0.5, '#ff4a6a')).join(''))
     + E(80, 90, 60, 4, '#000', 'opacity=".3"');
+
+  // ---------- Jabba's Palace, round 2 ----------
+  // A Gamorrean guard, full body: hide armour with straps and rivets, horned helmet, tusks, vibro-axe.
+  const gamorrean = (x, y, s, f = 1) => T(x, y, s, `<g transform="scale(${f} 1)">`
+    + E(0, 0.6, 8, 1.6, '#000', 'opacity=".4"')
+    + R(-4.6, -9, 3.6, 9, '#4a6a32', 'rx="1"') + R(1, -9, 3.6, 9, '#4a6a32', 'rx="1"') + R(-5, -1.4, 4.4, 1.6, '#3a2614', 'rx=".5"') + R(0.6, -1.4, 4.4, 1.6, '#3a2614', 'rx=".5"') + R(-4.6, -6, 3.6, 1.4, '#5a3a20') + R(1, -6, 3.6, 1.4, '#5a3a20')
+    + E(0, -14, 8.6, 7.4, '#5a7a3a') + P('M-7.4 -18 C-6 -21 6 -21 7.4 -18 L7 -9 C4 -7.4 -4 -7.4 -7 -9Z', '#6a4a2a') + P('M-7.4 -18 L7.4 -10 L6.8 -8.6 L-7.6 -16.6Z', '#4a3018') + [-5, -2, 1, 4].map((k) => C(k, -16.4 + (k + 5) * 0.5, 0.45, '#b8a070')).join('')
+    + L(-6.6, -13, 6.6, -13, '#3a2614', 0.7) + R(-1.6, -14.4, 3.2, 2.6, '#8a6a3a', 'rx=".4"')
+    + E(-9, -15, 2.4, 4.6, '#5a7a3a') + E(9, -15, 2.4, 4.6, '#5a7a3a') + E(-9.6, -10.4, 2, 1.6, '#6a8a4a') + E(9.6, -10.4, 2, 1.6, '#6a8a4a')
+    + E(0, -24.6, 5.6, 5, '#6a8a4a') + E(0, -22, 3.6, 2.6, '#7a9a5a') + E(-1, -22, 0.6, 0.9, '#2a3a1a') + E(1, -22, 0.6, 0.9, '#2a3a1a') + P('M-2.4 -20.6 L-3 -23 L-1.6 -21Z M2.4 -20.6 L3 -23 L1.6 -21Z', '#f4ead0')
+    + E(-2, -26, 0.7, 0.5, '#ffe0a0') + E(2, -26, 0.7, 0.5, '#ffe0a0') + C(-2, -26, 0.3, '#1a0a00') + C(2, -26, 0.3, '#1a0a00')
+    + P('M-5.6 -27 C-5 -31.6 5 -31.6 5.6 -27 C2 -28.4 -2 -28.4 -5.6 -27Z', '#4a3420') + P('M-4.6 -29.4 C-7 -33 -7.6 -35.6 -6.4 -37 C-5.6 -34.6 -4.2 -32.4 -3 -30.6Z M4.6 -29.4 C7 -33 7.6 -35.6 6.4 -37 C5.6 -34.6 4.2 -32.4 3 -30.6Z', '#e0d0a8') + R(-1, -31.4, 2, 1.6, '#8a8e94')
+    + L(9.6, -10, 12, -36, '#5a3a1e', 1.1) + P('M11.4 -38 C17 -40 19 -33 16.4 -29.6 L12 -32Z', '#9aa0a8') + P('M12 -32 L16.4 -29.6 C17.4 -31 17.6 -33.6 17 -35.6Z', '#6a7078') + '</g>');
+  // Salacious B. Crumb: Kowakian monkey-lizard, long beaky snout, huge floppy ears, a tuft of hair, cackling.
+  const crumb = (x, y, s) => T(x, y, s, E(0, 0.4, 3.6, 0.8, '#000', 'opacity=".35"')
+    + P('M-1.4 0 L-1 -3 L1 -3 L1.4 0Z', '#c89870') + E(0, -4.6, 2.4, 2.8, '#d8a880') + L(-2, -4, -3.6, -6.4, '#c89870', 0.6) + L(2, -4, 3.4, -2, '#c89870', 0.6)
+    + E(0, -9, 2.6, 2.4, '#d8a880') + P('M1.6 -9.6 L6.6 -8.4 L1.8 -7.6Z', '#e0b088') + P('M2 -8.2 L5.6 -8 L2 -7.6Z', '#7a3a2a')
+    + P('M-2 -10 C-6 -13 -8 -10 -5.6 -8.2 C-4.4 -7.6 -3 -8.4 -2.2 -9Z', '#e8b890') + P('M-1 -10.6 C-1.4 -15 2 -15 1.6 -11Z', '#e8b890') + P('M-0.6 -11.4 L-1.6 -13.4 L0 -12 L0.6 -14 L1 -11.6Z', '#f4e8d0')
+    + C(0.6, -9.8, 0.55, '#fff') + C(0.7, -9.8, 0.3, '#1a0a00'));
+  // Jabba, sprawled on his dais: a huge slug body, proper tapering tail curling forward, little arms, the hookah.
+  const jabba = (x, y, s) => T(x, y, s, E(4, 1, 30, 3, '#000', 'opacity=".35"')
+    + P('M-18 0 C-22 -10 -16 -22 -2 -24 C14 -26 24 -16 22 -6 C30 -4 40 -2 46 2 C40 3 30 3 20 2 L-14 2Z', '#7a8a4a')
+    + P('M22 -6 C30 -4 40 -2 46 2 C40 2.6 34 2.2 28 1.6 C30 0 28 -2 22 -3Z', '#6a7a3a') + [26, 31, 36, 41].map((k) => P(`M${k} ${-3.8 + (k - 26) * 0.24} q-1 2 0 4`, 'none', 'stroke="#4a5a2a" stroke-width=".35"')).join('')
+    + P('M-14 -6 C-4 -2 10 -2 18 -6', 'none', 'stroke="#5a6a32" stroke-width=".5"') + P('M-12 -12 C-4 -8 8 -8 16 -12', 'none', 'stroke="#5a6a32" stroke-width=".4"') + E(2, -10, 10, 6, '#c8b878', 'opacity=".25"')
+    + [[-8, -16], [4, -18], [12, -12], [-4, -6], [14, -4]].map(([a, b]) => E(a, b, 1.6, 1, '#5a6a32', 'opacity=".7"')).join('')
+    + E(0, -30, 11, 8.6, '#8a9a5a') + P('M-10 -26 C-4 -22 4 -22 10 -26 C6 -24 -6 -24 -10 -26Z', '#4a2a1a') + E(-5, -33, 2.8, 2, '#ffb43a') + E(5, -33, 2.8, 2, '#ffb43a') + R(-6.6, -33.4, 3.2, 0.7, '#1a0a00') + R(3.4, -33.4, 3.2, 0.7, '#1a0a00')
+    + P('M-8 -36 C-6 -37.6 -3 -37.6 -2 -36 M8 -36 C6 -37.6 3 -37.6 2 -36', 'none', 'stroke="#5a6a32" stroke-width=".6"') + E(0, -29, 1.4, 0.8, '#5a6a32')
+    + P('M-12 -20 C-16 -18 -16 -14 -12 -14', 'none', 'stroke="#7a8a4a" stroke-width="2.4" stroke-linecap="round"') + P('M12 -20 C16 -18 18 -15 16 -13', 'none', 'stroke="#7a8a4a" stroke-width="2.4" stroke-linecap="round"')
+    + P('M16 -13 C22 -18 26 -24 30 -22', 'none', 'stroke="#c8a060" stroke-width=".7"') + R(28, -24, 3, 3, '#c8a060', 'rx=".6"') + E(36, -4, 3, 5, '#b8904a') + P('M34 -9 L35 -14 L37 -14 L38 -9Z', '#a8803a') + E(36, -15, 2, 1, '#c8a060'));
+  CARD.r27_gamorrean = () => bg([[0, '#3a2414'], [1, '#140a04']]) + R(0, 0, 100, 100, '#5a3a1e', 'opacity=".3"')
+    + P('M0 0 H18 V100 H0Z M82 0 H100 V100 H82Z', '#4a3018') + [20, 50, 80].map((y) => R(2, y, 14, 3, '#3a2410') + R(84, y, 14, 3, '#3a2410')).join('')
+    + `<g ${glow('#ffb43a', 3)}>${C(10, 14, 2.6, '#ffb43a')}${C(90, 14, 2.6, '#ffb43a')}</g>` + C(10, 14, 8, '#ffb43a', 'opacity=".12"') + C(90, 14, 8, '#ffb43a', 'opacity=".12"')
+    + gamorrean(46, 104, 2.55);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_gamorrean', CARD.r27_gamorrean);
+  S.jabba_g = () => bg([[0, '#2e1c0e'], [1, '#160c04']], 160, 90)
+    // back wall: carved sandstone, alcoves with lamps, hanging banners, the skylight's dusty shaft
+    + R(0, 0, 160, 56, '#4a321c') + Array.from({ length: 9 }, (_, i) => L(0, 6 + i * 6, 160, 6 + i * 6, '#3e2814', 0.35)).join('') + Array.from({ length: 30 }, (_, i) => L((i * 37) % 160, 6 + (i % 9) * 6, (i * 37) % 160, 12 + (i % 9) * 6, '#3e2814', 0.3)).join('')
+    + [14, 46, 114, 146].map((ax) => P(`M${ax - 9} 50 V20 Q${ax} 8 ${ax + 9} 20 V50Z`, '#2a1a0c') + P(`M${ax - 6} 50 V22 Q${ax} 13 ${ax + 6} 22 V50Z`, '#120a04') + P(`M${ax - 9} 20 Q${ax} 8 ${ax + 9} 20`, 'none', 'stroke="#6a4a2a" stroke-width="1"')
+      + `<g ${glow('#ffb43a', 3)}>${C(ax, 30, 1.6, '#ffcf7a')}</g>` + C(ax, 30, 7, '#ffb43a', 'opacity=".14"') + R(ax - 1, 31.4, 2, 3, '#5a3a1e')).join('')
+    + [[30, '#7a2a1e'], [130, '#6a2a3a']].map(([bx, c]) => P(`M${bx - 5} 4 H${bx + 5} V30 L${bx} 34 L${bx - 5} 30Z`, c) + P(`M${bx - 5} 4 H${bx + 5} V6 H${bx - 5}Z`, '#c8a060') + C(bx, 16, 2.6, 'none', 'stroke="#c8a060" stroke-width=".6"')).join('')
+    + R(66, 0, 28, 5, '#2a1a0c') + [70, 75, 80, 85, 90].map((x) => L(x, 0, x, 5, '#5a3a1e', 0.8)).join('') + P('M66 5 L94 5 L104 70 L56 70Z', '#ffd8a0', 'opacity=".09"') + Array.from({ length: 14 }, (_, i) => C(66 + (i * 13) % 32, 10 + (i * 7) % 50, 0.25, '#ffe8c0', 'opacity=".5"')).join('')
+    // the dais with steps, rail and cushions
+    + P('M44 50 H116 L120 60 H40Z', '#5a3a20') + P('M40 60 H120 L122 64 H38Z', '#4a2e18') + P('M38 64 H122 L124 67 H36Z', '#3e2614') + L(44, 50, 116, 50, '#7a5a34', 0.8) + [50, 62, 74, 86, 98, 110].map((x) => C(x, 55, 1.4, 'none', 'stroke="#8a6a3a" stroke-width=".4"')).join('')
+    + E(68, 49, 8, 2.4, '#7a2a3a') + E(96, 49, 9, 2.6, '#6a3a7a')
+    + jabba(72, 50, 0.62) + crumb(112, 49.6, 1.1) + T(56, 49, 0.9, R(-1.6, -9, 3.2, 9, '#1a1414') + E(0, -11.6, 1.8, 2.2, '#e0d0c0') + P('M-1 -12 C-3 -10 -3.4 -5 -2.4 -2 M1 -12 C3 -10 3.4 -5 2.4 -2', 'none', 'stroke="#d8c8b8" stroke-width="1.1" stroke-linecap="round"') + C(-0.6, -11.8, 0.3, '#c81e1e') + C(0.6, -11.8, 0.3, '#c81e1e'))
+    // the floor: worn tiles, sand drifts, rugs, and the Rancor pit grate
+    + R(0, 56, 160, 34, '#5a3e24') + Array.from({ length: 12 }, (_, i) => L(80 + (i - 6) * 10, 56, 80 + (i - 6) * 30, 90, '#4a321c', 0.45)).join('') + [60, 65, 72, 81].map((y) => L(0, y, 160, y, '#4a321c', 0.45)).join('')
+    + P('M0 82 Q20 78 40 84 L40 90 H0Z M160 80 Q140 76 124 84 L124 90 H160Z', '#a8804a', 'opacity=".35"')
+    + P('M8 74 H36 L38 86 H6Z', '#6a2a1e') + P('M10 76 H34 L35.4 84 H8.6Z', 'none', 'stroke="#c8a060" stroke-width=".5"') + P('M124 74 H152 L154 86 H122Z', '#3a2a5a') + P('M126 76 H150 L151.4 84 H124.6Z', 'none', 'stroke="#c8a060" stroke-width=".5"')
+    + E(80, 78, 17, 5.4, '#2a1a0c') + E(80, 78, 15, 4.6, '#120804') + E(80, 79, 10, 3, '#ff6a2a', 'opacity=".1"') + `<g ${glow('#ffb43a', 1.5)}>${C(76, 79, 0.5, '#ffcf3a')}${C(84, 79, 0.5, '#ffcf3a')}</g>`
+    + Array.from({ length: 9 }, (_, i) => { const k = (i - 4) / 4.4; return L(80 + k * 15, 78 - Math.sqrt(1 - k * k) * 4.6, 80 + k * 15, 78 + Math.sqrt(1 - k * k) * 4.6, '#6a4a2a', 0.8); }).join('') + E(80, 78, 15, 4.6, 'none', 'stroke="#8a6a3a" stroke-width="1.2"') + E(80, 78, 8, 2.4, 'none', 'stroke="#6a4a2a" stroke-width=".6"')
+    // Gamorrean guards along the sides, and a band on the left
+    + gamorrean(22, 74, 0.62) + gamorrean(140, 74, 0.62, -1) + gamorrean(32, 64, 0.48) + gamorrean(130, 64, 0.48, -1)
+    + T(10, 60, 0.8, R(-6, -6, 12, 6, '#2a4a8a') + R(-6, -6, 12, 1, '#4a6aaa') + [-4, -2, 0, 2, 4].map((k) => R(k - 0.4, -5, 0.8, 3, '#f4f0e0')).join('') + E(0, -9, 4, 3, '#4a7ad0') + C(-1.4, -10, 0.5, '#fff') + C(1.4, -10, 0.5, '#fff'))
+    + E(80, 90, 70, 5, '#000', 'opacity=".3"');
+  // Desert skiff: detailed open repulsor deck, railings on posts, the plank, steering post, guards aboard.
+  const skiff2 = (x, y, s, f = 1, plank = false) => T(x, y, s, `<g transform="scale(${f} 1)">`
+    + E(0, 9, 18, 1.8, '#000', 'opacity=".22"')
+    + P('M-18 0 L16 0 L20 -2 L18 3 L-16 4Z', '#8a6a44') + P('M-18 0 L16 0 L20 -2 L-16 -1.4Z', '#c8a070') + L(-17, 2, 18, 1.4, '#5a3a1a', 0.4) + [-12, -6, 0, 6, 12].map((k) => R(k, 0.8, 1.6, 1.2, '#4a2a10')).join('')
+    + P('M-18 0 L-21 2 L-20 4 L-16 4Z', '#7a5a34') + engines([[-19.6, 2.4]], '#ffcf7a', 0.7)
+    + [-15, -10, -5, 0, 5, 10, 15].map((k) => L(k, -1.2, k, -5.4, '#4a3018', 0.4)).join('') + L(-15, -5.4, 15, -5.4, '#5a3a1a', 0.5) + L(-15, -3.6, 15, -3.6, '#5a3a1a', 0.3)
+    + R(12, -6.6, 1.4, 5.4, '#4a3a2a') + R(11.4, -7.6, 2.6, 1.4, '#6a5a3a') + C(12.7, -6.9, 0.35, '#ff5a3a')
+    + (plank ? P('M18 -1 L30 -0.4 L30 0.6 L18 0.4Z', '#a8885a') : '')
+    + [[-10, 1], [-3, -1], [5, 1]].map(([k, c]) => T(k, -1.4, 0.55, c ? R(-1.4, -7, 2.8, 7, '#5a4a3a') + C(0, -8.6, 1.6, '#d8c0a0') + L(1.4, -6, 4, -9, '#2a2a2e', 0.6) : R(-1.8, -7, 3.6, 7, '#4a6a32') + E(0, -8.4, 2.2, 1.8, '#6a8a4a') + L(1.8, -6, 2.4, -12, '#5a3a1e', 0.6))).join('') + '</g>');
+  CARD.r27_skiff = () => bg([[0, '#ffa050'], [0.6, '#ffd8a0'], [1, '#f0c080']]) + C(24, 20, 6, '#fff4d0') + C(32, 24, 3.6, '#ffe0a0') + E(24, 20, 12, 12, '#fff4d0', 'opacity=".25"')
+    + P('M0 66 Q40 58 100 66 V100 H0Z', '#d89a54') + P('M0 80 Q50 74 100 80 V100 H0Z', '#c0803e') + P('M0 92 Q50 88 100 92 V100 H0Z', '#a86a2e')
+    + T(70, 44, 0.42, `<g opacity=".7">${P('M-30 6 L30 2 L34 4 L28 10 L-26 12Z', '#a07848')}${L(-10, 4, -10, -22, '#5a3a1a', 0.8)}${P('M-10 -20 C-2 -18 -2 -6 -10 3Z', '#efe4cc')}</g>`)
+    + skiff2(50, 64, 2.1, 1, true);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_skiff', CARD.r27_skiff);
+  // The Khetanna, a bit more detail: hull plating, stacked decks, port rows, sails with rigging, the deck gun.
+  const barge2 = (x, y, s) => T(x, y, s, E(0, 22, 40, 3, '#000', 'opacity=".2"')
+    + P('M-34 6 L30 2 L36 5 L30 12 L-28 14Z', '#9a7244') + P('M-34 6 L30 2 L36 5 L-32 9Z', '#c8986a') + L(-30, 11, 30, 8.6, '#6a4a28', 0.4) + Array.from({ length: 12 }, (_, i) => R(-26 + i * 4.6, 9.4 - i * 0.2, 2, 1.6, '#2a1a08')).join('') + Array.from({ length: 8 }, (_, i) => L(-24 + i * 7, 7.4 - i * 0.3, -24 + i * 7, 12.6 - i * 0.3, '#7a5430', 0.3)).join('')
+    + P('M-20 4 L24 1 L24 -3 L-18 0Z', '#b08858') + windows(-17, 2.4, 22, -0.4, 14, '#3a2410', 1.4, 0.9, 1) + P('M-10 -3 L16 -5 L16 -8 L-8 -6Z', '#a07848') + windows(-8, -4.4, 14, -6.2, 8, '#3a2410', 1.2, 0.8, 1)
+    + [-20, -12, -4, 4, 12, 20].map((k) => L(k, 0.4 - k * 0.06, k, -2.2 - k * 0.06, '#4a2e14', 0.35)).join('') + L(-20, -2, 24, -4.6, '#4a2e14', 0.4)
+    + L(-6, -6, -6, -34, '#5a3a1a', 0.9) + L(12, -7, 12, -38, '#5a3a1a', 0.9) + P('M-6 -32 C4 -30 4 -14 -6 -7Z', '#efe4cc') + P('M12 -36 C24 -34 24 -16 12 -8Z', '#efe4cc') + shade('M-6 -32 C-1 -26 -1 -12 -6 -7Z', 0.12) + shade('M12 -36 C17 -30 17 -14 12 -8Z', 0.12)
+    + L(-6, -34, -30, 4, '#5a3a1a', 0.2) + L(12, -38, 34, 4, '#5a3a1a', 0.2) + L(-6, -34, 12, -38, '#5a3a1a', 0.2) + P('M-6 -34 L-1 -33 L-6 -31.6Z M12 -38 L17 -37 L12 -35.6Z', '#c81e1e')
+    + R(28, 0, 4, 3, '#6a5034') + L(31, 1, 40, -2, '#3a2a1a', 1) + C(30, 0.6, 1.4, '#5a4028'));
+  S.jabba_f = () => bg([[0, '#ff9040'], [0.55, '#ffd0a0'], [1, '#f0b878']], 160, 90)
+    + C(124, 18, 8, '#fff4d0') + C(136, 24, 5, '#ffe0a0') + E(124, 18, 16, 16, '#fff4d0', 'opacity=".22"')
+    + P('M0 52 Q30 46 60 50 T120 46 T160 50 V60 H0Z', '#e0a868', 'opacity=".6"') + P('M0 58 Q40 50 80 56 T160 52 V90 H0Z', '#d89a54') + P('M0 70 Q50 62 100 68 T160 66 V90 H0Z', '#c8883e') + P('M0 82 Q60 76 160 82 V90 H0Z', '#b8783a')
+    + Array.from({ length: 12 }, (_, i) => P(`M${(i * 29) % 160} ${62 + (i % 5) * 5} q6 -1 12 0 t12 0`, 'none', 'stroke="#a86a30" stroke-width=".4" opacity=".5"')).join('')
+    // the Great Pit of Carkoon and the Sarlacc
+    + E(58, 74, 20, 5.4, '#8a5a2a') + E(58, 74, 15, 4, '#5a3410') + E(58, 74.4, 10, 2.8, '#3a1a08') + E(58, 74.6, 5, 1.4, '#1a0804')
+    + Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return P(`M${58 + Math.cos(a) * 4.4} ${74.6 + Math.sin(a) * 1.2} L${58 + Math.cos(a) * 6} ${74.6 + Math.sin(a) * 1.7} L${58 + Math.cos(a + 0.15) * 4.4} ${74.6 + Math.sin(a + 0.15) * 1.2}Z`, '#f4ead0'); }).join('')
+    + E(58, 74.4, 1.8, 0.8, '#ff8a5a') + [[52, 72, 46, 66], [64, 72, 70, 65], [60, 72, 62, 64]].map(([a, b, c, d]) => P(`M${a} ${b} Q${(a + c) / 2 - 2} ${(b + d) / 2} ${c} ${d}`, 'none', 'stroke="#7a3a2a" stroke-width="1.2" stroke-linecap="round"')).join('')
+    + barge2(108, 44, 1.15)
+    + skiff2(40, 64, 0.9, 1, true) + skiff2(76, 70, 0.75, -1) + skiff2(140, 70, 0.7, -1)
+    + Array.from({ length: 6 }, (_, i) => E(20 + i * 24, 60 + (i % 2) * 3, 10, 1, '#ffe0b0', 'opacity=".25"')).join('');
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
-  S.jabba_g_game = stage('jabbas_palace');
-  S.jabba_f_game = stage('dune_sea_orbit');
   S.inq_g_game = stage('the_inquisitorius');
   root.Raid27Art = { cards: CARD, scenes: S, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
 })(window);
