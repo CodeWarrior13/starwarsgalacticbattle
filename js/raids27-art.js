@@ -522,10 +522,432 @@
     // Dark Troopers, standing in formation
     + [[34, 66, 1.05], [52, 62, 0.9], [108, 62, 0.9], [126, 66, 1.05]].map(([x, y, k], i) => darkTrooper(x, y, k, i < 2 ? 1 : -1)).join('')
     + E(80, 90, 70, 6, '#000', 'opacity=".25"');
+
+  // ---------- Thrawn, round 2 ----------
+  // The Chimaera: an Imperial-class Star Destroyer, three-quarter view from above, bow to the left.
+  const isd2 = (x, y, s) => {
+    let g = '';
+    // hull: lit top face, dark flank, the hull trench along the centreline
+    g += P('M-70 14 L66 -10 L70 -6 L70 4 L-66 20Z', '#5e6876');
+    g += P('M-70 14 L66 -10 L70 -6 L-60 18Z', '#3e4652');
+    g += P('M-70 14 L52 -22 L66 -10Z', '#e4e8ee') + P('M-70 14 L52 -22 L40 -18 L-62 12Z', '#f2f4f7') + P('M-70 14 L66 -10 L56 -12 L-60 13Z', '#c4ccd8');
+    g += L(-66, 13.6, 58, -16.6, '#aab2be', 0.35) + L(-60, 14.4, 62, -11.4, '#9aa4b2', 0.3);
+    g += Array.from({ length: 12 }, (_, i) => L(-62 + i * 10, 13.6 - i * 2.9, -58 + i * 10.4, 15.4 - i * 2.2, '#c0c8d4', 0.18)).join('');
+    g += greebles(-60, 12.4, 50, -19, 90, 31, '#d0d6de', '#a0a8b4') + greebles(-58, 15, 60, -9.6, 60, 37, '#b8c0cc', '#8a94a4');
+    // turbolaser batteries along the edge
+    g += Array.from({ length: 12 }, (_, i) => { const tx = -54 + i * 9.4; const ty = 13.4 - i * 2.06; return E(tx, ty, 1.3, 0.6, '#7a8494') + L(tx + 0.3, ty - 0.3, tx + 2.6, ty - 1, '#4a525e', 0.3); }).join('');
+    // flank: rows of ports, the docking bay
+    g += windows(-58, 18.4, 66, -3.6, 40, '#ffe6a8', 0.9, 0.4, 0.85) + windows(-54, 19.6, 66, -0.6, 32, '#ffd27a', 0.7, 0.3, 0.55) + P('M-10 15.6 L6 12.6 L6 14.6 L-10 17.6Z', '#ffb86a', 'opacity=".55"');
+    // the ziggurat superstructure
+    const step = (x1, y1, w, h, k) => P(`M${x1} ${y1} L${x1 + w} ${y1 - w * 0.22} L${x1 + w} ${y1 - w * 0.22 - h} L${x1} ${y1 - h}Z`, k ? '#b8c0cc' : '#a8b0bc') + P(`M${x1} ${y1 - h} L${x1 + w} ${y1 - w * 0.22 - h} L${x1 + w + 4} ${y1 - w * 0.22 - h + 1.2} L${x1 + 4} ${y1 - h + 1.2}Z`, '#e0e4ea') + windows(x1 + 1, y1 - h * 0.5, x1 + w - 1, y1 - w * 0.22 - h * 0.5, Math.round(w / 2.4), '#ffe6a8', 0.6, 0.3, 0.7);
+    g += step(18, -4, 34, 3, 0) + step(24, -7.6, 26, 3, 1) + step(30, -11, 18, 3, 0) + step(34, -14.2, 12, 3, 1);
+    // the bridge tower with its two deflector globes
+    g += P('M38 -17 L44 -18.4 L45 -25 L39 -23.6Z', '#a8b0bc') + P('M44 -18.4 L47 -18 L48 -24.6 L45 -25Z', '#7a8494');
+    g += P('M33 -25 L52 -29 L55 -28 L36 -24Z', '#e8ecf2') + P('M33 -25 L36 -24 L36 -22 L33 -23Z', '#8a94a4') + P('M36 -24 L55 -28 L55 -26 L36 -22Z', '#a8b0bc') + windows(36.6, -23.5, 54.4, -27.2, 14, '#8fd0ff', 0.8, 0.45, 0.9);
+    g += L(38, -29, 38, -31, '#a8b0bc', 0.6) + L(50, -31.6, 50, -33.6, '#a8b0bc', 0.6) + C(38, -32.2, 1.6, '#e4e8ee') + C(50, -34.8, 1.6, '#e4e8ee') + C(37.6, -32.6, 0.6, '#fff', 'opacity=".7"') + C(49.6, -35.2, 0.6, '#fff', 'opacity=".7"');
+    // stern engines
+    g += P('M66 -10 L72 -9 L72 4 L70 4Z', '#4a525e') + [[71, -6], [71, -1.4], [71, 2.6]].map(([ex, ey], i) => C(ex, ey, i === 1 ? 2.2 : 1.7, '#2a3038') + `<g ${glow('#8fd0ff', 3)}>${C(ex, ey, i === 1 ? 1.7 : 1.3, '#8fd0ff')}${C(ex, ey, 0.6, '#fff')}</g>`).join('');
+    g += C(-69.4, 14, 0.45, '#ff3a3a') + C(52, -22, 0.4, '#ff3a3a');
+    return T(x, y, s, g);
+  };
+  const LOTHAL = { sea1: '#5a8a6a', sea2: '#1a3428', land1: '#b8a85a', land2: '#8a9a4a', land3: '#f0e0a0', rim: '#d8e8a0', seed: 21, lands: 8, clouds: 6 };
+  CARD.r27_chimaera = () => bg([[0, '#03040c'], [1, '#0a1022']]) + nebula([[70, 20, 30, 12, '#2a3a8a', 0.14]]) + starsIn(17, 70, 100, 100)
+    + world(16, 90, 36, LOTHAL) + C(86, 14, 4, '#d8d0c0') + C(85, 13.4, 4, '#0a1022', 'opacity=".35"')
+    + isd2(54, 52, 0.66) + gameShip('tiedefender', 18, 24, 0.12) + gameShip('tiedefender', 28, 16, 0.09) + gameShip('tie', 84, 74, 0.1);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_chimaera', CARD.r27_chimaera);
+  S.thrawn_f = () => bg([[0, '#02030a'], [1, '#060a18']], 160, 90) + nebula([[110, 18, 54, 18, '#2a3a8a', 0.12], [30, 14, 30, 10, '#3a2a6a', 0.08]]) + starsIn(13, 140, 160, 90)
+    + world(24, 84, 46, LOTHAL) + C(148, 10, 5, '#d8d0c0') + C(146.6, 9.4, 5, '#060a18', 'opacity=".4"') + C(136, 18, 2.4, '#c8c0b0')
+    + farShip(140, 70, 0.9, '#2a3242') + farShip(64, 10, 0.6, '#2a3242')
+    + isd2(96, 40, 0.9)
+    + [[46, 20, 0.12], [56, 14, 0.1], [140, 54, 0.12], [128, 64, 0.1], [150, 46, 0.09]].map(([x, y, k]) => gameShip('tiedefender', x, y, k)).join('') + gameShip('tie', 70, 70, 0.1) + gameShip('tiebomber', 82, 76, 0.1)
+    + bolt(48, 24, 30, 36, '#4aff7a', 0.5) + bolt(126, 62, 108, 52, '#4aff7a', 0.5) + bolt(62, 30, 76, 34, '#ff3a3a', 0.5) + bolt(20, 50, 34, 44, '#ff3a3a', 0.5);
+  // Thrawn's bridge: the long viewport, the crew pits, consoles thick with lights and levers, his art on holo plinths.
+  const consoleBank = (x, y, w, seed) => { const r2 = rnd(seed); let o = P(`M${x} ${y} H${x + w} L${x + w - 2} ${y + 10} H${x + 2}Z`, '#0e1526') + R(x + 1, y + 0.6, w - 2, 3.4, '#16213a');
+    for (let i = 0; i < Math.floor(w / 1.8); i++) o += R((x + 1.4 + i * 1.8).toFixed(1), (y + 1.1 + (i % 2) * 1.4).toFixed(1), 1, 0.8, ['#4a8aff', '#ffd23f', '#4aff9a', '#ff4a4a', '#8fd0ff'][Math.floor(r2() * 5)], `opacity="${(0.6 + r2() * 0.4).toFixed(2)}"`);
+    o += R(x + 2, y + 4.6, w * 0.38, 2.4, '#0a2a4a') + P(`M${x + 2.4} ${y + 6.4} L${x + 4} ${y + 5.2} L${x + 5.6} ${y + 6} L${x + 7} ${y + 5}`, 'none', 'stroke="#4aff9a" stroke-width=".3"') + C(x + w * 0.62, y + 5.8, 1.1, '#0a2a4a') + C(x + w * 0.62, y + 5.8, 0.7, 'none', 'stroke="#4a8aff" stroke-width=".25"');
+    for (let k = 0; k < 4; k++) { const lx = x + w * 0.74 + k * 1.3; o += L(lx, y + 7.4, lx + (k % 2 ? 0.5 : -0.5), y + 5, '#8a94a4', 0.35) + C(lx + (k % 2 ? 0.5 : -0.5), y + 4.8, 0.4, k === 1 ? '#ff4a4a' : '#c8d0dc'); }
+    return o; };
+  const officer = (x, y, s, f = 1) => T(x, y, s, `<g transform="scale(${f} 1)">` + R(-2.4, -9, 4.8, 9, '#4a5a6a') + R(-2.6, -9, 5.2, 1.2, '#3a4a5a') + C(0, -11, 1.8, '#d8b090') + P('M-2 -12 C-2 -14.6 2 -14.6 2 -12Z', '#3a4a5a') + R(-1.4, -7.6, 1.2, 0.6, '#ff4a4a') + R(0.2, -7.6, 1.2, 0.6, '#4a8aff') + '</g>');
+  S.thrawn_g = () => bg([[0, '#0a1228'], [1, '#050812']], 160, 90)
+    // viewport: space, the planet, another Destroyer in formation, TIEs on patrol
+    + P('M14 4 L146 4 L154 44 L6 44Z', '#02040a') + T(6, 4, 1, starsIn(9, 70, 148, 40, 0.9)) + world(124, 46, 28, LOTHAL) + nebula([[50, 16, 30, 8, '#2a3a8a', 0.12]])
+    + T(66, 24, 0.42, isd2(0, 0, 1).replace(/^<g[^>]*>/, '<g>')) + gameShip('tie', 34, 30, 0.06) + gameShip('tie', 40, 26, 0.05) + gameShip('tiedefender', 96, 16, 0.06)
+    // window frame struts
+    + [30, 50, 70, 90, 110, 130].map((x) => P(`M${x - 1} 4 L${x + 1} 4 L${x + 1 + (x - 80) * 0.11} 44 L${x - 1 + (x - 80) * 0.11} 44Z`, '#1a2640')).join('') + R(10, 3, 140, 2, '#1a2640') + R(4, 43, 152, 3, '#26344e')
+    // side bulkheads with lit panels and Thrawn's art on plinths
+    + P('M0 0 H14 L6 44 L0 50Z', '#1a2236') + P('M160 0 H146 L154 44 L160 50Z', '#161e30')
+    + [[4, 14], [4, 26]].map(([x, y]) => R(x - 2, y, 6, 8, '#0e1526') + R(x - 1, y + 1, 4, 1, '#4a8aff', 'opacity=".7"') + R(x - 1, y + 3, 3, 0.6, '#ffd23f', 'opacity=".6"')).join('')
+    + [[22, 52, '#4ad8ff'], [138, 52, '#ff8a4a']].map(([x, y, c]) => R(x - 3, y - 2, 6, 10, '#1a2236') + R(x - 3.6, y - 2.6, 7.2, 1, '#2a3a5a') + `<g opacity=".75">${P(`M${x - 3} ${y - 3} L${x - 4} ${y - 14} L${x + 4} ${y - 14} L${x + 3} ${y - 3}Z`, c, 'opacity=".12"')}${x < 80 ? P(`M${x} ${y - 13} L${x + 2.4} ${y - 8} L${x} ${y - 4} L${x - 2.4} ${y - 8}Z`, c, 'opacity=".7"') : C(x, y - 9, 2.6, c, 'opacity=".6"') + C(x, y - 9, 1.2, '#fff', 'opacity=".5"')}</g>`).join('')
+    // command walkway and the crew pits either side
+    + R(0, 46, 160, 44, '#121a2c') + P('M56 46 L104 46 L118 90 L42 90Z', '#1a2438') + L(56, 46, 42, 90, '#2a3a5a', 0.6) + L(104, 46, 118, 90, '#2a3a5a', 0.6)
+    + Array.from({ length: 8 }, (_, i) => L(58 - i * 2, 50 + i * 5, 102 + i * 2, 50 + i * 5, '#22304a', 0.4)).join('')
+    + P('M0 52 L52 52 L40 90 L0 90Z', '#0a0f1c') + P('M160 52 L108 52 L120 90 L160 90Z', '#0a0f1c')
+    + consoleBank(2, 58, 22, 3) + consoleBank(26, 58, 18, 4) + consoleBank(116, 58, 18, 5) + consoleBank(136, 58, 22, 6)
+    + consoleBank(4, 74, 26, 7) + consoleBank(130, 74, 26, 8)
+    + [[12, 66], [34, 66], [124, 66], [146, 66], [18, 82], [142, 82]].map(([x, y], i) => officer(x, y, 0.9, i % 2 ? -1 : 1)).join('')
+    // the holotable at the end of the walkway
+    + T(80, 62, 1, E(0, 2, 10, 2.4, '#0e1526') + E(0, 1.4, 9, 1.8, '#1a2a4a') + P('M-8 1 L-6 -10 L6 -10 L8 1Z', '#4a8aff', 'opacity=".12"') + E(0, -6, 4, 4, 'none', 'stroke="#8fd0ff" stroke-width=".35" opacity=".8"') + E(0, -6, 4, 1.4, 'none', 'stroke="#8fd0ff" stroke-width=".3" opacity=".7"') + L(0, -10, 0, -2, '#8fd0ff', 0.2, 'opacity=".6"'))
+    + E(80, 90, 60, 4, '#000', 'opacity=".3"');
+
+  // ---------- Malevolence, round 2 ----------
+  // Subjugator-class heavy cruiser, side profile, bow to the right: a long armoured hull, the hooked beak,
+  // the huge ion pulse cannon emitters set into the flank, a bridge spine and the engine block at the stern.
+  const malev2 = (x, y, s) => {
+    let g = '';
+    const hullTop = 'M-72 -6 C-40 -12 10 -14 46 -11 C58 -10 66 -6 70 -1';
+    // main hull
+    g += P(`${hullTop} C72 3 70 8 64 12 C60 14 56 15 50 14 L-72 10Z`, '#565266');
+    g += P(`${hullTop} C66 -4 60 -6 50 -7 C10 -9 -40 -8 -72 -3Z`, '#8a86a0');
+    g += P('M-72 4 L50 8 C56 8.6 60 10 64 12 C60 14 56 15 50 14 L-72 10Z', '#3a3648');
+    // the hooked bow beak
+    g += P('M50 14 C60 15 68 12 72 6 C76 10 76 16 70 20 C64 22 58 20 52 17Z', '#4a4658') + P('M70 20 C66 21 62 21 58 19 L60 17 C64 18 67 18 70 17Z', '#2e2a3a');
+    // panel lines and dull red / navy markings
+    g += Array.from({ length: 16 }, (_, i) => L(-66 + i * 8, -9 + Math.sin(i / 3) * 0.6, -66 + i * 8, 9.6, '#46425a', 0.25)).join('') + L(-72, 1, 60, 3, '#46425a', 0.3) + L(-72, -3.6, 56, -6, '#a8a4bc', 0.25);
+    g += [[-50, -8], [-22, -10], [26, -10]].map(([mx, my]) => R(mx, my, 10, 1.4, '#6a2a34', 'opacity=".9"')).join('') + R(-60, 5, 24, 2, '#2a3a5a') + R(4, 6.4, 30, 2, '#2a3a5a');
+    g += greebles(-68, -6, 56, -9.4, 60, 43, '#9a96b0', '#6a667e');
+    // rows of ports, kept inside the hull
+    g += windows(-66, -1.4, 58, 0.6, 46, '#ffd27a', 0.8, 0.4, 0.85) + windows(-64, 2.6, 52, 5.2, 36, '#ff9ac8', 0.7, 0.35, 0.6) + windows(-62, 7, 46, 9.6, 26, '#ffd27a', 0.6, 0.3, 0.5);
+    // the ion pulse cannon: a great ringed emitter in the flank, charging
+    g += E(4, 3, 16, 8.6, '#2a2636') + E(4, 3, 14, 7.4, '#3a3448') + E(4, 3, 11.4, 6, 'none', 'stroke="#6a647e" stroke-width=".8"') + E(4, 3, 8.6, 4.6, 'none', 'stroke="#6a647e" stroke-width=".6"')
+      + Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return L(4 + Math.cos(a) * 9, 3 + Math.sin(a) * 4.8, 4 + Math.cos(a) * 13.6, 3 + Math.sin(a) * 7.2, '#5a546e', 0.4); }).join('')
+      + `<g ${glow('#7affe0', 4)}>${E(4, 3, 6.4, 3.4, '#7affe0', 'opacity=".9"')}${E(4, 3, 3.4, 1.8, '#e8fff8')}</g>` + E(4, 3, 18, 10, '#7affe0', 'opacity=".08"');
+    // the far-side emitter peeking over the spine
+    g += E(-6, -11, 9, 2.6, '#2a2636') + `<g ${glow('#7affe0', 3)}>${E(-6, -11, 4, 1.2, '#7affe0', 'opacity=".8"')}</g>`;
+    // bridge spine and tower
+    g += P('M30 -11 L34 -20 L44 -20 L46 -11Z', '#6a667e') + P('M33 -20 L45 -20 L44 -23 L34 -23Z', '#9a96b0') + windows(34.6, -21.6, 43.4, -21.6, 7, '#ffb86a', 0.8, 0.5, 0.9) + L(40, -23, 40, -28, '#8a86a0', 0.35) + C(40, -28.4, 0.6, '#ff4a6a');
+    g += P('M-30 -11 L-26 -15 L10 -15 L14 -11Z', '#6a667e') + windows(-24, -13.4, 8, -13.4, 16, '#ffd27a', 0.7, 0.35, 0.7);
+    // engine block, built into the stern
+    g += P('M-72 -6 L-78 -5 L-78 9 L-72 10Z', '#3a3648') + [[-78, -2.6], [-78, 2], [-78, 6.6]].map(([ex, ey]) => E(ex, ey, 1.4, 2.1, '#1e1a28') + `<g ${glow('#c86aff', 3)}>${E(ex - 0.4, ey, 1, 1.6, '#d89aff')}${E(ex - 0.6, ey, 0.4, 0.8, '#fff')}</g>`).join('')
+      + P('M-79 -4 L-98 -6 L-98 11 L-79 9Z', '#c86aff', 'opacity=".1"');
+    return T(x, y, s, g);
+  };
+  CARD.r27_malevolence = () => rbg([[0, '#6a2aa8'], [0.45, '#2a0a4a'], [1, '#080214']], 100, 100, 0.75, 0.25, 0.9) + nebula([[70, 20, 26, 12, '#c86aff', 0.14]]) + starsIn(23, 50, 100, 100)
+    + strands([['M74 4 Q86 18 70 30 T80 52', 0.9, 0.45]], '#d08aff') + malev2(52, 56, 0.56) + gameShip('vulture', 18, 22, 0.12) + gameShip('vulture', 28, 14, 0.09) + gameShip('vulture', 84, 80, 0.1);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_malevolence', CARD.r27_malevolence);
+  const venator = (x, y, s) => T(x, y, s, P('M-20 2 L18 -2 L20 0 L18 2 L-20 4Z', '#c8ccd4') + P('M-20 2 L18 -2 L-6 -3Z', '#e8ecf2') + R(-20, 2, 30, 0.8, '#b8202e') + P('M4 -2.6 L8 -6 L12 -6 L12 -3Z', '#d8dce4') + P('M4 -2.6 L8 -6 L8 -5 L5 -2.4Z', '#b8bcc6') + engines([[20.4, 0]], '#8fd0ff', 0.6));
+  S.malev_f = () => rbg([[0, '#5a1a8a'], [0.5, '#1e0838'], [1, '#05020c']], 160, 90, 0.72, 0.3, 0.85) + nebula([[120, 22, 44, 18, '#c86aff', 0.14], [30, 72, 44, 14, '#6a2aa8', 0.16]]) + starsIn(19, 90, 160, 90)
+    + strands([['M122 0 Q134 18 114 34 T122 58', 1.3, 0.35], ['M30 62 Q46 72 40 90', 1, 0.3], ['M148 40 Q138 50 152 66', 0.8, 0.35]], '#d08aff')
+    + [[118, 4, 112, 20], [126, 30, 132, 46]].map(([a, b, c, d]) => `<g ${glow('#e8c8ff', 2)}>${P(`M${a} ${b} L${(a + c) / 2 + 3} ${(b + d) / 2} L${c} ${d}`, 'none', 'stroke="#f4e8ff" stroke-width=".5"')}</g>`).join('')
+    + venator(142, 12, 0.7) + venator(150, 22, 0.45)
+    + malev2(76, 48, 0.92)
+    + [[18, 18, 0.12], [30, 26, 0.1], [12, 32, 0.08], [138, 64, 0.11], [126, 74, 0.09], [112, 18, 0.08]].map(([x, y, k]) => gameShip('vulture', x, y, k)).join('')
+    + bolt(140, 16, 120, 30, '#4a8aff', 0.5) + bolt(28, 28, 44, 38, '#ff5a3a', 0.5);
+  // Grievous's bridge: amber droid consoles, hex panels, a tactical holomap, and the storm and a Venator outside.
+  const droidOp = (x, y, s, f = 1) => T(x, y, s, `<g transform="scale(${f} 1)">` + R(-2, -8, 4, 8, '#6a6658') + R(-1.4, -8, 2.8, 1, '#4a4638') + E(0, -10.4, 1.6, 2.2, '#8a8270') + E(0.6, -10.6, 0.6, 0.5, '#ffb43a') + L(-2, -6, -3.4, -2.6, '#6a6658', 0.6) + '</g>');
+  S.malev_g = () => bg([[0, '#1a1024'], [1, '#08060e']], 160, 90)
+    + P('M24 4 H136 L144 42 H16Z', '#0e0420') + T(16, 4, 1, rbg([[0, '#6a2aa8'], [1, '#0e0420']], 128, 38, 0.6, 0.4, 0.8)) + T(16, 4, 1, starsIn(17, 40, 128, 38, 0.7))
+    + strands([['M96 6 q12 14 -4 30', 0.9, 0.6], ['M40 10 q-6 12 6 24', 0.7, 0.45]], '#d08aff') + venator(110, 18, 0.9) + venator(58, 28, 0.5) + gameShip('vulture', 80, 14, 0.06) + gameShip('vulture', 88, 20, 0.05)
+    + [36, 56, 76, 96, 116].map((x) => P(`M${x - 1.2} 4 L${x + 1.2} 4 L${x + 1.2 + (x - 80) * 0.08} 42 L${x - 1.2 + (x - 80) * 0.08} 42Z`, '#2a2236')).join('') + R(20, 3, 120, 2, '#3a2e48') + R(14, 41, 132, 3, '#3a2e48')
+    + P('M0 0 H24 L16 42 L0 48Z', '#2a2236') + P('M160 0 H136 L144 42 L160 48Z', '#241e30')
+    + [[6, 10], [6, 22], [154, 10], [154, 22]].map(([x, y]) => T(x, y, 1, Array.from({ length: 6 }, (_, k) => P(`M${(k % 3) * 3 - 3} ${Math.floor(k / 3) * 2.6} l1.4 -0.8 l1.4 0.8 v1.6 l-1.4 0.8 l-1.4 -0.8z`, k % 2 ? '#3a2e48' : '#ffb43a', k % 2 ? '' : 'opacity=".55"')).join(''))).join('')
+    + R(0, 44, 160, 46, '#1e1a26') + P('M54 44 L106 44 L120 90 L40 90Z', '#26202e') + Array.from({ length: 7 }, (_, i) => L(56 - i * 2, 48 + i * 6, 104 + i * 2, 48 + i * 6, '#342a40', 0.4)).join('')
+    + [[4, 56, 24], [30, 56, 20], [110, 56, 20], [132, 56, 24], [8, 72, 28], [124, 72, 28]].map(([cx, cy, w], i) => P(`M${cx} ${cy} H${cx + w} L${cx + w - 2} ${cy + 10} H${cx + 2}Z`, '#120e18') + R(cx + 1, cy + 0.6, w - 2, 3, '#2a1e1a')
+      + Array.from({ length: Math.floor(w / 2) }, (_, k) => R(cx + 1.4 + k * 2, cy + 1.2 + (k % 2) * 1.2, 1.1, 0.7, ['#ffb43a', '#ff6a3a', '#ffd27a', '#ff4a6a'][(k + i) % 4], 'opacity=".8"')).join('') + R(cx + 2, cy + 4.6, w * 0.45, 3, '#2a1a0a') + P(`M${cx + 2.6} ${cy + 6.6} l2 -1.2 l2 0.8 l2 -1.4 l2 1`, 'none', 'stroke="#ffb43a" stroke-width=".3"') + C(cx + w * 0.72, cy + 6, 1.2, '#2a1a0a') + C(cx + w * 0.72, cy + 6, 0.6, '#ff6a3a')).join('')
+    + [[16, 66], [40, 66], [120, 66], [144, 66], [20, 82], [140, 82]].map(([x, y], i) => droidOp(x, y, 0.95, i % 2 ? -1 : 1)).join('')
+    + T(80, 60, 1, E(0, 2, 11, 2.6, '#120e18') + E(0, 1.4, 10, 2, '#2a1a10') + P('M-9 1 L-7 -11 L7 -11 L9 1Z', '#ffb43a', 'opacity=".1"') + C(0, -6, 3.4, 'none', 'stroke="#ffb43a" stroke-width=".35"') + E(10, -6, 0, 0, '#000') + P('M-6 -4 L-2 -8 L3 -5 L6 -9', 'none', 'stroke="#ff6a3a" stroke-width=".35"') + [[-5, -8], [4, -3], [-2, -2]].map(([a, b]) => C(a, b, 0.5, '#ff4a6a')).join(''))
+    + E(80, 90, 60, 4, '#000', 'opacity=".3"');
+
+  // ---------- Jabba's Palace, round 2 ----------
+  // A Gamorrean guard, full body: hide armour with straps and rivets, horned helmet, tusks, vibro-axe.
+  const gamorrean = (x, y, s, f = 1) => T(x, y, s, `<g transform="scale(${f} 1)">`
+    + E(0, 0.6, 8, 1.6, '#000', 'opacity=".4"')
+    + R(-4.6, -9, 3.6, 9, '#4a6a32', 'rx="1"') + R(1, -9, 3.6, 9, '#4a6a32', 'rx="1"') + R(-5, -1.4, 4.4, 1.6, '#3a2614', 'rx=".5"') + R(0.6, -1.4, 4.4, 1.6, '#3a2614', 'rx=".5"') + R(-4.6, -6, 3.6, 1.4, '#5a3a20') + R(1, -6, 3.6, 1.4, '#5a3a20')
+    + E(0, -14, 8.6, 7.4, '#5a7a3a') + P('M-7.4 -18 C-6 -21 6 -21 7.4 -18 L7 -9 C4 -7.4 -4 -7.4 -7 -9Z', '#6a4a2a') + P('M-7.4 -18 L7.4 -10 L6.8 -8.6 L-7.6 -16.6Z', '#4a3018') + [-5, -2, 1, 4].map((k) => C(k, -16.4 + (k + 5) * 0.5, 0.45, '#b8a070')).join('')
+    + L(-6.6, -13, 6.6, -13, '#3a2614', 0.7) + R(-1.6, -14.4, 3.2, 2.6, '#8a6a3a', 'rx=".4"')
+    + E(-9, -15, 2.4, 4.6, '#5a7a3a') + E(9, -15, 2.4, 4.6, '#5a7a3a') + E(-9.6, -10.4, 2, 1.6, '#6a8a4a') + E(9.6, -10.4, 2, 1.6, '#6a8a4a')
+    + E(0, -24.6, 5.6, 5, '#6a8a4a') + E(0, -22, 3.6, 2.6, '#7a9a5a') + E(-1, -22, 0.6, 0.9, '#2a3a1a') + E(1, -22, 0.6, 0.9, '#2a3a1a') + P('M-2.4 -20.6 L-3 -23 L-1.6 -21Z M2.4 -20.6 L3 -23 L1.6 -21Z', '#f4ead0')
+    + E(-2, -26, 0.7, 0.5, '#ffe0a0') + E(2, -26, 0.7, 0.5, '#ffe0a0') + C(-2, -26, 0.3, '#1a0a00') + C(2, -26, 0.3, '#1a0a00')
+    + P('M-5.6 -27 C-5 -31.6 5 -31.6 5.6 -27 C2 -28.4 -2 -28.4 -5.6 -27Z', '#4a3420') + P('M-4.6 -29.4 C-7 -33 -7.6 -35.6 -6.4 -37 C-5.6 -34.6 -4.2 -32.4 -3 -30.6Z M4.6 -29.4 C7 -33 7.6 -35.6 6.4 -37 C5.6 -34.6 4.2 -32.4 3 -30.6Z', '#e0d0a8') + R(-1, -31.4, 2, 1.6, '#8a8e94')
+    + L(9.6, -10, 12, -36, '#5a3a1e', 1.1) + P('M11.4 -38 C17 -40 19 -33 16.4 -29.6 L12 -32Z', '#9aa0a8') + P('M12 -32 L16.4 -29.6 C17.4 -31 17.6 -33.6 17 -35.6Z', '#6a7078') + '</g>');
+  // Salacious B. Crumb: Kowakian monkey-lizard, long beaky snout, huge floppy ears, a tuft of hair, cackling.
+  const crumb = (x, y, s) => T(x, y, s, E(0, 0.4, 3.6, 0.8, '#000', 'opacity=".35"')
+    + P('M-1.4 0 L-1 -3 L1 -3 L1.4 0Z', '#c89870') + E(0, -4.6, 2.4, 2.8, '#d8a880') + L(-2, -4, -3.6, -6.4, '#c89870', 0.6) + L(2, -4, 3.4, -2, '#c89870', 0.6)
+    + E(0, -9, 2.6, 2.4, '#d8a880') + P('M1.6 -9.6 L6.6 -8.4 L1.8 -7.6Z', '#e0b088') + P('M2 -8.2 L5.6 -8 L2 -7.6Z', '#7a3a2a')
+    + P('M-2 -10 C-6 -13 -8 -10 -5.6 -8.2 C-4.4 -7.6 -3 -8.4 -2.2 -9Z', '#e8b890') + P('M-1 -10.6 C-1.4 -15 2 -15 1.6 -11Z', '#e8b890') + P('M-0.6 -11.4 L-1.6 -13.4 L0 -12 L0.6 -14 L1 -11.6Z', '#f4e8d0')
+    + C(0.6, -9.8, 0.55, '#fff') + C(0.7, -9.8, 0.3, '#1a0a00'));
+  // Jabba, sprawled on his dais: a huge slug body, proper tapering tail curling forward, little arms, the hookah.
+  const jabba = (x, y, s) => T(x, y, s, E(4, 1, 30, 3, '#000', 'opacity=".35"')
+    + P('M-18 0 C-22 -10 -16 -22 -2 -24 C14 -26 24 -16 22 -6 C30 -4 40 -2 46 2 C40 3 30 3 20 2 L-14 2Z', '#7a8a4a')
+    + P('M22 -6 C30 -4 40 -2 46 2 C40 2.6 34 2.2 28 1.6 C30 0 28 -2 22 -3Z', '#6a7a3a') + [26, 31, 36, 41].map((k) => P(`M${k} ${-3.8 + (k - 26) * 0.24} q-1 2 0 4`, 'none', 'stroke="#4a5a2a" stroke-width=".35"')).join('')
+    + P('M-14 -6 C-4 -2 10 -2 18 -6', 'none', 'stroke="#5a6a32" stroke-width=".5"') + P('M-12 -12 C-4 -8 8 -8 16 -12', 'none', 'stroke="#5a6a32" stroke-width=".4"') + E(2, -10, 10, 6, '#c8b878', 'opacity=".25"')
+    + [[-8, -16], [4, -18], [12, -12], [-4, -6], [14, -4]].map(([a, b]) => E(a, b, 1.6, 1, '#5a6a32', 'opacity=".7"')).join('')
+    + E(0, -30, 11, 8.6, '#8a9a5a') + P('M-10 -26 C-4 -22 4 -22 10 -26 C6 -24 -6 -24 -10 -26Z', '#4a2a1a') + E(-5, -33, 2.8, 2, '#ffb43a') + E(5, -33, 2.8, 2, '#ffb43a') + R(-6.6, -33.4, 3.2, 0.7, '#1a0a00') + R(3.4, -33.4, 3.2, 0.7, '#1a0a00')
+    + P('M-8 -36 C-6 -37.6 -3 -37.6 -2 -36 M8 -36 C6 -37.6 3 -37.6 2 -36', 'none', 'stroke="#5a6a32" stroke-width=".6"') + E(0, -29, 1.4, 0.8, '#5a6a32')
+    + P('M-12 -20 C-16 -18 -16 -14 -12 -14', 'none', 'stroke="#7a8a4a" stroke-width="2.4" stroke-linecap="round"') + P('M12 -20 C16 -18 18 -15 16 -13', 'none', 'stroke="#7a8a4a" stroke-width="2.4" stroke-linecap="round"')
+    + P('M16 -13 C22 -18 26 -24 30 -22', 'none', 'stroke="#c8a060" stroke-width=".7"') + R(28, -24, 3, 3, '#c8a060', 'rx=".6"') + E(36, -4, 3, 5, '#b8904a') + P('M34 -9 L35 -14 L37 -14 L38 -9Z', '#a8803a') + E(36, -15, 2, 1, '#c8a060'));
+  CARD.r27_gamorrean = () => bg([[0, '#3a2414'], [1, '#140a04']]) + R(0, 0, 100, 100, '#5a3a1e', 'opacity=".3"')
+    + P('M0 0 H18 V100 H0Z M82 0 H100 V100 H82Z', '#4a3018') + [20, 50, 80].map((y) => R(2, y, 14, 3, '#3a2410') + R(84, y, 14, 3, '#3a2410')).join('')
+    + `<g ${glow('#ffb43a', 3)}>${C(10, 14, 2.6, '#ffb43a')}${C(90, 14, 2.6, '#ffb43a')}</g>` + C(10, 14, 8, '#ffb43a', 'opacity=".12"') + C(90, 14, 8, '#ffb43a', 'opacity=".12"')
+    + gamorrean(46, 104, 2.55);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_gamorrean', CARD.r27_gamorrean);
+  S.jabba_g = () => bg([[0, '#2e1c0e'], [1, '#160c04']], 160, 90)
+    // back wall: carved sandstone, alcoves with lamps, hanging banners, the skylight's dusty shaft
+    + R(0, 0, 160, 56, '#4a321c') + Array.from({ length: 9 }, (_, i) => L(0, 6 + i * 6, 160, 6 + i * 6, '#3e2814', 0.35)).join('') + Array.from({ length: 30 }, (_, i) => L((i * 37) % 160, 6 + (i % 9) * 6, (i * 37) % 160, 12 + (i % 9) * 6, '#3e2814', 0.3)).join('')
+    + [14, 46, 114, 146].map((ax) => P(`M${ax - 9} 50 V20 Q${ax} 8 ${ax + 9} 20 V50Z`, '#2a1a0c') + P(`M${ax - 6} 50 V22 Q${ax} 13 ${ax + 6} 22 V50Z`, '#120a04') + P(`M${ax - 9} 20 Q${ax} 8 ${ax + 9} 20`, 'none', 'stroke="#6a4a2a" stroke-width="1"')
+      + `<g ${glow('#ffb43a', 3)}>${C(ax, 30, 1.6, '#ffcf7a')}</g>` + C(ax, 30, 7, '#ffb43a', 'opacity=".14"') + R(ax - 1, 31.4, 2, 3, '#5a3a1e')).join('')
+    + [[30, '#7a2a1e'], [130, '#6a2a3a']].map(([bx, c]) => P(`M${bx - 5} 4 H${bx + 5} V30 L${bx} 34 L${bx - 5} 30Z`, c) + P(`M${bx - 5} 4 H${bx + 5} V6 H${bx - 5}Z`, '#c8a060') + C(bx, 16, 2.6, 'none', 'stroke="#c8a060" stroke-width=".6"')).join('')
+    + R(66, 0, 28, 5, '#2a1a0c') + [70, 75, 80, 85, 90].map((x) => L(x, 0, x, 5, '#5a3a1e', 0.8)).join('') + P('M66 5 L94 5 L104 70 L56 70Z', '#ffd8a0', 'opacity=".09"') + Array.from({ length: 14 }, (_, i) => C(66 + (i * 13) % 32, 10 + (i * 7) % 50, 0.25, '#ffe8c0', 'opacity=".5"')).join('')
+    // the dais with steps, rail and cushions
+    + P('M44 50 H116 L120 60 H40Z', '#5a3a20') + P('M40 60 H120 L122 64 H38Z', '#4a2e18') + P('M38 64 H122 L124 67 H36Z', '#3e2614') + L(44, 50, 116, 50, '#7a5a34', 0.8) + [50, 62, 74, 86, 98, 110].map((x) => C(x, 55, 1.4, 'none', 'stroke="#8a6a3a" stroke-width=".4"')).join('')
+    + E(68, 49, 8, 2.4, '#7a2a3a') + E(96, 49, 9, 2.6, '#6a3a7a')
+    + jabba(72, 50, 0.62) + crumb(112, 49.6, 1.1) + T(56, 49, 0.9, R(-1.6, -9, 3.2, 9, '#1a1414') + E(0, -11.6, 1.8, 2.2, '#e0d0c0') + P('M-1 -12 C-3 -10 -3.4 -5 -2.4 -2 M1 -12 C3 -10 3.4 -5 2.4 -2', 'none', 'stroke="#d8c8b8" stroke-width="1.1" stroke-linecap="round"') + C(-0.6, -11.8, 0.3, '#c81e1e') + C(0.6, -11.8, 0.3, '#c81e1e'))
+    // the floor: worn tiles, sand drifts, rugs, and the Rancor pit grate
+    + R(0, 56, 160, 34, '#5a3e24') + Array.from({ length: 12 }, (_, i) => L(80 + (i - 6) * 10, 56, 80 + (i - 6) * 30, 90, '#4a321c', 0.45)).join('') + [60, 65, 72, 81].map((y) => L(0, y, 160, y, '#4a321c', 0.45)).join('')
+    + P('M0 82 Q20 78 40 84 L40 90 H0Z M160 80 Q140 76 124 84 L124 90 H160Z', '#a8804a', 'opacity=".35"')
+    + P('M8 74 H36 L38 86 H6Z', '#6a2a1e') + P('M10 76 H34 L35.4 84 H8.6Z', 'none', 'stroke="#c8a060" stroke-width=".5"') + P('M124 74 H152 L154 86 H122Z', '#3a2a5a') + P('M126 76 H150 L151.4 84 H124.6Z', 'none', 'stroke="#c8a060" stroke-width=".5"')
+    + E(80, 78, 17, 5.4, '#2a1a0c') + E(80, 78, 15, 4.6, '#120804') + E(80, 79, 10, 3, '#ff6a2a', 'opacity=".1"') + `<g ${glow('#ffb43a', 1.5)}>${C(76, 79, 0.5, '#ffcf3a')}${C(84, 79, 0.5, '#ffcf3a')}</g>`
+    + Array.from({ length: 9 }, (_, i) => { const k = (i - 4) / 4.4; return L(80 + k * 15, 78 - Math.sqrt(1 - k * k) * 4.6, 80 + k * 15, 78 + Math.sqrt(1 - k * k) * 4.6, '#6a4a2a', 0.8); }).join('') + E(80, 78, 15, 4.6, 'none', 'stroke="#8a6a3a" stroke-width="1.2"') + E(80, 78, 8, 2.4, 'none', 'stroke="#6a4a2a" stroke-width=".6"')
+    // Gamorrean guards along the sides, and a band on the left
+    + gamorrean(22, 74, 0.62) + gamorrean(140, 74, 0.62, -1) + gamorrean(32, 64, 0.48) + gamorrean(130, 64, 0.48, -1)
+    + T(10, 60, 0.8, R(-6, -6, 12, 6, '#2a4a8a') + R(-6, -6, 12, 1, '#4a6aaa') + [-4, -2, 0, 2, 4].map((k) => R(k - 0.4, -5, 0.8, 3, '#f4f0e0')).join('') + E(0, -9, 4, 3, '#4a7ad0') + C(-1.4, -10, 0.5, '#fff') + C(1.4, -10, 0.5, '#fff'))
+    + E(80, 90, 70, 5, '#000', 'opacity=".3"');
+  // Desert skiff: detailed open repulsor deck, railings on posts, the plank, steering post, guards aboard.
+  const skiff2 = (x, y, s, f = 1, plank = false) => T(x, y, s, `<g transform="scale(${f} 1)">`
+    + E(0, 9, 18, 1.8, '#000', 'opacity=".22"')
+    + P('M-18 0 L16 0 L20 -2 L18 3 L-16 4Z', '#8a6a44') + P('M-18 0 L16 0 L20 -2 L-16 -1.4Z', '#c8a070') + L(-17, 2, 18, 1.4, '#5a3a1a', 0.4) + [-12, -6, 0, 6, 12].map((k) => R(k, 0.8, 1.6, 1.2, '#4a2a10')).join('')
+    + P('M-18 0 L-21 2 L-20 4 L-16 4Z', '#7a5a34') + engines([[-19.6, 2.4]], '#ffcf7a', 0.7)
+    + [-15, -10, -5, 0, 5, 10, 15].map((k) => L(k, -1.2, k, -5.4, '#4a3018', 0.4)).join('') + L(-15, -5.4, 15, -5.4, '#5a3a1a', 0.5) + L(-15, -3.6, 15, -3.6, '#5a3a1a', 0.3)
+    + R(12, -6.6, 1.4, 5.4, '#4a3a2a') + R(11.4, -7.6, 2.6, 1.4, '#6a5a3a') + C(12.7, -6.9, 0.35, '#ff5a3a')
+    + (plank ? P('M18 -1 L30 -0.4 L30 0.6 L18 0.4Z', '#a8885a') : '')
+    + [[-10, 1], [-3, -1], [5, 1]].map(([k, c]) => T(k, -1.4, 0.55, c ? R(-1.4, -7, 2.8, 7, '#5a4a3a') + C(0, -8.6, 1.6, '#d8c0a0') + L(1.4, -6, 4, -9, '#2a2a2e', 0.6) : R(-1.8, -7, 3.6, 7, '#4a6a32') + E(0, -8.4, 2.2, 1.8, '#6a8a4a') + L(1.8, -6, 2.4, -12, '#5a3a1e', 0.6))).join('') + '</g>');
+  CARD.r27_skiff = () => bg([[0, '#ffa050'], [0.6, '#ffd8a0'], [1, '#f0c080']]) + C(24, 20, 6, '#fff4d0') + C(32, 24, 3.6, '#ffe0a0') + E(24, 20, 12, 12, '#fff4d0', 'opacity=".25"')
+    + P('M0 66 Q40 58 100 66 V100 H0Z', '#d89a54') + P('M0 80 Q50 74 100 80 V100 H0Z', '#c0803e') + P('M0 92 Q50 88 100 92 V100 H0Z', '#a86a2e')
+    + T(70, 44, 0.42, `<g opacity=".7">${P('M-30 6 L30 2 L34 4 L28 10 L-26 12Z', '#a07848')}${L(-10, 4, -10, -22, '#5a3a1a', 0.8)}${P('M-10 -20 C-2 -18 -2 -6 -10 3Z', '#efe4cc')}</g>`)
+    + skiff2(50, 64, 2.1, 1, true);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_skiff', CARD.r27_skiff);
+  // The Khetanna, a bit more detail: hull plating, stacked decks, port rows, sails with rigging, the deck gun.
+  const barge2 = (x, y, s) => T(x, y, s, E(0, 22, 40, 3, '#000', 'opacity=".2"')
+    + P('M-34 6 L30 2 L36 5 L30 12 L-28 14Z', '#9a7244') + P('M-34 6 L30 2 L36 5 L-32 9Z', '#c8986a') + L(-30, 11, 30, 8.6, '#6a4a28', 0.4) + Array.from({ length: 12 }, (_, i) => R(-26 + i * 4.6, 9.4 - i * 0.2, 2, 1.6, '#2a1a08')).join('') + Array.from({ length: 8 }, (_, i) => L(-24 + i * 7, 7.4 - i * 0.3, -24 + i * 7, 12.6 - i * 0.3, '#7a5430', 0.3)).join('')
+    + P('M-20 4 L24 1 L24 -3 L-18 0Z', '#b08858') + windows(-17, 2.4, 22, -0.4, 14, '#3a2410', 1.4, 0.9, 1) + P('M-10 -3 L16 -5 L16 -8 L-8 -6Z', '#a07848') + windows(-8, -4.4, 14, -6.2, 8, '#3a2410', 1.2, 0.8, 1)
+    + [-20, -12, -4, 4, 12, 20].map((k) => L(k, 0.4 - k * 0.06, k, -2.2 - k * 0.06, '#4a2e14', 0.35)).join('') + L(-20, -2, 24, -4.6, '#4a2e14', 0.4)
+    + L(-6, -6, -6, -34, '#5a3a1a', 0.9) + L(12, -7, 12, -38, '#5a3a1a', 0.9) + P('M-6 -32 C4 -30 4 -14 -6 -7Z', '#efe4cc') + P('M12 -36 C24 -34 24 -16 12 -8Z', '#efe4cc') + shade('M-6 -32 C-1 -26 -1 -12 -6 -7Z', 0.12) + shade('M12 -36 C17 -30 17 -14 12 -8Z', 0.12)
+    + L(-6, -34, -30, 4, '#5a3a1a', 0.2) + L(12, -38, 34, 4, '#5a3a1a', 0.2) + L(-6, -34, 12, -38, '#5a3a1a', 0.2) + P('M-6 -34 L-1 -33 L-6 -31.6Z M12 -38 L17 -37 L12 -35.6Z', '#c81e1e')
+    + R(28, 0, 4, 3, '#6a5034') + L(31, 1, 40, -2, '#3a2a1a', 1) + C(30, 0.6, 1.4, '#5a4028'));
+  S.jabba_f = () => bg([[0, '#ff9040'], [0.55, '#ffd0a0'], [1, '#f0b878']], 160, 90)
+    + C(124, 18, 8, '#fff4d0') + C(136, 24, 5, '#ffe0a0') + E(124, 18, 16, 16, '#fff4d0', 'opacity=".22"')
+    + P('M0 52 Q30 46 60 50 T120 46 T160 50 V60 H0Z', '#e0a868', 'opacity=".6"') + P('M0 58 Q40 50 80 56 T160 52 V90 H0Z', '#d89a54') + P('M0 70 Q50 62 100 68 T160 66 V90 H0Z', '#c8883e') + P('M0 82 Q60 76 160 82 V90 H0Z', '#b8783a')
+    + Array.from({ length: 12 }, (_, i) => P(`M${(i * 29) % 160} ${62 + (i % 5) * 5} q6 -1 12 0 t12 0`, 'none', 'stroke="#a86a30" stroke-width=".4" opacity=".5"')).join('')
+    // the Great Pit of Carkoon and the Sarlacc
+    + E(58, 74, 20, 5.4, '#8a5a2a') + E(58, 74, 15, 4, '#5a3410') + E(58, 74.4, 10, 2.8, '#3a1a08') + E(58, 74.6, 5, 1.4, '#1a0804')
+    + Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return P(`M${58 + Math.cos(a) * 4.4} ${74.6 + Math.sin(a) * 1.2} L${58 + Math.cos(a) * 6} ${74.6 + Math.sin(a) * 1.7} L${58 + Math.cos(a + 0.15) * 4.4} ${74.6 + Math.sin(a + 0.15) * 1.2}Z`, '#f4ead0'); }).join('')
+    + E(58, 74.4, 1.8, 0.8, '#ff8a5a') + [[52, 72, 46, 66], [64, 72, 70, 65], [60, 72, 62, 64]].map(([a, b, c, d]) => P(`M${a} ${b} Q${(a + c) / 2 - 2} ${(b + d) / 2} ${c} ${d}`, 'none', 'stroke="#7a3a2a" stroke-width="1.2" stroke-linecap="round"')).join('')
+    + barge2(108, 44, 1.15)
+    + skiff2(40, 64, 0.9, 1, true) + skiff2(76, 70, 0.75, -1) + skiff2(140, 70, 0.7, -1)
+    + Array.from({ length: 6 }, (_, i) => E(20 + i * 24, 60 + (i % 2) * 3, 10, 1, '#ffe0b0', 'opacity=".25"')).join('');
+
+  // ---------- Inquisitorius, round 2 ----------
+  // The Fortress Inquisitorius: a black tiered tower, landing pads and red-lit slits, rising out of Nur's sea.
+  const fortress = (x, y, s) => T(x, y, s, P('M-9 0 L-6 -52 L-3 -60 L3 -60 L6 -52 L9 0Z', '#15151d') + P('M-6 -52 L-3 -60 L0 -60 L0 0 L-9 0Z', '#1e1e28')
+    + [-48, -40, -32, -24, -16, -8].map((ty, i) => R(-7 + i * 0.5, ty, 14 - i, 0.9, '#ff2a3a', `opacity=".85" ${glow('#ff2a3a', 1.2)}`)).join('')
+    + [-44, -28, -12].map((ty) => P(`M-6 ${ty} L-18 ${ty + 1.4} L-18 ${ty + 2.6} L-6 ${ty + 2}Z M6 ${ty} L18 ${ty + 1.4} L18 ${ty + 2.6} L6 ${ty + 2}Z`, '#1a1a24') + C(-17.6, ty + 1.8, 0.5, '#ff4a4a') + C(17.6, ty + 1.8, 0.5, '#ff4a4a')).join('')
+    + L(0, -60, 0, -68, '#2a2a34', 0.6) + C(0, -68.4, 0.7, '#ff2a3a', glow('#ff2a3a', 2)) + P('M-14 0 L14 0 L18 4 L-18 4Z', '#0e0e14'));
+  S.inq_f = () => bg([[0, '#04060c'], [0.5, '#0c1020'], [1, '#02040a']], 160, 90)
+    + nebula([[40, 12, 60, 14, '#1a2236', 0.6], [120, 18, 50, 12, '#1e2840', 0.5]]) + P('M0 26 Q30 18 60 24 T120 20 T160 26 V0 H0Z', '#141a2a', 'opacity=".8"')
+    + [[50, 0, 44, 18, 52, 30], [130, 0, 136, 14, 128, 26]].map(([a, b, c, d, e, f]) => `<g ${glow('#c8d8ff', 2)}>${P(`M${a} ${b} L${c} ${d} L${e} ${f}`, 'none', 'stroke="#e8f0ff" stroke-width=".5"')}</g>`).join('')
+    + Array.from({ length: 50 }, (_, i) => L((i * 37) % 160, (i * 13) % 60, (i * 37) % 160 - 1.4, (i * 13) % 60 + 4, '#8a9ab8', 0.2, 'opacity=".4"')).join('')
+    + fortress(80, 62, 0.9) + fortress(30, 64, 0.32) + fortress(136, 63, 0.4)
+    + R(0, 60, 160, 30, '#03050a') + Array.from({ length: 10 }, (_, i) => P(`M0 ${62 + i * 2.8} Q20 ${61 + i * 2.8} 40 ${62 + i * 2.8} T80 ${62 + i * 2.8} T120 ${62 + i * 2.8} T160 ${62 + i * 2.8}`, 'none', `stroke="#2a3a5a" stroke-width=".45" opacity="${(0.75 - i * 0.06).toFixed(2)}"`)).join('')
+    + Array.from({ length: 16 }, (_, i) => P(`M${(i * 23) % 160} ${64 + (i % 7) * 3.4} q2 -1 4 0`, 'none', 'stroke="#c8d8ff" stroke-width=".4" opacity=".45"')).join('')
+    + P('M71 62 L77 90 H83 L89 62Z', '#ff2a3a', 'opacity=".07"') + E(80, 62, 14, 1.4, '#ff2a3a', 'opacity=".12"')
+    + gameShip('tieadv', 40, 28, 0.12) + gameShip('tieadv', 52, 22, 0.09) + gameShip('tieadv', 116, 30, 0.1) + gameShip('tieadv', 128, 22, 0.08)
+    + T(100, 40, 1.4, P('M0 -6 L2 0 L10 3 L2 2.4 L0 6 L-2 2.4 L-10 3 L-2 0Z', '#26282e') + P('M0 -6 L2 0 L0 1 L-2 0Z', '#3a3c46') + engines([[0, 6]], '#ff3a4a', 0.8));
+  // Inside the Fortress: a ribbed corridor of red light strips and pipes, a viewport into the dark sea,
+  // and the interrogation holotable throwing up a Jedi target.
+  S.inq_g = () => bg([[0, '#0a0a10'], [1, '#040406']], 160, 90)
+    + P('M0 0 L44 14 L44 58 L0 76Z', '#14141c') + P('M160 0 L116 14 L116 58 L160 76Z', '#101018')
+    + [4, 12, 20, 28, 36].map((x, i) => P(`M${x} ${x * 0.32} L${x + 3} ${(x + 3) * 0.32} L${x + 3} ${76 - (x + 3) * 0.41} L${x} ${76 - x * 0.41}Z`, '#1c1c26') + L(x + 3.6, (x + 3.6) * 0.32, x + 3.6, 76 - (x + 3.6) * 0.41, '#ff2a3a', 0.7, `opacity="${0.9 - i * 0.12}"`)).join('')
+    + [124, 132, 140, 148, 156].map((x, i) => P(`M${x} ${(160 - x) * 0.32} L${x - 3} ${(163 - x) * 0.32} L${x - 3} ${76 - (163 - x) * 0.41} L${x} ${76 - (160 - x) * 0.41}Z`, '#191922') + L(x - 3.6, (163.6 - x) * 0.32, x - 3.6, 76 - (163.6 - x) * 0.41, '#ff2a3a', 0.7, `opacity="${0.42 + i * 0.12}"`)).join('')
+    + L(0, 20, 44, 22, '#2a2a36', 1.4) + L(0, 24, 44, 25, '#22222c', 0.9) + L(160, 20, 116, 22, '#2a2a36', 1.4) + L(160, 24, 116, 25, '#22222c', 0.9)
+    + R(0, 0, 160, 14, '#0a0a10') + [30, 60, 100, 130].map((x) => R(x - 6, 4, 12, 2, '#1e1e28') + R(x - 5, 5, 10, 0.6, '#ff2a3a', 'opacity=".7"')).join('')
+    // the viewport: the deep sea of Nur, shafts of grey light, another tower in the murk
+    + R(46, 14, 68, 40, '#02060c') + T(46, 14, 1, bg([[0, '#0e1a2a'], [1, '#02060c']], 68, 40)) + [56, 70, 88, 100].map((x) => P(`M${x} 14 L${x + 4} 14 L${x + 10} 54 L${x + 2} 54Z`, '#8ab0d8', 'opacity=".06"')).join('')
+    + T(96, 52, 0.45, P('M-9 0 L-6 -52 L-3 -60 L3 -60 L6 -52 L9 0Z', '#0a0e16') + [-40, -24, -8].map((ty) => R(-5, ty, 10, 0.8, '#ff2a3a', 'opacity=".6"')).join(''))
+    + Array.from({ length: 14 }, (_, i) => C(50 + (i * 11) % 60, 18 + (i * 7) % 34, 0.4 + (i % 3) * 0.2, 'none', 'stroke="#8ab0d8" stroke-width=".2" opacity=".6"')).join('')
+    + R(46, 14, 68, 40, 'none', 'stroke="#2a2a36" stroke-width="2"') + L(80, 14, 80, 54, '#2a2a36', 1.4) + L(46, 34, 114, 34, '#2a2a36', 1)
+    + T(80, 9, 1, C(0, 0, 3.6, '#120a0c') + C(0, 0, 3, 'none', 'stroke="#ff2a3a" stroke-width=".6"') + Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * Math.PI * 2; return L(0, 0, Math.cos(a) * 3, Math.sin(a) * 3, '#ff2a3a', 0.4); }).join(''))
+    // floor, grates and the holotable with a detailed Jedi target
+    + R(0, 56, 160, 34, '#0c0c12') + P('M44 58 L116 58 L160 90 L0 90Z', '#101018') + Array.from({ length: 10 }, (_, i) => L(80 + (i - 5) * 8, 58, 80 + (i - 5) * 30, 90, '#1c1c26', 0.4)).join('') + [62, 67, 74, 83].map((y) => L(0, y, 160, y, '#1c1c26', 0.4)).join('')
+    + P('M70 58 L90 58 L118 90 L42 90Z', '#ff2a3a', 'opacity=".05"')
+    + T(80, 72, 1, E(0, 3, 13, 3.4, '#0a0a0e') + E(0, 2, 12, 2.8, '#16161e') + E(0, 1.4, 9, 2, '#1a2a4a') + Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return C(Math.cos(a) * 10.4, 2 + Math.sin(a) * 2.6, 0.4, '#4a8aff'); }).join('')
+      + P('M-8 1 L-6 -22 L6 -22 L8 1Z', '#4a8aff', 'opacity=".1"')
+      + `<g opacity=".85">${E(0, -19.6, 1.6, 1.8, '#8fd0ff')}${P('M-2.4 -17.4 L2.4 -17.4 L3 -8 L-3 -8Z', '#8fd0ff', 'opacity=".75"')}${P('M-2.6 -8 L-3.4 0 L-1.4 0 L-0.6 -8Z M2.6 -8 L3.4 0 L1.4 0 L0.6 -8Z', '#8fd0ff', 'opacity=".6"')}${L(2.6, -14, 7, -22, '#4aff7a', 0.8)}${L(-2.4, -14, -4.6, -10, '#8fd0ff', 0.7)}</g>`
+      + Array.from({ length: 9 }, (_, i) => L(-6, -21 + i * 2.4, 6, -21 + i * 2.4, '#8fd0ff', 0.12, 'opacity=".6"')).join('')
+      + R(-20, -20, 8, 6, '#4a8aff', 'opacity=".12"') + R(-19, -19, 6, 0.4, '#8fd0ff') + R(-19, -17.6, 4, 0.4, '#8fd0ff', 'opacity=".7"') + R(-19, -16.2, 5, 0.4, '#8fd0ff', 'opacity=".5"')
+      + R(12, -20, 8, 6, '#ff2a3a', 'opacity=".1"') + P('M13 -15 L15 -18 L17 -16 L19 -19', 'none', 'stroke="#ff6a6a" stroke-width=".35"'))
+    + E(80, 90, 70, 5, '#000', 'opacity=".35"');
+
+  // ---------- Death Watch, round 2 ----------
+  const rot = (a, x, y, inner) => `<g transform="rotate(${a} ${x} ${y})">${inner}</g>`;
+  // The Gauntlet / Kom'rk-class fighter, from above: a long armoured spine, the big framed cockpit at the bow,
+  // two huge rotating wings at the stern swept forward like a trident, wing-tip cannons, three engines, Death Watch blue.
+  const gauntlet = (x, y, s, o = {}) => { const id = nid('g'); const [hg, hgd] = LG([[0, '#6e7884'], [0.5, '#525a66'], [1, '#353b45']], 0, 0, 1, 0); const blue = o.blue || '#2f63c4';
+    const wing = (sx) => { const k = (px) => sx * px; const top = sx < 0 ? '#4a525e' : '#68717e'; const under = sx < 0 ? '#2c323b' : '#3e4550';
+      return P(`M${k(6)} 2 L${k(27)} -21 L${k(33)} -17 L${k(30)} 8 L${k(23)} 27 L${k(6)} 29Z`, under)
+        + P(`M${k(6)} 2 L${k(27)} -21 L${k(31)} -18.4 L${k(26)} 6 L${k(20)} 24 L${k(6)} 25Z`, top)
+        + Array.from({ length: 6 }, (_, i) => L(k(8 + i * 3.2), 4 - i * 3.6, k(8 + i * 2.4), 24.6 - i * 0.6, '#3a414b', 0.25)).join('')
+        + L(k(9), 9, k(27), -14, '#808a96', 0.3) + L(k(8), 16, k(24), 2, '#353b45', 0.3)
+        + P(`M${k(10)} -1 L${k(25)} -17 L${k(27)} -15.6 L${k(12)} 1.6Z`, blue) + P(`M${k(11)} 20 L${k(21)} 20.6 L${k(20.4)} 22.4 L${k(11)} 22Z`, blue, 'opacity=".9"')
+        + greebles(k(9), 12, k(22), 4, 14, sx < 0 ? 71 : 73, '#7a8490', '#2e343c')
+        + R(sx > 0 ? 26.2 : -28.6, -27, 2.4, 7, '#22262c', 'rx=".5"') + L(k(27.4), -27, k(27.4), -31, '#1a1d22', 0.8) + C(k(27.4), -31.4, 0.5, '#ff5a4a')
+        + R(sx > 0 ? 30.6 : -32.8, -12, 2.2, 5, '#22262c', 'rx=".5"') + L(k(31.7), -12, k(31.7), -15.6, '#1a1d22', 0.6)
+        + R(sx > 0 ? 18 : -22, 24.2, 4, 5, '#2a2e35', 'rx="1"') + R(sx > 0 ? 18.6 : -21.4, 27.6, 2.8, 1.4, '#14171b'); };
+    return hgd + T(x, y, s, (o.shadow ? E(3, 6, 36, 28, '#000', 'opacity=".25"') : '')
+      + wing(-1) + wing(1)
+      + P('M0 -38 C7 -38 10 -32 10 -24 L9 -10 L7 22 L5 31 L-5 31 L-7 22 L-9 -10 L-10 -24 C-10 -32 -7 -38 0 -38Z', hg)
+      + P('M0 -38 C-7 -38 -10 -32 -10 -24 L-9 -10 L-7 22 L-5 31 L0 31Z', '#000', 'opacity=".18"')
+      + Array.from({ length: 10 }, (_, i) => L(-8.4 + i * 0.12, -12 + i * 4.2, 8.4 - i * 0.12, -12 + i * 4.2, '#2e343c', 0.25)).join('') + L(0, -16, 0, 30, '#7a8490', 0.3) + L(-4, -14, -3, 29, '#3a414b', 0.2) + L(4, -14, 3, 29, '#3a414b', 0.2)
+      + P('M-2.6 -14 L2.6 -14 L2.2 6 L-2.2 6Z', '#3e4550') + greebles(-6, 26, 6, 8, 18, 61, '#7a8490', '#2a2f36') + R(-5.4, -6, 3, 6, '#2a2f36') + R(2.4, 2, 3, 5, '#2a2f36')
+      + P('M-3.4 -10 L3.4 -10 L2.4 -4 L-2.4 -4Z', blue) + P('M-1.4 10 L1.4 10 L1 18 L-1 18Z', blue)
+      // the big cockpit: a domed bow with a ring of framed viewports
+      + E(0, -27, 8.4, 9.6, '#2a3038') + E(0, -27.6, 7.4, 8.6, '#14202e') + `<defs><clipPath id="${id}"><ellipse cx="0" cy="-27.6" rx="7.4" ry="8.6"/></clipPath></defs>`
+      + `<g clip-path="url(#${id})">${E(-2.4, -31, 5, 4, '#4a7aa8', 'opacity=".55"')}${E(-3.4, -32.4, 2, 1.2, '#cfe6ff', 'opacity=".7"')}${[-4.4, -1.5, 1.5, 4.4].map((vx) => L(vx, -36, vx * 1.1, -18, '#2a3038', 0.7)).join('')}${E(0, -27.6, 4.4, 5, 'none', 'stroke="#2a3038" stroke-width=".8"')}${C(0, -27.6, 1.6, '#2a3038')}</g>`
+      + E(0, -27.6, 7.4, 8.6, 'none', 'stroke="#808a96" stroke-width=".5"') + R(-1, -17.6, 2, 3, '#22262c') + L(-6, -18, 6, -18, '#808a96', 0.35)
+      + (o.noEngines ? '' : engines([[-3.2, 31.6], [0, 32.4], [3.2, 31.6]], '#7ad0ff', 1.5) + (o.trail ? P('M-4 32 L0 60 L4 32Z', '#7ad0ff', 'opacity=".12"') : ''))); };
+  CARD.r27_gauntlet = () => bg([[0, '#04101a'], [1, '#0c1e2e']]) + starsIn(63, 60, 100, 100) + nebula([[30, 30, 30, 12, '#2a4a6a', 0.16], [80, 80, 26, 10, '#3a2a5a', 0.12]])
+    + C(88, 88, 26, '#c8b8a0', 'opacity=".25"') + C(88, 88, 26, '#000', 'opacity=".2"')
+    + rot(-8, 50, 50, gauntlet(50, 52, 1.12, { trail: true, shadow: true })) + bolt(14, 10, 26, 30, '#ff5a4a', 0.6) + bolt(86, 8, 76, 28, '#ff5a4a', 0.6)
+    + rot(14, 16, 74, gauntlet(16, 74, 0.22)) + rot(-20, 86, 20, gauntlet(86, 20, 0.18));
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_gauntlet', CARD.r27_gauntlet);
+  // A Death Watch warrior: helmet with ear caps and rangefinder, the blue Death Watch marks, a real neck seal and collar,
+  // pauldrons with blue trim, chest plates, gauntlets, jetpack, and a blaster pistol.
+  CARD.r27_deathwatch = () => { const [hg, hgd] = LG([[0, '#c4d6e6'], [0.45, '#7e9ab6'], [1, '#3e5876']], 0, 0, 1, 0.6); const [pg, pgd] = LG([[0, '#a4bcd2'], [1, '#3e5670']], 0, 0, 1, 1); const [sg, sgd] = LG([[0, '#0c1824'], [0.6, '#1e3a4c'], [1, '#2a4a5a']]);
+    const blue = '#2a5ab8';
+    return hgd + pgd + sgd + R(0, 0, 100, 100, sg) + starsIn(52, 26, 100, 50, 0.6) + C(84, 14, 7, '#c8b8a0', 'opacity=".8"') + C(86, 15, 7, '#0c1824', 'opacity=".35"') + E(84, 14, 12, 2, 'none', 'stroke="#8a8078" stroke-width=".6" opacity=".6" transform="rotate(-10 84 14)"')
+      + P('M0 70 L14 54 L26 62 L40 46 L56 60 L72 44 L86 56 L100 48 V100 H0Z', '#d8e8f0') + P('M40 46 L46 52 L36 58Z M72 44 L78 50 L68 56Z M14 54 L18 58 L10 60Z', '#a8c0d0')
+      + [6, 16, 84, 94].map((px, i) => P(`M${px} ${62 + (i % 2) * 3} l4 10 h-8z`, '#14302a') + P(`M${px} ${62 + (i % 2) * 3} l1.6 4 h-3.2z`, '#e8f4f8')).join('')
+      // jetpack behind the shoulders
+      + P('M15 100 L15 64 L21 58 L27 64 L27 100Z M73 100 L73 64 L79 58 L85 64 L85 100Z', '#33404e') + R(17, 66, 8, 2, blue) + R(75, 66, 8, 2, blue) + C(21, 60, 1.2, '#ff5a4a')
+      // body suit and torso
+      + P('M0 100 C2 82 14 70 32 66 L68 66 C86 70 98 82 100 100Z', '#1e2a36') + Array.from({ length: 6 }, (_, i) => L(8 + i * 4, 100, 14 + i * 4, 76, '#16202a', 0.4)).join('')
+      + P('M35 68 L65 68 L63 98 L37 98Z', '#16202a')
+      + P('M37 71 L49 71 L48.5 85 L38 87Z', pg) + P('M63 71 L51 71 L51.5 85 L62 87Z', pg) + P('M38.4 72 L48 72 L47.6 74 L38.6 74.4Z', '#d4e2ee', 'opacity=".55"') + P('M61.6 72 L52 72 L52.4 74 L61.4 74.4Z', '#d4e2ee', 'opacity=".4"')
+      + P('M42 76 L45 76 L45 82 L42 82Z', blue, 'opacity=".85"') + P('M55 76 L58 76 L58 82 L55 82Z', blue, 'opacity=".85"')
+      + P('M39 88 L61 88 L60.4 94 L39.6 94Z', pg) + R(38, 94.6, 24, 3, '#2a2420') + R(47.6, 94.4, 4.8, 3.4, '#8a8f96')
+      // pauldrons with blue trim
+      + P('M38 66 C24 65 10 72 5 86 L24 90 C28 80 32 74 40 71Z', pg) + P('M62 66 C76 65 90 72 95 86 L76 90 C72 80 68 74 60 71Z', pg)
+      + P('M5 86 L24 90 L23.4 92 L4.6 88Z', blue) + P('M95 86 L76 90 L76.6 92 L95.4 88Z', blue) + P('M12 76 C18 71 26 68 34 68', 'none', 'stroke="#d4e2ee" stroke-width=".8" opacity=".5"')
+      // gloved arm and blaster
+      + P('M78 90 L90 82 L96 86 L84 96Z', '#1e2a36') + R(84, 82, 8, 4, pg, 'transform="rotate(-30 84 82)"') + R(84, 78, 15, 3.4, '#1a1e24', 'rx="1" transform="rotate(-18 84 78)"') + R(86, 80, 3, 5, '#1a1e24', 'transform="rotate(-18 84 78)"') + bolt(98, 72, 100, 71.4, '#ff5a4a')
+      // neck: the dark seal between helmet and collar, then the collar ring
+      + P('M42 58 L58 58 L59 68 L41 68Z', '#141c26') + Array.from({ length: 4 }, (_, i) => L(42.4, 60 + i * 2, 57.6, 60 + i * 2, '#26323e', 0.5)).join('')
+      + P('M38 65 Q50 70 62 65 L63.6 70 Q50 75.6 36.4 70Z', '#2b3c4e') + P('M38 65 Q50 70 62 65', 'none', 'stroke="#5a7088" stroke-width=".6"')
+      // helmet
+      + P('M33.5 42 C33.5 24 41 16.5 50 16.5 C59 16.5 66.5 24 66.5 42 L66.5 54 C66.5 57 64.6 59 61.4 59.6 L56 60.4 L50 61 L44 60.4 L38.6 59.6 C35.4 59 33.5 57 33.5 54Z', hg)
+      + P('M37 22 C42 18 48 17.4 52 18', 'none', 'stroke="#eef4fa" stroke-width="1.4" opacity=".6" stroke-linecap="round"')
+      + P('M33.5 46 L36 46 L36 56 C34.6 55 33.5 54 33.5 52Z', '#3e5876', 'opacity=".7"')
+      + E(33.6, 46, 2.2, 5, '#5a7896') + E(66.4, 46, 2.2, 5, '#5a7896') + C(33.6, 46, 1, '#3e5876') + C(66.4, 46, 1, '#3e5876')
+      + P('M37.2 36 L62.8 36 L62.8 41 L53.4 41 L53.4 57 L46.6 57 L46.6 41 L37.2 41Z', '#0b0c0e') + P('M38 36.6 L49 36.6 L49 37.6 L38 37.6Z', '#3a5a7a', 'opacity=".5"')
+      // Death Watch marks: the blue jaig-eye sweep over the visor, down beside it
+      + P('M35 35 C39 27 45 25.6 50 30.6 C55 25.6 61 27 65 35 L62.8 36 C58.6 31 54 31.4 50 34.8 C46 31.4 41.4 31 37.2 36Z', blue) + P('M45 48 L37 46.4 L43 53Z M55 48 L63 46.4 L57 53Z', blue)
+      + P('M49 18 L51 18 L51 30 L50 31 L49 30Z', blue, 'opacity=".8"')
+      + P('M44 57.4 L56 57.4 L55 60 L45 60Z', '#5a7896') + Array.from({ length: 5 }, (_, i) => L(46 + i * 2, 57.8, 46 + i * 2, 59.6, '#2e4258', 0.4)).join('')
+      // rangefinder stalk
+      + L(66, 40, 70, 18, '#3a3d42', 1.3) + R(68, 14.4, 4.4, 5.6, '#3a3d42', 'rx=".6"') + R(68.6, 15.4, 3.2, 1.4, '#1a1d22') + C(70.2, 16.1, 0.6, '#ff5a4a'); };
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_deathwatch', CARD.r27_deathwatch);
+  // War-torn Mandalore: a glassed, cratered world with burning cities and smoke, and the wreck of its orbital ring:
+  // broken arc segments with exposed girders, ragged ends and a trail of debris, in front of and behind the planet.
+  const mandalore = (x, y, r, o = {}) => { const rr = rnd(77); const id = nid('m'); const tilt = -11; const RX = r * 1.75; const RY = r * 0.36; const W = r * 0.1;
+    const pt = (a, k) => [x + Math.cos(a) * RX * k, y + Math.sin(a) * RY * k];
+    const gaps = [[0.5, 0.82], [1.9, 2.05], [2.9, 3.4], [4.3, 4.5], [5.4, 5.9]];
+    const inGap = (a) => gaps.some(([g0, g1]) => a > g0 && a < g1);
+    const ring = (back) => { let s = ''; const n = 120; for (let i = 0; i < n; i++) { const a0 = (i / n) * Math.PI * 2; const a1 = ((i + 1) / n) * Math.PI * 2; const am = (a0 + a1) / 2; if (inGap(am)) continue; if ((Math.sin(am) < 0) !== back) continue;
+      const kin = 1 - W / RX; const [ox0, oy0] = pt(a0, 1); const [ox1, oy1] = pt(a1, 1); const [ix1, iy1] = pt(a1, kin); const [ix0, iy0] = pt(a0, kin);
+      const f = (v) => v.toFixed(2); const lit = back ? '#4a4440' : (Math.cos(am) > 0 ? '#a49a8c' : '#8a8276');
+      s += P(`M${f(ox0)} ${f(oy0)} L${f(ox1)} ${f(oy1)} L${f(ix1)} ${f(iy1 - W * 0.5)} L${f(ix0)} ${f(iy0 - W * 0.5)}Z`, lit) + P(`M${f(ox0)} ${f(oy0)} L${f(ox1)} ${f(oy1)} L${f(ox1)} ${f(oy1 + W * 0.5)} L${f(ox0)} ${f(oy0 + W * 0.5)}Z`, back ? '#2e2a28' : '#5a544c');
+      if (i % 3 === 0) s += L(ox0, oy0, ix0, iy0 - W * 0.5, back ? '#2e2a28' : '#5a544c', r * 0.008);
+      if (!back && i % 5 === 0) s += C(f((ox0 + ix0) / 2), f((oy0 + iy0) / 2 - W * 0.2), r * 0.006, '#ffd27a', 'opacity=".8"');
+      if (inGap(a1 + 0.02) || inGap(a0 - 0.02)) { const [ex, ey] = inGap(a1 + 0.02) ? [ox1, oy1] : [ox0, oy0]; s += Array.from({ length: 4 }, (_, k) => L(ex, ey - k * W * 0.15, ex + (rr() - 0.5) * r * 0.12, ey - k * W * 0.2 + (rr() - 0.5) * r * 0.06, back ? '#3a3430' : '#6a6258', r * 0.008)).join('') + (back ? '' : C(ex, ey, r * 0.03, '#ff8a3a', `opacity=".5" ${glow('#ff8a3a', 1.5)}`)); } }
+      s += gaps.map(([g0, g1]) => Array.from({ length: 8 }, () => { const a = g0 + rr() * (g1 - g0); if ((Math.sin(a) < 0) !== back) return ''; const [dx, dy] = pt(a, 1 + (rr() - 0.5) * 0.12); const z = r * (0.01 + rr() * 0.03); return P(`M${dx.toFixed(2)} ${dy.toFixed(2)} l${z} ${-z * 0.7} l${z * 0.9} ${z * 0.8} l${-z * 0.5} ${z * 0.6}Z`, back ? '#4a4440' : '#8a8276'); }).join('')).join('');
+      return `<g transform="rotate(${tilt} ${x} ${y})">${s}</g>`; };
+    const [g, gd] = RG([[0, '#e8dccb'], [0.55, '#b8a48a'], [1, '#5a4a3a']], 0.35, 0.35, 0.8);
+    const [nsh, nshd] = RG([[0, '#000', 0], [0.5, '#000', 0], [1, '#000', 0.8]], 0.3, 0.28, 0.85);
+    const crater = () => { const cx = x + (rr() - 0.5) * r * 1.7; const cy = y + (rr() - 0.5) * r * 1.7; const w = r * (0.04 + rr() * 0.1); return E(cx, cy, w, w * 0.8, '#7a6650', 'opacity=".55"') + E(cx - w * 0.15, cy - w * 0.15, w * 0.75, w * 0.6, '#d8c8b0', 'opacity=".35"') + E(cx + w * 0.1, cy + w * 0.12, w * 0.6, w * 0.45, '#4a3a2a', 'opacity=".5"'); };
+    const dome = () => { const cx = x + (rr() - 0.6) * r * 1.2; const cy = y + (rr() - 0.6) * r * 1.2; const w = r * (0.03 + rr() * 0.03); return C(cx, cy, w, '#3a2e24', 'opacity=".6"') + C(cx, cy, w, 'none', `stroke="#efe2cc" stroke-width="${(r * 0.008).toFixed(2)}" stroke-dasharray="${(w * 0.5).toFixed(2)} ${(w * 0.3).toFixed(2)}"`) + C(cx, cy, w * 0.35, '#ff8a3a', 'opacity=".55"'); };
+    const fire = () => { const cx = x + (rr() - 0.5) * r * 1.5; const cy = y + (rr() - 0.5) * r * 1.5; const w = r * (0.1 + rr() * 0.2); return P(`M${cx.toFixed(2)} ${cy.toFixed(2)} q${(w * 0.4).toFixed(2)} ${(-w * 0.2).toFixed(2)} ${w.toFixed(2)} ${(w * 0.05).toFixed(2)} t${(w * 0.7).toFixed(2)} ${(-w * 0.2).toFixed(2)}`, 'none', `stroke="#ff8a3a" stroke-width="${(r * 0.012).toFixed(2)}" opacity=".75" ${glow('#ff6a2a', 1)}`); };
+    const smoke = () => { const cx = x + (rr() - 0.5) * r * 1.4; const cy = y + (rr() - 0.5) * r * 1.4; const w = r * (0.1 + rr() * 0.12); return E(cx + w * 0.6, cy - w * 0.2, w, w * 0.32, '#4a4440', 'opacity=".45"') + E(cx + w * 1.4, cy - w * 0.35, w * 0.8, w * 0.24, '#6a625a', 'opacity=".3"'); };
+    return gd + nshd + ring(true) + C(x, y, r * 1.08, '#ff9a4a', 'opacity=".1"') + C(x, y, r * 1.03, '#ffb86a', 'opacity=".14"') + `<defs><clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath></defs>` + C(x, y, r, g)
+      + `<g clip-path="url(#${id})">` + Array.from({ length: 10 }, () => P(`M${(x + (rr() - 0.5) * r * 2).toFixed(1)} ${(y + (rr() - 0.5) * r * 2).toFixed(1)} l${(r * 0.5).toFixed(1)} ${(r * 0.1).toFixed(1)} l${(r * 0.2).toFixed(1)} ${(r * 0.25).toFixed(1)} l${(-r * 0.55).toFixed(1)} ${(r * 0.05).toFixed(1)}Z`, '#d8c8ae', 'opacity=".4"')).join('')
+      + Array.from({ length: o.small ? 10 : 30 }, crater).join('') + Array.from({ length: o.small ? 2 : 5 }, dome).join('') + Array.from({ length: o.small ? 4 : 12 }, fire).join('') + Array.from({ length: o.small ? 3 : 10 }, smoke).join('')
+      + C(x, y, r, nsh) + Array.from({ length: o.small ? 4 : 14 }, () => { const a = rr() * Math.PI * 2; const d = r * (0.5 + rr() * 0.45); const px = x + Math.cos(a) * d; const py = y + Math.sin(a) * d; return (px - x) + (py - y) * 0.6 > r * 0.3 ? C(px.toFixed(1), py.toFixed(1), r * 0.012, '#ff8a3a', `opacity=".9" ${glow('#ff6a2a', 1)}`) : ''; }).join('') + '</g>'
+      + C(x, y, r, 'none', `stroke="#ffd8a8" stroke-width="${(r * 0.03).toFixed(2)}" opacity=".5"`) + ring(false); };
+  // Concordia: Mandalore's green moon, forests and mountain ridges, a few old strip mines.
+  const concordia = (x, y, r) => { const rr = rnd(41); const id = nid('c');
+    return world(x, y, r, { sea1: '#6a8478', sea2: '#1e2c28', land1: '#2a5a3a', land2: '#3e6e48', land3: '#d8e8d0', rim: '#c8e0d0', seed: 33, lands: 8, clouds: 5, ice: true })
+      + `<defs><clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath></defs><g clip-path="url(#${id})">` + Array.from({ length: 9 }, () => { const cx = x + (rr() - 0.5) * r * 1.5; const cy = y + (rr() - 0.5) * r * 1.5; const w = r * (0.05 + rr() * 0.08); return E(cx, cy, w, w * 0.8, '#1a2420', 'opacity=".35"') + E(cx - w * 0.2, cy - w * 0.2, w * 0.6, w * 0.45, '#c8d8c8', 'opacity=".2"'); }).join('')
+      + Array.from({ length: 5 }, () => { const cx = x + (rr() - 0.5) * r; const cy = y + (rr() - 0.5) * r; return P(`M${cx.toFixed(1)} ${cy.toFixed(1)} l${(r * 0.25).toFixed(1)} ${(-r * 0.08).toFixed(1)}`, 'none', `stroke="#8a7a5a" stroke-width="${(r * 0.04).toFixed(2)}" opacity=".5"`); }).join('') + '</g>'; };
+  const mandoFig = (x, y, h, o = {}) => { const k = h / 10; return T(x, y, k, (o.jet ? `<g ${glow('#ff8a3a', 2)}>${P('M-2.4 -3 L-1.6 4 L-0.8 -3Z M0.8 -3 L1.6 4 L2.4 -3Z', '#ffb43a')}</g>` : '')
+    + R(-2.6, -8, 1.6, 5, '#33404e') + R(1, -8, 1.6, 5, '#33404e') + P('M-1.8 -3 L-1.4 0 L-0.4 0 L-0.2 -3Z M0.2 -3 L0.4 0 L1.4 0 L1.8 -3Z', '#1e2a36')
+    + P('M-2 -8 L2 -8 L2.2 -3 L-2.2 -3Z', '#7e9ab6') + R(-2.2, -3.6, 4.4, 0.6, '#2a2420') + E(-2.6, -7.6, 1, 0.7, '#7e9ab6') + E(2.6, -7.6, 1, 0.7, '#7e9ab6') + R(-3.2, -7.2, 0.9, 3.4, '#1e2a36') + R(2.3, -7.2, 0.9, 3.4, '#1e2a36')
+    + R(-0.6, -8.8, 1.2, 0.8, '#141c26') + P('M-1.6 -9 C-1.6 -11.2 1.6 -11.2 1.6 -9 L1.6 -8.6 L-1.6 -8.6Z', '#a4bcd2') + P('M-1.2 -10 H1.2 V-9.6 H0.25 V-8.7 H-0.25 V-9.6 H-1.2Z', '#0b0c0e') + P('M-1.4 -10.3 Q0 -11 1.4 -10.3', 'none', 'stroke="#2a5ab8" stroke-width=".35"')
+    + (o.gun ? R(2.6, -6, 2.6, 0.6, '#14171b') : '')); };
+  S.dw_f = () => bg([[0, '#020610'], [1, '#081422']], 160, 90) + nebula([[40, 20, 50, 14, '#2a4a6a', 0.12], [120, 10, 40, 10, '#4a2a3a', 0.1]]) + starsIn(37, 140, 160, 90)
+    + concordia(24, 18, 11) + mandalore(118, 74, 34)
+    // a far Mandalorian cruiser burning and a few explosions near the ring
+    + farShip(146, 40, 0.9, '#4a4a56') + E(150, 39.6, 2, 1, '#ff8a3a', `opacity=".7" ${glow('#ff6a2a', 2)}`) + [[78, 70, 1.6], [96, 60, 1], [152, 66, 1.2]].map(([ex, ey, er]) => `<g ${glow('#ff8a3a', 2)}>${C(ex, ey, er, '#ffb43a', 'opacity=".85"')}${C(ex, ey, er * 0.5, '#fff')}</g>`).join('')
+    // the Gauntlet, big and banking, with its Kom'rk escorts
+    + rot(-28, 66, 42, gauntlet(66, 42, 0.62, { trail: true }))
+    + [[30, 56, 0.17, -40], [44, 66, 0.15, -34], [100, 22, 0.15, -20], [116, 30, 0.13, -24], [86, 12, 0.12, -30], [132, 18, 0.11, -18]].map(([px, py, k, a]) => rot(a, px, py, gauntlet(px, py, k, { trail: true }))).join('')
+    + bolt(40, 58, 60, 40, '#ff5a4a', 0.5) + bolt(110, 24, 92, 34, '#ff5a4a', 0.5) + bolt(46, 70, 70, 50, '#ff5a4a', 0.4);
+  // The Death Watch camp on Concordia's moon, from The Clone Wars: snow peaks, pine forest, prefab shelters,
+  // supply crates, flood lights, a comms mast, banners, warriors on guard and on jetpacks, speeder bikes, a fire.
+  const pine = (x, y, h, c = '#14302a') => { const lay = (t, w) => P(`M${x} ${y - h * t} L${x + h * w} ${y - h * (t - 0.32)} L${x - h * w} ${y - h * (t - 0.32)}Z`, c) + P(`M${x} ${y - h * t} L${x + h * w * 0.8} ${y - h * (t - 0.22)} L${x + h * w * 0.4} ${y - h * (t - 0.18)} L${x} ${y - h * (t - 0.24)} L${x - h * w * 0.5} ${y - h * (t - 0.17)} L${x - h * w * 0.8} ${y - h * (t - 0.22)}Z`, '#e8f4f8', 'opacity=".92"');
+    return R(x - h * 0.04, y - h * 0.1, h * 0.08, h * 0.14, '#2a1a10') + lay(0.42, 0.42) + lay(0.7, 0.32) + lay(1, 0.22); };
+  const ridge = (pts, c) => P(`M${pts.map(([a, b]) => `${a} ${b}`).join(' L')} V90 H0Z`, c);
+  const shelter = (hx, hy, w) => { const h = w * 0.55; return E(hx, hy + 0.6, w * 0.62, 1.2, '#8aa4b8', 'opacity=".5"')
+    + P(`M${hx - w / 2} ${hy} V${hy - h * 0.55} Q${hx} ${hy - h * 1.15} ${hx + w / 2} ${hy - h * 0.55} V${hy}Z`, '#56677a') + P(`M${hx - w / 2} ${hy} V${hy - h * 0.55} Q${hx - w * 0.2} ${hy - h * 0.95} ${hx} ${hy - h * 0.86} V${hy}Z`, '#647689')
+    + Array.from({ length: 5 }, (_, i) => L(hx - w / 2 + (i + 1) * w / 6, hy, hx - w / 2 + (i + 1) * w / 6, hy - h * (0.62 + Math.sin(((i + 1) / 6) * Math.PI) * 0.3), '#45556a', 0.25)).join('')
+    + P(`M${hx - w / 2 - 0.6} ${hy - h * 0.5} Q${hx} ${hy - h * 1.22} ${hx + w / 2 + 0.6} ${hy - h * 0.5} Q${hx} ${hy - h * 1.02} ${hx - w / 2 - 0.6} ${hy - h * 0.5}Z`, '#f4fafc')
+    + Array.from({ length: 6 }, (_, i) => P(`M${hx - w * 0.4 + i * w * 0.16} ${hy - h * 0.6} l0.3 1.4 l0.3 -1.4Z`, '#dceaf2')).join('')
+    + R(hx - w * 0.1, hy - h * 0.6, w * 0.2, h * 0.6, '#1a2632') + R(hx - w * 0.08, hy - h * 0.56, w * 0.16, h * 0.1, '#ffb43a', 'opacity=".9"') + E(hx, hy + 1.2, w * 0.14, 1, '#ffb43a', 'opacity=".25"')
+    + [-0.32, 0.32].map((d) => R(hx + d * w - w * 0.06, hy - h * 0.5, w * 0.12, h * 0.16, '#ffd27a', 'opacity=".8"') + L(hx + d * w - w * 0.06, hy - h * 0.42, hx + d * w + w * 0.06, hy - h * 0.42, '#56677a', 0.2)).join('')
+    + R(hx - w * 0.06, hy - h * 0.86, w * 0.12, h * 0.1, '#2a5ab8') + L(hx + w * 0.3, hy - h * 0.72, hx + w * 0.3, hy - h * 1.3, '#2a3a4a', 0.3) + E(hx + w * 0.3, hy - h * 1.3, 1, 0.4, '#8a9aaa'); };
+  const crate = (cx, cy, s) => T(cx, cy, s, R(-2, -2.6, 4, 2.6, '#4a5a68') + R(-2, -3, 4, 0.5, '#f4fafc') + L(-2, -1.3, 2, -1.3, '#33404e', 0.2) + R(-0.6, -2.2, 1.2, 0.7, '#2a5ab8'));
+  const speeder = (sx, sy, k, flip) => T(sx, sy, k, `<g transform="scale(${flip ? -1 : 1} 1)">` + E(0, 2.4, 8, 1, '#000', 'opacity=".2"') + E(0, 1.6, 6, 0.6, '#7ad0ff', 'opacity=".35"')
+    + P('M-7 0 L-2 -1.6 L5 -1.4 L8 -0.2 L5 1 L-5 1Z', '#4a5a6a') + P('M-7 0 L-2 -1.6 L5 -1.4 L8 -0.2Z', '#6a7a8a') + P('M-1 -1.6 L1.6 -3.4 L3 -3.4 L2.4 -1.5Z', '#2a3a4a') + R(-3, -2.4, 3.6, 0.9, '#1e2a36', 'rx=".4"')
+    + L(2.4, -3.4, 3.4, -4.6, '#1e2a36', 0.4) + R(-6.6, -1.6, 2, 2.6, '#2a5ab8') + P('M5 -1 L9 -0.4 L5 0.2Z', '#2a5ab8') + L(-7, -0.6, -9, -1.4, '#33404e', 0.4) + '</g>');
+  const floodlight = (fx, fy, dir) => L(fx, fy, fx, fy - 12, '#2a3a4a', 0.5) + R(fx - 1.2, fy - 13, 2.4, 1.4, '#3a4a5a') + C(fx + dir * 1, fy - 12.4, 0.6, '#fff')
+    + P(`M${fx + dir * 1} ${fy - 12.4} L${fx + dir * 16} ${fy + 2} L${fx + dir * 4} ${fy + 3}Z`, '#fff8d8', 'opacity=".09"');
+  S.dw_g = () => { const [sky, skyd] = LG([[0, '#050f1c'], [0.45, '#16304a'], [0.8, '#4a6a84'], [1, '#c8dce8']]);
+    return skyd + R(0, 0, 160, 90, sky) + starsIn(31, 70, 160, 34, 0.7)
+      + mandalore(126, 15, 8.5, { small: true })
+      + rot(-100, 20, 16, gauntlet(20, 16, 0.1, { trail: true }))
+      // far range: blue peaks with snow fields, rock striations and shaded faces
+      + ridge([[0, 42], [10, 30], [18, 36], [30, 18], [42, 34], [54, 26], [64, 36], [78, 20], [92, 34], [104, 22], [118, 36], [132, 24], [146, 34], [160, 28]], '#6a8098')
+      + P('M30 18 L42 34 L36 35 L30 26 L26 30Z M78 20 L92 34 L84 33 L78 26 L73 28Z M104 22 L118 36 L110 35 L104 28 L100 31Z M132 24 L146 34 L139 34 L132 29Z M10 30 L18 36 L12 36Z', '#4a5e78')
+      + P('M30 18 L34 23 L31 22.6 L28 25 L26 22.4Z M78 20 L82 25 L79 24.4 L76 27 L74 24Z M104 22 L108 27 L105 26.4 L102 29 L100 26Z M132 24 L136 28 L133 27.6 L130 29.4Z M54 26 L58 30 L52 30Z', '#eef6fa')
+      + Array.from({ length: 30 }, (_, i) => { const px = (i * 37) % 160; const py = 30 + (i * 13) % 10; return L(px, py, px + 2.4, py + 3.4, '#58708a', 0.25); }).join('')
+      + E(80, 40, 100, 4, '#c8dce8', 'opacity=".35"')
+      // near range
+      + ridge([[0, 50], [12, 40], [24, 46], [38, 32], [52, 46], [66, 38], [80, 48], [96, 34], [112, 46], [128, 38], [144, 48], [160, 42]], '#4a6078')
+      + P('M38 32 L52 46 L44 47 L38 40 L33 43Z M96 34 L112 46 L104 47 L96 40 L91 43Z M128 38 L144 48 L136 48 L128 43Z M12 40 L24 46 L16 47Z', '#33465e')
+      + P('M38 32 L43 37 L39.6 36.4 L36 39.4 L34 36Z M96 34 L101 39 L97.6 38.4 L94 41.4 L92 38Z M128 38 L132 42 L129 41.6 L126 43.4Z M66 38 L70 42 L64 42Z', '#f4fafc')
+      // snow plain and the far tree line
+      + ridge([[0, 58], [20, 50], [44, 56], [70, 48], [96, 56], [122, 50], [160, 54]], '#c8dce8') + E(80, 54, 90, 3, '#e8f2f8', 'opacity=".4"')
+      + Array.from({ length: 40 }, (_, i) => pine(2 + i * 4 + (i % 3), 56 - Math.sin(i * 0.5) * 2 + (i % 2), 4 + (i % 4), '#1e3e3a')).join('')
+      + Array.from({ length: 24 }, (_, i) => pine(4 + i * 7 + (i % 3) * 2, 60 + (i % 4) * 1.4, 7 + (i % 5) * 1.4)).join('')
+      + P('M0 64 Q40 58 80 64 T160 62 V90 H0Z', '#e2eef6') + P('M0 72 Q50 66 100 72 T160 70 V90 H0Z', '#eef6fa')
+      // the camp: two shelters, flood lights, comms mast, crates, banners, the fire ring, sentries
+      + floodlight(22, 72, 1) + floodlight(140, 71, -1)
+      + L(150, 70, 150, 48, '#2a3a4a', 0.6) + L(148, 52, 152, 52, '#2a3a4a', 0.4) + L(148.6, 56, 151.4, 56, '#2a3a4a', 0.4) + E(150, 47, 2.4, 0.9, '#8a9aaa') + C(150, 46.4, 0.5, '#ff4a3a', glow('#ff4a3a', 1.5))
+      + shelter(40, 72, 22) + shelter(118, 70, 20)
+      + crate(56, 74, 1) + crate(60.4, 74, 1) + crate(58.2, 71.2, 1) + crate(104, 72, 0.9) + R(100, 69, 2, 3, '#5a4a3a') + R(100, 68.6, 2, 0.6, '#f4fafc')
+      + [[66, 72], [94, 70]].map(([bx, by]) => L(bx, by, bx, by - 22, '#2a3a4a', 0.7) + C(bx, by - 22.4, 0.5, '#8a9aaa') + P(`M${bx} ${by - 21.4} H${bx + 9} V${by - 12} L${bx + 4.5} ${by - 10} L${bx} ${by - 12}Z`, '#2a5ab8') + P(`M${bx} ${by - 21.4} H${bx + 9} V${by - 20.4} H${bx}Z`, '#1a3a7a')
+        + P(`M${bx + 2} ${by - 16} C${bx + 2} ${by - 19} ${bx + 4} ${by - 19.6} ${bx + 4.5} ${by - 17.4} C${bx + 5} ${by - 19.6} ${bx + 7} ${by - 19} ${bx + 7} ${by - 16} L${bx + 4.5} ${by - 13.4}Z`, '#c8dcf0') + P(`M${bx + 3.4} ${by - 16.4} L${bx + 5.6} ${by - 16.4} L${bx + 4.5} ${by - 14.6}Z`, '#2a5ab8')).join('')
+      + (() => { const fx = 80; const fy = 78; return E(fx, fy, 16, 4.4, '#ff8a3a', 'opacity=".14"') + Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * Math.PI * 2; return E(fx + Math.cos(a) * 5.4, fy + Math.sin(a) * 1.6, 1, 0.6, '#6a7480'); }).join('') + E(fx, fy, 4.4, 1.2, '#2a1a10')
+        + L(fx - 3, fy + 0.4, fx + 2, fy - 0.8, '#4a2e1a', 0.8) + L(fx - 2, fy - 0.8, fx + 3, fy + 0.4, '#3a2412', 0.8)
+        + `<g ${glow('#ff8a3a', 3)}>${P(`M${fx - 2.6} ${fy} L${fx - 1} ${fy - 5} L${fx} ${fy - 2.6} L${fx + 0.8} ${fy - 6.4} L${fx + 1.6} ${fy - 3} L${fx + 2.6} ${fy}Z`, '#ff8a3a')}${P(`M${fx - 1.4} ${fy} L${fx - 0.3} ${fy - 3.2} L${fx + 0.6} ${fy - 4} L${fx + 1.4} ${fy}Z`, '#ffe08a')}</g>`
+        + [[-1, -9], [1.6, -12], [-0.4, -15]].map(([sx, sy]) => C(fx + sx, fy + sy, 0.25, '#ffb43a')).join('') + P(`M${fx} ${fy - 7} Q${fx - 6} ${fy - 18} ${fx + 3} ${fy - 30}`, 'none', 'stroke="#c8d4dc" stroke-width="3" opacity=".16"')
+        + mandoFig(fx - 8, fy + 1, 7) + mandoFig(fx + 8, fy + 1, 7, { gun: true }) + mandoFig(fx - 4, fy + 4, 7.4); })()
+      + mandoFig(29, 74, 6.4, { gun: true }) + mandoFig(132, 73, 6, { gun: true }) + mandoFig(110, 72.6, 5.6)
+      // warriors on jetpacks, flame and smoke trails
+      + [[4, 52, 16, 40, 5.4], [156, 50, 146, 38, 5]].map(([a, b, c, d, h]) => P(`M${a} ${b} Q${(a + c) / 2 - 4} ${b - 2} ${c} ${d + 4}`, 'none', 'stroke="#c8d4dc" stroke-width="1.6" opacity=".22" stroke-linecap="round"') + P(`M${a} ${b} Q${(a + c) / 2 - 4} ${b - 2} ${c} ${d + 4}`, 'none', 'stroke="#ffb43a" stroke-width=".4" opacity=".5"') + mandoFig(c, d + 4, h, { jet: true, gun: true })).join('')
+      // speeder bikes and tracks in the snow
+      + P('M10 86 Q40 80 70 84 T130 82', 'none', 'stroke="#c8dce8" stroke-width="1.6" opacity=".7"') + P('M10 87.4 Q40 81.4 70 85.4 T130 83.4', 'none', 'stroke="#c8dce8" stroke-width=".8" opacity=".6"')
+      + speeder(20, 84, 1.3) + speeder(140, 84, 1.3, true)
+      // foreground snowbanks and big pines framing the scene
+      + P('M0 90 L0 80 Q8 76 18 82 Q14 86 22 90Z', '#f4fafc') + P('M160 90 L160 78 Q150 76 142 82 Q148 86 136 90Z', '#f4fafc') + pine(4, 84, 22) + pine(156, 84, 24) + pine(12, 88, 14)
+      + Array.from({ length: 60 }, (_, i) => C(((i * 41) % 160) + (i % 3) * 0.4, (i * 17) % 90, 0.2 + (i % 3) * 0.12, '#fff', 'opacity=".6"')).join(''); };
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
-  S.jabba_g_game = stage('jabbas_palace');
-  S.jabba_f_game = stage('dune_sea_orbit');
-  S.inq_g_game = stage('the_inquisitorius');
   root.Raid27Art = { cards: CARD, scenes: S, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
 })(window);
