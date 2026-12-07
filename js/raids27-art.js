@@ -588,6 +588,64 @@
     // the holotable at the end of the walkway
     + T(80, 62, 1, E(0, 2, 10, 2.4, '#0e1526') + E(0, 1.4, 9, 1.8, '#1a2a4a') + P('M-8 1 L-6 -10 L6 -10 L8 1Z', '#4a8aff', 'opacity=".12"') + E(0, -6, 4, 4, 'none', 'stroke="#8fd0ff" stroke-width=".35" opacity=".8"') + E(0, -6, 4, 1.4, 'none', 'stroke="#8fd0ff" stroke-width=".3" opacity=".7"') + L(0, -10, 0, -2, '#8fd0ff', 0.2, 'opacity=".6"'))
     + E(80, 90, 60, 4, '#000', 'opacity=".3"');
+
+  // ---------- Malevolence, round 2 ----------
+  // Subjugator-class heavy cruiser, side profile, bow to the right: a long armoured hull, the hooked beak,
+  // the huge ion pulse cannon emitters set into the flank, a bridge spine and the engine block at the stern.
+  const malev2 = (x, y, s) => {
+    let g = '';
+    const hullTop = 'M-72 -6 C-40 -12 10 -14 46 -11 C58 -10 66 -6 70 -1';
+    // main hull
+    g += P(`${hullTop} C72 3 70 8 64 12 C60 14 56 15 50 14 L-72 10Z`, '#565266');
+    g += P(`${hullTop} C66 -4 60 -6 50 -7 C10 -9 -40 -8 -72 -3Z`, '#8a86a0');
+    g += P('M-72 4 L50 8 C56 8.6 60 10 64 12 C60 14 56 15 50 14 L-72 10Z', '#3a3648');
+    // the hooked bow beak
+    g += P('M50 14 C60 15 68 12 72 6 C76 10 76 16 70 20 C64 22 58 20 52 17Z', '#4a4658') + P('M70 20 C66 21 62 21 58 19 L60 17 C64 18 67 18 70 17Z', '#2e2a3a');
+    // panel lines and dull red / navy markings
+    g += Array.from({ length: 16 }, (_, i) => L(-66 + i * 8, -9 + Math.sin(i / 3) * 0.6, -66 + i * 8, 9.6, '#46425a', 0.25)).join('') + L(-72, 1, 60, 3, '#46425a', 0.3) + L(-72, -3.6, 56, -6, '#a8a4bc', 0.25);
+    g += [[-50, -8], [-22, -10], [26, -10]].map(([mx, my]) => R(mx, my, 10, 1.4, '#6a2a34', 'opacity=".9"')).join('') + R(-60, 5, 24, 2, '#2a3a5a') + R(4, 6.4, 30, 2, '#2a3a5a');
+    g += greebles(-68, -6, 56, -9.4, 60, 43, '#9a96b0', '#6a667e');
+    // rows of ports, kept inside the hull
+    g += windows(-66, -1.4, 58, 0.6, 46, '#ffd27a', 0.8, 0.4, 0.85) + windows(-64, 2.6, 52, 5.2, 36, '#ff9ac8', 0.7, 0.35, 0.6) + windows(-62, 7, 46, 9.6, 26, '#ffd27a', 0.6, 0.3, 0.5);
+    // the ion pulse cannon: a great ringed emitter in the flank, charging
+    g += E(4, 3, 16, 8.6, '#2a2636') + E(4, 3, 14, 7.4, '#3a3448') + E(4, 3, 11.4, 6, 'none', 'stroke="#6a647e" stroke-width=".8"') + E(4, 3, 8.6, 4.6, 'none', 'stroke="#6a647e" stroke-width=".6"')
+      + Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return L(4 + Math.cos(a) * 9, 3 + Math.sin(a) * 4.8, 4 + Math.cos(a) * 13.6, 3 + Math.sin(a) * 7.2, '#5a546e', 0.4); }).join('')
+      + `<g ${glow('#7affe0', 4)}>${E(4, 3, 6.4, 3.4, '#7affe0', 'opacity=".9"')}${E(4, 3, 3.4, 1.8, '#e8fff8')}</g>` + E(4, 3, 18, 10, '#7affe0', 'opacity=".08"');
+    // the far-side emitter peeking over the spine
+    g += E(-6, -11, 9, 2.6, '#2a2636') + `<g ${glow('#7affe0', 3)}>${E(-6, -11, 4, 1.2, '#7affe0', 'opacity=".8"')}</g>`;
+    // bridge spine and tower
+    g += P('M30 -11 L34 -20 L44 -20 L46 -11Z', '#6a667e') + P('M33 -20 L45 -20 L44 -23 L34 -23Z', '#9a96b0') + windows(34.6, -21.6, 43.4, -21.6, 7, '#ffb86a', 0.8, 0.5, 0.9) + L(40, -23, 40, -28, '#8a86a0', 0.35) + C(40, -28.4, 0.6, '#ff4a6a');
+    g += P('M-30 -11 L-26 -15 L10 -15 L14 -11Z', '#6a667e') + windows(-24, -13.4, 8, -13.4, 16, '#ffd27a', 0.7, 0.35, 0.7);
+    // engine block, built into the stern
+    g += P('M-72 -6 L-78 -5 L-78 9 L-72 10Z', '#3a3648') + [[-78, -2.6], [-78, 2], [-78, 6.6]].map(([ex, ey]) => E(ex, ey, 1.4, 2.1, '#1e1a28') + `<g ${glow('#c86aff', 3)}>${E(ex - 0.4, ey, 1, 1.6, '#d89aff')}${E(ex - 0.6, ey, 0.4, 0.8, '#fff')}</g>`).join('')
+      + P('M-79 -4 L-98 -6 L-98 11 L-79 9Z', '#c86aff', 'opacity=".1"');
+    return T(x, y, s, g);
+  };
+  CARD.r27_malevolence = () => rbg([[0, '#6a2aa8'], [0.45, '#2a0a4a'], [1, '#080214']], 100, 100, 0.75, 0.25, 0.9) + nebula([[70, 20, 26, 12, '#c86aff', 0.14]]) + starsIn(23, 50, 100, 100)
+    + strands([['M74 4 Q86 18 70 30 T80 52', 0.9, 0.45]], '#d08aff') + malev2(52, 56, 0.56) + gameShip('vulture', 18, 22, 0.12) + gameShip('vulture', 28, 14, 0.09) + gameShip('vulture', 84, 80, 0.1);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_malevolence', CARD.r27_malevolence);
+  const venator = (x, y, s) => T(x, y, s, P('M-20 2 L18 -2 L20 0 L18 2 L-20 4Z', '#c8ccd4') + P('M-20 2 L18 -2 L-6 -3Z', '#e8ecf2') + R(-20, 2, 30, 0.8, '#b8202e') + P('M4 -2.6 L8 -6 L12 -6 L12 -3Z', '#d8dce4') + P('M4 -2.6 L8 -6 L8 -5 L5 -2.4Z', '#b8bcc6') + engines([[20.4, 0]], '#8fd0ff', 0.6));
+  S.malev_f = () => rbg([[0, '#5a1a8a'], [0.5, '#1e0838'], [1, '#05020c']], 160, 90, 0.72, 0.3, 0.85) + nebula([[120, 22, 44, 18, '#c86aff', 0.14], [30, 72, 44, 14, '#6a2aa8', 0.16]]) + starsIn(19, 90, 160, 90)
+    + strands([['M122 0 Q134 18 114 34 T122 58', 1.3, 0.35], ['M30 62 Q46 72 40 90', 1, 0.3], ['M148 40 Q138 50 152 66', 0.8, 0.35]], '#d08aff')
+    + [[118, 4, 112, 20], [126, 30, 132, 46]].map(([a, b, c, d]) => `<g ${glow('#e8c8ff', 2)}>${P(`M${a} ${b} L${(a + c) / 2 + 3} ${(b + d) / 2} L${c} ${d}`, 'none', 'stroke="#f4e8ff" stroke-width=".5"')}</g>`).join('')
+    + venator(142, 12, 0.7) + venator(150, 22, 0.45)
+    + malev2(76, 48, 0.92)
+    + [[18, 18, 0.12], [30, 26, 0.1], [12, 32, 0.08], [138, 64, 0.11], [126, 74, 0.09], [112, 18, 0.08]].map(([x, y, k]) => gameShip('vulture', x, y, k)).join('')
+    + bolt(140, 16, 120, 30, '#4a8aff', 0.5) + bolt(28, 28, 44, 38, '#ff5a3a', 0.5);
+  // Grievous's bridge: amber droid consoles, hex panels, a tactical holomap, and the storm and a Venator outside.
+  const droidOp = (x, y, s, f = 1) => T(x, y, s, `<g transform="scale(${f} 1)">` + R(-2, -8, 4, 8, '#6a6658') + R(-1.4, -8, 2.8, 1, '#4a4638') + E(0, -10.4, 1.6, 2.2, '#8a8270') + E(0.6, -10.6, 0.6, 0.5, '#ffb43a') + L(-2, -6, -3.4, -2.6, '#6a6658', 0.6) + '</g>');
+  S.malev_g = () => bg([[0, '#1a1024'], [1, '#08060e']], 160, 90)
+    + P('M24 4 H136 L144 42 H16Z', '#0e0420') + T(16, 4, 1, rbg([[0, '#6a2aa8'], [1, '#0e0420']], 128, 38, 0.6, 0.4, 0.8)) + T(16, 4, 1, starsIn(17, 40, 128, 38, 0.7))
+    + strands([['M96 6 q12 14 -4 30', 0.9, 0.6], ['M40 10 q-6 12 6 24', 0.7, 0.45]], '#d08aff') + venator(110, 18, 0.9) + venator(58, 28, 0.5) + gameShip('vulture', 80, 14, 0.06) + gameShip('vulture', 88, 20, 0.05)
+    + [36, 56, 76, 96, 116].map((x) => P(`M${x - 1.2} 4 L${x + 1.2} 4 L${x + 1.2 + (x - 80) * 0.08} 42 L${x - 1.2 + (x - 80) * 0.08} 42Z`, '#2a2236')).join('') + R(20, 3, 120, 2, '#3a2e48') + R(14, 41, 132, 3, '#3a2e48')
+    + P('M0 0 H24 L16 42 L0 48Z', '#2a2236') + P('M160 0 H136 L144 42 L160 48Z', '#241e30')
+    + [[6, 10], [6, 22], [154, 10], [154, 22]].map(([x, y]) => T(x, y, 1, Array.from({ length: 6 }, (_, k) => P(`M${(k % 3) * 3 - 3} ${Math.floor(k / 3) * 2.6} l1.4 -0.8 l1.4 0.8 v1.6 l-1.4 0.8 l-1.4 -0.8z`, k % 2 ? '#3a2e48' : '#ffb43a', k % 2 ? '' : 'opacity=".55"')).join(''))).join('')
+    + R(0, 44, 160, 46, '#1e1a26') + P('M54 44 L106 44 L120 90 L40 90Z', '#26202e') + Array.from({ length: 7 }, (_, i) => L(56 - i * 2, 48 + i * 6, 104 + i * 2, 48 + i * 6, '#342a40', 0.4)).join('')
+    + [[4, 56, 24], [30, 56, 20], [110, 56, 20], [132, 56, 24], [8, 72, 28], [124, 72, 28]].map(([cx, cy, w], i) => P(`M${cx} ${cy} H${cx + w} L${cx + w - 2} ${cy + 10} H${cx + 2}Z`, '#120e18') + R(cx + 1, cy + 0.6, w - 2, 3, '#2a1e1a')
+      + Array.from({ length: Math.floor(w / 2) }, (_, k) => R(cx + 1.4 + k * 2, cy + 1.2 + (k % 2) * 1.2, 1.1, 0.7, ['#ffb43a', '#ff6a3a', '#ffd27a', '#ff4a6a'][(k + i) % 4], 'opacity=".8"')).join('') + R(cx + 2, cy + 4.6, w * 0.45, 3, '#2a1a0a') + P(`M${cx + 2.6} ${cy + 6.6} l2 -1.2 l2 0.8 l2 -1.4 l2 1`, 'none', 'stroke="#ffb43a" stroke-width=".3"') + C(cx + w * 0.72, cy + 6, 1.2, '#2a1a0a') + C(cx + w * 0.72, cy + 6, 0.6, '#ff6a3a')).join('')
+    + [[16, 66], [40, 66], [120, 66], [144, 66], [20, 82], [140, 82]].map(([x, y], i) => droidOp(x, y, 0.95, i % 2 ? -1 : 1)).join('')
+    + T(80, 60, 1, E(0, 2, 11, 2.6, '#120e18') + E(0, 1.4, 10, 2, '#2a1a10') + P('M-9 1 L-7 -11 L7 -11 L9 1Z', '#ffb43a', 'opacity=".1"') + C(0, -6, 3.4, 'none', 'stroke="#ffb43a" stroke-width=".35"') + E(10, -6, 0, 0, '#000') + P('M-6 -4 L-2 -8 L3 -5 L6 -9', 'none', 'stroke="#ff6a3a" stroke-width=".35"') + [[-5, -8], [4, -3], [-2, -2]].map(([a, b]) => C(a, b, 0.5, '#ff4a6a')).join(''))
+    + E(80, 90, 60, 4, '#000', 'opacity=".3"');
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   S.jabba_g_game = stage('jabbas_palace');
