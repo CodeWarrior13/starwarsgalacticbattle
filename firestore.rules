@@ -123,7 +123,7 @@ service cloud.firestore {
       function isCo() { return resource.data.get('co', '') != '' && me() == resource.data.get('co', ''); }
       function isElder() { return me() in resource.data.get('elders', []); }
       function leaderOnly() { return ['lead', 'banPerm', 'toolPerm', 'anaPerm']; }
-      function officerOnly() { return ['bl', 'tk', 'ap', 'apE', 'reqs', 'part', 'co', 'elders', 'name', 'tag', 'mode', 'min', 'desc', 'motto', 'annPerm', 'appPerm']; }
+      function officerOnly() { return ['bl', 'tk', 'ap', 'apE', 'reqs', 'part', 'co', 'elders', 'name', 'tag', 'mode', 'min', 'desc', 'motto', 'annPerm', 'appPerm', 'kr']; }
       function coTakeover() {
         return isCo() && data().lead == me() && data().get('co', '') == ''
           && leadSeen() < nowMs() - 604800000
@@ -146,6 +146,7 @@ service cloud.firestore {
           && (!('bl' in data()) || (data().bl is list && data().bl.size() <= 100))
           && (!('kicked' in data()) || (data().kicked is list && data().kicked.size() <= 200))
           && (!('tk' in data()) || (data().tk is map && data().tk.size() <= 50))
+          && (!('kr' in data()) || (data().kr is map && data().kr.size() <= 150))
           && (!('reqs' in data()) || (data().reqs is list && data().reqs.size() <= 3))
           && (!('part' in data()) || (data().part is int && data().part >= 0 && data().part <= 3))
           && (!('ap' in data()) || data().ap is bool)
@@ -277,9 +278,14 @@ service cloud.firestore {
         allow update, delete: if false;
       }
 
+      function takesRequests(uid) {
+        return !exists(/databases/$(database)/documents/hn/$(env)/arena/$(uid))
+          || get(/databases/$(database)/documents/hn/$(env)/arena/$(uid)).data.get('nofr', false) != true;
+      }
       match /friends/{id} {
         allow read: if signedIn() && (resource.data.a == me() || resource.data.b == me());
-        allow create: if signedIn() && data().by == me() && (data().a == me() || data().b == me()) && data().a != data().b;
+        allow create: if signedIn() && data().by == me() && data().a != data().b
+          && ((data().a == me() && takesRequests(data().b)) || (data().b == me() && takesRequests(data().a)));
         allow update: if signedIn() && (resource.data.a == me() || resource.data.b == me())
           && data().a == resource.data.a && data().b == resource.data.b;
         allow delete: if signedIn() && (resource.data.a == me() || resource.data.b == me());
