@@ -258,6 +258,143 @@
   HN.pub27 = (body) => { if (S().nofr) body.nofr = true; };
   HN.nofr = async (uid) => { try { const r = Net.rows && Net.rows.get(uid); if (r && 'nofr' in r) return !!r.nofr; const d = await Net.db.doc(`arena/${uid}`).get(); return !!(d.exists && d.data().nofr); } catch (e) { return false; } };
 
+
+  // ---------- stage 3: "Ask anyway" appeals with a short chat ----------
+  const ENV = root.__hnEnv === 'beta' ? 'beta' : 'live';
+  const FB = async () => { if (root.__hnLoadFb && !root.__hnFb) await root.__hnLoadFb(); const F = root.__hnFb; if (!F) throw new Error('no fb'); await F.signedIn(); return F; };
+  const apPath = (aid) => `hn/${ENV}/appeals/${aid}`;
+  const stamp = (F) => F.firebase.firestore.FieldValue.serverTimestamp();
+  const WEEK = 7 * DAYMS;
+  // How close a pilot comes, 0 to 100: each requirement counts as far as they've got towards it.
+  const fitOf = (g, p) => { const R = reqsOf(g); if (!R.length) return 100; return Math.round((R.reduce((a, q) => a + Math.min(1, TYPES[q.t].have(p, q) / Math.max(1, TYPES[q.t].need(q))), 0) / R.length) * 100); };
+  const fitBar = (fit) => `<div class="ap27-fit"><i style="width:${fit}%;background:${fit >= 85 ? '#3bd16f' : fit >= 60 ? '#ffd23f' : '#ff8a5a'}"></i><span>Fit ${fit}%</span></div>`;
+  const minMet = (g) => { const need = reqsOf(g).length; return Math.max(1, g.part != null ? g.part | 0 : need - 1); };
+  const canAppeal = (g, p) => { const R = reqsOf(g); const met = R.filter((q) => meets(p, q)).length; return SO.modeOf(g) === 'request' && g.ap === true && R.length && met < R.length && met >= minMet(g); };
+  async function sendAppeal(g, why) {
+    const p = me(); const R = reqsOf(g); const met = R.filter((q) => meets(p, q)).length;
+    const F = await FB(); const day = Math.floor(Date.now() / DAYMS);
+    const lim = await F.fs.doc(`hn/${ENV}/aplim/${Net.me}`).get();
+    const L0 = lim.exists ? lim.data() : null;
+    const n = L0 && L0.d === day ? (L0.n | 0) + 1 : 1;
+    if (n > 3) return 'limit';
+    const until = Date.now() + 3 * DAYMS;
+    const b = F.fs.batch();
+    b.set(F.fs.doc(apPath(`${g.id}_${Net.me}`)), { g: g.id, u: Net.me, met, need: R.length, fit: fitOf(g, p), why: why.slice(0, 200), t: stamp(F), until, del: until + WEEK, closed: false, res: '', by: '', at: 0 });
+    b.set(F.fs.doc(`hn/${ENV}/aplim/${Net.me}`), { d: day, n });
+    await b.commit();
+    return 'ok';
+  }
+  function appealModal(g) {
+    const p = me(); const R = reqsOf(g); const miss = R.filter((q) => !meets(p, q));
+    const m = UI.openModal(`<div class="hn-result ap27" data-noswipe><p class="eyebrow" style="margin:0">Ask anyway</p><h3 style="margin:2px 0 8px">[${esc(g.tag)}] ${esc(g.name)}</h3>
+      ${fitBar(fitOf(g, p))}<p class="small" style="margin:8px 0 4px">You meet ${R.length - miss.length} of ${R.length}. Still to go:</p><div class="r27s">${miss.map((q) => `<span class="r27 no">${CROSS}${esc(TYPES[q.t].text(q))}</span>`).join('')}</div>
+      <p class="small" style="margin:10px 0 4px">Tell them why they should let you in (optional)</p><textarea class="pf-in" maxlength="200" rows="3" data-why placeholder="I raid every week and I'm close on the rest." style="width:100%"></textarea>
+      <p class="muted small" style="margin:6px 0 0">Their officers can chat with you about it for 3 days. You can ask up to 3 guilds a day.</p><p class="small ap27-err" style="color:#ff8a8a;margin:6px 0 0" hidden></p>
+      <div class="modal-actions"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn btn-primary" data-send>Send request</button></div></div>`, { small: true });
+    m.root.addEventListener('click', async (e) => {
+      if (!e.target.closest('[data-send]')) return;
+      const why = SO.cleanText(m.root.querySelector('[data-why]').value || '', 200);
+      const err = (t) => { const x = m.root.querySelector('.ap27-err'); x.textContent = t; x.hidden = false; };
+      if (why && !SO.SAFE.ok(why)) return err('Keep it friendly: try different words.');
+      let r = 'fail'; try { r = await sendAppeal(g, why); } catch (x) { r = 'fail'; }
+      if (r === 'limit') return err("You've asked 3 guilds today. Try again tomorrow.");
+      if (r !== 'ok') return err("Couldn't send it right now. Try again.");
+      S().ap27 = g.id; HN.save(); m.close(); SO.applyGuild(g.id);
+      if (why) postMsg(`${g.id}_${Net.me}`, why).catch(() => {});
+    });
+  }
+  async function postMsg(aid, text) {
+    const F = await FB(); const col = F.fs.collection(`${apPath(aid)}/msgs`);
+    const mine = (await col.where('by', '==', Net.me).get()).size;
+    if (mine >= 40) return false;
+    await col.doc(`${Net.me}_${mine + 1}`).set({ by: Net.me, x: text.slice(0, 300), t: stamp(F), n: mine + 1 });
+    return true;
+  }
+  async function chatModal(aid, title) {
+    let off = null; const F = await FB();
+    const m = UI.openModal(`<div class="hn-result ap27" data-noswipe><p class="eyebrow" style="margin:0">Appeal chat</p><h3 style="margin:2px 0 8px">${esc(title)}</h3><div class="ap27-log"><p class="muted small">Loading…</p></div>
+      <form class="ap27-say"><input class="pf-in" maxlength="300" placeholder="Write a message…" data-ax autocomplete="off"><button type="submit" class="hn-btn">Send</button></form><div class="modal-actions"><button type="button" class="btn" data-close>Close</button></div></div>`, { small: true });
+    const log = m.root.querySelector('.ap27-log');
+    try { off = F.fs.collection(`${apPath(aid)}/msgs`).orderBy('t').onSnapshot((s) => { log.innerHTML = s.docs.map((d) => { const x = d.data(); return `<p class="ap27-m ${x.by === Net.me ? 'me' : ''}"><b>${esc(Net.name(x.by))}</b>${esc(x.x)}</p>`; }).join('') || '<p class="muted small">No messages yet.</p>'; log.scrollTop = log.scrollHeight; }, () => { log.innerHTML = '<p class="muted small">This chat is closed.</p>'; }); } catch (e) { /* */ }
+    m.root.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault(); const i = m.root.querySelector('[data-ax]'); const t = SO.cleanText(i.value || '', 300); if (!t) return; if (!SO.SAFE.ok(t)) return toast('Keep it friendly.'); i.value = ''; try { if (!(await postMsg(aid, t))) toast('That chat is full.'); } catch (x) { toast("Couldn't send. The chat may be closed."); } });
+    const obs = new MutationObserver(() => { if (!document.body.contains(m.root)) { if (off) off(); obs.disconnect(); } }); obs.observe(document.body, { childList: true });
+  }
+  // Joining: a request guild that takes appeals offers "Ask anyway" instead of a flat no.
+  const join2 = CL.gjoin;
+  CL.gjoin = (b, ...rest) => {
+    const g = SO.gmap.get(b && b.dataset && b.dataset.id);
+    if (g && !SO.approved(g) && !S().guild) {
+      const p = me();
+      if (S().ap27 === g.id && S().apply === g.id) return chatModal(`${g.id}_${Net.me}`, `[${g.tag}] ${g.name}`);
+      if (canAppeal(g, p)) return appealModal(g);
+    }
+    return join2(b, ...rest);
+  };
+  // The pilot's appeal tidies itself away when they join somewhere else.
+  setInterval(async () => { try { const h = S(); if (h.ap27 && h.guild && h.guild !== h.ap27) { const aid = `${h.ap27}_${Net.me}`; h.ap27 = null; HN.save(); const F = await FB(); await F.fs.doc(apPath(aid)).delete(); } } catch (e) { /* tries again later */ } }, 15000);
+  // Officers: appeals on the Members tab, with the fit meter, the reason, chat, accept or pass.
+  const apCache = new Map(); // uid -> appeal data or null
+  const loadAp = async (gid, uid) => { try { const F = await FB(); const d = await F.fs.doc(apPath(`${gid}_${uid}`)).get(); apCache.set(uid, d.exists ? d.data() : null); } catch (e) { apCache.set(uid, null); } SO.rerender(); };
+  const appealsSec = (gid) => {
+    const g = SO.gmap.get(gid) || {}; const r = SO.roleOf(Net.me, gid);
+    const judge = r === 'leader' || r === 'co' || (r === 'elder' && g.apE === true);
+    if (!judge || !g.ap) return '';
+    const apps = (SO.G.apps || []);
+    apps.forEach((uid) => { if (!apCache.has(uid)) { apCache.set(uid, undefined); loadAp(gid, uid); } });
+    const list = apps.map((uid) => [uid, apCache.get(uid)]).filter(([, a]) => a && !a.closed && a.g === gid);
+    if (!list.length) return '';
+    return `<div class="hn-sec ap27-sec"><h3>Asking anyway · ${list.length}</h3>${list.map(([uid, a]) => `<div class="ap27-row">${HN.chip(uid)}<div class="ap27-body">${fitBar(a.fit | 0)}<small>Meets ${a.met} of ${a.need}${a.why ? ` · “${esc(a.why)}”` : ''}</small></div><div class="ap27-act"><button type="button" class="hn-btn ghost" data-hn="ap27chat" data-u="${esc(uid)}">Chat</button><button type="button" class="hn-btn gold" data-hn="ap27yes" data-u="${esc(uid)}">Let in</button><button type="button" class="hn-btn ghost" data-hn="ap27no" data-u="${esc(uid)}">Pass</button></div></div>`).join('')}</div>`;
+  };
+  const decide = async (uid, yes) => {
+    const gid = SO.myGuildId(); if (!gid) return;
+    await SO.answerApp(uid, yes);
+    try { const F = await FB(); const at = Date.now(); await F.fs.doc(apPath(`${gid}_${uid}`)).update({ closed: true, res: yes ? 'in' : 'pass', by: Net.me, at, del: at + WEEK }); } catch (e) { /* the request itself is answered */ }
+    apCache.delete(uid); SO.rerender();
+  };
+  CL.ap27yes = (b) => decide(b.dataset.u, true);
+  CL.ap27no = (b) => decide(b.dataset.u, false);
+  CL.ap27chat = (b) => { const gid = SO.myGuildId(); if (gid) chatModal(`${gid}_${b.dataset.u}`, Net.name(b.dataset.u)); };
+  // Leader and co-leader: the appeal switches, next to the requirements.
+  const apSettings = (gid) => { const g = SO.gmap.get(gid) || {}; const need = reqsOf(g).length; if (!need) return ''; const mm = minMet(g);
+    return `<div class="ap27-set"><label class="switch"><input type="checkbox" data-ap27="ap" ${g.ap ? 'checked' : ''}><i></i> Let pilots who are close ask anyway</label>
+      ${g.ap ? `<label class="muted small">They must meet at least <select class="pf-in r27-sel" data-ap27="part">${Array.from({ length: need }, (_, k) => k + 1).filter((k) => k < need || need === 1).map((k) => `<option value="${k}" ${k === mm ? 'selected' : ''}>${k}</option>`).join('')}</select> of ${need}</label>
+      <label class="switch"><input type="checkbox" data-ap27="apE" ${g.apE ? 'checked' : ''}><i></i> Elders can judge them too</label>` : ''}</div>`; };
+  document.addEventListener('change', async (e) => {
+    const t = e.target.closest && e.target.closest('[data-ap27]'); if (!t) return; const gid = SO.myGuildId(); if (!gid || !canEdit(gid)) return;
+    const k = t.dataset.ap27; const change = k === 'part' ? { part: Math.max(0, Math.min(3, +t.value | 0)) } : { [k]: !!t.checked };
+    if (k === 'ap' && t.checked && SO.modeOf(SO.gmap.get(gid) || {}) !== 'request') change.mode = 'request';
+    if (await SO.writeGuild(gid, change)) { if (change.mode) toast('Joining is now by request, so you can review who asks.'); SO.rerender(); } else toast('Could not save. Try again.');
+  });
+  const baseGuild3 = V.guild;
+  V.guild = (...a) => {
+    let html = baseGuild3(...a);
+    try {
+      const gid = SO.myGuildId(); if (!gid || !Net.ready || /^npc_/.test(gid)) return html;
+      const tab = SO.gtabNow ? SO.gtabNow() : '';
+      if (tab === 'members') {
+        if (canEdit(gid)) html = html.replace('<div class="r27-save">', `${apSettings(gid)}<div class="r27-save">`);
+        const sec = appealsSec(gid);
+        if (sec) { const at = html.indexOf('<div class="hn-sec r27-ed"'); html = at >= 0 ? html.slice(0, at) + sec + html.slice(at) : html + sec; }
+      }
+      if (tab === 'chat') html = rankChat(html, gid);
+    } catch (e) { /* keep the base screen */ }
+    return html;
+  };
+  // ---------- stage 3: rank chat, "[ELDER] Kira" then her title in its own colour ----------
+  const RK = { leader: 'LEADER', co: 'CO-LEADER', elder: 'ELDER' };
+  const TCOL = { silver: '#d6dde8', gold: '#ffd23f', kyber: '#8fe8ff', crimson: '#ff5a6a', aurora: '#b8a8ff', holo: '#ff9ad8', galactic: '#ffe08a' };
+  function rankChat(html, gid) {
+    const box = document.createElement('div'); box.innerHTML = html;
+    box.querySelectorAll('.g-chat .msg .pf-chip[data-uid]').forEach((c) => {
+      const uid = c.dataset.uid; const r = SO.roleOf(uid, gid); const b = c.querySelector('.nm b'); if (!b) return;
+      const i = b.querySelector('.g-rk'); if (i) i.remove();
+      const name = b.textContent.trim();
+      let ti = null; try { const p = HN.prof(uid); ti = p && p.ti && p.ti.n ? p.ti : null; } catch (e) { ti = null; }
+      b.innerHTML = `${RK[r] ? `<span class="rk27">[${RK[r]}]</span> ` : ''}${esc(name)}${ti ? ` <span class="ti27" style="color:${TCOL[ti.t] || '#d6dde8'}">${esc(ti.n)}</span>` : ''}`;
+    });
+    return box.innerHTML;
+  }
+
   // ---------- styles ----------
   const css = document.createElement('style');
   css.textContent = `.r27s{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.r27{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;line-height:1;padding:3px 7px 3px 5px;border-radius:999px;border:1px solid #2a3c62;color:#a9bbd8;white-space:nowrap}
@@ -265,7 +402,11 @@
 .r27-pre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.r27-list{display:grid;gap:8px}.r27-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
 .r27-f{display:flex;gap:6px;flex-wrap:wrap}.r27-sel{width:auto;min-height:36px}.r27-add{margin-top:8px}.r27-save{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .k27-chips{display:flex;flex-wrap:wrap;gap:6px}.k27-custom{display:flex;gap:6px;align-items:center;margin-top:8px}.k27-own{margin-top:8px;width:100%}
-@media (max-width:520px){.r27-row{grid-template-columns:minmax(0,1fr) auto auto}.r27-row .r27-f{grid-column:1/-1;order:3}}`;
+.ap27-fit{position:relative;height:18px;border-radius:999px;background:#0a1430;border:1px solid #2a3c62;overflow:hidden}.ap27-fit i{position:absolute;inset:0 auto 0 0;border-radius:999px}.ap27-fit span{position:relative;display:block;text-align:center;font-size:11.5px;line-height:16px;font-weight:700;color:#eef4ff;text-shadow:0 1px 2px #000}
+.ap27-log{max-height:46vh;overflow:auto;display:grid;gap:6px;margin:0 0 8px;padding:8px;border:1px solid #2a3c62;border-radius:10px;background:#0a1430}.ap27-m{margin:0;font-size:14px}.ap27-say{display:flex;gap:8px;align-items:center}.ap27-say input{flex:1;min-width:0}.ap27-log{min-height:110px}.ap27-m b{margin-right:6px;color:#8fe8ff}.ap27-m.me b{color:#ffd23f}
+.ap27-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #1a2c52}.ap27-body{display:grid;gap:4px}.ap27-act{display:flex;gap:6px;flex-wrap:wrap}.ap27-set{display:grid;gap:8px;margin:10px 0 0}
+.rk27{font-weight:800;letter-spacing:.04em}.ti27{font-weight:700;font-size:.9em}
+@media (max-width:520px){.ap27-row{grid-template-columns:minmax(0,1fr)}.r27-row{grid-template-columns:minmax(0,1fr) auto auto}.r27-row .r27-f{grid-column:1/-1;order:3}}`;
   document.head.appendChild(css);
   HN.g27 = { TYPES, PRESETS, me, meets, reqsOf, clean };
 })(window);
