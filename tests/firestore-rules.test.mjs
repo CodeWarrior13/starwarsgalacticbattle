@@ -188,5 +188,15 @@ await t('owner reads report', getDoc(doc(OWN, `${H}/acct/vic`)), true);
 await t('owner marks fixed', updateDoc(doc(OWN, `${H}/acct/vic`), { st: 'fixed', note: 'restored Dec 5 backup' }), true);
 await t('owner edits report text (no)', updateDoc(doc(OWN, `${H}/acct/vic`), { text: 'changed' }), false);
 await t('owner writes backup (no)', setDoc(doc(OWN, `backups/vic/days/${today}`), { save: '{}x', lvl: 2, cards: 1, t: serverTimestamp() }), false);
+
+// ---------- kick reasons + friend requests off ----------
+await t('co kick with reason', setDoc(G(CO), { ...(await base()), tk: { r1: now + DAY }, kr: { r1: 'Inactive for 3 weeks' } }), true);
+await t('elder sets reason (no)', setDoc(G(EL), { ...(await base()), kr: { r2: 'x' } }), false);
+await seed(`${H}/arena/shy`, { rating: 1, nofr: true });
+await t('friend request to someone who turned them off (no)', setDoc(doc(BOB, `${H}/friends/bob_shy`), { a: 'bob', b: 'shy', by: 'bob' }), false);
+await t('friend request reversed order (no)', setDoc(doc(BOB, `${H}/friends/shy_bob`), { a: 'shy', b: 'bob', by: 'bob' }), false);
+await seed(`${H}/arena/open2`, { rating: 1, nofr: false });
+await t('friend request normal', setDoc(doc(BOB, `${H}/friends/bob_open2`), { a: 'bob', b: 'open2', by: 'bob' }), true);
+await t('shy can still send', setDoc(doc(as('shy'), `${H}/friends/shy_open2`), { a: 'shy', b: 'open2', by: 'shy' }), true);
 console.log(`passed ${pass}, failed ${fail}`); R.forEach((x) => console.log(x));
 await env.cleanup(); process.exit(fail ? 1 : 0);
