@@ -7057,25 +7057,37 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   ];
   const isNpcG = (gid) => typeof gid === 'string' && gid.startsWith('npc_');
   const NPC_ROWS = new Map();
-  const npcCrew = (gid) => [...NPC_ROWS.values()].filter((r) => r.guild === gid).map((r) => r.uid);
-  (() => {
+  // Grouped once a second (and whenever the roster size changes), so big NPC rosters stay cheap.
+  let crewMemo = { t: 0, n: -1, m: new Map() };
+  const npcCrew = (gid) => {
+    const now = Date.now();
+    if (now - crewMemo.t > 1000 || crewMemo.n !== NPC_ROWS.size) { const m = new Map(); for (const r of NPC_ROWS.values()) { if (!m.has(r.guild)) m.set(r.guild, []); m.get(r.guild).push(r.uid); } crewMemo = { t: now, n: NPC_ROWS.size, m }; }
+    return (crewMemo.m.get(gid) || []).slice();
+  };
+  let npcK = 0;
+  const npcCrewFor = (list, gi0) => {
     const names = HN.BOT_NAMES_X || [];
     const avs = HN.BOT_AVS || ['luke'];
     const frames = ['bronze', 'silver', 'gold', 'kyber', 'guild', 'linked', 'squadron'];
-    let k = 0;
-    NPC_GUILDS.forEach((g, gi) => {
+    let k = npcK;
+    list.forEach((g, gj) => { const gi = gi0 + gj;
       const r = HN.rng(9173 + gi * 131);
       for (let i = 0; i < g.size; i++) {
         const uid = `npc:${g.id}:${i}`;
-        const name = names[k++ % names.length];
+        const name = g.crewNames && g.crewNames[i] ? g.crewNames[i] : names[k++ % names.length];
         const rating = Math.round((g.min || 900) + r() * 900);
         NPC_ROWS.set(uid, { uid, tag: name, av: avs[Math.floor(r() * avs.length)], frame: frames[Math.floor(r() * frames.length)], rating, off: Math.round(((g.min || 900) - 1100) * 0.6 + (r() - 0.45) * 700), loff: Math.round((r() - 0.5) * 16), guild: g.id, gpl: Math.round(r() * 4000), gp: Math.round(r() * 900), nb: 2 + Math.floor(r() * 12), bot: true });
         Net.names[uid] = name;
       }
       g.lead = `npc:${g.id}:0`; g.co = `npc:${g.id}:1`; g.elders = [`npc:${g.id}:2`, `npc:${g.id}:3`];
-      g.created = Date.UTC(2026, 9, 14) + gi * 3 * 86400000;
+      g.created = g.created || Date.UTC(2026, 9, 14) + gi * 3 * 86400000;
     });
-  })();
+    npcK = k;
+  };
+  npcCrewFor(NPC_GUILDS, 0);
+  // 2.7: more HoloNet-run guilds join over time (js/guild27.js). Adds their crews once; never removes any.
+  HN.npcGuilds = () => NPC_GUILDS;
+  HN.npcAdd = (list) => { const fresh = (list || []).filter((g) => g && /^npc_/.test(g.id) && !NPC_GUILDS.some((x) => x.id === g.id)); if (!fresh.length) return 0; fresh.forEach((g) => { if (g.ban) NPC_BANNER[g.id] = g.ban; }); const at = NPC_GUILDS.length; NPC_GUILDS.push(...fresh); npcCrewFor(fresh, at); setGuilds(); return fresh.length; };
   // They live on the game clock, so everyone sees the same guilds doing the
   // same things, and their pace follows the real players': weekly points and
   // ratings sit around the real median, raids fall over the week (sooner or
