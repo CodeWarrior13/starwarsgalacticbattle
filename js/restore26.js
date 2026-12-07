@@ -251,7 +251,49 @@
     try { if (A.upload) A.upload(true); } catch (e) { /* */ }
     try { if (HN.Net && HN.Net.publish) HN.Net.publish(); } catch (e) { /* */ }
   }
-  setInterval(() => { try { topup(); topup2(); topup3().catch(() => { busy3 = false; }); topup4().catch(() => { busy4 = false; }); } catch (e) { /* */ } }, 4000);
+  // Fifth top-up (Dec 7, owner's report): the campaign and badge counters were reset. Put back what the
+  // account had, from the evidence: the Liberator title (every world cleared), the secret-boss cards and
+  // the Codex quests (which need every world), level 46 from the Dec 6 profile, the 4 victory poses plus
+  // Helmet Tip (Star Player: MVP with 5 card types), and counters at least as high as the cards owned show.
+  // Optional bosses and Liberator of the Galaxy stay to be done.
+  function topup5() {
+    const P = root.Player; const A = root.Account; const HN = root.HN;
+    if (!P || !P.state || !A || !A.meta) return;
+    const m = A.meta(); if (!m || m.uid !== OWNER) return;
+    topup5b(m);
+    if (ls(`swcg-topup26e-${m.uid}`)) return;
+    if ((P.state.account.level | 0) < 20) return;
+    const s = P.state;
+    s.account.level = Math.max(s.account.level | 0, 46);
+    s.planets = s.planets || {}; let stages = 0;
+    for (const p of D.PLANETS) { s.planets[p.id] = Math.max(s.planets[p.id] | 0, p.stages.length); stages += p.stages.length; }
+    s.bosses = s.bosses || {}; let mains = 0;
+    for (const b of D.BOSS_ENCOUNTERS || []) if (b.main) { s.bosses[b.id] = Math.max(s.bosses[b.id] | 0, 1); mains++; }
+    if (s.lib24) s.lib24.old = [];
+    const st = s.stats = s.stats || {};
+    const units = Object.keys(s.units || {});
+    st.battlesWon = Math.max(st.battlesWon | 0, stages + mains);
+    st.packsOpened = Math.max(st.packsOpened | 0, 25);
+    st.holos = Math.max(st.holos | 0, units.filter((id) => s.units[id].holo).length);
+    if (units.some((id) => D.UNIT_MAP[id] && D.UNIT_MAP[id].rarity === 'mythic')) st.mythics = Math.max(st.mythics | 0, 1);
+    P.save();
+    ls(`swcg-topup26e-${m.uid}`, 'done');
+    try { if (UI().toast) UI().toast('Your campaign is back: every world cleared, and your badges are put back.'); } catch (e) { /* */ }
+    try { if (A.upload) A.upload(true); } catch (e) { /* */ }
+    try { if (HN && HN.Net && HN.Net.publish) HN.Net.publish(); } catch (e) { /* */ }
+  }
+  // The HoloNet half (poses and the Liberator title), done once the HoloNet has loaded.
+  function topup5b(m) {
+    const HN = root.HN; const P = root.Player;
+    if (!HN || !HN.S || ls(`swcg-topup26f-${m.uid}`)) return;
+    const h = HN.S(); h.cos = h.cos || {}; const c = h.cos; c.own = c.own || {}; c.seen = c.seen || {};
+    for (const k of ['po:jedi', 'po:sith', 'po:leader', 'po:shipl', 'po:hunter']) { c.own[k] = 1; if (c.seen[k] == null) c.seen[k] = 1; }
+    c.t = c.t || {}; if (!c.t.liberator) c.t.liberator = ['holo'];
+    if (HN.save) HN.save();
+    P.save();
+    ls(`swcg-topup26f-${m.uid}`, 'done');
+  }
+  setInterval(() => { try { topup(); topup2(); topup3().catch(() => { busy3 = false; }); topup4().catch(() => { busy4 = false; }); topup5(); } catch (e) { /* */ } }, 4000);
   const start = () => { if (!root.Player || !root.Player.state || !root.UI || !root.UI.confirmBox) return setTimeout(start, 1500); setTimeout(() => { run().catch(() => {}); }, 2500); };
   start();
   root.Restore26 = { run, decodeCol };
