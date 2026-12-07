@@ -419,6 +419,109 @@
   // Trench Run, fleet: hull plating down both walls.
   S.trench_f = ((base) => () => base() + Array.from({ length: 6 }, (_, i) => { const t = ((i + 1) / 7) ** 1.3; return greebles(4 + 60 * t, 46 * t + 8, 8 + 60 * t, 90 - 44 * t - 8, 6, 30 + i, '#4a5262', '#2e343e') + greebles(152 - 60 * t, 46 * t + 8, 156 - 60 * t, 90 - 44 * t - 8, 6, 60 + i, '#444c5a', '#2a303a'); }).join(''))(S.trench_f);
 
+
+  // =====================================================================
+  // ROUND 2 (Dec 7): Moff Gideon's raid, redrawn from scratch.
+  // =====================================================================
+  let uid = 0; const nid = (k) => `r27${k}${++uid}`;
+  const gameShip = (shape, x, y, s, extra = '') => { const SH = (K.SHIPS || {})[shape]; return SH ? `<g transform="translate(${x} ${y}) scale(${s}) translate(-50 -50)" ${extra}>${SH()}</g>` : ''; };
+  // A Star Wars planet: oceans, continents, cloud swirls, night side, city lights and a glowing rim.
+  const world = (x, y, r, o) => {
+    const id = nid('w'); const [og, ogd] = RG([[0, o.sea1], [1, o.sea2]], 0.35, 0.35, 0.8); const rr = rnd(o.seed || 3);
+    const blob = (cx, cy, rad, n) => { let d = ''; for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; const q = rad * (0.55 + rr() * 0.6); d += `${k ? 'L' : 'M'}${(cx + Math.cos(a) * q).toFixed(2)} ${(cy + Math.sin(a) * q * 0.75).toFixed(2)}`; } return d + 'Z'; };
+    const land = Array.from({ length: (o.lands || 6) * 2 }, () => { const cx = x + (rr() - 0.5) * r * 1.7; const cy = y + (rr() - 0.5) * r * 1.7; const rad = r * (0.08 + rr() * 0.16);
+      return P(blob(cx, cy, rad, 11), rr() > 0.45 ? o.land1 : o.land2) + P(blob(cx + rad * 0.15, cy - rad * 0.1, rad * 0.45, 8), o.land3 || '#fff', 'opacity=".22"') + (rr() > 0.6 ? P(blob(cx + rad * 0.9, cy + rad * 0.4, rad * 0.3, 7), o.land2) : ''); }).join('');
+    const clouds = Array.from({ length: (o.clouds || 7) * 2 }, () => { const cx = x + (rr() - 0.5) * r * 1.8; const cy = y + (rr() - 0.5) * r * 1.8; const w = r * (0.12 + rr() * 0.28);
+      return P(`M${(cx - w).toFixed(2)} ${cy.toFixed(2)} q${(w * 0.5).toFixed(2)} ${(-w * 0.18).toFixed(2)} ${w.toFixed(2)} 0 t${w.toFixed(2)} 0`, 'none', `stroke="#fff" stroke-width="${(r * 0.018 + rr() * r * 0.022).toFixed(2)}" stroke-linecap="round" opacity="${(0.25 + rr() * 0.3).toFixed(2)}"`); }).join('');
+    const lights = o.lights ? Array.from({ length: 26 }, () => { const a = rr() * Math.PI * 2; const d = rr() * r * 0.9; const px = x + Math.cos(a) * d; const py = y + Math.sin(a) * d; return (px - x) + (py - y) * 0.6 > r * 0.25 ? C(px.toFixed(1), py.toFixed(1), 0.25, '#ffd27a', 'opacity=".8"') : ''; }).join('') : '';
+    const [nsh, nshd] = RG([[0, '#000', 0], [0.55, '#000', 0], [1, '#000', 0.75]], 0.3, 0.28, 0.85);
+    return ogd + `<defs><clipPath id="${id}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath></defs>` + C(x, y, r * 1.08, o.rim, 'opacity=".18"') + C(x, y, r * 1.03, o.rim, 'opacity=".25"')
+      + `<g clip-path="url(#${id})">${C(x, y, r, og)}${land}${o.ice ? E(x, y - r * 0.92, r * 0.6, r * 0.16, '#f4faff', 'opacity=".9"') : ''}${clouds}`
+      + nshd + C(x, y, r, nsh) + lights + '</g>'
+      + C(x, y, r, 'none', `stroke="${o.rim}" stroke-width="${r * 0.035}" opacity=".7"`);
+  };
+  const TYTHON = { sea1: '#3a8ab0', sea2: '#0e2a44', land1: '#4a8a3a', land2: '#6a9a48', land3: '#d8e8a0', rim: '#9ad8ff', seed: 7, lands: 7, clouds: 8, ice: true };
+  // The Imperial Light Cruiser (Gideon's flagship), three-quarter view, bow to the left.
+  const ilc = (x, y, s) => {
+    const r = rnd(11);
+    const turret = (tx, ty, k = 1) => T(tx, ty, k, E(0, 0, 1.6, 0.8, '#5e6672') + E(0, -0.4, 1.2, 0.6, '#9aa2ae') + L(0.4, -0.6, 3, -1.4, '#3a404a', 0.35) + L(0.4, -0.2, 3, -1, '#3a404a', 0.35));
+    let g = '';
+    // underside shadow and the long armoured side
+    g += P('M-64 10 L-30 16 L62 -2 L62 8 L-26 26 L-60 16Z', '#3c434e');
+    g += P('M-64 10 L-30 16 L-26 26 L-60 16Z', '#2e343e');
+    g += P('M-30 16 L62 -2 L62 4 L-28 21Z', '#59616e');
+    // plating seams and three rows of lit ports along the side
+    g += Array.from({ length: 14 }, (_, i) => L(-26 + i * 6.4, 17.6 - i * 1.3, -25 + i * 6.4, 24 - i * 1.4, '#3e4552', 0.22)).join('');
+    g += windows(-26, 18.6, 60, 1.6, 30, '#ffe6a8', 0.9, 0.45, 0.9) + windows(-25, 21.4, 60, 4.4, 26, '#ffd27a', 0.7, 0.35, 0.6) + windows(-24, 24, 58, 7, 18, '#9ad0ff', 0.6, 0.3, 0.4);
+    // the open ventral hangar, lit
+    g += P('M-14 22.6 L12 17.4 L12 21.4 L-14 26.6Z', '#140c08') + P('M-13 23.2 L11 18.4 L11 20.6 L-13 25.6Z', '#ffb86a', 'opacity=".7"') + E(-1, 27, 14, 2.2, '#ffb86a', 'opacity=".12"')
+      + T(-6, 23.4, 0.7, R(-1, -0.6, 2, 1.2, '#2a2e36') + R(1.4, -0.6, 2, 1.2, '#2a2e36'));
+    // the top deck: an arrowhead tapering to the bow
+    g += P('M-64 10 L46 -14 L62 -10 L62 -2 L-30 16Z', '#aab2be');
+    g += P('M-64 10 L46 -14 L50 -13 L-56 11Z', '#d6dce4');
+    g += Array.from({ length: 10 }, (_, i) => L(-54 + i * 11, 10.8 - i * 2.3, -28 + i * 9, 15.2 - i * 1.8, '#8c94a2', 0.2)).join('') + L(-60, 10.6, 58, -9.6, '#c4cad4', 0.25) + L(-44, 12, 56, -6, '#8c94a2', 0.2);
+    // trenches and greebles
+    g += greebles(-56, 10.4, 40, -10, 70, 5, '#9aa2ae', '#727a88') + greebles(-50, 12.6, 46, -6.4, 40, 9, '#c4cad4', '#8a929e');
+    // turbolaser turrets along both edges
+    g += [[-48, 9.6], [-38, 7.4], [-28, 5.2], [-18, 3], [-8, 0.8], [2, -1.4], [12, -3.6]].map(([tx, ty]) => turret(tx, ty)).join('') + [[-36, 13.6], [-22, 11], [-8, 8.2], [6, 5.4]].map(([tx, ty]) => turret(tx, ty, 0.8)).join('');
+    // stepped superstructure toward the stern
+    const tier = (x1, y1, x2, y2, h, top, side) => P(`M${x1} ${y1} L${x2} ${y2} L${x2} ${y2 - h} L${x1} ${y1 - h}Z`, side) + P(`M${x1} ${y1 - h} L${x2} ${y2 - h} L${x2 + 6} ${y2 - h + 1.4} L${x1 + 6} ${y1 - h + 1.4}Z`, top) + windows(x1 + 1, y1 - h * 0.45, x2 - 1, y2 - h * 0.45, Math.round((x2 - x1) / 2.4), '#ffe6a8', 0.7, 0.35, 0.8);
+    g += tier(8, -2, 46, -10, 3, '#c4cad4', '#7a828e') + tier(18, -6, 44, -12, 3, '#d0d6de', '#6e7682') + tier(28, -10, 44, -14, 3, '#d8dee6', '#68707c');
+    // the bridge tower and its wide command deck
+    g += P('M34 -16 L42 -18 L43 -27 L35 -25Z', '#8a929e') + P('M42 -18 L46 -17 L47 -26 L43 -27Z', '#5e6672');
+    g += P('M30 -26 L50 -30 L54 -28.6 L34 -24.6Z', '#dfe4ea') + P('M30 -26 L34 -24.6 L34 -22.4 L30 -23.8Z', '#7a828e') + P('M34 -24.6 L54 -28.6 L54 -26.4 L34 -22.4Z', '#9aa2ae')
+      + windows(34.6, -23.9, 53.4, -27.6, 14, '#8fd0ff', 0.9, 0.5, 0.9) + L(40, -30, 40, -35, '#9aa2ae', 0.35) + L(46, -31, 46, -37, '#9aa2ae', 0.3) + C(46, -37.4, 0.55, '#ff3a3a') + C(40, -35.4, 0.45, '#ff3a3a');
+    // stern: three big engines
+    g += P('M62 -10 L67 -9 L67 6 L62 8Z', '#4a525e') + [[64.6, -6], [64.6, -0.6], [64.6, 4.6]].map(([ex, ey]) => C(ex, ey, 2.3, '#2a3038') + `<g ${glow('#7ac8ff', 3)}>${C(ex, ey, 1.8, '#7ac8ff')}${C(ex, ey, 0.8, '#fff')}</g>`).join('')
+      + P('M67 -9 L84 -10 L84 7 L67 6Z', '#7ac8ff', 'opacity=".1"');
+    // bow tip and running lights
+    g += C(-63.4, 10.2, 0.45, '#ff3a3a') + C(-30, 16, 0.4, '#ff3a3a') + C(62, -10, 0.4, '#8fd0ff');
+    return T(x, y, s, g);
+  };
+  CARD.r27_cruiser = () => bg([[0, '#04060e'], [1, '#0a1226']]) + nebula([[30, 20, 30, 12, '#2a4a8a', 0.14]]) + starsIn(11, 60, 100, 100)
+    + world(84, 92, 40, TYTHON)
+    + ilc(46, 50, 0.72)
+    + gameShip('tie', 18, 18, 0.12) + gameShip('tie', 26, 12, 0.09) + gameShip('tieint', 80, 22, 0.1);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_cruiser', CARD.r27_cruiser);
+  S.gideon_f = () => bg([[0, '#02030a'], [1, '#070a1c']], 160, 90) + nebula([[40, 18, 60, 18, '#2a4a8a', 0.12], [130, 10, 40, 12, '#4a2a6a', 0.1]]) + starsIn(7, 130, 160, 90)
+    + world(132, 80, 50, TYTHON)
+    + T(150, 20, 0.22, ilc(0, 0, 1).replace(/^<g[^>]*>/, '<g>'), 'opacity=".55"')
+    + ilc(66, 40, 0.95)
+    + [[16, 14, 0.13], [28, 8, 0.1], [36, 20, 0.09], [118, 14, 0.11], [130, 24, 0.09], [104, 66, 0.12]].map(([x, y, k], i) => gameShip(i % 3 === 2 ? 'tieint' : 'tie', x, y, k)).join('')
+    + [[24, 10, 42, 22], [114, 18, 96, 30]].map(([a, b, c, d]) => bolt(a, b, c, d, '#4aff7a', 0.5)).join('') + bolt(30, 70, 50, 56, '#ff3a3a', 0.6) + bolt(14, 76, 30, 64, '#ff3a3a', 0.6);
+  // Phase Three Dark Trooper, standing on the deck.
+  const darkTrooper = (x, y, s, f = 1) => T(x, y, s, `<g transform="scale(${f} 1)">`
+    + E(0, 0.6, 7, 1.4, '#000', 'opacity=".45"')
+    + P('M-3.6 0 L-3 -10 L-0.8 -10 L-1.2 0Z M3.6 0 L3 -10 L0.8 -10 L1.2 0Z', '#15171c') + R(-4.4, -1.2, 3.8, 1.4, '#0e1014', 'rx=".4"') + R(0.6, -1.2, 3.8, 1.4, '#0e1014', 'rx=".4"') + R(-3.4, -7, 2.4, 1.6, '#2a2e36') + R(1, -7, 2.4, 1.6, '#2a2e36')
+    + P('M-6.4 -21 C-6 -24 6 -24 6.4 -21 L5 -10 L-5 -10Z', '#1a1d23') + P('M-4 -20 L4 -20 L3.2 -13 L-3.2 -13Z', '#262a32') + L(-3, -16.6, 3, -16.6, '#3a3f4a', 0.4) + L(-2.6, -14.8, 2.6, -14.8, '#3a3f4a', 0.4)
+    + E(-7.4, -21, 2.6, 2, '#1e2128') + E(7.4, -21, 2.6, 2, '#1e2128') + P('M-9 -20 L-8.4 -11 L-6.4 -11 L-6.6 -20Z M9 -20 L8.4 -11 L6.4 -11 L6.6 -20Z', '#15171c') + C(-7.4, -10.6, 1.1, '#2a2e36') + C(7.4, -10.6, 1.1, '#2a2e36')
+    + P('M-2.6 -29.6 C-2.6 -32 2.6 -32 2.6 -29.6 L2.4 -25 C1.4 -24 -1.4 -24 -2.4 -25Z', '#1e2128') + P('M-2 -28.4 L-0.4 -27.6 L-0.6 -27 L-2 -27.6Z M2 -28.4 L0.4 -27.6 L0.6 -27 L2 -27.6Z', '#ff2a2a', glow('#ff2a2a', 1.2)) + L(-1, -25.4, 1, -25.4, '#3a3f4a', 0.3)
+    + R(-1.4, -24.4, 2.8, 1.4, '#15171c') + '</g>');
+  S.gideon_g = () => bg([[0, '#1c1f26'], [1, '#0b0c10']], 160, 90)
+    // the hangar mouth, its shield shimmering, Tython beyond
+    + R(32, 8, 96, 40, '#03050b') + T(32, 8, 1, starsIn(5, 50, 96, 40, 0.9)) + `<g clip-path="none">${world(112, 60, 34, TYTHON)}</g>` + R(32, 8, 96, 40, '#5aa8ff', 'opacity=".06"')
+    + T(62, 26, 0.32, ilc(0, 0, 1).replace(/^<g[^>]*>/, '<g>'), 'opacity=".8"') + gameShip('tie', 48, 20, 0.07) + gameShip('tie', 56, 16, 0.05)
+    + R(32, 8, 96, 2, '#8a1a1a') + R(30, 6, 100, 2.4, '#2e313a') + R(30, 46, 100, 3, '#2e313a') + [44, 60, 76, 92, 108, 124].map((x) => R(x - 0.8, 8, 1.6, 40, '#2a2d35')).join('')
+    // side walls: ribbed panels, red strip lights, a blast door each side
+    + P('M0 0 H32 V50 L0 62Z', '#2a2d35') + P('M160 0 H128 V50 L160 62Z', '#25282f')
+    + [4, 10, 16, 22, 28].map((x) => L(x, 0, x, 50 + (x / 32) * 12, '#363a44', 0.8)).join('') + [132, 138, 144, 150, 156].map((x) => L(x, 0, x, 50 + ((160 - x) / 32) * 12, '#32363f', 0.8)).join('')
+    + [12, 26, 40].map((y) => R(2, y, 26, 1, '#c81e1e', 'opacity=".75"') + R(132, y, 26, 1, '#c81e1e', 'opacity=".75"')).join('')
+    + P('M6 54 L24 50 L24 34 L6 36Z', '#3a3d46') + L(15, 35, 15, 52, '#1e2026', 0.8) + R(8, 38, 4, 2, '#ffd27a', 'opacity=".6"') + P('M154 54 L136 50 L136 34 L154 36Z', '#363942') + L(145, 35, 145, 52, '#1e2026', 0.8)
+    + imperialCrest(16, 20, 4.5, '#c81e1e') + imperialCrest(144, 20, 4.5, '#c81e1e')
+    // ceiling with light bars
+    + R(0, 0, 160, 6, '#17191f') + [16, 40, 64, 96, 120, 144].map((x) => R(x - 8, 1.6, 16, 2, '#3a3d46') + R(x - 7, 2.6, 14, 0.8, '#f4f0e0', `opacity=".9" ${glow('#fff4d0', 2)}`)).join('')
+    // the deck: plates, grates, hazard lines, light pools
+    + R(0, 48, 160, 42, '#30333c') + Array.from({ length: 13 }, (_, i) => L(80 + (i - 6) * 9, 48, 80 + (i - 6) * 34, 90, '#252830', 0.5)).join('') + [52, 57, 64, 74, 88].map((y) => L(0, y, 160, y, '#252830', 0.5)).join('')
+    + P('M58 48 L102 48 L118 90 L42 90Z', '#ffd23f', 'opacity=".04"') + L(50, 48, 30, 90, '#e8c43a', 0.9, 'opacity=".7"') + L(110, 48, 130, 90, '#e8c43a', 0.9, 'opacity=".7"')
+    + [[40, 70], [120, 70], [80, 82]].map(([x, y]) => E(x, y, 14, 3, '#fff4d0', 'opacity=".06"')).join('')
+    + [[70, 76], [90, 76]].map(([x, y]) => R(x - 4, y - 1, 8, 2, '#1e2026') + [0, 1, 2, 3].map((k) => L(x - 3 + k * 2, y - 1, x - 3 + k * 2, y + 1, '#40444e', 0.3)).join('')).join('')
+    // cargo, a fuel cart, a TIE on its rack
+    + T(14, 76, 1, R(-8, -10, 16, 10, '#3e424c') + R(-8, -10, 16, 1.4, '#555a66') + L(-8, -5, 8, -5, '#2a2d34', 0.4) + R(-4, -8, 8, 2, '#c81e1e', 'opacity=".5"') + R(-6, -16, 10, 6, '#454a55') + R(-6, -16, 10, 1, '#5e6370'))
+    + T(146, 78, 1, R(-7, -8, 14, 8, '#3a3e48') + C(-4, 0, 1.6, '#1a1c22') + C(4, 0, 1.6, '#1a1c22') + R(-5, -12, 4, 4, '#c8a020'))
+    + T(144, 46, 0.15, `<g transform="translate(-50 -50)">${(K.SHIPS || {}).tie ? K.SHIPS.tie() : ''}</g>`)
+    // Dark Troopers, standing in formation
+    + [[34, 66, 1.05], [52, 62, 0.9], [108, 62, 0.9], [126, 66, 1.05]].map(([x, y, k], i) => darkTrooper(x, y, k, i < 2 ? 1 : -1)).join('')
+    + E(80, 90, 70, 6, '#000', 'opacity=".25"');
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   S.jabba_g_game = stage('jabbas_palace');
