@@ -52,7 +52,7 @@
   const clean = (q) => {
     if (!q || !TYPES[q.t]) return null;
     const n = (x, lo, hi) => Math.max(lo, Math.min(hi, x | 0));
-    if (q.t === 'level') return { t: 'level', v: n(q.v, 25, 50) };
+    if (q.t === 'level') return { t: 'level', v: n(q.v, 5, 50) };
     if (q.t === 'league') return { t: 'league', v: n(q.v, 1, 4) };
     if (q.t === 'team') return { t: 'team', side: n(q.side, 0, 2), s: STR.includes(q.s | 0) ? q.s | 0 : 40 };
     if (q.t === 'rarity') return { t: 'rarity', n: n(q.n, 1, 30), r: n(q.r, 0, 3) };
@@ -540,6 +540,197 @@
     html = box.innerHTML; } catch (e) { /* */ } return html; };
   HN.ch27 = { CH, chWeek, score, st4, board, result, claim, reset: () => { Object.keys(RES).forEach((k) => delete RES[k]); Object.keys(boards).forEach((k) => delete boards[k]); Object.keys(PLQ).forEach((k) => delete PLQ[k]); plqAt = 0; card = null; } };
 
+  // ---------- stage 5: 30 guilds over the first month, and each guild's hall ----------
+  // 22 more HoloNet guilds arrive in four waves from the 2.7 release (14, then 20, 25 and 30 guilds),
+  // on top of the 8 that were already there. They carry requirements like real guilds, and their
+  // weekly pace already moves them up and down the lists.
+  const WK5 = 7 * 864e5;
+  const T0 = (root.Update27 && root.Update27.at) || Date.UTC(2026, 11, 7, 6);
+  const EMB = { Rebels: 0, Empire: 1, Mandalorians: 2, Jedi: 3, Sith: 4, 'Dark side': 4, Underworld: 5, Clones: 6, Republic: 6 };
+  const OLD = {
+    npc_sith: ['Sith', [{ t: 'league', v: 4 }, { t: 'team', side: 2, s: 51 }, { t: 'rarity', n: 8, r: 1 }], 'Legend league only. Both teams maxed, 8+ Legendaries. We raid every reset and we expect you there.'],
+    npc_mando: ['Mandalorians', [{ t: 'league', v: 3 }, { t: 'team', side: 0, s: 40 }], 'This is the Way. Kyber league and a Ground team at 40+. Hit both raid fronts every day and you\'re one of us.'],
+    npc_rogue: ['Rebels', [{ t: 'level', v: 20 }, { t: 'league', v: 2 }], 'Never tell us the odds. Level 20+ and Gold league. Friendly, active, big on the fleet side.'],
+    npc_hutt: ['Underworld', [{ t: 'wins', v: 500 }], 'Beskar, credits and raids. In that order. 500 wins gets you in.'],
+    npc_kessel: ['Underworld', [{ t: 'level', v: 10 }], 'Fast ships, faster friends. Level 10+ and you\'re in. Chill and casual, no pressure.'],
+    npc_echo: ['Rebels', [], 'Cold planet, warm crew. All pilots welcome, no requirements.'],
+    npc_jedi: ['Jedi', [], 'New pilots welcome! Ask anything, we\'ll help you build your first squad and learn the raid.'],
+    npc_ewok: ['Rebels', [], 'Small but fierce. Cozy little guild, come chill with us. Yub nub!'],
+  };
+  // [id, name, tag, colour, faction, size, level, wave, banner, requirements, motto, about]
+  const NEW = [
+    ['crim', 'Crimson Dawn', 'CRDN', '#d81e3a', 'Underworld', 47, 8, 0, 'sith', [{ t: 'league', v: 4 }, { t: 'team', side: 0, s: 51 }, { t: 'wins', v: 2500 }], 'Top raid damage every week.', 'Top raid damage every week, no excuses. Maxed Ground team and 2,500+ wins to apply. Active daily or don\'t bother.'],
+    ['inferno', 'Inferno Squad', 'INF', '#ff7a2a', 'Empire', 45, 7, 0, 'hyper', [{ t: 'league', v: 3 }, { t: 'team', side: 1, s: 50 }, { t: 'stars', n: 6 }], 'Fleet first, always.', 'Fleet first. Fleet team at Lv 50, Kyber league, 6 cards at 7★. We take the fleet raid seriously.'],
+    ['wolf', 'Wolfpack 104th', 'WOLF', '#8fb8d8', 'Clones', 40, 6, 0, 'holo', [{ t: 'level', v: 25 }, { t: 'wins', v: 1000 }], 'Arena grinders. We climb together.', 'Clone players, arena grinders. Level 25+, 1,000 wins. We share squads and help each other climb.'],
+    ['phoenix', 'Phoenix Squadron', 'PHX', '#ff8a5a', 'Rebels', 38, 5, 0, 'hyper', [{ t: 'level', v: 25 }, { t: 'rarity', n: 5, r: 1 }], 'Raid most days, chat whenever.', 'Level 25 and 5 Legendaries to join. Raid most days, chat whenever.'],
+    ['batch', 'Bad Batch', 'BAD', '#7aa86a', 'Clones', 34, 4, 0, 'stars', [{ t: 'level', v: 15 }], 'Odd ones welcome.', 'Odd ones welcome. Level 15+ and that\'s it. We do the raid and help each other out.'],
+    ['ghost', 'Ghost Crew', 'GHST', '#9ad08a', 'Rebels', 30, 3, 0, 'stars', [{ t: 'level', v: 8 }], 'A small family crew.', 'A small family crew. Level 8+. Hop in, say hi, play at your own pace.'],
+    ['night', 'Nightsisters', 'NSIS', '#7fe08a', 'Dark side', 33, 4, 1, 'sith', [{ t: 'level', v: 20 }, { t: 'rarity', n: 2, r: 1 }], 'Quiet, steady, deadly in arena.', 'Dark side mains. Level 20 and 2 Legendaries. Quiet, steady, active in arena.'],
+    ['cantina', 'Cantina Crew', 'CNTN', '#ffb35a', 'Underworld', 30, 3, 1, 'dunes', [], 'Good tunes, good company.', 'Good tunes, good company. No requirements, just be nice in chat.'],
+    ['yavin', 'Yavin Recruits', 'YAV', '#8fd0ff', 'Rebels', 30, 2, 1, 'stars', [], 'Everyone here is new.', 'Just started? Same. Everyone here is new, so no question is dumb.'],
+    ['legion', '501st Legion', '501', '#4f8cff', 'Clones', 42, 7, 1, 'holo', [{ t: 'league', v: 3 }, { t: 'team', side: 0, s: 45 }], 'Vader\'s Fist. Kyber or better.', 'Kyber league and a Ground team at 45+. Arena every day, raid every reset.'],
+    ['hunters', 'Bounty Hunters Guild', 'BHG', '#c8a25a', 'Underworld', 36, 5, 1, 'dunes', [{ t: 'wins', v: 1000 }, { t: 'rarity', n: 3, r: 1 }], 'No disintegrations.', '1,000 wins and 3 Legendaries. We hunt bosses for Beskar and split it fair.'],
+    ['lothal', 'Lothal Rebels', 'LOTH', '#e8b84a', 'Rebels', 26, 3, 1, 'cloth', [{ t: 'level', v: 12 }], 'Small cell, big heart.', 'Level 12+. A small cell that plays every day and helps anyone who asks.'],
+    ['blacksun', 'Black Sun', 'BSUN', '#ffcf3a', 'Underworld', 44, 8, 2, 'stars', [{ t: 'league', v: 4 }, { t: 'stars', n: 8 }, { t: 'wins', v: 2000 }], 'Power, profit, Legend league.', 'Legend league, 8 cards at 7★ and 2,000 wins. We run the arena and the raid board.'],
+    ['purge', 'Purge Troopers', 'PURG', '#ff5a3a', 'Empire', 39, 6, 2, 'forge', [{ t: 'league', v: 3 }, { t: 'team', side: 0, s: 45 }], 'Fast, cold and on time.', 'Kyber league and a Ground team at 45+. Raid hits in the first two days of every week.'],
+    ['naboo', 'Naboo Royal Guard', 'NABO', '#7ab8ff', 'Republic', 31, 4, 2, 'jedi', [{ t: 'level', v: 18 }, { t: 'wins', v: 250 }], 'Protect the crew.', 'Level 18 and 250 wins. Friendly, organised, we plan the raid in chat.'],
+    ['fulcrum', 'Fulcrum Cell', 'FLCM', '#5ad0c8', 'Rebels', 35, 5, 2, 'holo', [{ t: 'level', v: 22 }, { t: 'rate', v: 50 }], 'Quiet work, big results.', 'Level 22 and a 50%+ ranked win rate. Small talk, big hits.'],
+    ['wookiee', 'Kashyyyk Clan', 'WOOK', '#a8743a', 'Rebels', 28, 4, 2, 'cloth', [{ t: 'level', v: 15 }, { t: 'team', side: 0, s: 30 }], 'Loud in chat, louder in raids.', 'Level 15 and a Ground team at 30+. Loud in chat, louder in raids.'],
+    ['scarif', 'Scarif Shield', 'SCRF', '#3ac8ff', 'Empire', 37, 6, 3, 'hyper', [{ t: 'league', v: 2 }, { t: 'rarity', n: 3, r: 1 }], 'Hold the line.', 'Gold league and 3 Legendaries. Steady raiders, big on the fleet front.'],
+    ['cguard', 'Coruscant Guard', 'CGRD', '#ff4a4a', 'Clones', 29, 3, 3, 'holo', [{ t: 'level', v: 12 }], 'Keeping the peace.', 'Level 12+. Casual clone fans, daily raid hits, no drama.'],
+    ['tusken', 'Tusken Raiders', 'TUSK', '#d8b07a', 'Underworld', 22, 2, 3, 'dunes', [{ t: 'level', v: 10 }], 'Hrrrraaagh!', 'Level 10+. A tough little tribe from the dunes. Raid when you can.'],
+    ['dagobah', 'Dagobah Swamp', 'DGBH', '#8ad86a', 'Jedi', 18, 2, 3, 'jedi', [], 'Small we are. Welcome you are.', 'No requirements. New pilots learn the ropes here, take your time.'],
+    ['bespin', 'Cloud City', 'BSPN', '#ffa8c8', 'Rebels', 24, 2, 3, 'stars', [], 'Relaxed skies, open doors.', 'No requirements. Relaxed and friendly, play when you like.'],
+  ];
+  const MIN5 = { crim: 1600, blacksun: 1600, inferno: 1300, legion: 1300, purge: 1300 };
+  const barracks = (n) => (n > 45 ? 3 : n > 40 ? 2 : n > 35 ? 1 : 0);
+  // HoloNet pilot names for the new crews: never one already in use.
+  const crewNames = (() => {
+    const A = ['aiden', 'brody', 'cash', 'dax', 'ellie', 'ezra', 'flynn', 'grady', 'harlow', 'iris', 'jett', 'kira', 'lane', 'milo', 'nash', 'opal', 'piper', 'rhys', 'sloane', 'tate', 'ula', 'vera', 'wren', 'xander', 'yara', 'zane', 'arlo', 'bodhi', 'callie', 'dexter', 'emery', 'fern', 'griff', 'holden', 'indie', 'jude', 'knox', 'lola', 'mason', 'nova', 'otis', 'penny', 'remy', 'sage', 'theo', 'uriel', 'vance', 'wyatt', 'ximena', 'yosef', 'zara', 'ace', 'beau', 'cole', 'dash', 'ember', 'fox', 'gus', 'hank', 'ira', 'jace', 'koa', 'leo', 'mae', 'ned', 'ollie', 'pax', 'roy', 'skye', 'ty', 'vi', 'wade', 'zed', 'amara', 'bria', 'cyrus', 'della', 'enzo', 'freya', 'gemma', 'hugo', 'isla', 'jonas', 'kenji', 'luca', 'mira', 'niko', 'orla', 'quincy', 'raven', 'silas', 'tess', 'uma', 'veda', 'wilder', 'yuki', 'zuri'];
+    const W = ['pilot', 'ace', 'blaze', 'storm', 'frost', 'nova', 'rogue', 'drift', 'spark', 'echo', 'volt', 'raid', 'wing', 'flash', 'comet', 'zap'];
+    const cap = (n) => n[0].toUpperCase() + n.slice(1);
+    const P = [(n, k) => `${n}${11 + (k % 87)}`, (n) => cap(n), (n, k) => `${cap(n)}${2007 + (k % 10)}`, (n, k) => `${n}.${'abcdefghjklmnprstw'[k % 18]}`, (n, k) => `${n}_${W[k % W.length]}`, (n, k) => `${W[(k * 7) % W.length]}${cap(n)}`, (n, k) => `${cap(n)}${'ABCDEFGHJKLMNPRSTW'[k % 18]}`, (n, k) => `x${n}${k % 10}x`];
+    return (gid, size) => {
+      const used = new Set([...(HN.BOT_NAMES_X || []), ...Object.values(Net.names || {})].map((x) => String(x).toLowerCase()));
+      const r = HN.rng(7717 + [...gid].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 100000);
+      const out = []; let guard = 0;
+      while (out.length < size && guard++ < size * 40) { const k = Math.floor(r() * 997); const n = P[Math.floor(r() * P.length)](A[Math.floor(r() * A.length)], k); if (used.has(n.toLowerCase())) continue; used.add(n.toLowerCase()); out.push(n); }
+      return out;
+    };
+  })();
+  const waveNow = () => { if (root.__g27Wave != null) return root.__g27Wave; return Math.max(0, Math.min(3, Math.floor((Date.now() - T0) / WK5))); };
+  const npcOf = (x, i) => { const [id, name, tag, color, fac, size, lvl, wave, ban, reqs, motto, desc] = x;
+    return { id: `npc_${id}`, name, tag, motto, desc, color, emblem: EMB[fac] || 0, fac, mode: 'open', size, xp: Math.round(lvl * lvl * 1100 + size * 300), lvl, reqs, ban, perks: { barracks: barracks(size) }, ...(MIN5[id] ? { min: MIN5[id] } : {}), created: T0 + wave * WK5 + (i % 6) * 3600000, crewNames: crewNames(id, size) }; };
+  const growNpc = () => {
+    if (!HN.npcAdd || !HN.npcGuilds) return;
+    HN.npcGuilds().forEach((g) => { const o = OLD[g.id]; if (o && !g.fac) { g.fac = o[0]; g.reqs = o[1]; g.desc = o[2]; g.perks = { barracks: barracks(g.size) }; } });
+    const w = waveNow(); const have = new Set(HN.npcGuilds().map((g) => g.id));
+    const add = NEW.map((x, i) => [x, i]).filter(([x]) => x[7] <= w && !have.has(`npc_${x[0]}`)).map(([x, i]) => npcOf(x, i));
+    if (add.length) HN.npcAdd(add); else SO.setGuilds();
+  };
+  try { growNpc(); } catch (e) { /* */ }
+  setInterval(() => { try { if (NEW.some((x) => x[7] <= waveNow() && !HN.npcGuilds().some((g) => g.id === `npc_${x[0]}`))) { growNpc(); if (SO.rerender) SO.rerender(); } } catch (e) { /* */ } }, 600000);
+
+  // ---------- the guild hall: a pop-up for any guild ----------
+  // Visitors see Overview and Members; your own guild adds Chat, Raid and, for officers, Settings.
+  const hashOf = (s) => [...String(s)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7);
+  const facOf = (g) => g.fac || (OLD[g.id] && OLD[g.id][0]) || ['Rebels', 'Empire', 'Mandalorians', 'Jedi', 'Sith', 'Underworld', 'Clones', 'Rebels'][(g.emblem | 0) % 8];
+  function hall(g) {
+    const c = /^#[0-9a-f]{6}$/i.test(g.color || '') ? g.color : '#5fd8ff';
+    const r = HN.rng(hashOf(g.id) % 100000 + 11); const f = facOf(g); const k = `h${hashOf(g.id) % 9999}`;
+    const T = { Rebels: ['#1c2a3a', '#0c141f', '#ff9a3a'], Empire: ['#22262c', '#0b0d10', '#ff3a3a'], Mandalorians: ['#2a2320', '#0f0b09', '#ff8a2a'], Jedi: ['#3a2f1c', '#120e08', '#ffd27a'], Sith: ['#2a0e14', '#0a0306', '#ff2a3a'], 'Dark side': ['#13261a', '#050b07', '#7fe08a'], Underworld: ['#2e1f16', '#0d0806', '#ffb35a'], Clones: ['#1e2c3c', '#0a1018', '#8fd8ff'], Republic: ['#1e2c3c', '#0a1018', '#8fd8ff'] }[f] || ['#1c2a3a', '#0c141f', c]; T[2] = c; const v = hashOf(g.id) % 3;
+    let s = `<defs><linearGradient id="${k}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T[0]}"/><stop offset="1" stop-color="${T[1]}"/></linearGradient><radialGradient id="${k}l" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${T[2]}" stop-opacity=".55"/><stop offset="1" stop-color="${T[2]}" stop-opacity="0"/></radialGradient><linearGradient id="${k}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T[1]}"/><stop offset="1" stop-color="#000"/></linearGradient></defs>`;
+    s += `<rect width="400" height="150" fill="url(#${k}w)"/>`;
+    const floor = () => { s += `<path d="M0 112 L400 112 L400 150 L0 150Z" fill="url(#${k}f)"/>`; for (let i = 0; i <= 10; i++) s += `<path d="M${200 + (i - 5) * 22} 112 L${200 + (i - 5) * 90} 150" stroke="${T[2]}" stroke-opacity=".12" stroke-width="1"/>`; [118, 126, 138].forEach((y) => { s += `<path d="M0 ${y} H400" stroke="${T[2]}" stroke-opacity=".1"/>`; }); };
+    const banner = (x, y, h) => { s += `<path d="M${x - 12} ${y} H${x + 12} V${y + h} L${x} ${y + h - 8} L${x - 12} ${y + h}Z" fill="${c}" opacity=".85"/><path d="M${x - 12} ${y} H${x + 12}" stroke="#000" stroke-opacity=".5" stroke-width="3"/><g transform="translate(${x} ${y + h * 0.42}) scale(.32)" fill="#000" fill-opacity=".55" stroke="#000" stroke-opacity=".55">${SO.EMBLEMS[(g.emblem | 0) % SO.EMBLEMS.length]}</g>`; };
+    if (f === 'Rebels') {
+      s += `<path d="M110 20 H290 V104 H110Z" fill="#05070d"/>`; for (let i = 0; i < 40; i++) s += `<circle cx="${112 + r() * 176}" cy="${22 + r() * 80}" r="${r() < 0.15 ? 1.1 : 0.6}" fill="#fff" opacity="${0.4 + r() * 0.6}"/>`;
+      s += `<path d="M110 20 H290 V104 H110Z" fill="none" stroke="#3a4c62" stroke-width="5"/><path d="M106 104 H294" stroke="${T[2]}" stroke-width="3"/>`;
+      for (let i = 0; i < 6; i++) s += `<rect x="${8 + i * 16}" y="${30 + (i % 2) * 6}" width="10" height="50" fill="#26364a" stroke="#0b121b"/><rect x="${302 + i * 16}" y="${30 + (i % 2) * 6}" width="10" height="50" fill="#26364a" stroke="#0b121b"/>`;
+      const xw = (x, y, sc) => { s += `<g transform="translate(${x} ${y}) scale(${sc})" fill="#c9d2dc" stroke="#55606c" stroke-width=".8"><path d="M-30 0 L30 0 L34 3 L-30 4Z"/><path d="M-8 -2 L-22 -12 L-26 -12 L-14 -1Z M-8 5 L-22 15 L-26 15 L-14 6Z M8 -2 L22 -12 L26 -12 L14 -1Z M8 5 L22 15 L26 15 L14 6Z"/><path d="M-6 -3 Q0 -7 6 -3Z" fill="#203040"/><circle cx="-26" cy="-12" r="1.2" fill="${T[2]}"/><circle cx="26" cy="15" r="1.2" fill="${T[2]}"/></g>`; };
+      [[150, 100, 1.1], [262, 104, 0.9], [205, 96, 0.7]].slice(0, 1 + v).forEach(([x, y, k2]) => xw(x + (r() - 0.5) * 30, y, k2)); if (v === 0) xw(250, 102, 0.95);
+      for (let i = 0; i < 5; i++) s += `<path d="M${50 + i * 75} 0 V10" stroke="#3a4c62" stroke-width="2"/><ellipse cx="${50 + i * 75}" cy="12" rx="6" ry="3" fill="${T[2]}" opacity=".9"/><ellipse cx="${50 + i * 75}" cy="30" rx="24" ry="22" fill="url(#${k}l)"/>`;
+    } else if (f === 'Empire') {
+      for (let i = 0; i < 9; i++) { const x = 10 + i * 44; s += `<rect x="${x}" y="14" width="38" height="92" fill="#2b3038" stroke="#15181d" stroke-width="2"/><rect x="${x + 6}" y="22" width="26" height="14" fill="#1a1e24"/><rect x="${x + 6}" y="42" width="26" height="4" fill="${T[2]}" opacity="${0.35 + r() * 0.5}"/>`; for (let j = 0; j < 3; j++) s += `<rect x="${x + 8 + j * 8}" y="54" width="5" height="40" fill="#1a1e24"/>`; }
+      s += `<path d="M0 106 H400" stroke="${T[2]}" stroke-width="2" opacity=".8"/>`; if (v === 1) banner(200, 14, 80); else { banner(130 - v * 20, 14, 70); banner(270 + v * 20, 14, 70); }
+      s += `<g transform="translate(200 62)" fill="none" stroke="#9aa4b0" stroke-width="2.4"><circle r="18"/><circle r="6" fill="#9aa4b0"/>${Array.from({ length: 6 }, (_, j) => `<path d="M0 -6 V-18" transform="rotate(${j * 60})"/>`).join('')}</g>`;
+    } else if (f === 'Mandalorians') {
+      for (let i = 0; i < 14; i++) s += `<path d="M${i * 30} 106 L${i * 30} ${30 + r() * 20} L${i * 30 + 28} ${26 + r() * 20} L${i * 30 + 28} 106Z" fill="#241c18" stroke="#120d0a"/>`;
+      s += `<path d="M150 106 V60 Q200 18 250 60 V106Z" fill="#160d08" stroke="#3a2a20" stroke-width="4"/><ellipse cx="200" cy="86" rx="44" ry="26" fill="url(#${k}l)"/><path d="M168 106 Q200 70 232 106Z" fill="${T[2]}" opacity=".85"/><path d="M182 106 Q200 82 218 106Z" fill="#ffe08a"/>`;
+      s += `<path d="M266 98 H300 L296 104 H284 V110 H292 V112 H274 V110 H280 V104 H270Z" fill="#7a828c"/>`; banner(60, 18, 66); banner(340, 18, 66);
+      for (let i = 0; i < 22; i++) s += `<circle cx="${170 + r() * 60}" cy="${30 + r() * 60}" r="${0.6 + r()}" fill="${T[2]}" opacity="${0.4 + r() * 0.6}"/>`;
+      s += `<g transform="translate(120 74) scale(.9)"><path d="M-10 -14 Q0 -20 10 -14 V6 Q0 12 -10 6Z" fill="#c9d4de"/><path d="M-7 -6 H7 V-3 H2 V6 H-2 V-3 H-7Z" fill="#111"/></g>`;
+    } else if (f === 'Jedi') {
+      s += `<ellipse cx="200" cy="40" rx="200" ry="60" fill="url(#${k}l)"/>`;
+      for (let i = 0; i < 7; i++) { const x = 20 + i * 60; s += `<rect x="${x}" y="10" width="18" height="96" fill="#5a4a30"/><rect x="${x - 3}" y="10" width="24" height="6" fill="#7a6640"/><rect x="${x - 3}" y="100" width="24" height="6" fill="#7a6640"/><path d="M${x + 4} 16 V100" stroke="#3a2f1c" stroke-width="2"/>`; if (i < 6) s += `<path d="M${x + 26} 106 V44 Q${x + 39} 26 ${x + 52} 44 V106Z" fill="#ffe6a8" opacity=".22"/>`; }
+      banner(200, 12, 76);
+    } else if (f === 'Sith' || f === 'Dark side') {
+      s += `<ellipse cx="200" cy="80" rx="220" ry="70" fill="url(#${k}l)"/>`;
+      for (let i = 0; i < 10 + v * 2; i++) { const x = 10 + i * (400 / (10 + v * 2)) + r() * 8; const h = 50 + r() * 50; s += `<path d="M${x} 106 L${x + 8} ${106 - h} L${x + 16} 106Z" fill="#0b0508" stroke="${T[2]}" stroke-opacity=".35"/>`; }
+      s += `<path d="M180 106 L200 30 L220 106Z" fill="${T[2]}" opacity=".5"/><path d="M192 106 L200 52 L208 106Z" fill="#fff" opacity=".35"/>`; banner(110, 14, 64); banner(290, 14, 64);
+    } else if (f === 'Underworld') {
+      for (let i = 0; i < 5; i++) { const x = 20 + i * 76; s += `<path d="M${x} 106 V54 Q${x + 30} 22 ${x + 60} 54 V106Z" fill="#170f0a" stroke="#4a3426" stroke-width="3"/><circle cx="${x + 30}" cy="62" r="4" fill="${T[2]}"/><ellipse cx="${x + 30}" cy="66" rx="22" ry="18" fill="url(#${k}l)"/>`; }
+      if (v === 0) { s += `<path d="M120 112 Q200 92 280 112Z" fill="#3a2418"/><rect x="150" y="96" width="100" height="8" rx="3" fill="#5a3a26"/>`; for (let i = 0; i < 4; i++) s += `<circle cx="${170 + i * 20}" cy="92" r="3.5" fill="#8a7a6a"/><rect x="${167 + i * 20}" y="95" width="6" height="10" fill="#4a3a2a"/>`; }
+      else if (v === 1) { s += `<path d="M150 112 V100 H250 V112Z" fill="#3a2418"/><path d="M160 100 V92 H240 V100Z" fill="#4a3022"/><path d="M186 92 V70 Q200 60 214 70 V92Z" fill="#5a3a26" stroke="${c}" stroke-opacity=".6"/>`; }
+      else { s += `<rect x="168" y="70" width="64" height="40" rx="4" fill="#3a3028" stroke="#6a5a48" stroke-width="2"/><circle cx="200" cy="90" r="12" fill="none" stroke="${c}" stroke-width="3"/>${Array.from({ length: 4 }, (_, j) => `<path d="M200 90 L200 80" stroke="${c}" stroke-width="2" transform="rotate(${j * 90} 200 90)"/>`).join('')}<rect x="120" y="96" width="30" height="14" fill="#4a3a2a"/><rect x="250" y="96" width="30" height="14" fill="#4a3a2a"/>`; }
+      banner(10, 4, 40); banner(390, 4, 40);
+    } else {
+      s += `<rect x="0" y="10" width="400" height="96" fill="#e6eef6" opacity=".08"/>`;
+      const nw = 4 + v; for (let i = 0; i < nw; i++) { const x = 400 / nw * (i + 0.5); s += `<circle cx="${x}" cy="56" r="${26 - v * 3}" fill="#0a1a2a" stroke="#cfdbe6" stroke-width="5"/>`; for (let j = 0; j < 6; j++) { const y = 36 + r() * 36; s += `<path d="M${x - 16 + r() * 30} ${y} l-3 8" stroke="#8fd8ff" stroke-opacity=".6"/>`; } }
+      s += `<path d="M0 98 H400" stroke="${T[2]}" stroke-width="3" opacity=".6"/>`; banner(400 / nw, 8, 50); banner(400 - 400 / nw, 8, 50);
+      s += `<g transform="translate(200 98)" fill="#e6eef6"><path d="M-8 -14 Q0 -20 8 -14 V2 H-8Z"/><path d="M-6 -8 H6 L4 -4 H-4Z" fill="#111"/></g>`;
+    }
+    floor();
+    s += `<g transform="translate(200 131) scale(.62 .2)" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-opacity=".4">${SO.EMBLEMS[(g.emblem | 0) % SO.EMBLEMS.length]}</g>`;
+    s += `<rect width="400" height="150" fill="none" stroke="${c}" stroke-opacity=".6" stroke-width="3"/>`;
+    return `<svg class="hall27" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(g.name)} guild hall">${s}</svg>`;
+  }
+  const roleRank = (u, gid) => { const r = SO.roleOf(u, gid); return r === 'leader' ? 0 : r === 'co' ? 1 : r === 'elder' ? 2 : 3; };
+  function openHall(gid, tab) {
+    const g = SO.guildOf(gid) || SO.G.guilds.find((x) => x.id === gid) || SO.gmap.get(gid);
+    if (!g) return;
+    const mine = SO.myGuildId() === gid; const role = mine ? SO.roleOf('me', gid) : '';
+    const officer = role === 'leader' || role === 'co';
+    let t = tab || 'over';
+    const lv = SO.guildLevel(gid); const n = SO.sizeOf(gid); const max = SO.maxMembers(gid);
+    const mem = () => SO.membersOf(gid).map((u) => ({ u, p: SO.prof(u), r: roleRank(u, gid), w: SO.weekPoints(u) | 0 }));
+    let p = null; try { p = me(); } catch (e) { /* */ }
+    const R = reqsOf(g);
+    const join = () => {
+      if (mine || S().guild) return '';
+      if ((g.bl || []).includes(Net.me)) return '';
+      if (n >= max) return '<button type="button" class="btn" disabled>Full</button>';
+      const mode = SO.modeOf(g);
+      if (mode === 'invite') return '<button type="button" class="btn" disabled>Invite only</button>';
+      return `<button type="button" class="btn btn-primary" data-h="join">${mode === 'request' ? 'Request to join' : 'Join'}</button>`;
+    };
+    const over = () => {
+      const top = mem().sort((a, b) => b.w - a.w).slice(0, 3);
+      const founded = g.created ? new Date(typeof g.created === 'number' ? g.created : (g.created.seconds || 0) * 1000) : null;
+      return `<div class="h27-stats"><div><b>${lv.lv}</b><span>Level</span></div><div><b>${n}/${max}</b><span>Members</span></div><div><b>${fmt(g.xp || 0)}</b><span>Guild XP</span></div><div><b>${esc(SO.MODES[SO.modeOf(g)] || 'Open')}</b><span>Joining</span></div></div>
+        ${g.desc ? `<p class="h27-about">${esc(g.desc)}</p>` : ''}
+        <h4 class="h27-h">Requirements</h4><div class="r27s">${p ? chips(g, p) : R.length ? R.map((q) => `<span class="r27">${esc(TYPES[q.t].text(q))}</span>`).join('') : '<span class="r27 none">No requirements</span>'}</div>
+        ${PLQ[gid] && PLQ[gid][0] + PLQ[gid][1] + PLQ[gid][2] ? `<h4 class="h27-h">Plaques</h4><div class="h27-plq">${plaqueRow(gid)}</div>` : ''}
+        <h4 class="h27-h">Wall of the week</h4><div class="h27-wall">${top.map((x, i) => `<button type="button" class="h27-pic p${i + 1}" data-u="${esc(x.u === Net.me ? 'me' : x.u)}">${SO.avatar(x.p, 'md')}<b>${esc(Net.name(x.u))}</b><small>${['1st', '2nd', '3rd'][i]} · ${fmt(x.w)} pts</small></button>`).join('') || '<p class="muted small">No points yet this week.</p>'}</div>
+        ${founded && !isNaN(founded) ? `<p class="muted small" style="margin:8px 0 0">Founded ${founded.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</p>` : ''}`;
+    };
+    const members = () => `<div class="h27-mem">${mem().sort((a, b) => a.r - b.r || b.p.rating - a.p.rating).slice(0, 50).map((x) => { const d = HN.divOf(x.p.rating); return `<button type="button" class="h27-row" data-u="${esc(x.u === Net.me ? 'me' : x.u)}">${SO.avatar(x.p)}<span class="nm"><b>${x.r < 3 ? `<i class="h27-role">${['LEADER', 'CO-LEADER', 'ELDER'][x.r]}</i> ` : ''}${esc(Net.name(x.u))}</b><small>${esc(d.name)} · ${fmt(x.p.rating)}</small></span><span class="pts">${fmt(x.w)}<small>pts</small></span></button>`; }).join('') || '<p class="muted small">No members to show right now.</p>'}</div>`;
+    const TABS5 = [['over', 'Overview'], ['mem', 'Members']].concat(mine ? [['chat', 'Chat'], ['raid', 'Raid']] : []).concat(mine && officer ? [['set', 'Settings']] : []);
+    const body = () => (t === 'mem' ? members() : over());
+    const m = UI.openModal(`<div class="h27" style="--gc:${esc(g.color || '#5fd8ff')}" data-noswipe>
+      <button type="button" class="pf-x" data-x aria-label="Close">✕</button>
+      <div class="h27-hero">${hall(g)}</div><div class="h27-id">${SO.emblem(g, 54)}<div><p class="eyebrow">${mine ? 'Your guild' : 'Guild hall'}</p><h2 style="color:${esc(g.color || '#5fd8ff')}">[${esc(g.tag)}] ${esc(g.name)}</h2><p class="h27-motto">${esc(g.motto || '')}</p></div></div>
+      <div class="h27-tabs" role="tablist">${TABS5.map(([k, nm]) => `<button type="button" role="tab" data-t="${k}" class="${k === t ? 'on' : ''}" aria-selected="${k === t}">${nm}</button>`).join('')}</div>
+      <div class="h27-body">${body()}</div>
+      <div class="modal-actions">${join()}<button type="button" class="btn" data-x>Close</button></div></div>`);
+    if (!PLQ[gid] && !plqAt) plaques().catch(() => {});
+    m.root.addEventListener('click', (e) => {
+      const tb = e.target.closest('[data-t]');
+      if (tb) {
+        const k = tb.dataset.t;
+        if (k === 'chat' || k === 'raid' || k === 'set') { m.close(); SO.setGtab(k === 'set' ? 'members' : k); HN.ui.go('guild'); return; }
+        t = k; m.root.querySelectorAll('.h27-tabs [data-t]').forEach((x) => { const on = x.dataset.t === t; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); });
+        m.root.querySelector('.h27-body').innerHTML = body(); return;
+      }
+      const u = e.target.closest('[data-u]'); if (u) { m.close(); if (HN.openProfile) HN.openProfile(u.dataset.u); return; }
+      const j = e.target.closest('[data-h="join"]'); if (j) { m.close(); const fake = document.createElement('button'); fake.dataset.id = gid; CL.gjoin(fake, () => { if (SO.rerender) SO.rerender(); }); return; }
+      if (e.target.closest('[data-x]')) m.close();
+    });
+  }
+  HN.openHall = openHall;
+  CL.g27hall = (b) => openHall(b.dataset.id);
+  // The leaderboard's guild peek becomes the hall too.
+  CL.gpeek = (b) => openHall(b.dataset.id);
+  // Finder rows: tap a guild's name to look around its hall.
+  const baseGuilds5 = V.guilds;
+  V.guilds = (...a) => { let html = baseGuilds5(...a); try { const box = document.createElement('div'); box.innerHTML = html; const byKey = new Map(SO.G.guilds.map((g) => [`${g.name} ${g.tag}`.toLowerCase(), g]));
+    box.querySelectorAll('.g-row[data-gkey]').forEach((row) => { const g = byKey.get(row.dataset.gkey); const nm = row.querySelector('.nm'); if (!g || !nm) return; nm.setAttribute('data-hn', 'g27hall'); nm.setAttribute('data-id', g.id); nm.setAttribute('role', 'button'); nm.setAttribute('tabindex', '0'); nm.classList.add('h27-tap'); nm.insertAdjacentHTML('beforeend', '<small class="h27-look">View guild hall ›</small>'); });
+    html = box.innerHTML; } catch (e) { /* */ } return html; };
+  // Your own guild: a hall button on the Home tab.
+  const baseGuild5 = V.guild;
+  V.guild = (...a) => { const html = baseGuild5(...a); try { const gid = SO.myGuildId(); if (!gid || (SO.gtabNow && SO.gtabNow() !== 'home')) return html; return html.replace(/(<div class="g-tabs"[\s\S]*?<\/div>)/, `$1<button type="button" class="h27-hallbtn" data-hn="g27hall" data-id="${esc(gid)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 L12 4 L21 10 M5 10 V19 M9.5 10 V19 M14.5 10 V19 M19 10 V19 M3 20 H21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Guild hall</button>`); } catch (e) { return html; } };
+  HN.g27hall = { hall, NEW, waveNow, growNpc };
+
   // ---------- styles ----------
   const css = document.createElement('style');
   css.textContent = `.r27s{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.r27{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;line-height:1;padding:3px 7px 3px 5px;border-radius:999px;border:1px solid #2a3c62;color:#a9bbd8;white-space:nowrap}
@@ -555,6 +746,14 @@
 .ch27-top{display:grid;gap:4px;margin:6px 0}.ch27-top div{display:flex;justify-content:space-between;gap:8px;padding:5px 8px;border-radius:8px;background:#0a1430}.ch27-top div.me{outline:1px solid #ffd23f}.ch27-run{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 8px}
 .ch27-lb{display:grid;gap:4px;max-height:56vh;overflow:auto}.ch27-lb button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;background:#0a1430;border:1px solid #2a3c62;border-radius:10px;padding:7px 10px;color:#eef4ff;cursor:pointer;font:inherit}.ch27-lb button.me{border-color:#ffd23f}.ch27-lb small{display:block;color:#a9bbd8;font-size:11.5px}
 .plq27{display:inline-flex;gap:3px;margin-left:6px;vertical-align:middle}.plq27 span{display:inline-flex;align-items:center}.plq27 svg{width:16px;height:16px}.plq27 b{font-size:10px;color:#a9bbd8}.gold27{color:#ffd23f!important;text-shadow:0 0 8px rgba(255,210,63,.5)}
+.h27{display:grid;gap:10px;position:relative}.h27-hero{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--gc)}.hall27{display:block;width:100%;height:auto;aspect-ratio:400/150;max-height:32vh}
+.h27-id{display:flex;gap:10px;align-items:center;min-width:0}.h27-id h2{margin:0;font-family:var(--font-display);letter-spacing:.05em;font-size:clamp(16px,4.4vw,22px);overflow-wrap:anywhere}.h27-id .eyebrow{margin:0;color:#e8f6ff}.h27-motto{margin:2px 0 0;color:#d8e8f4;font-size:13px}
+.h27-tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:#0a1430;border:1px solid #2a3c62;overflow-x:auto}.h27-tabs button{flex:1 0 auto;min-height:40px;padding:6px 10px;border:0;border-radius:9px;background:transparent;color:#9fc4d8;font:inherit;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}.h27-tabs button.on{background:var(--gc);color:#000}.h27 .pf-x{z-index:2}.h27-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.h27-stats div{background:#0a1430;border:1px solid #2a3c62;border-radius:10px;padding:7px 4px;text-align:center;display:grid}.h27-stats b{font-size:15px;overflow-wrap:anywhere}.h27-stats span{font-size:11px;color:#9fc4d8}
+.h27-about{margin:10px 0 0;font-size:14px;line-height:1.45}.h27-h{margin:12px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8fe8ff}.h27-plq .plq27{margin:0}.h27-plq .plq27 svg{width:24px;height:24px}
+.h27-wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.h27-pic{display:grid;justify-items:center;gap:3px;padding:8px 4px;border-radius:12px;background:#0a1430;border:1px solid #2a3c62;color:inherit;font:inherit;cursor:pointer;min-width:0}.h27-pic b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h27-pic small{font-size:11px;color:#9fc4d8}.h27-pic.p1{border-color:#ffd23f}.h27-pic.p2{border-color:#8fe8ff}.h27-pic.p3{border-color:#c8d4de}
+.h27-mem{display:grid;gap:5px;max-height:48vh;overflow:auto}.h27-row{display:flex;gap:9px;align-items:center;text-align:left;padding:6px 8px;border-radius:10px;background:#0a1430;border:1px solid #1a2c52;color:inherit;font:inherit;cursor:pointer;min-height:44px}.h27-row .nm{flex:1;display:grid;min-width:0}.h27-row .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h27-row .nm small{color:#9fc4d8;font-size:12px}.h27-row .pts{display:grid;text-align:right;font-weight:700}.h27-row .pts small{font-size:10px;color:#9fc4d8;font-weight:400}.h27-role{font-style:normal;font-size:9.5px;letter-spacing:.08em;padding:1px 5px;border-radius:5px;background:var(--gc);color:#000;vertical-align:middle}
+.h27-tap{cursor:pointer}.h27-look{color:#8fe8ff!important;font-size:11.5px}.h27-hallbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:8px 0;padding:9px;border-radius:12px;border:1px solid #2a3c62;background:#0a1430;color:#8fe8ff;font:inherit;font-weight:700;cursor:pointer;min-height:44px}.h27-hallbtn svg{width:18px;height:18px}
+@media (max-width:420px){.h27-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.ap27-row{grid-template-columns:minmax(0,1fr)}.r27-row{grid-template-columns:minmax(0,1fr) auto auto}.r27-row .r27-f{grid-column:1/-1;order:3}}`;
   document.head.appendChild(css);
   HN.g27 = { TYPES, PRESETS, me, meets, reqsOf, clean };
