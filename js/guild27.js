@@ -160,12 +160,111 @@
     redraw();
   });
 
+
+  // ---------- stage 2: timed kicks with a reason ----------
+  const HOUR = 3600000; const DAYMS = 86400000; const MAXK = 30 * DAYMS;
+  const REASONS = ['Inactive', 'Language', 'Not meeting requirements', 'Spamming'];
+  const howLong = (ms) => { if (ms >= 20 * HOUR) { const d = Math.round(ms / DAYMS); return `${d} day${d === 1 ? '' : 's'}`; } const h = Math.max(1, Math.round(ms / HOUR)); return `${h} hour${h === 1 ? '' : 's'}`; };
+  const when = (t) => { try { return new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' Central'; } catch (e) { return new Date(t).toLocaleString(); } };
+  function kickModal(gid, uid) {
+    let dur = DAYMS; let why = ''; let own = false;
+    const m = UI.openModal(`<div class="hn-result k27" data-noswipe><h3 style="margin:0 0 4px">Remove ${esc(Net.name(uid))}</h3>
+      <p class="muted small" style="margin:0 0 10px">They can come back after the time is up (or sooner if you invite them).</p>
+      <p class="eyebrow" style="margin:0 0 6px">How long</p>
+      <div class="k27-chips" data-k="dur">${[[HOUR, '1 hour'], [DAYMS, '1 day'], [3 * DAYMS, '3 days'], [7 * DAYMS, '7 days'], ['c', 'Custom']].map(([v, n]) => `<button type="button" class="hn-btn ${v === DAYMS ? 'gold' : 'ghost'}" data-d="${v}">${n}</button>`).join('')}</div>
+      <div class="k27-custom" hidden><input class="pf-in" type="number" min="1" max="30" value="2" data-cn style="width:80px"> <select class="pf-in" data-cu style="width:auto"><option value="h">hours</option><option value="d" selected>days</option></select><small class="muted" data-cmax></small></div>
+      <p class="eyebrow" style="margin:12px 0 6px">Reason (optional)</p>
+      <div class="k27-chips" data-k="why">${REASONS.map((r) => `<button type="button" class="hn-btn ghost" data-w="${esc(r)}">${esc(r)}</button>`).join('')}<button type="button" class="hn-btn ghost" data-w="__own">Your own words</button></div>
+      <input class="pf-in k27-own" maxlength="80" placeholder="Type a short reason" hidden data-own>
+      <p class="small k27-err" style="color:#ff8a8a;margin:6px 0 0" hidden></p>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button type="button" class="btn btn-danger" data-go>Remove</button><button type="button" class="btn" data-x>Cancel</button></div></div>`, { small: true });
+    const R = m.root; const $ = (q) => R.querySelector(q);
+    const custom = () => { const n = Math.max(1, +$('[data-cn]').value || 1); const u = $('[data-cu]').value; return Math.min(MAXK, n * (u === 'd' ? DAYMS : HOUR)); };
+    const err = (t) => { const e = $('.k27-err'); e.textContent = t || ''; e.hidden = !t; };
+    R.addEventListener('input', (e) => { if (e.target.matches('[data-cn],[data-cu]')) { dur = custom(); $('[data-cmax]').textContent = custom() >= MAXK ? ' (30 days is the longest)' : ''; } });
+    R.addEventListener('change', (e) => { if (e.target.matches('[data-cu]')) dur = custom(); });
+    R.addEventListener('click', async (e) => {
+      const d = e.target.closest('[data-d]'); const w = e.target.closest('[data-w]');
+      if (d) { R.querySelectorAll('[data-d]').forEach((x) => x.classList.replace('gold', 'ghost')); d.classList.replace('ghost', 'gold'); const c = d.dataset.d === 'c'; $('.k27-custom').hidden = !c; dur = c ? custom() : +d.dataset.d; return; }
+      if (w) { const on = w.classList.contains('gold'); R.querySelectorAll('[data-w]').forEach((x) => x.classList.replace('gold', 'ghost')); own = !on && w.dataset.w === '__own'; why = on || own ? '' : w.dataset.w; if (!on) w.classList.replace('ghost', 'gold'); $('[data-own]').hidden = !own; if (own) $('[data-own]').focus(); return; }
+      if (e.target.closest('[data-x]')) return m.close();
+      if (!e.target.closest('[data-go]')) return;
+      let reason = own ? SO.cleanText($('[data-own]').value || '', 80) : why;
+      if (reason && !SO.SAFE.ok(reason)) return err('Keep the reason friendly: try different words.');
+      const ok = await kick(gid, uid, Math.max(HOUR, Math.min(MAXK, dur)), reason);
+      if (ok) m.close(); else err('Could not save. Try again.');
+    });
+  }
+  async function kick(gid, uid, ms, reason) {
+    const r = SO.gmap.get(gid) || {}; const now = Date.now();
+    const live = (map) => Object.fromEntries(Object.entries(map || {}).filter(([k, v]) => (typeof v === 'number' ? v > now : (r.kicked || []).includes(k))));
+    const tk = live(r.tk); tk[uid] = now + ms;
+    const kr = { ...(r.kr || {}) }; Object.keys(kr).forEach((k) => { if (!tk[k] && !(r.kicked || []).includes(k)) delete kr[k]; });
+    if (reason) kr[uid] = reason; else delete kr[uid];
+    const change = { kicked: [...new Set([...(r.kicked || []), uid])].slice(-200), tk: Object.fromEntries(Object.entries(tk).slice(-50)), kr: Object.fromEntries(Object.entries(kr).slice(-150)), elders: (r.elders || []).filter((x) => x !== uid), ok: (r.ok || []).filter((x) => x !== uid) };
+    if (r.co === uid) change.co = '';
+    if (!(await SO.writeGuild(gid, change))) return false;
+    toast(`${Net.name(uid)} was removed for ${howLong(ms)}.`);
+    SO.sayLine(`removed ${Net.name(uid)} from the guild for ${howLong(ms)}.`, true);
+    SO.rerender();
+    return true;
+  }
+  // The Manage pop-up's "Remove from guild" opens the timed kick instead.
+  const baseManage = CL.gmanage;
+  CL.gmanage = (b, ...rest) => {
+    const out = baseManage(b, ...rest);
+    const gid = SO.myGuildId(); const uid = b && b.dataset && b.dataset.uid;
+    setTimeout(() => {
+      const btn = [...document.querySelectorAll('.modal-backdrop [data-act="kick"]')].pop(); if (!btn || !gid || !uid) return;
+      const nb = btn.cloneNode(true); nb.removeAttribute('data-act'); nb.textContent = 'Remove from guild (choose how long)';
+      btn.replaceWith(nb);
+      nb.addEventListener('click', (e) => { e.stopPropagation(); const x = nb.closest('.modal-backdrop') && nb.closest('.modal-backdrop').querySelector('[data-act="x"]'); if (x) x.click(); setTimeout(() => kickModal(gid, uid), 60); });
+    }, 0);
+    return out;
+  };
+  // Officers tidy up: once a timed kick is over and the pilot has left, they can rejoin.
+  let lastPrune = 0;
+  function prune() {
+    const gid = SO.myGuildId(); if (!gid || !canEdit(gid) || /^npc_/.test(gid) || Date.now() - lastPrune < 60000) return;
+    const r = SO.gmap.get(gid); if (!r || !r.tk) return;
+    const now = Date.now(); const rows = Net.rows || new Map();
+    const done = Object.keys(r.tk).filter((u) => r.tk[u] < now && rows.get(u) && rows.get(u).guild !== gid);
+    if (!done.length) return;
+    lastPrune = Date.now();
+    const tk = { ...r.tk }; const kr = { ...(r.kr || {}) }; done.forEach((u) => { delete tk[u]; delete kr[u]; });
+    SO.writeGuild(gid, { tk, kr, kicked: (r.kicked || []).filter((u) => !done.includes(u)) });
+  }
+  // The removed pilot: one pop-up, the next time the HoloNet is open.
+  function watchKick() {
+    const h = S(); const gid = h.guild;
+    if (gid && Net.me) { const r = SO.gmap.get(gid); if (r && (r.kicked || []).includes(Net.me) && (!h.k27 || h.k27.g !== gid || h.k27.shown)) { const tag = r.tag ? `[${r.tag}] ` : ''; h.k27 = { g: gid, name: tag + (r.name || 'your guild'), until: (r.tk || {})[Net.me] || 0, why: (r.kr || {})[Net.me] || '', shown: false }; HN.save(); } }
+    const k = h.k27;
+    if (!k || k.shown || h.guild === k.g || UI.App.current !== 'holonet' || document.querySelector('.modal-backdrop')) return;
+    k.shown = true; HN.save();
+    const left = k.until ? k.until - Date.now() : 0;
+    UI.openModal(`<div class="hn-result"><p class="eyebrow" style="margin:0">Guild</p><h3 style="margin:2px 0 8px">You were removed from ${esc(k.name)}</h3>
+      ${k.until ? `<p style="margin:0 0 6px">${left > 0 ? `You can ask to join again after <b>${esc(when(k.until))}</b> (about ${howLong(left)} from now).` : 'You can ask to join again now.'}</p>` : '<p style="margin:0 0 6px">Ask its leader for an invite if you want to come back.</p>'}
+      ${k.why ? `<p style="margin:0 0 6px">Reason: <b>${esc(k.why)}</b></p>` : ''}
+      <p class="muted small" style="margin:0">There are plenty of other guilds looking for pilots.</p>
+      <div class="modal-actions"><button type="button" class="btn" data-close>OK</button><button type="button" class="btn btn-primary" data-k27find>Find a guild</button></div></div>`, { small: true }).root.addEventListener('click', (e) => { if (e.target.closest('[data-k27find]')) { const bd = e.target.closest('.modal-backdrop'); if (bd) bd.remove(); HN.ui.go('guilds'); } });
+  }
+  setInterval(() => { try { prune(); watchKick(); } catch (e) { /* */ } }, 3000);
+
+  // ---------- stage 2: the friend-request switch (Settings › Account) ----------
+  root.HNSettings27 = () => (HN.hasProfile && HN.hasProfile() ? `<section class="set-sec"><h3>${root.Icons ? root.Icons.svg('holocron') : ''} HoloNet</h3>
+    <div class="snd-row"><label class="switch"><input type="checkbox" data-nofr27 ${S().nofr ? '' : 'checked'}><i></i> Allow friend requests</label></div>
+    <p class="muted small" style="margin:4px 0 0">When it's off, pilots who try to add you see that you aren't taking requests right now. You can still send requests, and your friends stay friends.</p></section>` : '');
+  document.addEventListener('change', (e) => { const t = e.target.closest && e.target.closest('[data-nofr27]'); if (!t) return; S().nofr = !t.checked; HN.save(); try { Net.publish(); } catch (x) { /* */ } toast(t.checked ? 'Friend requests are on.' : 'Friend requests are off for now.'); });
+  HN.pub27 = (body) => { if (S().nofr) body.nofr = true; };
+  HN.nofr = async (uid) => { try { const r = Net.rows && Net.rows.get(uid); if (r && 'nofr' in r) return !!r.nofr; const d = await Net.db.doc(`arena/${uid}`).get(); return !!(d.exists && d.data().nofr); } catch (e) { return false; } };
+
   // ---------- styles ----------
   const css = document.createElement('style');
   css.textContent = `.r27s{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.r27{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;line-height:1;padding:3px 7px 3px 5px;border-radius:999px;border:1px solid #2a3c62;color:#a9bbd8;white-space:nowrap}
 .r27 svg{width:11px;height:11px}.r27.ok{color:#3bd16f;border-color:#1f6a3a;background:#0e2a18}.r27.no{color:#ff8a8a;border-color:#6a2a2a;background:#2a0e12}.r27.none{color:#8fe8ff}
 .r27-pre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.r27-list{display:grid;gap:8px}.r27-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
 .r27-f{display:flex;gap:6px;flex-wrap:wrap}.r27-sel{width:auto;min-height:36px}.r27-add{margin-top:8px}.r27-save{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.k27-chips{display:flex;flex-wrap:wrap;gap:6px}.k27-custom{display:flex;gap:6px;align-items:center;margin-top:8px}.k27-own{margin-top:8px;width:100%}
 @media (max-width:520px){.r27-row{grid-template-columns:minmax(0,1fr) auto auto}.r27-row .r27-f{grid-column:1/-1;order:3}}`;
   document.head.appendChild(css);
   HN.g27 = { TYPES, PRESETS, me, meets, reqsOf, clean };
