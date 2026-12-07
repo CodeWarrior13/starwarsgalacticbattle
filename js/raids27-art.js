@@ -1,0 +1,428 @@
+// Update 2.7 (proposal, not loaded by index.html yet): guild raid artwork.
+// 14 new card portraits (100x100, like every card) and a Ground and a Fleet
+// battle background for each of the 8 guild raids (160x90, like the stage scenes).
+(function (root) {
+  'use strict';
+  const K = root.ArtX;
+  if (!K) return;
+  const { P, E, C, R, L, LG, RG, shade, saber, glowEyes } = K;
+  const T = (x, y, s, inner, extra = '') => `<g transform="translate(${x} ${y}) scale(${s})" ${extra}>${inner}</g>`;
+  const glow = (c, b = 2) => `style="filter:drop-shadow(0 0 ${b}px ${c})"`;
+  const starsIn = (seed, n, w, h, op = 0.8) => { let s = seed; const r = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; let o = ''; for (let i = 0; i < n; i++) o += C((r() * w).toFixed(1), (r() * h).toFixed(1), (r() * 0.35 + 0.12).toFixed(2), '#fff', `opacity="${(op * (0.4 + r() * 0.6)).toFixed(2)}"`); return o; };
+  const bg = (stops, w = 100, h = 100) => { const [g, d] = LG(stops); return d + R(0, 0, w, h, g); };
+  const rbg = (stops, w, h, cx = 0.5, cy = 0.5, r = 0.7) => { const [g, d] = RG(stops, cx, cy, r); return d + R(0, 0, w, h, g); };
+  const bolt = (x1, y1, x2, y2, c, w = 0.9) => `<g ${glow(c, 1.4)}>${L(x1, y1, x2, y2, c, w)}${L(x1, y1, x2, y2, '#fff', w * 0.35)}</g>`;
+  const engines = (pts, c, r = 1.4) => `<g ${glow(c, 2)}>${pts.map(([x, y]) => C(x, y, r, c) + C(x, y, r * 0.45, '#fff')).join('')}</g>`;
+  const planet = (x, y, r, a, b, ring) => { const [g, d] = RG([[0, a], [1, b]], 0.35, 0.35, 0.75); return d + C(x, y, r, g) + P(`M${x - r} ${y} A${r} ${r} 0 0 0 ${x + r} ${y} A${r} ${r * 0.55} 0 0 1 ${x - r} ${y}Z`, '#000', 'opacity=".28"') + (ring ? E(x, y, r * 1.7, r * 0.3, 'none', `stroke="${ring}" stroke-width=".6" opacity=".6"`) : ''); };
+  // Small background ships.
+  const tieS = (x, y, s, c = '#9aa4b4') => T(x, y, s, R(-2.6, -2, 0.7, 4, c) + R(1.9, -2, 0.7, 4, c) + R(-1.9, -0.25, 3.8, 0.5, c) + C(0, 0, 0.95, c) + C(0, 0, 0.45, '#2a3240'));
+  const isdS = (x, y, s, c = '#c8d0dc') => T(x, y, s, P('M-10 2 L10 0.6 L10 2.6 L-10 3.4Z', c) + P('M-10 2 L10 0.6 L-2 -0.6Z', '#e8ecf2') + R(3, -1.6, 2.2, 1.8, c) + R(3.6, -2.6, 1, 1, c) + engines([[10.2, 1.6]], '#8fd0ff', 0.5));
+
+  // =====================================================================
+  // CARDS
+  // =====================================================================
+  const CARD = {};
+
+  // Imperial Light Cruiser (Gideon's flagship): a long slab-sided hull with a
+  // tall bridge tower at the stern, turbolaser blisters, and the open hangar.
+  CARD.r27_cruiser = () => bg([[0, '#05070f'], [1, '#0e1424']]) + starsIn(11, 40, 100, 100)
+    + planet(82, 20, 12, '#6a8a5a', '#1a2a18')
+    // hull: long angular slab, three-quarter view
+    + P('M4 62 L70 44 L96 50 L96 58 L30 76 L4 70Z', '#8a929e')
+    + P('M4 62 L70 44 L96 50 L30 66Z', '#c8ced8') + P('M30 66 L96 50 L96 58 L30 76Z', '#6a7280')
+    + P('M4 62 L30 66 L30 76 L4 70Z', '#565e6c')
+    // panel lines and turbolaser blisters on the top deck
+    + [[18, 59], [28, 56.4], [38, 53.8], [48, 51.2], [58, 48.6]].map(([x, y]) => R(x, y, 4, 1.6, '#9aa2ae') + R(x + 1, y - 1, 2, 1.2, '#7a8290') + L(x + 2, y - 1, x + 4.6, y - 1.8, '#5a626e', 0.5)).join('')
+    + L(10, 63, 92, 50.6, '#8a929e', 0.4) + L(34, 69, 94, 54, '#4a5260', 0.4)
+    // bridge tower at the stern
+    + P('M70 44 L74 30 L86 32 L84 47Z', '#9aa2ae') + P('M74 30 L86 32 L84 34 L74 32.6Z', '#e0e4ea') + R(75, 34, 8, 1.2, '#1a2a3a') + R(76.4, 37, 6, 0.8, '#ffd27a', 'opacity=".7"')
+    + P('M86 32 L84 47 L88 47 L90 34Z', '#6a7280')
+    // forward hangar bay, lit
+    + P('M12 69 L26 71 L26 74.4 L12 72Z', '#2a1a10') + P('M13 69.6 L25 71.4 L25 73.6 L13 71.8Z', '#ffb86a', 'opacity=".55"')
+    // engines
+    + engines([[95.6, 52], [95.6, 55.4]], '#7ac8ff', 1.1)
+    // a pair of escort TIEs
+    + tieS(30, 30, 1.4) + tieS(40, 24, 1.1);
+
+  // The Malevolence: Grievous's crescent-bowed heavy cruiser, twin ion pulse
+  // cannons glowing in their pods, over a violet ion storm.
+  CARD.r27_malevolence = () => rbg([[0, '#6a2aa8'], [0.45, '#2a0a4a'], [1, '#080214']], 100, 100, 0.75, 0.3, 0.9) + starsIn(23, 35, 100, 100)
+    + P('M70 10 q10 14 -2 26 q-10 10 6 22', 'none', 'stroke="#c86aff" stroke-width=".9" opacity=".55"')
+    // long hull curving to a hooked bow
+    + P('M2 62 C20 50 52 42 82 44 C90 44 96 48 98 54 L98 60 C80 58 50 62 20 72 L2 76Z', '#4a4458')
+    + P('M2 62 C20 50 52 42 82 44 C90 44 96 48 98 54 C76 52 48 56 18 66Z', '#7a7488')
+    + P('M82 44 C92 40 98 44 99 50 L96 52 C94 48 90 46 82 46Z', '#9a94a8')
+    + [12, 24, 36, 48, 60, 72].map((x, i) => R(x, 60 - i * 2.4, 6, 1, '#2a2436')).join('')
+    + R(46, 46, 4, 3, '#5a546a') + R(47, 43.4, 2, 2.6, '#6a647a') + R(46.6, 44.4, 2.8, 0.6, '#ff4a6a')
+    // ion cannon pods (top and bottom), glowing
+    + E(56, 44, 9, 3.6, '#3a3448') + `<g ${glow('#7affe0', 3)}>${E(64, 44, 3.4, 2.6, '#7affe0')}${E(64, 44, 1.6, 1.2, '#fff')}</g>`
+    + E(52, 66, 9, 3.6, '#3a3448') + `<g ${glow('#7affe0', 3)}>${E(60, 66, 3.4, 2.6, '#7affe0')}${E(60, 66, 1.6, 1.2, '#fff')}</g>`
+    + P('M66 44 L100 36 L100 52 Z', '#7affe0', 'opacity=".12"')
+    // engines astern
+    + engines([[3, 66], [3, 71]], '#c86aff', 1.3)
+    // vulture droids
+    + [[24, 22, 1], [34, 30, 0.8], [16, 34, 0.7]].map(([x, y, s]) => T(x, y, s, P('M-5 0 L0 -1 L5 0 L0 1Z', '#a89a7a') + L(-5, 0, -7, 3, '#8a7a5a', 0.6) + L(5, 0, 7, 3, '#8a7a5a', 0.6) + C(0, 0, 0.6, '#ff8a3a'))).join('');
+
+  // Gamorrean guard: green boar face, tusks, horned hide helmet, vibro-axe.
+  CARD.r27_gamorrean = () => bg([[0, '#2a1a0e'], [1, '#120a04']]) + R(0, 0, 100, 100, '#3a2614', 'opacity=".35"')
+    + P('M8 0 H22 V100 H8Z M78 0 H92 V100 H78Z', '#4a3018') + C(15, 30, 3, '#ff9a3a', 'opacity=".6"') + C(85, 30, 3, '#ff9a3a', 'opacity=".6"')
+    // axe
+    + L(74, 98, 82, 20, '#5a3a1e', 3) + P('M78 18 C90 14 96 26 92 36 L82 30Z', '#8a8e94') + P('M82 30 L92 36 C94 32 94 26 92 22Z', '#5a5e64')
+    // body: hide armour
+    + P('M10 100 C12 76 28 66 50 66 C72 66 88 76 90 100Z', '#5a4028') + P('M24 100 C26 82 36 74 50 74 C64 74 74 82 76 100Z', '#7a5a38')
+    + L(30, 84, 70, 84, '#3a2614', 1.2) + L(28, 92, 72, 92, '#3a2614', 1.2)
+    // head
+    + E(50, 46, 20, 18, '#6a8a4a') + E(50, 54, 13, 10, '#7a9a5a')
+    + E(44, 54, 2.2, 3, '#2a3a1a') + E(56, 54, 2.2, 3, '#2a3a1a') + E(50, 53, 8, 6, '#8aaa6a', 'opacity=".4"')
+    + P('M40 60 L37 52 L42 58Z', '#f4ead0') + P('M60 60 L63 52 L58 58Z', '#f4ead0')
+    + P('M40 62 Q50 66 60 62', 'none', 'stroke="#2a3a1a" stroke-width="1.2"')
+    + E(41, 42, 2.4, 1.8, '#ffe0a0') + E(59, 42, 2.4, 1.8, '#ffe0a0') + C(41.4, 42, 1.1, '#1a0a00') + C(58.6, 42, 1.1, '#1a0a00')
+    + P('M36 38 L46 40 M64 38 L54 40', 'none', 'stroke="#2a3a1a" stroke-width="1.6" stroke-linecap="round"')
+    // horned helmet
+    + P('M28 38 C30 22 70 22 72 38 C62 32 38 32 28 38Z', '#4a3420') + P('M30 30 C20 20 16 12 18 6 C24 14 30 20 36 26Z M70 30 C80 20 84 12 82 6 C76 14 70 20 64 26Z', '#d8c8a0')
+    + E(32, 28, 4, 3, '#6a6e72') + E(68, 28, 4, 3, '#6a6e72');
+
+  // Bib Fortuna: pale Twi'lek majordomo, head-tails over his shoulders, red eyes, dark robes.
+  CARD.r27_bib = () => bg([[0, '#2a1608'], [1, '#0e0804']]) + E(50, 36, 40, 34, '#5a3418', 'opacity=".45"')
+    + P('M6 100 C8 76 26 66 50 66 C74 66 92 76 94 100Z', '#2a1e1a') + P('M42 66 L50 100 L58 66Z', '#4a3628') + L(50, 70, 50, 100, '#8a6a3a', 0.8)
+    // head-tails wrapping over the shoulders
+    + P('M38 44 C26 52 22 70 30 90 C34 92 36 90 36 86 C32 70 36 58 44 52Z', '#d8c8b8') + P('M62 44 C74 52 80 70 72 92 C68 94 66 92 66 88 C70 70 66 58 56 52Z', '#c8b8a8')
+    + shade('M62 44 C74 52 80 70 72 92 C68 94 66 92 66 88 C70 70 66 58 56 52Z', 0.2)
+    // face
+    + E(50, 40, 13, 16, '#e0d0c0') + P('M38 32 C40 20 60 20 62 32 C56 28 44 28 38 32Z', '#d0c0b0')
+    + E(45, 40, 2.6, 1.6, '#f4e8dc') + E(55, 40, 2.6, 1.6, '#f4e8dc') + `<g ${glow('#ff3a3a', 1.5)}>${C(45, 40, 1.1, '#c81e1e')}${C(55, 40, 1.1, '#c81e1e')}</g>`
+    + L(41, 36, 48, 37.4, '#a89888', 1) + L(52, 37.4, 59, 36, '#a89888', 1)
+    + P('M50 42 L48.6 48 L51.6 48', 'none', 'stroke="#000" stroke-opacity=".25" stroke-width=".8"') + P('M44 52 Q50 56 56 52', 'none', 'stroke="#6a3a3a" stroke-width="1.1"')
+    + P('M37 32 C34 34 33 38 34 42 M63 32 C66 34 67 38 66 42', 'none', 'stroke="#b8a898" stroke-width="1"');
+
+  // Khetanna: Jabba's sail barge over the Dune Sea, sails up, deck gun on the bow.
+  CARD.r27_khetanna = () => bg([[0, '#ff9a4a'], [0.6, '#ffc888'], [1, '#e8b070']]) + C(78, 18, 7, '#fff4d0') + C(88, 24, 4.4, '#ffe0a0')
+    + P('M0 80 Q30 70 60 78 T100 74 V100 H0Z', '#d0904a') + P('M0 90 Q40 84 100 90 V100 H0Z', '#b8783a')
+    + E(50, 88, 36, 3, '#000', 'opacity=".2"')
+    // hull
+    + P('M6 66 L90 60 L96 64 L88 72 L14 76Z', '#a07848') + P('M6 66 L90 60 L96 64 L10 70Z', '#c89868') + L(10, 71, 90, 66, '#6a4a28', 0.6)
+    + [20, 32, 44, 56, 68, 80].map((x) => R(x, 68.6 - (x - 20) * 0.06, 3, 2.4, '#3a2410')).join('')
+    // upper deck, railings and sails
+    + P('M20 64 L80 60 L80 56 L22 59Z', '#b08858') + [24, 34, 44, 54, 64, 74].map((x) => L(x, 63 - (x - 20) * 0.065, x, 57.6 - (x - 20) * 0.065, '#5a3a1a', 0.5)).join('')
+    + L(34, 59, 34, 26, '#5a3a1a', 1) + L(56, 58, 56, 22, '#5a3a1a', 1)
+    + P('M34 28 C46 30 48 44 34 56Z', '#efe4cc') + P('M56 24 C70 26 72 44 56 55Z', '#efe4cc') + shade('M34 28 C40 34 40 48 34 56Z', 0.12) + shade('M56 24 C62 32 62 46 56 55Z', 0.12)
+    // deck gun
+    + R(82, 56, 6, 4, '#6a5034') + L(86, 57, 96, 54, '#3a2a1a', 1.6)
+    // two skiffs alongside
+    + [[18, 84, 0.9], [74, 86, 0.7]].map(([x, y, s]) => T(x, y, s, P('M-8 0 L8 0 L6 2 L-6 2Z', '#a88a5a') + L(-6, -2, 6, -2, '#5a3a1a', 0.5))).join('');
+
+  // Desert skiff: open repulsor platform, railings, the plank, a guard aboard.
+  CARD.r27_skiff = () => bg([[0, '#ffb060'], [1, '#ffe0b0']]) + C(20, 20, 6, '#fff4d0')
+    + P('M0 70 Q40 62 100 70 V100 H0Z', '#d89a54') + P('M0 84 Q50 78 100 84 V100 H0Z', '#c0803e') + E(50, 82, 34, 3, '#000', 'opacity=".2"')
+    + P('M12 62 L86 58 L82 68 L18 72Z', '#8a6a44') + P('M12 62 L86 58 L84 62 L14 66Z', '#b89060') + L(16, 70, 82, 66, '#5a3a1a', 0.7)
+    + [20, 32, 44, 56, 68, 80].map((x) => L(x, 62 - (x - 12) * 0.054, x, 52 - (x - 12) * 0.054, '#4a3018', 0.7)).join('') + L(18, 53, 82, 49, '#4a3018', 0.8)
+    + P('M84 59 L98 58 L98 60 L84 61Z', '#9a7a50')
+    + R(70, 42, 4, 14, '#4a5a3a') + C(72, 40, 3, '#6a8a4a') + L(74, 46, 78, 34, '#5a3a1e', 1) + P('M77 32 L82 30 L80 36Z', '#8a8e94')
+    + R(40, 44, 4, 12, '#3a3a3e') + C(42, 42, 2.6, '#d8c0a0') + L(44, 46, 50, 42, '#2a2a2e', 1)
+    + engines([[14, 70], [84, 66]], '#ffcf7a', 0.9);
+
+  // The Scythe: the Inquisitors' hunter ship, a dark swept-wing blade with red engines.
+  CARD.r27_scythe = () => bg([[0, '#04060c'], [1, '#14080e']]) + starsIn(41, 30, 100, 100) + planet(20, 80, 26, '#2a2a3a', '#06060c')
+    + P('M50 22 L58 46 L92 60 L60 56 L54 74 L50 70 L46 74 L40 56 L8 60 L42 46Z', '#1e2028')
+    + P('M50 22 L58 46 L50 54 L42 46Z', '#3a3c46') + P('M58 46 L92 60 L60 56Z', '#2a2c36') + P('M42 46 L8 60 L40 56Z', '#16181e')
+    + L(50, 26, 50, 66, '#4a4c58', 0.6) + P('M47 40 L53 40 L52 46 L48 46Z', '#5a2a30') + R(48.4, 41, 3.2, 1.4, '#ff4a5a', 'opacity=".8"')
+    + engines([[47, 72], [53, 72]], '#ff3a4a', 1.4) + L(10, 60, 30, 58.4, '#ff3a4a', 0.5, 'opacity=".6"') + L(90, 60, 70, 58.4, '#ff3a4a', 0.5, 'opacity=".6"');
+
+  // Death Watch warrior: blue-grey beskar with the Death Watch mark, T-visor, jetpack, blaster.
+  CARD.r27_deathwatch = () => bg([[0, '#0a1a28'], [1, '#1a3a4a']]) + starsIn(52, 20, 100, 50, 0.6)
+    + P('M0 80 L20 64 L40 76 L60 60 L80 74 L100 62 V100 H0Z', '#e8f2f8', 'opacity=".9"')
+    + P('M18 100 L18 64 L24 58 L30 64 L30 100Z M70 100 L70 64 L76 58 L82 64 L82 100Z', '#3a4654') + engines([[24, 100], [76, 100]], '#ff8a3a', 1.6)
+    + P('M8 100 C10 78 28 70 50 70 C72 70 90 78 92 100Z', '#4a6a8a') + P('M30 74 L50 70 L70 74 L66 100 L34 100Z', '#6a8aaa')
+    + P('M40 78 C40 90 60 90 60 78 C56 82 44 82 40 78Z', '#8ab0c8')
+    // helmet with the Death Watch mark
+    + P('M34 58 C30 30 70 30 66 58 L62 66 H38Z', '#6a8aaa') + P('M34 58 C30 30 50 26 50 26 L50 66 H38Z', '#5a7a9a')
+    + P('M39 40 H61 V45 H54 V60 H46 V45 H39Z', '#0a0e14') + R(40, 40.8, 20, 1, '#2a4a6a')
+    + P('M60 36 L66 30 L66 40Z', '#2a3a4a') + L(66, 30, 70, 18, '#3a4a5a', 1)
+    + P('M36 46 C40 40 42 34 38 30', 'none', 'stroke="#9ab8d0" stroke-width="1.4"')
+    + P('M44 50 L50 56 L56 50', 'none', 'stroke="#2a4a6a" stroke-width=".8"')
+    + R(64, 80, 22, 5, '#1a1e24', 'rx="1" transform="rotate(-18 64 80)"') + bolt(86, 74, 100, 70, '#ff5a4a');
+
+  // Kom'rk fighter: a Mandalorian fighter-transport with folding wings, Death Watch markings.
+  CARD.r27_komrk = () => bg([[0, '#06121c'], [1, '#0e2232']]) + starsIn(61, 40, 100, 100) + planet(80, 84, 24, '#8a9aa8', '#2a343c')
+    + P('M50 24 L56 40 L60 70 L50 78 L40 70 L44 40Z', '#3a4048') + P('M50 24 L56 40 L50 46 L44 40Z', '#5a6068')
+    + P('M44 46 L12 66 L14 72 L42 62Z', '#2a3038') + P('M56 46 L88 66 L86 72 L58 62Z', '#4a5058')
+    + P('M46 34 L54 34 L52 40 L48 40Z', '#8ab0c8', 'opacity=".7"')
+    + P('M44 58 L50 54 L56 58 L50 66Z', 'none', 'stroke="#5ac8d8" stroke-width="1"') + R(16, 66, 10, 1.4, '#5ac8d8', 'transform="rotate(-30 16 66)"')
+    + engines([[45, 74], [55, 74]], '#5ac8ff', 1.4);
+
+  // Crimson Dawn enforcer: black armour, red visor and sash, an electrostaff.
+  CARD.r27_crimson = () => bg([[0, '#2a0610'], [1, '#0e0206']]) + [[20, 12], [80, 12]].map(([x, y]) => L(x, 0, x, y, '#5a1a24', 0.6) + E(x, y + 8, 7, 8, '#d81e3a', `opacity=".8" ${glow('#ff3a4a', 4)}`)).join('')
+    + L(78, 100, 86, 14, '#2a2a30', 2.4) + `<g ${glow('#ff3a4a', 3)}>${C(86, 14, 3, '#ff5a6a')}${C(78, 100, 2, '#ff5a6a')}</g>`
+    + P('M8 100 C10 76 28 66 50 66 C72 66 90 76 92 100Z', '#1a1a20') + P('M28 70 L72 70 L66 100 L34 100Z', '#2a2a32')
+    + P('M30 70 L70 96 L64 100 L26 74Z', '#b81e2e') + R(46, 84, 8, 6, '#ffd23f', 'rx="1"')
+    + P('M34 58 C32 32 68 32 66 58 L60 68 H40Z', '#22222a') + P('M36 46 H64 L62 52 H38Z', '#ff2a3a', glow('#ff2a3a', 2)) + L(40, 58, 60, 58, '#3a3a44', 1.2) + L(42, 62, 58, 62, '#3a3a44', 1);
+
+  // First Light: Dryden Vos's star yacht, long and sleek in silver and gold.
+  CARD.r27_firstlight = () => bg([[0, '#06101c'], [1, '#10223a']]) + starsIn(71, 40, 100, 100)
+    + P('M30 10 q12 20 -4 36 q-14 16 4 40', 'none', 'stroke="#6ab8ff" stroke-width="1" opacity=".5"') + E(20, 80, 30, 14, '#2a4a8a', 'opacity=".35"')
+    + P('M4 58 C30 46 70 42 96 48 L96 54 C70 56 40 60 10 66Z', '#c8ccd4') + P('M4 58 C30 46 70 42 96 48 C70 50 40 54 8 62Z', '#eef0f4')
+    + P('M40 46 L58 30 L66 30 L60 45Z', '#d8dce4') + R(56, 31, 9, 1.2, '#ffd23f')
+    + L(8, 62, 94, 51, '#ffd23f', 0.8) + [20, 32, 44, 56, 68, 80].map((x) => R(x, 55 - (x - 20) * 0.08, 3, 1.2, '#4a6a9a', 'opacity=".8"')).join('')
+    + P('M84 48 L98 46 L96 50Z', '#a8acb4') + engines([[5, 61], [5, 64]], '#ff7a5a', 1.2);
+
+  // Gunnery Chief: Death Star gunner officer, black domed helmet, superlaser console glowing green.
+  CARD.r27_gunchief = () => bg([[0, '#05070a'], [1, '#0e1218']]) + R(0, 60, 100, 40, '#14181e')
+    + `<g ${glow('#4aff7a', 4)}>${L(70, 0, 100, 40, '#4aff7a', 3)}${L(70, 0, 100, 40, '#fff', 1)}</g>`
+    + [12, 24, 36].map((y) => R(4, y, 20, 6, '#1a2a1e', 'rx="1"') + R(6, y + 1.4, 12, 1, '#4aff7a', 'opacity=".7"')).join('')
+    + P('M8 100 C10 78 28 70 50 70 C72 70 90 78 92 100Z', '#1a1a1e') + R(56, 78, 10, 6, '#3a3a44', 'rx="1"') + R(57.4, 79.4, 2, 1.4, '#ff4a4a') + R(60.4, 79.4, 2, 1.4, '#4a8aff') + R(63, 79.4, 2, 1.4, '#ffd23f')
+    + E(50, 50, 20, 21, '#0e0e12') + P('M30 52 C30 30 70 30 70 52Z', '#1e1e24') + P('M34 56 H66 V64 C60 68 40 68 34 64Z', '#0a0a0c')
+    + E(50, 46, 14, 6, '#2a2a30') + E(44, 44, 4, 1.4, '#5a5a66', 'opacity=".6"') + P('M30 52 L26 62 L32 62Z M70 52 L74 62 L68 62Z', '#16161a')
+    + R(40, 60, 20, 2, '#2a2a30') + R(0, 86, 100, 14, '#0a0c10') + R(10, 88, 30, 3, '#4aff7a', 'opacity=".5"');
+
+  // Death Star gunner: black uniform and the domed gunner helmet, hands on the controls.
+  CARD.r27_gunner = () => bg([[0, '#06080c'], [1, '#12161c']]) + R(0, 0, 100, 30, '#0a0c10') + [10, 30, 50, 70, 90].map((x) => R(x - 6, 6, 12, 14, '#14181e') + R(x - 4, 9, 8, 1, '#ff4a4a', 'opacity=".6"')).join('')
+    + P('M8 100 C10 80 28 72 50 72 C72 72 90 80 92 100Z', '#16161a') + L(30, 90, 20, 100, '#0e0e12', 3) + L(70, 90, 80, 100, '#0e0e12', 3)
+    + E(50, 52, 20, 22, '#0a0a0e') + P('M30 54 C30 30 70 30 70 54Z', '#1a1a20') + E(50, 48, 15, 7, '#26262c') + E(44, 46, 5, 1.6, '#5a5a66', 'opacity=".5"')
+    + P('M34 58 H66 V66 C60 70 40 70 34 66Z', '#060608') + R(0, 88, 100, 12, '#1a1e24') + [20, 34, 48, 62, 76].map((x) => R(x, 90, 8, 2, ['#ff4a4a', '#4aff7a', '#ffd23f', '#4a8aff', '#ff4a4a'][x % 5] || '#4aff7a', 'opacity=".75"')).join('');
+
+  // Turbolaser tower: a Death Star surface turret firing green.
+  CARD.r27_turret = () => bg([[0, '#04060a'], [1, '#0e1016']]) + starsIn(83, 30, 100, 50)
+    + R(0, 66, 100, 34, '#2a2e36') + [0, 20, 40, 60, 80].map((x) => R(x + 2, 70, 16, 10, '#323640') + R(x + 4, 84, 12, 8, '#262a32')).join('')
+    + R(36, 46, 28, 22, '#5a606c') + P('M32 46 L68 46 L62 36 L38 36Z', '#7a808c') + R(40, 50, 20, 2, '#3a3e48')
+    + R(50, 26, 4, 14, '#4a505a', 'transform="rotate(-30 52 36)"') + R(56, 26, 4, 14, '#4a505a', 'transform="rotate(-30 58 36)"')
+    + bolt(62, 22, 92, -4, '#4aff7a', 1.4) + bolt(68, 24, 98, 0, '#4aff7a', 1.4);
+
+  // Gideon's Light Cruiser hangar crest card art reused for nothing else.
+  for (const k of Object.keys(CARD)) if (root.Art && root.Art.addArt) root.Art.addArt('char', k, CARD[k]);
+
+  // =====================================================================
+  // BACKGROUNDS (160 x 90)
+  // =====================================================================
+  const S = {};
+  const floor = (y, c1, c2, n = 8) => R(0, y, 160, 90 - y, c1) + Array.from({ length: n }, (_, i) => L(80 + (i - n / 2) * 6, y, 80 + (i - n / 2) * 40, 90, c2, 0.4)).join('') + Array.from({ length: 4 }, (_, i) => L(0, y + (90 - y) * ((i + 1) / 5) ** 1.6, 160, y + (90 - y) * ((i + 1) / 5) ** 1.6, c2, 0.3)).join('');
+  const imperialCrest = (x, y, r, c) => C(x, y, r, 'none', `stroke="${c}" stroke-width="${r * 0.16}"`) + Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * Math.PI * 2; return L(x + Math.cos(a) * r * 0.3, y + Math.sin(a) * r * 0.3, x + Math.cos(a) * r, y + Math.sin(a) * r, c, r * 0.14); }).join('') + C(x, y, r * 0.3, c);
+
+  // --- Moff Gideon: Ground = the Light Cruiser's hangar; Fleet = the cruiser over a green world.
+  S.gideon_g = () => bg([[0, '#1a1c22'], [1, '#0c0d10']], 160, 90)
+    + R(30, 6, 100, 46, '#050608') + T(30, 0, 1, starsIn(5, 40, 100, 46, 0.9))
+    + planet(110, 52, 30, '#4a6a3a', '#0a1408') + R(30, 6, 100, 1.6, '#8a1a1a') + `<g opacity=".9">${[0, 1, 2].map((i) => L(30, 18 + i * 12, 130, 18 + i * 12, '#5a9aff', 0.15, 'opacity=".5"')).join('')}</g>`
+    + P('M0 0 H30 V60 L0 70Z', '#2a2c34') + P('M160 0 H130 V60 L160 70Z', '#24262e')
+    + [8, 20, 32, 44].map((y) => R(4, y, 20, 8, '#33363f') + R(6, y + 2, 10, 1, '#c81e1e', 'opacity=".7"')).join('') + [8, 20, 32, 44].map((y) => R(136, y, 20, 8, '#2e3039') + R(144, y + 2, 10, 1, '#c81e1e', 'opacity=".7"')).join('')
+    + R(0, 0, 160, 6, '#1a1c22') + [20, 50, 80, 110, 140].map((x) => R(x - 6, 0, 12, 4, '#3a3c46') + R(x - 4, 3, 8, 1, '#ffeac8', 'opacity=".8"')).join('')
+    + imperialCrest(80, 64, 7, '#c81e1e')
+    + floor(60, '#2c2e36', '#40434e', 10) + E(80, 74, 70, 6, '#c81e1e', 'opacity=".05"')
+    + P('M0 70 L30 60 L30 62 L0 74Z', '#3a3c46') + P('M160 70 L130 60 L130 62 L160 74Z', '#3a3c46')
+    + T(118, 64, 1.3, R(-6, -10, 12, 12, '#3a3c44', 'rx="1"') + R(-5, -8, 10, 3, '#4a4c56')) + T(40, 66, 1.1, R(-8, -6, 16, 8, '#33353e') + R(-6, -10, 6, 4, '#3e404a'))
+    + [[54, 58], [106, 58]].map(([x, y]) => T(x, y, 0.9, P('M-3 0 L-2.4 -12 C-2.4 -15 2.4 -15 2.4 -12 L3 0Z', '#0e0f12') + R(-1.6, -13, 3.2, 0.6, '#c81e1e'))).join('');
+  S.gideon_f = () => bg([[0, '#020308'], [1, '#080a14']], 160, 90) + starsIn(7, 90, 160, 90)
+    + planet(130, 70, 44, '#5a8a4a', '#081206') + E(130, 70, 46, 46, 'none', 'stroke="#9ad08a" stroke-width=".8" opacity=".25"')
+    + T(70, 40, 1.15, P('M-60 12 L30 -14 L62 -6 L62 6 L-26 28 L-60 22Z', '#8a929e') + P('M-60 12 L30 -14 L62 -6 L-26 16Z', '#c8ced8') + P('M-26 16 L62 -6 L62 6 L-26 28Z', '#5e6674') + P('M-60 12 L-26 16 L-26 28 L-60 22Z', '#4a525e')
+      + [[-46, 10], [-34, 7], [-22, 4], [-10, 1], [2, -2], [14, -5]].map(([x, y]) => R(x, y, 5, 2, '#9aa2ae') + R(x + 1.4, y - 1.2, 2.2, 1.2, '#7a8290')).join('')
+      + L(-56, 13.4, 58, -5.4, '#9aa2ae', 0.35) + L(-24, 22, 60, 1.4, '#3e4654', 0.35)
+      + P('M30 -14 L36 -32 L52 -29 L50 -10Z', '#9aa2ae') + P('M36 -32 L52 -29 L50 -27 L36 -29.4Z', '#e0e4ea') + R(37, -27, 12, 1.4, '#1a2a3a') + R(39, -23, 8, 1, '#ffd27a', 'opacity=".7"')
+      + P('M-52 21 L-36 23.6 L-36 27 L-52 24Z', '#2a1a10') + P('M-51 21.6 L-37 24 L-37 26 L-51 23.6Z', '#ffb86a', 'opacity=".55"')
+      + engines([[61.6, -3], [61.6, 2]], '#7ac8ff', 1.4))
+    + [[22, 20, 1.6], [34, 14, 1.2], [44, 26, 1], [140, 16, 1.1], [150, 22, 0.9]].map(([x, y, s]) => tieS(x, y, s)).join('') + [[24, 30, 16, 24], [140, 30, 150, 34]].map(([a, b, c, d]) => bolt(a, b, c, d, '#ff3a3a', 0.6)).join('');
+
+  // --- Thrawn: Ground = the Chimaera's bridge; Fleet = the Chimaera over Lothal.
+  S.thrawn_g = () => bg([[0, '#0a1228'], [1, '#050812']], 160, 90)
+    + P('M20 4 L140 4 L150 46 L10 46Z', '#03050c') + starsIn(9, 50, 160, 46, 0.9) + planet(118, 40, 24, '#c8a86a', '#3a2a10')
+    + isdS(54, 26, 2.2) + isdS(88, 16, 1.1) + [[30, 34], [40, 30], [70, 36]].map(([x, y]) => tieS(x, y, 0.8)).join('')
+    + [40, 60, 80, 100, 120].map((x) => L(x, 4, x + (x - 80) * 0.12, 46, '#1a2a4a', 1.4)).join('') + L(20, 4, 140, 4, '#1a2a4a', 2) + L(10, 46, 150, 46, '#2a3a5a', 2)
+    + P('M0 0 H20 L10 46 L0 50Z', '#1a2236') + P('M160 0 H140 L150 46 L160 50Z', '#161e30')
+    + R(0, 46, 160, 44, '#121a2c') + P('M0 56 H160 V60 H0Z', '#1e2a42')
+    + [[16, 62], [44, 66], [116, 66], [144, 62]].map(([x, y]) => P(`M${x - 12} ${y} H${x + 12} L${x + 9} ${y + 14} H${x - 9}Z`, '#0a1020') + R(x - 9, y + 2, 18, 2, '#4a8aff', 'opacity=".55"') + R(x - 7, y + 6, 6, 1, '#ffd23f', 'opacity=".6"') + R(x + 1, y + 6, 6, 1, '#4aff9a', 'opacity=".6"')).join('')
+    + P('M60 70 H100 L96 90 H64Z', '#0e1628') + R(70, 72, 20, 1.4, '#4a8aff', 'opacity=".6"')
+    + T(28, 34, 1, R(-5, -8, 10, 12, '#2a3a5a', 'opacity=".35"') + P('M-3 -6 L3 -6 L1 2 L-1 2Z', '#4ad8ff', 'opacity=".5"')) + T(132, 34, 1, R(-5, -8, 10, 12, '#2a3a5a', 'opacity=".35"') + C(0, -2, 3, '#ff8a4a', 'opacity=".5"'));
+  S.thrawn_f = () => bg([[0, '#02030a'], [1, '#060a18']], 160, 90) + starsIn(13, 90, 160, 90)
+    + planet(30, 80, 40, '#d8b878', '#3a2a10') + E(30, 80, 42, 42, 'none', 'stroke="#ffe0a0" stroke-width=".6" opacity=".25"')
+    + T(96, 42, 3.4, P('M-14 4 L14 -1 L14 3 L-14 7Z', '#9aa4b4') + P('M-14 4 L14 -1 L-4 -3Z', '#e8ecf2') + P('M-14 4 L-4 -3 L-4 1Z', '#c8d0dc')
+      + L(-12, 4, 12, 0, '#8a94a4', 0.12) + L(-8, 2.4, 10, -0.8, '#b8c0cc', 0.1)
+      + R(4, -3.6, 4, 2.6, '#c8d0dc') + R(4.4, -5.4, 3.2, 1.8, '#d8dee8') + C(4.6, -5.6, 0.5, '#e8ecf2') + C(7.4, -5.6, 0.5, '#e8ecf2')
+      + engines([[14.2, 0.6], [14.2, 2]], '#8fd0ff', 0.6))
+    + [[60, 20], [70, 14], [140, 70], [130, 76], [148, 66]].map(([x, y]) => T(x, y, 1.2, R(-2.8, -2, 1, 4, '#7a8494') + R(1.8, -2, 1, 4, '#7a8494') + P('M-2 0 L0 -2.6 L2 0 L0 2.6Z', '#9aa4b4') + C(0, 0, 0.8, '#2a3240'))).join('')
+    + bolt(62, 22, 40, 36, '#4aff7a', 0.5) + bolt(138, 68, 118, 56, '#4aff7a', 0.5);
+
+  // --- Malevolence: Ground = Grievous's command bridge; Fleet = the ship in the ion storm.
+  S.malev_g = () => bg([[0, '#1a1024'], [1, '#08060e']], 160, 90)
+    + P('M30 4 H130 L140 44 H20Z', '#0e0420') + E(96, 20, 40, 18, '#6a2aa8', 'opacity=".45"') + starsIn(17, 30, 160, 44, 0.7)
+    + P('M90 8 q10 14 -4 26', 'none', 'stroke="#c86aff" stroke-width=".8" opacity=".6"') + T(60, 30, 0.9, P('M-24 4 C-10 -2 14 -4 28 -2 L28 2 C12 2 -8 6 -24 8Z', '#5a5468') + `<g ${glow('#7affe0', 2)}>${E(10, -3, 2, 1.4, '#7affe0')}</g>`)
+    + [40, 60, 80, 100, 120].map((x) => L(x, 4, x + (x - 80) * 0.1, 44, '#3a2a4a', 1.6)).join('')
+    + P('M0 0 H30 L20 44 L0 50Z', '#2a2236') + P('M160 0 H130 L140 44 L160 50Z', '#241e30')
+    + R(0, 44, 160, 46, '#1e1a26') + P('M0 54 H160 V57 H0Z', '#3a3046')
+    + [[20, 60], [140, 60]].map(([x, y]) => P(`M${x - 14} ${y} H${x + 14} L${x + 10} ${y + 16} H${x - 10}Z`, '#120e18') + R(x - 10, y + 3, 20, 2, '#ff4a6a', 'opacity=".6"') + R(x - 8, y + 8, 16, 1, '#ffb43a', 'opacity=".5"')).join('')
+    + T(80, 62, 1, C(0, 0, 9, '#120e18') + C(0, 0, 7, '#ff4a6a', 'opacity=".08"') + C(0, 0, 3, '#ff4a6a', 'opacity=".25"'))
+    + [[48, 58, 0.8], [112, 58, 0.8], [60, 54, 0.6], [100, 54, 0.6]].map(([x, y, s]) => T(x, y, s, P('M-2 0 L-2 -10 L-3 -12 L-1 -14 L1 -14 L3 -12 L2 -10 L2 0Z', '#c8b890') + C(0, -12, 0.6, '#ff4a2a'))).join('');
+  S.malev_f = () => rbg([[0, '#5a1a8a'], [0.5, '#1e0838'], [1, '#05020c']], 160, 90, 0.7, 0.35, 0.8) + starsIn(19, 60, 160, 90)
+    + [[120, 4, 100, 40], [40, 60, 60, 90]].map(([a, b, c, d]) => P(`M${a} ${b} Q${(a + c) / 2 + 10} ${(b + d) / 2} ${c} ${d}`, 'none', 'stroke="#d08aff" stroke-width=".8" opacity=".55"')).join('')
+    + T(76, 48, 1.25, P('M-62 10 C-36 -4 4 -12 44 -10 C54 -10 60 -6 62 0 L62 4 C40 2 6 6 -36 18 L-62 22Z', '#4a4458') + P('M-62 10 C-36 -4 4 -12 44 -10 C54 -10 60 -6 62 0 C34 -2 0 2 -40 12Z', '#7a7488')
+      + P('M44 -10 C56 -14 64 -10 64 -2 L61 0 C58 -6 52 -8 44 -8Z', '#9a94a8')
+      + [-50, -36, -22, -8, 6, 20].map((x, i) => R(x, 8 - i * 2.6, 9, 1, '#2a2436')).join('')
+      + R(-6, -10, 6, 4, '#5a546a') + R(-4.6, -13, 3, 3, '#6a647a') + R(-5, -12, 4, 0.7, '#ff4a6a')
+      + E(4, -9, 12, 4.6, '#3a3448') + `<g ${glow('#7affe0', 4)}>${E(14, -9, 4.6, 3.4, '#7affe0')}${E(14, -9, 2, 1.5, '#fff')}</g>`
+      + E(-2, 16, 12, 4.6, '#3a3448') + `<g ${glow('#7affe0', 4)}>${E(8, 16, 4.6, 3.4, '#7affe0')}${E(8, 16, 2, 1.5, '#fff')}</g>`
+      + engines([[-62, 14], [-62, 19]], '#c86aff', 1.6))
+    + [[20, 20, 1.2], [30, 28, 1], [140, 20, 1.1], [148, 30, 0.9], [130, 72, 1]].map(([x, y, s]) => T(x, y, s, P('M-5 0 L0 -1 L5 0 L0 1Z', '#a89a7a') + L(-5, 0, -7, 3, '#8a7a5a', 0.6) + L(5, 0, 7, 3, '#8a7a5a', 0.6) + C(0, 0, 0.6, '#ff8a3a'))).join('');
+
+  // --- Jabba's Palace: Ground = the throne room over the Rancor pit; Fleet = the Dune Sea and the Sarlacc.
+  S.jabba_g = () => bg([[0, '#2a1a0e'], [1, '#120a04']], 160, 90)
+    + [10, 50, 110, 150].map((x) => P(`M${x - 10} 60 V20 Q${x} 6 ${x + 10} 20 V60Z`, '#3a2614') + P(`M${x - 6} 60 V24 Q${x} 14 ${x + 6} 24 V60Z`, '#1a0e06')).join('')
+    + P('M60 0 L68 40 L92 40 L100 0Z', '#ffcf7a', 'opacity=".12"') + R(66, 0, 28, 6, '#5a3a1e')
+    + R(0, 56, 160, 34, '#4a3220') + floor(60, '#4a3220', '#3a2414', 8)
+    + P('M58 70 H102 L98 82 H62Z', '#1a0e06') + [64, 72, 80, 88, 96].map((x) => L(x, 70, x - 1, 82, '#5a3a1e', 1)).join('') + L(60, 76, 100, 76, '#5a3a1e', 1) + E(80, 78, 14, 3, '#ff6a2a', 'opacity=".12"')
+    + P('M106 52 H150 V60 H106Z', '#5a3a20') + P('M108 52 C112 36 144 36 148 52Z', '#6a8a4a') + E(128, 42, 8, 6, '#7a9a5a') + C(124, 41, 1, '#ffd23f') + C(132, 41, 1, '#ffd23f') + P('M124 46 Q128 48 132 46', 'none', 'stroke="#2a3a1a" stroke-width=".8"')
+    + L(150, 50, 156, 36, '#8a6a3a', 0.8) + C(156, 35, 2, '#c8a87a') + E(152, 54, 4, 2, '#4a3a2a')
+    + [[30, 56, 1.1], [44, 58, 1], [116, 58, 0.9]].map(([x, y, s]) => T(x, y, s, E(0, -6, 4, 6, '#5a7a3a') + R(-3, -2, 6, 6, '#5a4028') + P('M-3 -9 L-5 -14 L-1 -10Z M3 -9 L5 -14 L1 -10Z', '#d8c8a0') + L(4, 0, 6, -14, '#5a3a1e', 0.8))).join('');
+  S.jabba_f = () => bg([[0, '#ff9a4a'], [0.55, '#ffd0a0'], [1, '#e8b070']], 160, 90)
+    + C(124, 18, 8, '#fff4d0') + C(136, 24, 5, '#ffe0a0') + E(124, 18, 14, 14, '#fff4d0', 'opacity=".25"')
+    + P('M0 60 Q40 50 80 58 T160 54 V90 H0Z', '#d89a54') + P('M0 72 Q50 64 100 70 T160 68 V90 H0Z', '#c8883e') + P('M0 82 Q60 78 160 82 V90 H0Z', '#b8783a')
+    + E(60, 76, 16, 4, '#6a3a1a') + E(60, 76, 11, 2.6, '#3a1a08') + E(60, 76, 5, 1.2, '#1a0a04') + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = (i / 8) * Math.PI * 2; return L(60 + Math.cos(a) * 9, 76 + Math.sin(a) * 2.2, 60 + Math.cos(a) * 13, 76 + Math.sin(a) * 3.4, '#f4ead0', 0.6); }).join('')
+    + T(100, 44, 1.4, P('M-30 6 L30 2 L34 4 L28 10 L-26 12Z', '#a07848') + P('M-30 6 L30 2 L34 4 L-28 8Z', '#c89868') + [-20, -10, 0, 10, 20].map((x) => R(x, 8 - x * 0.05, 2.4, 1.8, '#3a2410')).join('')
+      + L(-10, 4, -10, -22, '#5a3a1a', 0.8) + L(8, 3, 8, -26, '#5a3a1a', 0.8) + P('M-10 -20 C-2 -18 -2 -6 -10 3Z', '#efe4cc') + P('M8 -24 C18 -22 18 -6 8 2Z', '#efe4cc') + R(26, 0, 4, 3, '#6a5034') + L(29, 1, 36, -1, '#3a2a1a', 1))
+    + [[40, 66, 1.2], [70, 64, 1], [130, 70, 1.1]].map(([x, y, s]) => T(x, y, s, P('M-8 0 L8 0 L6 2 L-6 2Z', '#a88a5a') + L(-6, -2, 6, -2, '#5a3a1a', 0.5) + L(-6, 0, -6, -2, '#5a3a1a', 0.4) + L(6, 0, 6, -2, '#5a3a1a', 0.4) + E(0, 6, 8, 1, '#000', 'opacity=".2"'))).join('');
+
+  // --- Inquisitorius: Ground = inside the Fortress; Fleet = the tower rising from Nur's dark sea.
+  S.inq_g = () => bg([[0, '#0a0a10'], [1, '#040406']], 160, 90)
+    + P('M0 0 L40 0 L60 50 L0 60Z', '#14141c') + P('M160 0 L120 0 L100 50 L160 60Z', '#101018')
+    + R(60, 0, 40, 50, '#06080e') + [6, 16, 26, 36].map((y) => R(60, y, 40, 0.8, '#ff2a3a', 'opacity=".55"')).join('') + E(80, 30, 14, 20, '#1a2a4a', 'opacity=".5"')
+    + [12, 26, 134, 148].map((x) => P(`M${x - 4} 20 L${x + 4} 20 L${x + 3} 50 L${x - 3} 50Z`, '#1e1e28') + R(x - 3, 22, 6, 1, '#ff2a3a', 'opacity=".7"')).join('')
+    + R(0, 50, 160, 40, '#0c0c12') + floor(50, '#0c0c12', '#1e1e28', 10) + P('M70 50 L90 50 L120 90 L40 90Z', '#ff2a3a', 'opacity=".06"')
+    + [[36, 30], [124, 30]].map(([x, y]) => T(x, y, 1, R(-5, -6, 10, 14, '#0a1020', 'stroke="#3a4a6a" stroke-width=".4"') + E(0, 0, 3, 5, '#4a8aff', 'opacity=".25"') + L(-5, -2, 5, -2, '#3a4a6a', 0.3) + L(-5, 2, 5, 2, '#3a4a6a', 0.3))).join('')
+    + T(80, 64, 1, C(0, 0, 8, 'none', 'stroke="#ff2a3a" stroke-width=".7" opacity=".5"') + C(0, 0, 3, '#ff2a3a', 'opacity=".35"'));
+  S.inq_f = () => bg([[0, '#06080e'], [0.6, '#0e1220'], [1, '#02040a']], 160, 90) + starsIn(29, 20, 160, 40, 0.4)
+    + P('M0 30 Q30 20 60 28 T120 24 T160 30 V0 H0Z', '#1a1e2a', 'opacity=".7"')
+    + R(0, 60, 160, 30, '#04060c') + [62, 66, 71, 77, 84].map((y, i) => P(`M0 ${y} Q40 ${y - 1.4} 80 ${y} T160 ${y}`, 'none', `stroke="#2a3a5a" stroke-width=".5" opacity="${0.7 - i * 0.1}"`)).join('')
+    + P('M70 60 L76 8 H84 L90 60Z', '#14141c') + P('M74 60 L79 12 H81 L86 60Z', '#1e1e28') + [16, 24, 32, 40, 48].map((y) => R(78, y, 4, 1, '#ff2a3a')).join('')
+    + P('M70 60 L76 88 H84 L90 60Z', '#14141c', 'opacity=".35"') + L(56, 0, 66, 30, '#c8d8ff', 0.4, 'opacity=".6"')
+    + T(40, 30, 1.6, P('M0 -6 L2 0 L10 3 L2 2.4 L0 6 L-2 2.4 L-10 3 L-2 0Z', '#26282e') + engines([[0, 6]], '#ff3a4a', 0.8)) + [[120, 26], [132, 34], [110, 40]].map(([x, y]) => tieS(x, y, 1.1, '#6a6e7a')).join('');
+
+  // --- Death Watch: Ground = the camp on Concordia's snowy moon; Fleet = above Mandalore.
+  S.dw_g = () => bg([[0, '#0a1a2a'], [0.6, '#2a4a5a'], [1, '#e8f2f8']], 160, 90) + starsIn(31, 40, 160, 40, 0.7) + planet(130, 18, 12, '#c8d4e0', '#4a5a68')
+    + P('M0 52 L20 38 L36 48 L56 32 L76 46 L98 30 L118 44 L140 34 L160 44 V90 H0Z', '#c8dce8') + P('M0 62 L30 52 L60 60 L90 50 L120 58 L160 52 V90 H0Z', '#e8f2f8')
+    + [10, 24, 146, 154].map((x) => P(`M${x} 66 L${x - 5} 66 L${x} 50 L${x + 5} 66Z`, '#1a3a3a') + P(`M${x} 56 L${x - 4} 60 L${x + 4} 60Z`, '#f4fafc')).join('')
+    + [[50, 64], [100, 62]].map(([x, y]) => P(`M${x - 12} ${y} V${y - 8} Q${x} ${y - 14} ${x + 12} ${y - 8} V${y}Z`, '#5a6a78') + R(x - 3, y - 6, 6, 6, '#1a2a38') + R(x - 2, y - 5, 4, 1, '#ffb43a', 'opacity=".8"')).join('')
+    + [[74, 58], [120, 56]].map(([x, y]) => L(x, y, x, y - 18, '#2a3a4a', 0.6) + P(`M${x} ${y - 18} H${x + 8} V${y - 11} H${x}Z`, '#3a5a7a') + P(`M${x + 2} ${y - 16} L${x + 4} ${y - 13} L${x + 6} ${y - 16}`, 'none', 'stroke="#9ab8d0" stroke-width=".4"')).join('')
+    + [[40, 18, 70, 30], [100, 12, 130, 26]].map(([a, b, c, d]) => P(`M${a} ${b} Q${(a + c) / 2} ${b - 6} ${c} ${d}`, 'none', 'stroke="#ffb43a" stroke-width=".7" opacity=".6"') + T(c, d, 0.8, R(-2, -3, 4, 5, '#3a4a5a') + engines([[0, 2.4]], '#ff8a3a', 0.7))).join('')
+    + R(0, 76, 160, 14, '#f4fafc') + E(80, 80, 30, 2, '#9ab8d0', 'opacity=".35"');
+  S.dw_f = () => bg([[0, '#020610'], [1, '#081422']], 160, 90) + starsIn(37, 80, 160, 90)
+    + planet(110, 84, 54, '#c8d4dc', '#3a4650') + [0, 1, 2, 3, 4].map((i) => E(80 + i * 16, 50 + i * 3, 6, 2.2, '#e8f2f8', 'opacity=".55"')).join('') + E(110, 84, 56, 56, 'none', 'stroke="#c8e8ff" stroke-width=".7" opacity=".25"')
+    + planet(30, 24, 9, '#9aa8b4', '#2a343c')
+    + T(70, 40, 2.4, P('M0 -8 L3 -2 L4 10 L0 12 L-4 10 L-3 -2Z', '#4a5058') + P('M-3 0 L-14 8 L-13 10 L-3 6Z', '#3a4048') + P('M3 0 L14 8 L13 10 L3 6Z', '#5a6068') + P('M-1.4 -5 H1.4 L1 -2 H-1Z', '#8ab0c8', 'opacity=".7"') + engines([[-1.6, 12], [1.6, 12]], '#5ac8ff', 0.6))
+    + [[30, 60], [44, 66], [130, 20], [142, 28]].map(([x, y]) => T(x, y, 1, P('M0 -3 L1.4 1 L5 2.4 L0 3 L-5 2.4 L-1.4 1Z', '#5a6068') + engines([[0, 3]], '#5ac8ff', 0.5))).join('')
+    + bolt(44, 64, 62, 44, '#ff5a4a', 0.5);
+
+  // --- Crimson Dawn: Ground = aboard the First Light; Fleet = the yacht by the Kessel Maelstrom.
+  S.crim_g = () => bg([[0, '#200610'], [1, '#0a0206']], 160, 90)
+    + P('M30 4 H130 L136 40 H24Z', '#060a18') + starsIn(43, 26, 160, 40, 0.8) + E(50, 26, 26, 12, '#2a4a8a', 'opacity=".4"') + P('M40 8 q8 10 -2 20', 'none', 'stroke="#6ab8ff" stroke-width=".6" opacity=".6"')
+    + [50, 80, 110].map((x) => L(x, 4, x, 40, '#3a0a14', 1.6)).join('')
+    + P('M0 0 H30 L24 40 L0 46Z', '#2a0a12') + P('M160 0 H130 L136 40 L160 46Z', '#260810')
+    + [14, 146].map((x) => L(x, 0, x, 10, '#5a1a24', 0.5) + `<g ${glow('#ff3a4a', 3)}>${E(x, 16, 5, 6, '#d81e3a')}</g>` + E(x, 16, 2, 4, '#ffb0b8', 'opacity=".5"')).join('')
+    + R(0, 40, 160, 50, '#1a060c') + floor(44, '#1a060c', '#3a0a14', 8) + R(0, 40, 160, 3, '#5a1a24')
+    + [[30, 52], [130, 52]].map(([x, y]) => R(x - 7, y - 14, 14, 14, '#ffd23f', 'opacity=".08"') + R(x - 7, y - 14, 14, 14, 'none', 'stroke="#ffd23f" stroke-width=".4" opacity=".6"') + R(x - 8, y, 16, 3, '#3a2a14') + C(x, y - 7, 3, x < 80 ? '#c8a8ff' : '#7affe0', 'opacity=".8"')).join('')
+    + T(80, 58, 1.1, R(-10, -12, 20, 16, '#3a2a14', 'stroke="#ffd23f" stroke-width=".6" rx="1"') + C(0, -4, 5, 'none', 'stroke="#ffd23f" stroke-width="1"') + [0, 60, 120, 180, 240, 300].map((a) => L(0, -4, Math.cos(a * Math.PI / 180) * 4, -4 + Math.sin(a * Math.PI / 180) * 4, '#ffd23f', 0.6)).join(''))
+    + [[60, 74], [64, 72], [98, 76]].map(([x, y]) => R(x, y, 5, 2, '#ffd23f', 'rx=".6" opacity=".85"')).join('');
+  S.crim_f = () => bg([[0, '#02040c'], [1, '#081428']], 160, 90) + starsIn(47, 60, 160, 90)
+    + E(30, 50, 46, 34, '#2a4a8a', 'opacity=".45"') + E(30, 50, 30, 22, '#4a7ac8', 'opacity=".3"') + E(30, 50, 12, 9, '#c8e8ff', 'opacity=".25"')
+    + [[10, 20, 30, 40], [40, 70, 20, 80], [50, 30, 36, 46]].map(([a, b, c, d]) => P(`M${a} ${b} L${(a + c) / 2 + 4} ${(b + d) / 2} L${c} ${d}`, 'none', 'stroke="#9ad8ff" stroke-width=".6" opacity=".8"')).join('')
+    + T(104, 46, 1.5, P('M-34 8 C-14 0 14 -3 34 0 L34 4 C14 5 -8 8 -30 12Z', '#c8ccd4') + P('M-34 8 C-14 0 14 -3 34 0 C14 2 -8 5 -32 10Z', '#eef0f4') + P('M-4 0 L6 -10 L12 -10 L8 -1Z', '#d8dce4') + R(5, -9.6, 6, 0.8, '#ffd23f') + L(-30, 10, 32, 2, '#ffd23f', 0.5) + engines([[-33, 9.6], [-33, 11.4]], '#ff7a5a', 0.9))
+    + [[130, 24], [142, 30], [70, 70], [84, 76]].map(([x, y]) => T(x, y, 1.2, P('M-4 0 L4 0 L0 -3Z', '#d8c8a0') + R(-4.6, -1, 1.4, 2.6, '#a8986a') + R(3.2, -1, 1.4, 2.6, '#a8986a') + engines([[0, 0.6]], '#ff8a3a', 0.4))).join('');
+
+  // --- Trench Run: Ground = the superlaser control room; Fleet = down the trench.
+  S.trench_g = () => bg([[0, '#0a0c10'], [1, '#050608']], 160, 90)
+    + R(0, 0, 160, 50, '#0e1016') + [10, 30, 50, 110, 130, 150].map((x) => R(x - 8, 6, 16, 30, '#14181e') + R(x - 6, 9, 12, 1, '#ff4a4a', 'opacity=".6"') + R(x - 6, 13, 12, 1, '#4aff7a', 'opacity=".5"') + R(x - 6, 17, 8, 1, '#ffd23f', 'opacity=".5"')).join('')
+    + P('M64 0 H96 L92 50 H68Z', '#06080a') + `<g ${glow('#4aff7a', 6)}>${P('M76 0 H84 L82 50 H78Z', '#4aff7a', 'opacity=".9"')}${P('M79 0 H81 L80.6 50 H79.4Z', '#fff')}</g>` + E(80, 50, 20, 4, '#4aff7a', 'opacity=".25"')
+    + R(0, 50, 160, 40, '#14161c') + floor(50, '#14161c', '#262a32', 10)
+    + [[24, 62], [56, 66], [104, 66], [136, 62]].map(([x, y]) => P(`M${x - 10} ${y} H${x + 10} L${x + 8} ${y + 10} H${x - 8}Z`, '#1e222a') + R(x - 8, y + 1, 16, 2, '#4aff7a', 'opacity=".5"') + T(x, y - 1, 0.8, E(0, -6, 4, 4.4, '#0a0a0e') + E(0, -7, 3.4, 1.6, '#26262c') + R(-3, -2, 6, 3, '#16161a'))).join('');
+  S.trench_f = () => bg([[0, '#020306'], [1, '#06080c']], 160, 90) + starsIn(53, 30, 160, 20, 0.9)
+    + P('M0 0 L70 46 L90 46 L160 0Z', '#020306') + starsIn(59, 20, 160, 30, 0.9)
+    + P('M0 0 L70 46 L0 90Z', '#3a404c') + P('M160 0 L90 46 L160 90Z', '#323844') + P('M0 90 L70 46 L90 46 L160 90Z', '#2a2e38')
+    + Array.from({ length: 10 }, (_, i) => { const t = ((i + 1) / 11) ** 1.4; return L(70 * t, 46 * t, 70 * t, 90 - 44 * t, '#4a5060', 0.5) + L(160 - 70 * t, 46 * t, 160 - 70 * t, 90 - 44 * t, '#4a5060', 0.5) + R(70 * t - 1, 46 * t + 6 * (1 - t), 2 * (1 - t) + 0.4, 4 * (1 - t) + 0.4, '#5a606c') + R(160 - 70 * t - 1, 46 * t + 8 * (1 - t), 2 * (1 - t) + 0.4, 4 * (1 - t) + 0.4, '#5a606c'); }).join('')
+    + [[20, 16, 50, 34], [140, 14, 106, 34], [30, 80, 60, 56]].map(([a, b, c, d]) => bolt(a, b, c, d, '#4aff7a', 0.9)).join('')
+    + T(80, 40, 2.2, R(-3.4, -2.4, 1, 4.8, '#6a7484') + R(2.4, -2.4, 1, 4.8, '#6a7484') + P('M-3.4 -2.4 L-4.4 0 L-3.4 2.4Z M3.4 -2.4 L4.4 0 L3.4 2.4Z', '#6a7484') + R(-2.4, -0.3, 4.8, 0.6, '#7a8494') + C(0, 0, 1.2, '#7a8494') + C(0, 0, 0.6, '#1a2030'))
+    + tieS(66, 46, 1.2, '#7a8494') + tieS(94, 48, 1.2, '#7a8494') + bolt(80, 44, 80, 70, '#4aff7a', 0.6);
+
+
+  // ---------- detail pass: shared helpers ----------
+  const rnd = (seed) => { let v = seed; return () => { v = (v * 9301 + 49297) % 233280; return v / 233280; }; };
+  // A row of lit windows along a hull line.
+  const windows = (x1, y1, x2, y2, n, c = '#ffe6a8', w = 0.9, h = 0.45, op = 0.85) => Array.from({ length: n }, (_, i) => { const t = (i + 0.5) / n; return R((x1 + (x2 - x1) * t).toFixed(2), (y1 + (y2 - y1) * t).toFixed(2), w, h, c, `opacity="${op}"`); }).join('');
+  // Little greebles (boxes, vents, antennae) scattered on a hull strip.
+  const greebles = (x1, y1, x2, y2, n, seed, c1, c2) => { const r = rnd(seed); return Array.from({ length: n }, () => { const t = r(); const x = x1 + (x2 - x1) * t; const y = y1 + (y2 - y1) * t; const w = 0.6 + r() * 2.2; const h = 0.4 + r() * 1.2; return R(x.toFixed(2), (y - h).toFixed(2), w.toFixed(2), h.toFixed(2), r() > 0.5 ? c1 : c2) + (r() > 0.85 ? L(x + w / 2, y - h, x + w / 2, y - h - 1.6, c2, 0.15) : ''); }).join(''); };
+  // Soft nebula clouds.
+  const nebula = (list) => list.map(([x, y, rx, ry, c, o]) => E(x, y, rx, ry, c, `opacity="${o || 0.18}"`) + E(x + rx * 0.2, y - ry * 0.1, rx * 0.6, ry * 0.6, c, `opacity="${(o || 0.18) * 0.9}"`)).join('');
+  // Distant capital-ship silhouettes for depth.
+  const farShip = (x, y, s, c = '#3a4252') => T(x, y, s, P('M-10 1.6 L10 0 L10 1.4 L-10 2.6Z', c) + R(4, -1.2, 2, 1.4, c));
+  // Thick ion cloud strands (Kessel, the Malevolence storm).
+  const strands = (list, c) => list.map(([d, w, o]) => P(d, 'none', `stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"`)).join('');
+
+  // The Light Cruiser at fleet scale, fully plated.
+  const lightCruiser = (x, y, s) => T(x, y, s, P('M-60 12 L30 -14 L62 -6 L62 6 L-26 28 L-60 22Z', '#7a828e')
+    + P('M-60 12 L30 -14 L62 -6 L-26 16Z', '#c4cad4') + P('M-26 16 L62 -6 L62 6 L-26 28Z', '#5a6270') + P('M-60 12 L-26 16 L-26 28 L-60 22Z', '#464e5a')
+    + Array.from({ length: 9 }, (_, i) => L(-56 + i * 10, 12.6 - i * 2.9, -24 + i * 10, 16.6 - i * 2.4, '#aab2be', 0.18)).join('')
+    + L(-58, 12.6, 60, -6.4, '#98a0ac', 0.25) + L(-40, 13.8, 50, -4, '#b4bcc8', 0.18)
+    + greebles(-54, 12, 26, -10, 46, 7, '#9aa2ae', '#6a727e')
+    + [[-46, 10], [-34, 7], [-22, 4], [-10, 1], [2, -2], [14, -5]].map(([px, py]) => R(px, py, 5, 2, '#a2aab6') + R(px + 1.4, py - 1.4, 2.2, 1.4, '#7a8290') + L(px + 2.5, py - 1.4, px + 5.4, py - 2.6, '#4a525e', 0.45) + L(px + 2.5, py - 1, px + 5.6, py - 2, '#4a525e', 0.45)).join('')
+    + windows(-24, 20.6, 58, 0.6, 22, '#ffe6a8', 1, 0.5) + windows(-22, 24.4, 60, 4.2, 18, '#ffd27a', 0.8, 0.4, 0.6)
+    + P('M30 -14 L36 -32 L52 -29 L50 -10Z', '#9aa2ae') + P('M36 -32 L52 -29 L50 -27 L36 -29.4Z', '#e0e4ea') + P('M50 -10 L52 -29 L56 -28 L55 -9Z', '#6a7280')
+    + R(37, -27, 12, 1.4, '#1a2a3a') + windows(37.4, -26.6, 48.6, -26.6, 8, '#8fd0ff', 0.9, 0.5) + R(39, -23, 8, 1, '#ffd27a', 'opacity=".7"') + windows(38, -19, 48, -17, 6, '#ffe6a8', 0.9, 0.45)
+    + L(44, -32, 44, -38, '#9aa2ae', 0.4) + C(44, -38.4, 0.6, '#ff3a3a')
+    + P('M-52 21 L-36 23.6 L-36 27 L-52 24Z', '#1a0e08') + P('M-51 21.6 L-37 24 L-37 26 L-51 23.6Z', '#ffb86a', 'opacity=".6"') + E(-44, 28, 10, 2, '#ffb86a', 'opacity=".12"')
+    + engines([[61.6, -3], [61.6, 2]], '#7ac8ff', 1.5) + P('M62 -4 L76 -6 L76 3 L62 3Z', '#7ac8ff', 'opacity=".12"'));
+  S.gideon_f = () => bg([[0, '#020308'], [1, '#07091a']], 160, 90) + nebula([[40, 20, 50, 16, '#2a4a8a', 0.12], [120, 10, 40, 12, '#4a2a6a', 0.1]]) + starsIn(7, 120, 160, 90)
+    + planet(134, 74, 46, '#5a8a4a', '#081206') + E(134, 74, 48, 48, 'none', 'stroke="#9ad08a" stroke-width=".8" opacity=".3"') + [[118, 52, 20, 3], [140, 64, 18, 2.4], [124, 82, 24, 3]].map(([a, b, c, d]) => E(a, b, c, d, '#d8f0c8', 'opacity=".22"')).join('')
+    + farShip(16, 30, 0.7) + farShip(150, 8, 0.6)
+    + lightCruiser(64, 36, 0.92)
+    + [[18, 16, 1.5], [30, 10, 1.1], [42, 20, 0.9], [138, 14, 1.1], [150, 22, 0.9], [100, 70, 1]].map(([x, y, sc]) => tieS(x, y, sc)).join('')
+    + bolt(22, 26, 12, 34, '#ff3a3a', 0.6) + bolt(138, 26, 148, 32, '#ff3a3a', 0.6) + bolt(50, 60, 36, 70, '#4aff7a', 0.5);
+  S.gideon_g = ((base) => () => base() + [24, 136].map((x) => T(x, 50, 1, P('M-4 0 L-3.4 -14 C-3.4 -17.6 3.4 -17.6 3.4 -14 L4 0Z', '#0c0d10') + R(-3, -15.6, 6, 1, '#16181e') + C(-1.2, -14.6, 0.5, '#ff3a3a') + C(1.2, -14.6, 0.5, '#ff3a3a') + L(-3.4, -10, 3.4, -10, '#1e2026', 0.4))).join('')
+    + [[62, 60], [98, 60]].map(([x, y]) => R(x - 3, y - 10, 6, 10, '#3a3c46') + R(x - 2, y - 9, 4, 1, '#ffd27a', 'opacity=".6"') + R(x - 2, y - 6, 4, 0.6, '#5a9aff', 'opacity=".6"')).join('')
+    + R(30, 6, 100, 46, 'none', 'stroke="#4a4c56" stroke-width="1.2"') + L(80, 6, 80, 52, '#4a4c56', 0.8) + E(80, 90, 60, 8, '#000', 'opacity=".3"'))(S.gideon_g);
+
+  // The Chimaera: an Imperial-class Star Destroyer, plated and lit.
+  const isdBig = (x, y, s) => T(x, y, s, P('M-30 6 L30 -2 L30 5 L-30 12Z', '#8a94a4') + P('M-30 6 L30 -2 L-8 -6Z', '#e4e8ee') + P('M-30 6 L-8 -6 L-8 1Z', '#c4ccd8')
+    + Array.from({ length: 8 }, (_, i) => L(-28 + i * 3.6, 5.6 - i * 1.2, -6 + i * 4.4, -4.6 + i * 0.4, '#a8b0bc', 0.12)).join('') + greebles(-26, 4.6, 26, -1.6, 40, 13, '#b8c0cc', '#8a94a4')
+    + windows(-28, 9, 28, 3, 26, '#ffe6a8', 0.7, 0.3) + windows(-26, 10.6, 26, 4.6, 20, '#ffd27a', 0.5, 0.25, 0.6)
+    + P('M8 -3.6 L22 -5.4 L22 -2 L8 -0.8Z', '#c4ccd8') + R(12, -9, 8, 4, '#c8d0dc') + R(13, -12, 6, 3, '#d8dee8') + R(13.4, -11, 5.2, 0.5, '#1a2a3a') + windows(13.6, -10.9, 18.4, -10.9, 6, '#8fd0ff', 0.5, 0.3)
+    + C(13.6, -12.6, 0.9, '#e8ecf2') + C(18.4, -12.6, 0.9, '#e8ecf2') + L(16, -12, 16, -15, '#c8d0dc', 0.3)
+    + engines([[30.2, 0], [30.2, 2.4], [30.2, 4.6]], '#8fd0ff', 0.8));
+  S.thrawn_f = () => bg([[0, '#02030a'], [1, '#060a18']], 160, 90) + nebula([[110, 20, 50, 18, '#2a3a8a', 0.12]]) + starsIn(13, 120, 160, 90)
+    + planet(26, 82, 42, '#d8b878', '#3a2a10') + E(26, 82, 44, 44, 'none', 'stroke="#ffe0a0" stroke-width=".6" opacity=".3"') + [[14, 58, 18, 3], [34, 66, 16, 2.4]].map(([a, b, c, d]) => E(a, b, c, d, '#fff0c8', 'opacity=".2"')).join('')
+    + farShip(140, 70, 0.9, '#2a3242') + farShip(60, 12, 0.6, '#2a3242')
+    + isdBig(100, 38, 1.7)
+    + [[56, 22], [66, 16], [140, 60], [128, 68], [148, 54]].map(([x, y]) => T(x, y, 1.3, R(-2.8, -2, 1, 4, '#7a8494') + R(1.8, -2, 1, 4, '#7a8494') + P('M-2 0 L0 -2.6 L2 0 L0 2.6Z', '#9aa4b4') + C(0, 0, 0.8, '#2a3240'))).join('')
+    + bolt(58, 24, 36, 38, '#4aff7a', 0.5) + bolt(126, 66, 108, 54, '#4aff7a', 0.5) + bolt(70, 30, 82, 34, '#ff3a3a', 0.5);
+
+  // The Malevolence in its ion storm, plated, windowed, cannons charging.
+  S.malev_f = () => rbg([[0, '#5a1a8a'], [0.5, '#1e0838'], [1, '#05020c']], 160, 90, 0.72, 0.32, 0.85) + nebula([[120, 24, 40, 18, '#c86aff', 0.14], [30, 70, 40, 14, '#6a2aa8', 0.16]]) + starsIn(19, 80, 160, 90)
+    + strands([['M120 2 Q132 20 112 34 T120 58', 1.4, 0.35], ['M30 60 Q46 70 40 90', 1.1, 0.3], ['M146 40 Q136 50 150 66', 0.9, 0.35]], '#d08aff')
+    + T(78, 46, 1.05, P('M-62 10 C-36 -4 4 -12 44 -10 C54 -10 60 -6 62 0 L62 4 C40 2 6 6 -36 18 L-62 22Z', '#433d52') + P('M-62 10 C-36 -4 4 -12 44 -10 C54 -10 60 -6 62 0 C34 -2 0 2 -40 12Z', '#7a7488')
+      + P('M44 -10 C56 -14 64 -10 64 -2 L61 0 C58 -6 52 -8 44 -8Z', '#9a94a8') + Array.from({ length: 12 }, (_, i) => L(-56 + i * 9.6, 9 - i * 1.6, -54 + i * 9.6, 15 - i * 1.4, '#5a546a', 0.2)).join('')
+      + greebles(-56, 9, 40, -9, 50, 21, '#8a849a', '#5a546a') + windows(-58, 16, 58, 2, 34, '#ff9ac8', 0.8, 0.35, 0.7) + windows(-52, 19, 50, 5, 26, '#ffd27a', 0.6, 0.3, 0.5)
+      + R(-6, -10, 6, 4, '#5a546a') + R(-4.6, -14, 3, 4, '#6a647a') + R(-5, -12, 4, 0.7, '#ff4a6a') + L(-3, -14, -3, -18, '#6a647a', 0.3)
+      + E(4, -9, 12, 4.6, '#3a3448') + E(4, -9, 10, 3, '#4a4458') + `<g ${glow('#7affe0', 4)}>${E(14, -9, 4.6, 3.4, '#7affe0')}${E(14, -9, 2, 1.5, '#fff')}</g>`
+      + E(-2, 16, 12, 4.6, '#3a3448') + E(-2, 16, 10, 3, '#4a4458') + `<g ${glow('#7affe0', 4)}>${E(8, 16, 4.6, 3.4, '#7affe0')}${E(8, 16, 2, 1.5, '#fff')}</g>`
+      + P('M18 -11 L60 -22 L60 4Z', '#7affe0', 'opacity=".08"') + engines([[-62, 13], [-62, 18], [-62, 21]], '#c86aff', 1.4))
+    + [[20, 20, 1.2], [30, 28, 1], [12, 34, 0.8], [140, 18, 1.1], [150, 28, 0.9], [130, 74, 1], [118, 80, 0.8]].map(([x, y, sc]) => T(x, y, sc, P('M-5 0 L0 -1 L5 0 L0 1Z', '#b0a282') + L(-5, 0, -7, 3, '#8a7a5a', 0.6) + L(5, 0, 7, 3, '#8a7a5a', 0.6) + L(-5, 0, -7, -2.4, '#8a7a5a', 0.5) + L(5, 0, 7, -2.4, '#8a7a5a', 0.5) + C(0, 0, 0.6, '#ff8a3a'))).join('');
+  S.malev_g = ((base) => () => base() + windows(0, 47, 160, 47, 30, '#c86aff', 1.6, 0.5, 0.5) + [32, 128].map((x) => T(x, 56, 1, R(-5, -26, 10, 26, '#1a1424') + windows(-4, -24, -4, -4, 6, '#ff4a6a', 8, 0.6, 0.6))).join('') + E(80, 30, 30, 10, '#7affe0', 'opacity=".05"'))(S.malev_g);
+
+  // Death Watch: more camp, smoke and banners.
+  S.dw_g = ((base) => () => base() + [[36, 70], [116, 68]].map(([x, y]) => E(x, y, 4, 1.4, '#ff8a3a', 'opacity=".5"') + `<g ${glow('#ff8a3a', 3)}>${P(`M${x - 1.6} ${y} L${x} ${y - 4} L${x + 1.6} ${y}Z`, '#ffb43a')}</g>` + P(`M${x} ${y - 4} Q${x - 4} ${y - 14} ${x + 2} ${y - 24}`, 'none', 'stroke="#c8d4dc" stroke-width="2.4" opacity=".25"')).join('')
+    + [[64, 70], [92, 68]].map(([x, y]) => R(x - 4, y - 3, 8, 3, '#4a5a68') + R(x - 3.6, y - 3.4, 7.2, 0.6, '#5ac8d8', 'opacity=".5"')).join(''))(S.dw_g);
+
+  // Crimson Dawn fleet: the Kessel Maelstrom in full.
+  S.crim_f = () => bg([[0, '#02040c'], [1, '#081428']], 160, 90) + starsIn(47, 90, 160, 90)
+    + nebula([[34, 50, 54, 38, '#2a4a8a', 0.4], [34, 50, 36, 26, '#4a7ac8', 0.3], [30, 48, 18, 13, '#c8e8ff', 0.25], [60, 30, 26, 14, '#6a3ab8', 0.18]])
+    + strands([['M4 30 Q30 20 50 40 T80 50', 1.6, 0.4], ['M10 70 Q30 56 56 66', 1.2, 0.4], ['M40 10 Q60 30 40 50', 1, 0.45]], '#9ad8ff')
+    + [[10, 20, 30, 40], [40, 70, 20, 80], [50, 30, 36, 46], [60, 56, 70, 44]].map(([a, b, c, d]) => `<g ${glow('#c8e8ff', 2)}>${P(`M${a} ${b} L${(a + c) / 2 + 4} ${(b + d) / 2} L${c} ${d}`, 'none', 'stroke="#e8f8ff" stroke-width=".6"')}</g>`).join('')
+    + T(106, 40, 1.5, P('M-34 8 C-14 0 14 -3 34 0 L34 4 C14 5 -8 8 -30 12Z', '#c0c4cc') + P('M-34 8 C-14 0 14 -3 34 0 C14 2 -8 5 -32 10Z', '#eef0f4')
+      + P('M-4 0 L6 -10 L12 -10 L8 -1Z', '#d8dce4') + R(5, -9.6, 6, 0.8, '#ffd23f') + L(-30, 10, 32, 2, '#ffd23f', 0.5) + windows(-28, 7.4, 30, 1.4, 22, '#6ab8ff', 0.8, 0.35, 0.8) + greebles(-26, 6.6, 28, 0.2, 18, 3, '#d8dce4', '#a8acb4')
+      + engines([[-33, 9.6], [-33, 11.4]], '#ff7a5a', 0.9))
+    + [[130, 22], [142, 28], [120, 30], [74, 72], [88, 78]].map(([x, y]) => T(x, y, 1.2, P('M-4 0 L4 0 L0 -3Z', '#d8c8a0') + R(-4.6, -1, 1.4, 2.6, '#a8986a') + R(3.2, -1, 1.4, 2.6, '#a8986a') + engines([[0, 0.6]], '#ff8a3a', 0.4))).join('');
+
+  // Trench Run, ground: more consoles and the beam's spill of light.
+  S.trench_g = ((base) => () => base() + [4, 156].map((x) => windows(x - 2, 40, x - 2, 48, 4, '#4aff7a', 4, 0.5, 0.6)).join('') + P('M64 50 L96 50 L130 90 L30 90Z', '#4aff7a', 'opacity=".05"'))(S.trench_g);
+  // Trench Run, fleet: hull plating down both walls.
+  S.trench_f = ((base) => () => base() + Array.from({ length: 6 }, (_, i) => { const t = ((i + 1) / 7) ** 1.3; return greebles(4 + 60 * t, 46 * t + 8, 8 + 60 * t, 90 - 44 * t - 8, 6, 30 + i, '#4a5262', '#2e343e') + greebles(152 - 60 * t, 46 * t + 8, 156 - 60 * t, 90 - 44 * t - 8, 6, 60 + i, '#444c5a', '#2a303a'); }).join(''))(S.trench_f);
+
+  // Reuse the game's own scenes where the place already exists in the game.
+  const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
+  S.jabba_g_game = stage('jabbas_palace');
+  S.jabba_f_game = stage('dune_sea_orbit');
+  S.inq_g_game = stage('the_inquisitorius');
+  root.Raid27Art = { cards: CARD, scenes: S, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
+})(window);
