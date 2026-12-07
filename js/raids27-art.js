@@ -734,8 +734,48 @@
     + barge2(108, 44, 1.15)
     + skiff2(40, 64, 0.9, 1, true) + skiff2(76, 70, 0.75, -1) + skiff2(140, 70, 0.7, -1)
     + Array.from({ length: 6 }, (_, i) => E(20 + i * 24, 60 + (i % 2) * 3, 10, 1, '#ffe0b0', 'opacity=".25"')).join('');
+
+  // ---------- Inquisitorius, round 2 ----------
+  // The Fortress Inquisitorius: a black tiered tower, landing pads and red-lit slits, rising out of Nur's sea.
+  const fortress = (x, y, s) => T(x, y, s, P('M-9 0 L-6 -52 L-3 -60 L3 -60 L6 -52 L9 0Z', '#15151d') + P('M-6 -52 L-3 -60 L0 -60 L0 0 L-9 0Z', '#1e1e28')
+    + [-48, -40, -32, -24, -16, -8].map((ty, i) => R(-7 + i * 0.5, ty, 14 - i, 0.9, '#ff2a3a', `opacity=".85" ${glow('#ff2a3a', 1.2)}`)).join('')
+    + [-44, -28, -12].map((ty) => P(`M-6 ${ty} L-18 ${ty + 1.4} L-18 ${ty + 2.6} L-6 ${ty + 2}Z M6 ${ty} L18 ${ty + 1.4} L18 ${ty + 2.6} L6 ${ty + 2}Z`, '#1a1a24') + C(-17.6, ty + 1.8, 0.5, '#ff4a4a') + C(17.6, ty + 1.8, 0.5, '#ff4a4a')).join('')
+    + L(0, -60, 0, -68, '#2a2a34', 0.6) + C(0, -68.4, 0.7, '#ff2a3a', glow('#ff2a3a', 2)) + P('M-14 0 L14 0 L18 4 L-18 4Z', '#0e0e14'));
+  S.inq_f = () => bg([[0, '#04060c'], [0.5, '#0c1020'], [1, '#02040a']], 160, 90)
+    + nebula([[40, 12, 60, 14, '#1a2236', 0.6], [120, 18, 50, 12, '#1e2840', 0.5]]) + P('M0 26 Q30 18 60 24 T120 20 T160 26 V0 H0Z', '#141a2a', 'opacity=".8"')
+    + [[50, 0, 44, 18, 52, 30], [130, 0, 136, 14, 128, 26]].map(([a, b, c, d, e, f]) => `<g ${glow('#c8d8ff', 2)}>${P(`M${a} ${b} L${c} ${d} L${e} ${f}`, 'none', 'stroke="#e8f0ff" stroke-width=".5"')}</g>`).join('')
+    + Array.from({ length: 50 }, (_, i) => L((i * 37) % 160, (i * 13) % 60, (i * 37) % 160 - 1.4, (i * 13) % 60 + 4, '#8a9ab8', 0.2, 'opacity=".4"')).join('')
+    + fortress(80, 62, 0.9) + fortress(30, 64, 0.32) + fortress(136, 63, 0.4)
+    + R(0, 60, 160, 30, '#03050a') + Array.from({ length: 10 }, (_, i) => P(`M0 ${62 + i * 2.8} Q20 ${61 + i * 2.8} 40 ${62 + i * 2.8} T80 ${62 + i * 2.8} T120 ${62 + i * 2.8} T160 ${62 + i * 2.8}`, 'none', `stroke="#2a3a5a" stroke-width=".45" opacity="${(0.75 - i * 0.06).toFixed(2)}"`)).join('')
+    + Array.from({ length: 16 }, (_, i) => P(`M${(i * 23) % 160} ${64 + (i % 7) * 3.4} q2 -1 4 0`, 'none', 'stroke="#c8d8ff" stroke-width=".4" opacity=".45"')).join('')
+    + P('M71 62 L77 90 H83 L89 62Z', '#ff2a3a', 'opacity=".07"') + E(80, 62, 14, 1.4, '#ff2a3a', 'opacity=".12"')
+    + gameShip('tieadv', 40, 28, 0.12) + gameShip('tieadv', 52, 22, 0.09) + gameShip('tieadv', 116, 30, 0.1) + gameShip('tieadv', 128, 22, 0.08)
+    + T(100, 40, 1.4, P('M0 -6 L2 0 L10 3 L2 2.4 L0 6 L-2 2.4 L-10 3 L-2 0Z', '#26282e') + P('M0 -6 L2 0 L0 1 L-2 0Z', '#3a3c46') + engines([[0, 6]], '#ff3a4a', 0.8));
+  // Inside the Fortress: a ribbed corridor of red light strips and pipes, a viewport into the dark sea,
+  // and the interrogation holotable throwing up a Jedi target.
+  S.inq_g = () => bg([[0, '#0a0a10'], [1, '#040406']], 160, 90)
+    + P('M0 0 L44 14 L44 58 L0 76Z', '#14141c') + P('M160 0 L116 14 L116 58 L160 76Z', '#101018')
+    + [4, 12, 20, 28, 36].map((x, i) => P(`M${x} ${x * 0.32} L${x + 3} ${(x + 3) * 0.32} L${x + 3} ${76 - (x + 3) * 0.41} L${x} ${76 - x * 0.41}Z`, '#1c1c26') + L(x + 3.6, (x + 3.6) * 0.32, x + 3.6, 76 - (x + 3.6) * 0.41, '#ff2a3a', 0.7, `opacity="${0.9 - i * 0.12}"`)).join('')
+    + [124, 132, 140, 148, 156].map((x, i) => P(`M${x} ${(160 - x) * 0.32} L${x - 3} ${(163 - x) * 0.32} L${x - 3} ${76 - (163 - x) * 0.41} L${x} ${76 - (160 - x) * 0.41}Z`, '#191922') + L(x - 3.6, (163.6 - x) * 0.32, x - 3.6, 76 - (163.6 - x) * 0.41, '#ff2a3a', 0.7, `opacity="${0.42 + i * 0.12}"`)).join('')
+    + L(0, 20, 44, 22, '#2a2a36', 1.4) + L(0, 24, 44, 25, '#22222c', 0.9) + L(160, 20, 116, 22, '#2a2a36', 1.4) + L(160, 24, 116, 25, '#22222c', 0.9)
+    + R(0, 0, 160, 14, '#0a0a10') + [30, 60, 100, 130].map((x) => R(x - 6, 4, 12, 2, '#1e1e28') + R(x - 5, 5, 10, 0.6, '#ff2a3a', 'opacity=".7"')).join('')
+    // the viewport: the deep sea of Nur, shafts of grey light, another tower in the murk
+    + R(46, 14, 68, 40, '#02060c') + T(46, 14, 1, bg([[0, '#0e1a2a'], [1, '#02060c']], 68, 40)) + [56, 70, 88, 100].map((x) => P(`M${x} 14 L${x + 4} 14 L${x + 10} 54 L${x + 2} 54Z`, '#8ab0d8', 'opacity=".06"')).join('')
+    + T(96, 52, 0.45, P('M-9 0 L-6 -52 L-3 -60 L3 -60 L6 -52 L9 0Z', '#0a0e16') + [-40, -24, -8].map((ty) => R(-5, ty, 10, 0.8, '#ff2a3a', 'opacity=".6"')).join(''))
+    + Array.from({ length: 14 }, (_, i) => C(50 + (i * 11) % 60, 18 + (i * 7) % 34, 0.4 + (i % 3) * 0.2, 'none', 'stroke="#8ab0d8" stroke-width=".2" opacity=".6"')).join('')
+    + R(46, 14, 68, 40, 'none', 'stroke="#2a2a36" stroke-width="2"') + L(80, 14, 80, 54, '#2a2a36', 1.4) + L(46, 34, 114, 34, '#2a2a36', 1)
+    + T(80, 9, 1, C(0, 0, 3.6, '#120a0c') + C(0, 0, 3, 'none', 'stroke="#ff2a3a" stroke-width=".6"') + Array.from({ length: 6 }, (_, i) => { const a = (i / 6) * Math.PI * 2; return L(0, 0, Math.cos(a) * 3, Math.sin(a) * 3, '#ff2a3a', 0.4); }).join(''))
+    // floor, grates and the holotable with a detailed Jedi target
+    + R(0, 56, 160, 34, '#0c0c12') + P('M44 58 L116 58 L160 90 L0 90Z', '#101018') + Array.from({ length: 10 }, (_, i) => L(80 + (i - 5) * 8, 58, 80 + (i - 5) * 30, 90, '#1c1c26', 0.4)).join('') + [62, 67, 74, 83].map((y) => L(0, y, 160, y, '#1c1c26', 0.4)).join('')
+    + P('M70 58 L90 58 L118 90 L42 90Z', '#ff2a3a', 'opacity=".05"')
+    + T(80, 72, 1, E(0, 3, 13, 3.4, '#0a0a0e') + E(0, 2, 12, 2.8, '#16161e') + E(0, 1.4, 9, 2, '#1a2a4a') + Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2; return C(Math.cos(a) * 10.4, 2 + Math.sin(a) * 2.6, 0.4, '#4a8aff'); }).join('')
+      + P('M-8 1 L-6 -22 L6 -22 L8 1Z', '#4a8aff', 'opacity=".1"')
+      + `<g opacity=".85">${E(0, -19.6, 1.6, 1.8, '#8fd0ff')}${P('M-2.4 -17.4 L2.4 -17.4 L3 -8 L-3 -8Z', '#8fd0ff', 'opacity=".75"')}${P('M-2.6 -8 L-3.4 0 L-1.4 0 L-0.6 -8Z M2.6 -8 L3.4 0 L1.4 0 L0.6 -8Z', '#8fd0ff', 'opacity=".6"')}${L(2.6, -14, 7, -22, '#4aff7a', 0.8)}${L(-2.4, -14, -4.6, -10, '#8fd0ff', 0.7)}</g>`
+      + Array.from({ length: 9 }, (_, i) => L(-6, -21 + i * 2.4, 6, -21 + i * 2.4, '#8fd0ff', 0.12, 'opacity=".6"')).join('')
+      + R(-20, -20, 8, 6, '#4a8aff', 'opacity=".12"') + R(-19, -19, 6, 0.4, '#8fd0ff') + R(-19, -17.6, 4, 0.4, '#8fd0ff', 'opacity=".7"') + R(-19, -16.2, 5, 0.4, '#8fd0ff', 'opacity=".5"')
+      + R(12, -20, 8, 6, '#ff2a3a', 'opacity=".1"') + P('M13 -15 L15 -18 L17 -16 L19 -19', 'none', 'stroke="#ff6a6a" stroke-width=".35"'))
+    + E(80, 90, 70, 5, '#000', 'opacity=".35"');
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
-  S.inq_g_game = stage('the_inquisitorius');
   root.Raid27Art = { cards: CARD, scenes: S, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
 })(window);
