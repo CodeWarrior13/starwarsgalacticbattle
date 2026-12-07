@@ -947,6 +947,130 @@
       // foreground snowbanks and big pines framing the scene
       + P('M0 90 L0 80 Q8 76 18 82 Q14 86 22 90Z', '#f4fafc') + P('M160 90 L160 78 Q150 76 142 82 Q148 86 136 90Z', '#f4fafc') + pine(4, 84, 22) + pine(156, 84, 24) + pine(12, 88, 14)
       + Array.from({ length: 60 }, (_, i) => C(((i * 41) % 160) + (i % 3) * 0.4, (i * 17) % 90, 0.2 + (i % 3) * 0.12, '#fff', 'opacity=".6"')).join(''); };
+  // ---------- Crimson Dawn, round 2 ----------
+  const CD_RED = '#c8102e';
+  // The Crimson Dawn sigil: a red diamond-crown of thorns.
+  const cdSigil = (x, y, s, c = CD_RED) => T(x, y, s, P('M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4Z', c) + P('M0 -3 L0.7 -0.7 L3 0 L0.7 0.7 L0 3 L-0.7 0.7 L-3 0 L-0.7 -0.7Z', '#1a0408') + C(0, 0, 0.8, c));
+  // First Light (Solo): Dryden Vos's star yacht. A long dagger hull in dark gunmetal and silver, stacked decks of warm-lit
+  // windows, the stern tower with Vos's panoramic study window, a swept dorsal fin, Crimson Dawn red striping, a big engine block.
+  const firstLight = (x, y, s) => { const [hg, hgd] = LG([[0, '#d6d9de'], [0.5, '#8e939c'], [1, '#3a3e46']], 0, 0, 0, 1); const [tg, tgd] = LG([[0, '#e4e6ea'], [1, '#7a7f88']], 0, 0, 0, 1);
+    return hgd + tgd + T(x, y, s,
+      // lower hull and keel
+      P('M-62 4 L-20 12 L40 14 L56 10 L58 4Z', '#2a2d33') + P('M-58 5 L-20 11 L38 12.6 L40 14 L-20 12Z', '#1c1e23')
+      // main dagger hull, bow to the left
+      + P('M-64 2 C-50 -4 -20 -8 20 -9 L52 -8 L60 -4 L60 6 L20 8 L-30 8 L-60 5Z', hg)
+      + P('M-64 2 C-50 -4 -20 -8 20 -9 L52 -8 L54 -6.4 L20 -7 C-20 -6 -48 -3 -62 2.6Z', '#f0f2f5', 'opacity=".7"')
+      + Array.from({ length: 16 }, (_, i) => L(-52 + i * 7, -5 + i * 0.12, -50 + i * 7, 7.6, '#5a5f68', 0.18)).join('')
+      // window decks: three rows of warm light
+      + windows(-46, -1.6, 54, -4.4, 46, '#ffd9a0', 0.9, 0.5, 0.95) + windows(-40, 1.4, 54, -0.6, 40, '#ffc67a', 0.8, 0.45, 0.85) + windows(-30, 4.2, 54, 3.4, 30, '#ff9a6a', 0.7, 0.4, 0.6)
+      // Crimson Dawn red striping
+      + P('M-62 3.2 C-40 -0.6 0 -2.6 58 -2.6 L58 -1.6 C0 -1.6 -40 0.6 -61 4Z', CD_RED) + L(-56, 6.2, 58, 5.4, '#8a0c20', 0.4)
+      + greebles(-50, 7.6, 56, 7.6, 30, 91, '#6a6f78', '#2e3138')
+      // stern superstructure: two tiers and the study with its great window
+      + P('M8 -9 L18 -18 L50 -18 L56 -8Z', tg) + P('M8 -9 L18 -18 L22 -18 L14 -9Z', '#c4c8ce') + windows(20, -14, 52, -14, 16, '#ffd9a0', 1, 0.45, 0.9)
+      + P('M22 -18 L30 -26 L50 -26 L52 -18Z', '#a4a9b1') + P('M31 -25 L49 -25 L50.6 -19 L28 -19Z', '#1a1a24') + P('M32 -24.2 L48.6 -24.2 L49.6 -19.8 L29.4 -19.8Z', '#ffb46a', 'opacity=".55"')
+      + [34, 38, 42, 46].map((wx) => L(wx, -24.4, wx + 0.3, -19.6, '#a4a9b1', 0.35)).join('') + E(39, -21.6, 3, 1, '#c8102e', 'opacity=".5"')
+      // dorsal fin, antennas, comm dish
+      + P('M38 -26 L44 -38 L48 -38 L50 -26Z', '#7a7f88') + P('M44 -38 L48 -38 L47 -34 L44.6 -34Z', CD_RED) + L(32, -26, 32, -32, '#5a5f68', 0.35) + E(28, -27, 2, 0.7, '#9aa0a8')
+      // small forward bridge
+      + P('M-20 -7.4 L-14 -11 L-2 -11 L2 -8Z', '#b8bcc4') + R(-13, -10.4, 12, 1.2, '#2a3a5a') + R(-12.6, -10.2, 11, 0.6, '#9ad0ff', 'opacity=".6"')
+      // engine block with three big nozzles and two small
+      + P('M56 -10 L66 -9 L66 9 L56 10Z', '#3a3e46') + [-6, 0, 6].map((ey) => E(66, ey, 1.6, 2.6, '#16181c') + E(66.4, ey, 1, 2, '#ff7a5a', `${glow('#ff6a4a', 3)}`)).join('')
+      + P('M66 -6 L90 -4 L90 4 L66 6Z', '#ff7a5a', 'opacity=".12"') + P('M66 -3 L82 -2 L82 2 L66 3Z', '#ffd0b0', 'opacity=".18"')
+      // running lights and the Crimson Dawn sigil on the bow
+      + C(-63, 2.4, 0.5, '#ff4a4a', glow('#ff4a4a', 1.5)) + C(58, -8, 0.4, '#7aff9a') + cdSigil(-36, 1.2, 0.5)); };
+  // Z-95 Headhunter from above: tan hull, bubble canopy, straight wings with the tip-mounted engine pods and cannons.
+  const z95 = (x, y, s, a = 0) => rot(a, x, y, T(x, y, s, P('M0 -24 L3 -15 L3.8 10 L2.4 17 L-2.4 17 L-3.8 10 L-3 -15Z', '#c8b896') + P('M0 -24 L-3 -15 L-3.8 10 L-2.4 17 L0 17Z', '#000', 'opacity=".14"')
+    + P('M-3.6 0 L-17 1 L-17 7 L-3.6 8Z', '#b4a482') + P('M3.6 0 L17 1 L17 7 L3.6 8Z', '#c8b896') + L(-16, 3.6, -4, 3.6, '#8a7a5a', 0.3) + L(4, 3.6, 16, 3.6, '#8a7a5a', 0.3)
+    + P('M-3.6 1.6 L-12 2 L-12 3 L-3.6 2.8Z', '#a8302a') + P('M3.6 1.6 L12 2 L12 3 L3.6 2.8Z', '#a8302a')
+    + R(-20, -4, 3.4, 15, '#8a7a5a', 'rx="1.2"') + R(16.6, -4, 3.4, 15, '#9a8a6a', 'rx="1.2"') + L(-18.3, -4, -18.3, -10, '#3a3430', 0.7) + L(18.3, -4, 18.3, -10, '#3a3430', 0.7)
+    + E(0, -9, 2.2, 4.2, '#1a2632') + E(-0.6, -10.4, 0.8, 1.6, '#9ad0ff', 'opacity=".7"') + L(-2, -7, 2, -7, '#c8b896', 0.3)
+    + P('M-0.5 10 L0.5 10 L0.4 18 L-0.4 18Z', '#8a7a5a') + L(-4.8, 15, 4.8, 15, '#8a7a5a', 0.8) + greebles(-2.6, 8, 2.6, -2, 6, 17, '#a8987a', '#6a5a40')
+    + engines([[-18.3, 11.4], [18.3, 11.4]], '#ff8a4a', 1.3) + P('M-19.6 12 L-18.3 26 L-17 12Z M17 12 L18.3 26 L19.6 12Z', '#ff8a4a', 'opacity=".18"')));
+  // Crimson Dawn enforcer: Vos's guards. Segmented black armour, a crested helmet with the red visor slit,
+  // the red cape and sash, a gold buckle with the sigil, and an electrostaff crackling at both ends.
+  CARD.r27_crimson = () => { const [ag, agd] = LG([[0, '#4a4a56'], [0.5, '#24242c'], [1, '#121216']], 0, 0, 1, 1); const [wg, wgd] = LG([[0, '#3a0a14'], [1, '#12030a']]);
+    return agd + wgd + R(0, 0, 100, 100, wg)
+      + [12, 34, 66, 88].map((x) => R(x - 1, 0, 2, 100, '#2a060e')).join('') + [[22, 14], [78, 14]].map(([x, y]) => L(x, 0, x, y, '#8a6a3a', 0.6) + `<g ${glow('#ff3a4a', 4)}>${E(x, y + 7, 6, 7, '#d81e3a', 'opacity=".85"')}</g>` + E(x, y + 6, 2.4, 4, '#ffb0b8', 'opacity=".5"') + R(x - 4, y + 13.6, 8, 1, '#c8a24a')).join('')
+      + R(4, 30, 14, 18, '#1a0408', 'stroke="#c8a24a" stroke-width=".8"') + C(11, 39, 4, '#5a3a6a', 'opacity=".7"') + R(82, 30, 14, 18, '#1a0408', 'stroke="#c8a24a" stroke-width=".8"') + E(89, 40, 4, 5, '#c8a24a', 'opacity=".5"')
+      // cape behind
+      + P('M14 100 C16 80 24 70 36 68 L64 68 C76 70 84 80 86 100Z', '#8a0c20') + P('M20 100 C22 84 28 74 38 70 L36 100Z', '#6a0818')
+      // electrostaff, diagonal
+      + `<g ${glow('#7ac8ff', 3)}>${C(90, 12, 2.6, '#9ad8ff')}${C(70, 98, 2, '#9ad8ff')}</g>` + L(70, 98, 90, 12, '#1a1a20', 2.4) + L(70, 98, 90, 12, '#5a5a66', 0.6) + R(86, 18, 4, 4, '#c8a24a', 'transform="rotate(13 88 20)"') + R(71, 88, 4, 4, '#c8a24a', 'transform="rotate(13 73 90)"')
+      + P('M86 8 L88 12 L85 13 L89 17', 'none', 'stroke="#e8f8ff" stroke-width=".5"') + P('M94 10 L92 14 L95 15', 'none', 'stroke="#e8f8ff" stroke-width=".5"')
+      // body
+      + P('M10 100 C12 80 26 70 50 69 C74 70 88 80 90 100Z', ag)
+      + Array.from({ length: 5 }, (_, i) => P(`M${34 + i * 0.6} ${74 + i * 5} H${66 - i * 0.6} L${65.4 - i * 0.6} ${78 + i * 5} H${34.6 + i * 0.6}Z`, i % 2 ? '#2a2a32' : '#33333c')).join('')
+      + P('M30 70 C20 72 14 80 12 92 L26 94 C28 84 32 78 38 74Z', ag) + P('M70 70 C80 72 86 80 88 92 L74 94 C72 84 68 78 62 74Z', ag) + P('M12 92 L26 94 L25.6 96 L11.6 94Z', '#c8a24a') + P('M88 92 L74 94 L74.4 96 L88.4 94Z', '#c8a24a')
+      + P('M32 72 L68 96 L63 100 L28 76Z', CD_RED) + R(44, 86, 12, 7, '#c8a24a', 'rx="1"') + cdSigil(50, 89.6, 0.55, '#8a0c20')
+      // neck and gorget
+      + R(42, 58, 16, 12, '#141418') + Array.from({ length: 3 }, (_, i) => L(42.4, 61 + i * 3, 57.6, 61 + i * 3, '#2a2a32', 0.6)).join('') + P('M36 66 Q50 72 64 66 L66 71 Q50 77 34 71Z', '#2e2e38') + P('M36 66 Q50 72 64 66', 'none', 'stroke="#c8a24a" stroke-width=".6"')
+      // helmet: rounded skull, crest, cheek guards, red visor slit
+      + P('M33 46 C32 26 40 18 50 18 C60 18 68 26 67 46 L64 58 C62 62 56 63 50 63 C44 63 38 62 36 58Z', ag)
+      + P('M48 14 L52 14 L53 36 L47 36Z', '#1a1a20') + P('M49 14 L51 14 L51.4 34 L48.6 34Z', CD_RED)
+      + P('M38 22 C42 19 46 18.4 49 18.6', 'none', 'stroke="#8a8a96" stroke-width="1.2" opacity=".7" stroke-linecap="round"')
+      + P('M35 42 H65 L63.6 47 H36.4Z', '#0a0a0e') + `<g ${glow('#ff2a3a', 2.4)}>${P('M37 43.2 H63 L62.2 45.8 H37.8Z', '#ff2a3a')}</g>` + R(37, 43.4, 26, 0.5, '#ffb0b8', 'opacity=".7"')
+      + P('M36 48 L44 50 L44 60 L38 58Z', '#2a2a32') + P('M64 48 L56 50 L56 60 L62 58Z', '#2a2a32') + Array.from({ length: 4 }, (_, i) => L(46 + i * 2.6, 52, 46 + i * 2.6, 60, '#0a0a0e', 0.6)).join('')
+      + C(34, 46, 2, '#c8a24a') + C(66, 46, 2, '#c8a24a'); };
+  // First Light card: the yacht banking past the Maelstrom's lightning.
+  CARD.r27_firstlight = () => bg([[0, '#04081a'], [1, '#0c1a34']]) + starsIn(71, 50, 100, 100) + nebula([[16, 78, 34, 18, '#2a5a9a', 0.4], [12, 80, 18, 10, '#9ad8ff', 0.25]])
+    + `<g ${glow('#c8e8ff', 2)}>${P('M4 60 L12 70 L8 72 L16 84', 'none', 'stroke="#e8f8ff" stroke-width=".6"')}</g>` + rot(-8, 50, 54, firstLight(52, 54, 0.74)) + z95(86, 22, 0.32, -100) + z95(14, 30, 0.26, -95);
+  // The vault room aboard the First Light: a panoramic window on the stars, a coffered gold ceiling with hanging lamps,
+  // a polished black and red floor with gold inlay, display cases of Vos's collection, the round vault door, red drapes.
+  S.crim_g = () => { const [fl, fld] = LG([[0, '#2a0810'], [1, '#0a0206']]);
+    const lamp = (lx, ly) => L(lx, 0, lx, ly - 4, '#8a6a3a', 0.4) + `<g ${glow('#ff6a4a', 3)}>${P(`M${lx - 3} ${ly} L${lx - 1.4} ${ly - 4} H${lx + 1.4} L${lx + 3} ${ly}Z`, '#d81e3a')}</g>` + E(lx, ly, 3, 0.6, '#c8a24a') + E(lx, ly + 1.4, 1.4, 0.6, '#ffd0a0', 'opacity=".8"');
+    const caseItem = (cx, cy, item) => R(cx - 5, cy, 10, 12, '#1a0608', 'stroke="#c8a24a" stroke-width=".4"') + R(cx - 4.4, cy + 1, 8.8, 2, '#c8a24a', 'opacity=".25"')
+      + R(cx - 4.6, cy - 12, 9.2, 12, '#9ad8ff', 'opacity=".08"') + R(cx - 4.6, cy - 12, 9.2, 12, 'none', 'stroke="#d8f0ff" stroke-width=".3" opacity=".6"') + L(cx - 3.6, cy - 11, cx - 1.6, cy - 2, '#fff', 0.25) + E(cx, cy - 12, 4, 1, '#ffd0a0', 'opacity=".25"') + item;
+    return fld + R(0, 0, 160, 90, '#1a0610')
+      // ceiling: coffered gold panels
+      + R(0, 0, 160, 10, '#2a0a12') + Array.from({ length: 12 }, (_, i) => R(2 + i * 13.2, 1.4, 11, 6, '#3a0e18', 'stroke="#c8a24a" stroke-width=".35"') + R(4 + i * 13.2, 3, 7, 2.8, '#4a1420', 'stroke="#8a6a3a" stroke-width=".25"')).join('') + R(0, 9, 160, 1.2, '#c8a24a')
+      // the great window: stars and the blue swirl of the Maelstrom outside
+      + P('M34 12 H126 L130 46 H30Z', '#040816') + starsIn(43, 40, 160, 44, 0.85) + nebula([[60, 34, 26, 8, '#2a5a9a', 0.35], [64, 34, 12, 4, '#9ad8ff', 0.25]])
+      + `<g ${glow('#c8e8ff', 1.5)}>${P('M50 20 L54 26 L52 27 L56 32', 'none', 'stroke="#e8f8ff" stroke-width=".4"')}</g>` + firstLight(108, 30, 0.12)
+      + [52, 80, 108].map((x) => P(`M${x - 1.4} 12 H${x + 1.4} L${x + 1.8} 46 H${x - 1.8}Z`, '#3a0e18') + L(x, 12, x, 46, '#c8a24a', 0.3)).join('') + P('M34 12 H126 L130 46 H30Z', 'none', 'stroke="#c8a24a" stroke-width="1"') + R(28, 46, 104, 2, '#c8a24a')
+      // side walls: drapes, gold-framed artworks, wall sconces
+      + P('M0 10 H30 L28 52 L0 56Z', '#2a0810') + P('M160 10 H130 L132 52 L160 56Z', '#26070e')
+      + [[22, 10], [138, 10]].map(([dx]) => P(`M${dx - 6} 10 Q${dx - 4} 30 ${dx - 7} 52 H${dx + 6} Q${dx + 3} 30 ${dx + 6} 10Z`, '#8a0c20') + [-3, 0, 3].map((k) => L(dx + k, 11, dx + k * 1.2, 51, '#5a0814', 0.4)).join('') + R(dx - 6.6, 10, 13.2, 1.6, '#c8a24a')).join('')
+      + R(3, 18, 10, 13, '#c8a24a') + R(4, 19, 8, 11, '#1a2a3a') + C(8, 24, 2.6, '#c86a3a', 'opacity=".8"') + P('M4 30 L8 25 L12 30Z', '#2a4a3a')
+      + R(147, 18, 10, 13, '#c8a24a') + R(148, 19, 8, 11, '#3a1a2a') + E(152, 24, 2, 3.4, '#d8c8a8', 'opacity=".7"')
+      // the round vault door on the right wall
+      + T(146, 44, 1, C(0, 0, 9, '#3a2a14') + C(0, 0, 8, '#8a6a2a') + C(0, 0, 6.4, '#5a441a') + C(0, 0, 8, 'none', 'stroke="#ffd27a" stroke-width=".4" stroke-dasharray="1 1"') + [0, 60, 120, 180, 240, 300].map((a) => L(0, 0, Math.cos(a * Math.PI / 180) * 5.6, Math.sin(a * Math.PI / 180) * 5.6, '#c8a24a', 0.8)).join('') + C(0, 0, 1.6, '#ffd27a') + R(-1, -8.6, 2, 2, '#c8a24a') + C(5, -4, 0.5, '#4aff7a', glow('#4aff7a', 1)))
+      // floor: polished black and red with gold inlay and reflections
+      + R(0, 48, 160, 42, fl) + Array.from({ length: 11 }, (_, i) => L(80 + (i - 5) * 9, 48, 80 + (i - 5) * 42, 90, '#4a1420', 0.35)).join('') + [52, 58, 67, 80].map((fy) => L(0, fy, 160, fy, '#4a1420', 0.3)).join('')
+      + E(80, 72, 40, 10, 'none', 'stroke="#c8a24a" stroke-width=".7" opacity=".7"') + E(80, 72, 30, 7, 'none', 'stroke="#c8a24a" stroke-width=".3" opacity=".6"') + cdSigil(80, 72, 1.3, '#8a0c20')
+      + P('M34 49 H126 L134 62 H26Z', '#9ad8ff', 'opacity=".05"') + E(80, 56, 30, 2.4, '#ffd0a0', 'opacity=".08"')
+      // display cases of Vos's collection
+      + caseItem(42, 54, P('M39 48 C39 44 45 44 45 48 L45 51 H39Z', '#c8a24a') + R(40.4, 48, 3.2, 0.8, '#1a1a1a'))
+      + caseItem(58, 56, P('M55 51 L58 46 L61 51 L58 54Z', '#7affe0', `opacity=".9" ${glow('#7affe0', 2)}`))
+      + caseItem(102, 56, R(99.4, 49, 5.2, 5.2, '#4a8aff', `opacity=".85" transform="rotate(45 102 51.6)" ${glow('#4a8aff', 2)}`) + R(100.6, 50.2, 2.8, 2.8, '#c8e0ff', 'transform="rotate(45 102 51.6)"'))
+      + caseItem(118, 54, P('M114 52 C114 46 122 46 122 52 L120 50 L118 52 L116 50Z', '#e8dcc0') + C(116.6, 49, 0.6, '#1a1a1a') + C(119.4, 49, 0.6, '#1a1a1a'))
+      + caseItem(20, 62, P('M17 56 L20 50 L23 56 L21 58 L19 58Z', '#d8d8e0') + L(20, 50, 20, 46, '#c8a24a', 0.4))
+      // lamps and sofa lounge
+      + lamp(30, 22) + lamp(130, 22) + lamp(70, 16) + lamp(90, 16)
+      + R(66, 62, 28, 4, '#5a0814', 'rx="1.4"') + R(66, 60, 28, 2.6, '#8a0c20', 'rx="1"') + R(76, 66, 8, 1.4, '#c8a24a')
+      + [[62, 78, 0.9], [70, 79, 1], [96, 77, 0.8]].map(([cx, cy, k]) => T(cx, cy, k, R(-2.6, -1, 5.2, 2, '#ffd23f', 'rx=".6"') + R(-2.2, -2.4, 4.4, 1.4, '#e8c23a', 'rx=".5"'))).join(''); };
+  // The Kessel Maelstrom: a vortex of blue storm cloud and lightning, carbonbergs tumbling in it, the black
+  // gravity well at its heart, a tentacle of the summa-verminoth, and Kessel beyond. The First Light with Z-95 escorts.
+  S.crim_f = () => { const rr = rnd(23); const cx = 40; const cy = 54;
+    const arm = (k) => { let d = ''; for (let t = 0; t <= 1.001; t += 0.05) { const a = k + t * 5.2; const rad = 6 + t * 46; d += `${t ? 'L' : 'M'}${(cx + Math.cos(a) * rad).toFixed(1)} ${(cy + Math.sin(a) * rad * 0.62).toFixed(1)}`; } return d; };
+    const berg = () => { const bx = cx + (rr() - 0.5) * 80; const by = cy + (rr() - 0.5) * 50; const z = 1 + rr() * 3; return P(`M${bx.toFixed(1)} ${(by - z).toFixed(1)} l${(z * 0.9).toFixed(1)} ${(z * 0.4).toFixed(1)} l${(z * 0.3).toFixed(1)} ${(z * 0.9).toFixed(1)} l${(-z * 0.8).toFixed(1)} ${(z * 0.5).toFixed(1)} l${(-z * 0.9).toFixed(1)} ${(-z * 0.6).toFixed(1)}Z`, '#2a2e3a') + P(`M${bx.toFixed(1)} ${(by - z).toFixed(1)} l${(z * 0.9).toFixed(1)} ${(z * 0.4).toFixed(1)} l${(-z * 0.4).toFixed(1)} ${(z * 0.3).toFixed(1)}Z`, '#6a7a96'); };
+    return bg([[0, '#02040c'], [1, '#060c1c']], 160, 90) + starsIn(47, 120, 160, 90)
+      + world(148, 76, 16, { sea1: '#c89a5a', sea2: '#4a3018', land1: '#8a6a3a', land2: '#a0804a', land3: '#f0d8a8', rim: '#ffd8a0', seed: 61, lands: 6, clouds: 3 })
+      + nebula([[cx, cy, 62, 40, '#1a3a7a', 0.5], [cx, cy, 44, 28, '#2a5aa8', 0.4], [cx + 6, cy - 4, 26, 16, '#6a9ae0', 0.3], [cx + 26, cy - 24, 30, 12, '#5a3ab8', 0.2]])
+      + [0, 1.57, 3.14, 4.71].map((k, i) => P(arm(k), 'none', `stroke="#9ac8ff" stroke-width="${3 - i * 0.4}" opacity=".22" stroke-linecap="round"`) + P(arm(k + 0.2), 'none', 'stroke="#d8f0ff" stroke-width=".6" opacity=".35"')).join('')
+      + Array.from({ length: 22 }, () => { const a = rr() * Math.PI * 2; const d = 10 + rr() * 40; const px = cx + Math.cos(a) * d; const py = cy + Math.sin(a) * d * 0.62; return E(px, py, 4 + rr() * 6, 1.4 + rr() * 2, '#c8dcf8', `opacity="${(0.08 + rr() * 0.12).toFixed(2)}" transform="rotate(${(a * 57 + 90).toFixed(0)} ${px.toFixed(1)} ${py.toFixed(1)})"`); }).join('')
+      // the gravity well
+      + C(cx, cy, 8, '#ffb86a', 'opacity=".25"') + E(cx, cy, 10, 3, 'none', `stroke="#ffd8a8" stroke-width="1.2" opacity=".8" ${glow('#ffb86a', 3)}`) + C(cx, cy, 5, '#000') + E(cx, cy, 10, 3, 'none', 'stroke="#fff" stroke-width=".3" stroke-dasharray="6 10" opacity=".7"')
+      + Array.from({ length: 14 }, berg).join('')
+      // lightning
+      + [[20, 30, 30, 44], [56, 70, 44, 82], [62, 38, 52, 48], [8, 64, 22, 70], [70, 56, 80, 66]].map(([a, b, c, d]) => `<g ${glow('#c8e8ff', 2)}>${P(`M${a} ${b} L${(a + c) / 2 + 3} ${(b + d) / 2 - 1} L${(a + c) / 2 - 1} ${(b + d) / 2 + 1} L${c} ${d}`, 'none', 'stroke="#f4fbff" stroke-width=".3"')}</g>`).join('')
+      // a summa-verminoth tentacle reaching out of the cloud
+      + P('M2 86 C10 76 4 66 14 60 C20 56 18 50 24 48', 'none', 'stroke="#3a2a3a" stroke-width="3.4" stroke-linecap="round"') + P('M2 86 C10 76 4 66 14 60 C20 56 18 50 24 48', 'none', 'stroke="#6a4a5a" stroke-width="1.2" stroke-linecap="round" opacity=".7"') + [[6, 76], [8, 68], [14, 60], [20, 52]].map(([sx, sy]) => C(sx, sy, 0.6, '#c8a8b8')).join('')
+      // the First Light and its Z-95 escorts
+      + rot(-6, 104, 64, firstLight(104, 64, 0.48))
+      + [[132, 42, 0.12, -96], [146, 50, 0.11, -100], [70, 78, 0.14, -84], [84, 85, 0.12, -88], [98, 44, 0.11, -92]].map(([zx, zy, k, a]) => z95(zx, zy, k, a)).join('')
+      + bolt(66, 70, 50, 62, '#ff5a4a', 0.4); };
+  for (const k of ['r27_crimson', 'r27_firstlight']) if (root.Art && root.Art.addArt) root.Art.addArt('char', k, CARD[k]);
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   root.Raid27Art = { cards: CARD, scenes: S, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
