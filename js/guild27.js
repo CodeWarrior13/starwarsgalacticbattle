@@ -52,7 +52,7 @@
   const clean = (q) => {
     if (!q || !TYPES[q.t]) return null;
     const n = (x, lo, hi) => Math.max(lo, Math.min(hi, x | 0));
-    if (q.t === 'level') return { t: 'level', v: n(q.v, 5, 50) };
+    if (q.t === 'level') return (q.v | 0) < 20 ? null : { t: 'level', v: n(q.v, 20, 50) }; // the HoloNet opens at 20
     if (q.t === 'league') return { t: 'league', v: n(q.v, 1, 4) };
     if (q.t === 'team') return { t: 'team', side: n(q.side, 0, 2), s: STR.includes(q.s | 0) ? q.s | 0 : 40 };
     if (q.t === 'rarity') return { t: 'rarity', n: n(q.n, 1, 30), r: n(q.r, 0, 3) };
@@ -110,7 +110,7 @@
   const canEdit = (gid) => { const r = SO.roleOf(Net.me, gid); return r === 'leader' || r === 'co'; };
   const sel = (k, i, opts, v) => `<select class="pf-in r27-sel" data-r27="${k}" data-i="${i}">${opts.map(([val, n]) => `<option value="${val}" ${String(val) === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   const fields = (q, i) => {
-    if (q.t === 'level') return sel('v', i, Array.from({ length: 26 }, (_, k) => [25 + k, `Level ${25 + k}+`]), q.v);
+    if (q.t === 'level') return sel('v', i, Array.from({ length: 31 }, (_, k) => [20 + k, `Level ${20 + k}+`]), q.v);
     if (q.t === 'league') return sel('v', i, LEAGUES.map((n, k) => [k, `${n}${k < 4 ? '+' : ''}`]).slice(1), q.v);
     if (q.t === 'team') return sel('side', i, SIDES.map((n, k) => [k, n]), q.side) + sel('s', i, STR.map((s) => [s, strName(s)]), q.s);
     if (q.t === 'rarity') return sel('n', i, [1, 2, 3, 5, 8, 10, 15, 20].map((n) => [n, `${n}`]), q.n) + sel('r', i, RARS.map((n, k) => [k, `${n}${k < 3 ? '+' : ''}`]), q.r);
@@ -552,7 +552,7 @@
     npc_mando: ['Mandalorians', [{ t: 'league', v: 3 }, { t: 'team', side: 0, s: 40 }], 'This is the Way. Kyber league and a Ground team at 40+. Hit both raid fronts every day and you\'re one of us.'],
     npc_rogue: ['Rebels', [{ t: 'level', v: 20 }, { t: 'league', v: 2 }], 'Never tell us the odds. Level 20+ and Gold league. Friendly, active, big on the fleet side.'],
     npc_hutt: ['Underworld', [{ t: 'wins', v: 500 }], 'Beskar, credits and raids. In that order. 500 wins gets you in.'],
-    npc_kessel: ['Underworld', [{ t: 'level', v: 10 }], 'Fast ships, faster friends. Level 10+ and you\'re in. Chill and casual, no pressure.'],
+    npc_kessel: ['Underworld', [{ t: 'wins', v: 50 }], 'Fast ships, faster friends. 50 wins and you\'re in. Chill and casual, no pressure.'],
     npc_echo: ['Rebels', [], 'Cold planet, warm crew. All pilots welcome, no requirements.'],
     npc_jedi: ['Jedi', [], 'New pilots welcome! Ask anything, we\'ll help you build your first squad and learn the raid.'],
     npc_ewok: ['Rebels', [], 'Small but fierce. Cozy little guild, come chill with us. Yub nub!'],
@@ -563,22 +563,22 @@
     ['inferno', 'Inferno Squad', 'INF', '#ff7a2a', 'Empire', 45, 7, 0, 'hyper', [{ t: 'league', v: 3 }, { t: 'team', side: 1, s: 50 }, { t: 'stars', n: 6 }], 'Fleet first, always.', 'Fleet first. Fleet team at Lv 50, Kyber league, 6 cards at 7★. We take the fleet raid seriously.'],
     ['wolf', 'Wolfpack 104th', 'WOLF', '#8fb8d8', 'Clones', 40, 6, 0, 'holo', [{ t: 'level', v: 25 }, { t: 'wins', v: 1000 }], 'Arena grinders. We climb together.', 'Clone players, arena grinders. Level 25+, 1,000 wins. We share squads and help each other climb.'],
     ['phoenix', 'Phoenix Squadron', 'PHX', '#ff8a5a', 'Rebels', 38, 5, 0, 'hyper', [{ t: 'level', v: 25 }, { t: 'rarity', n: 5, r: 1 }], 'Raid most days, chat whenever.', 'Level 25 and 5 Legendaries to join. Raid most days, chat whenever.'],
-    ['batch', 'Bad Batch', 'BAD', '#7aa86a', 'Clones', 34, 4, 0, 'stars', [{ t: 'level', v: 15 }], 'Odd ones welcome.', 'Odd ones welcome. Level 15+ and that\'s it. We do the raid and help each other out.'],
-    ['ghost', 'Ghost Crew', 'GHST', '#9ad08a', 'Rebels', 30, 3, 0, 'stars', [{ t: 'level', v: 8 }], 'A small family crew.', 'A small family crew. Level 8+. Hop in, say hi, play at your own pace.'],
+    ['batch', 'Bad Batch', 'BAD', '#7aa86a', 'Clones', 34, 4, 0, 'stars', [{ t: 'wins', v: 100 }], 'Odd ones welcome.', 'Odd ones welcome. 100 wins and that\'s it. We do the raid and help each other out.'],
+    ['ghost', 'Ghost Crew', 'GHST', '#9ad08a', 'Rebels', 30, 3, 0, 'stars', [], 'A small family crew.', 'A small family crew. No requirements. Hop in, say hi, play at your own pace.'],
     ['night', 'Nightsisters', 'NSIS', '#7fe08a', 'Dark side', 33, 4, 1, 'sith', [{ t: 'level', v: 20 }, { t: 'rarity', n: 2, r: 1 }], 'Quiet, steady, deadly in arena.', 'Dark side mains. Level 20 and 2 Legendaries. Quiet, steady, active in arena.'],
     ['cantina', 'Cantina Crew', 'CNTN', '#ffb35a', 'Underworld', 30, 3, 1, 'dunes', [], 'Good tunes, good company.', 'Good tunes, good company. No requirements, just be nice in chat.'],
     ['yavin', 'Yavin Recruits', 'YAV', '#8fd0ff', 'Rebels', 30, 2, 1, 'stars', [], 'Everyone here is new.', 'Just started? Same. Everyone here is new, so no question is dumb.'],
     ['legion', '501st Legion', '501', '#4f8cff', 'Clones', 42, 7, 1, 'holo', [{ t: 'league', v: 3 }, { t: 'team', side: 0, s: 45 }], 'Vader\'s Fist. Kyber or better.', 'Kyber league and a Ground team at 45+. Arena every day, raid every reset.'],
     ['hunters', 'Bounty Hunters Guild', 'BHG', '#c8a25a', 'Underworld', 36, 5, 1, 'dunes', [{ t: 'wins', v: 1000 }, { t: 'rarity', n: 3, r: 1 }], 'No disintegrations.', '1,000 wins and 3 Legendaries. We hunt bosses for Beskar and split it fair.'],
-    ['lothal', 'Lothal Rebels', 'LOTH', '#e8b84a', 'Rebels', 26, 3, 1, 'cloth', [{ t: 'level', v: 12 }], 'Small cell, big heart.', 'Level 12+. A small cell that plays every day and helps anyone who asks.'],
+    ['lothal', 'Lothal Rebels', 'LOTH', '#e8b84a', 'Rebels', 26, 3, 1, 'cloth', [{ t: 'wins', v: 50 }], 'Small cell, big heart.', '50 wins. A small cell that plays every day and helps anyone who asks.'],
     ['blacksun', 'Black Sun', 'BSUN', '#ffcf3a', 'Underworld', 44, 8, 2, 'stars', [{ t: 'league', v: 4 }, { t: 'stars', n: 8 }, { t: 'wins', v: 2000 }], 'Power, profit, Legend league.', 'Legend league, 8 cards at 7★ and 2,000 wins. We run the arena and the raid board.'],
     ['purge', 'Purge Troopers', 'PURG', '#ff5a3a', 'Empire', 39, 6, 2, 'forge', [{ t: 'league', v: 3 }, { t: 'team', side: 0, s: 45 }], 'Fast, cold and on time.', 'Kyber league and a Ground team at 45+. Raid hits in the first two days of every week.'],
-    ['naboo', 'Naboo Royal Guard', 'NABO', '#7ab8ff', 'Republic', 31, 4, 2, 'jedi', [{ t: 'level', v: 18 }, { t: 'wins', v: 250 }], 'Protect the crew.', 'Level 18 and 250 wins. Friendly, organised, we plan the raid in chat.'],
+    ['naboo', 'Naboo Royal Guard', 'NABO', '#7ab8ff', 'Republic', 31, 4, 2, 'jedi', [{ t: 'level', v: 22 }, { t: 'wins', v: 250 }], 'Protect the crew.', 'Level 22 and 250 wins. Friendly, organised, we plan the raid in chat.'],
     ['fulcrum', 'Fulcrum Cell', 'FLCM', '#5ad0c8', 'Rebels', 35, 5, 2, 'holo', [{ t: 'level', v: 22 }, { t: 'rate', v: 50 }], 'Quiet work, big results.', 'Level 22 and a 50%+ ranked win rate. Small talk, big hits.'],
-    ['wookiee', 'Kashyyyk Clan', 'WOOK', '#a8743a', 'Rebels', 28, 4, 2, 'cloth', [{ t: 'level', v: 15 }, { t: 'team', side: 0, s: 30 }], 'Loud in chat, louder in raids.', 'Level 15 and a Ground team at 30+. Loud in chat, louder in raids.'],
+    ['wookiee', 'Kashyyyk Clan', 'WOOK', '#a8743a', 'Rebels', 28, 4, 2, 'cloth', [{ t: 'team', side: 0, s: 30 }], 'Loud in chat, louder in raids.', 'A Ground team at 30+. Loud in chat, louder in raids.'],
     ['scarif', 'Scarif Shield', 'SCRF', '#3ac8ff', 'Empire', 37, 6, 3, 'hyper', [{ t: 'league', v: 2 }, { t: 'rarity', n: 3, r: 1 }], 'Hold the line.', 'Gold league and 3 Legendaries. Steady raiders, big on the fleet front.'],
-    ['cguard', 'Coruscant Guard', 'CGRD', '#ff4a4a', 'Clones', 29, 3, 3, 'holo', [{ t: 'level', v: 12 }], 'Keeping the peace.', 'Level 12+. Casual clone fans, daily raid hits, no drama.'],
-    ['tusken', 'Tusken Raiders', 'TUSK', '#d8b07a', 'Underworld', 22, 2, 3, 'dunes', [{ t: 'level', v: 10 }], 'Hrrrraaagh!', 'Level 10+. A tough little tribe from the dunes. Raid when you can.'],
+    ['cguard', 'Coruscant Guard', 'CGRD', '#ff4a4a', 'Clones', 29, 3, 3, 'holo', [{ t: 'wins', v: 100 }], 'Keeping the peace.', '100 wins. Casual clone fans, daily raid hits, no drama.'],
+    ['tusken', 'Tusken Raiders', 'TUSK', '#d8b07a', 'Underworld', 22, 2, 3, 'dunes', [{ t: 'wins', v: 50 }], 'Hrrrraaagh!', '50 wins. A tough little tribe from the dunes. Raid when you can.'],
     ['dagobah', 'Dagobah Swamp', 'DGBH', '#8ad86a', 'Jedi', 18, 2, 3, 'jedi', [], 'Small we are. Welcome you are.', 'No requirements. New pilots learn the ropes here, take your time.'],
     ['bespin', 'Cloud City', 'BSPN', '#ffa8c8', 'Rebels', 24, 2, 3, 'stars', [], 'Relaxed skies, open doors.', 'No requirements. Relaxed and friendly, play when you like.'],
   ];
@@ -695,8 +695,38 @@
         ${founded && !isNaN(founded) ? `<p class="muted small" style="margin:8px 0 0">Founded ${founded.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</p>` : ''}`;
     };
     const members = () => `<div class="h27-mem">${mem().sort((a, b) => a.r - b.r || b.p.rating - a.p.rating).slice(0, 50).map((x) => { const d = HN.divOf(x.p.rating); return `<button type="button" class="h27-row" data-u="${esc(x.u === Net.me ? 'me' : x.u)}">${SO.avatar(x.p)}<span class="nm"><b>${x.r < 3 ? `<i class="h27-role">${['LEADER', 'CO-LEADER', 'ELDER'][x.r]}</i> ` : ''}${esc(Net.name(x.u))}</b><small>${esc(d.name)} · ${fmt(x.p.rating)}</small></span><span class="pts">${fmt(x.w)}<small>pts</small></span></button>`; }).join('') || '<p class="muted small">No members to show right now.</p>'}</div>`;
-    const TABS5 = [['over', 'Overview'], ['mem', 'Members']].concat(mine ? [['chat', 'Chat'], ['raid', 'Raid']] : []).concat(mine && officer ? [['set', 'Settings']] : []);
-    const body = () => (t === 'mem' ? members() : over());
+    // Feats: the guild's accolades, worked out from what every player can already see.
+    const feats = () => {
+      const M = mem(); const P = PLQ[gid] || [0, 0, 0];
+      const legend = M.filter((x) => HN.divOf(x.p.rating).league === 'legend').length;
+      const kyber = M.filter((x) => ['kyber', 'legend'].includes(HN.divOf(x.p.rating).league)).length;
+      const badges = M.reduce((a, x) => a + (x.p.nb | 0), 0);
+      const pts = M.reduce((a, x) => a + x.w, 0);
+      const best = M.slice().sort((a, b) => b.p.rating - a.p.rating)[0];
+      let rt = null; try { rt = SO.graidTotals(gid); } catch (e) { /* */ }
+      const cr = g.created ? (typeof g.created === 'number' ? g.created : (g.created.seconds || 0) * 1000) : 0;
+      const days = cr ? Math.max(0, Math.floor((Date.now() - cr) / 864e5)) : 0;
+      const pct = (f) => (rt && rt[f] && rt[f].pool ? Math.min(100, Math.round((rt[f].dealt / rt[f].pool) * 100)) : 0);
+      const F = [
+        ['crown', 'Challenge Champions', 'Won a weekly guild challenge', P[0] > 0, P[0] ? `${P[0]}× 1st` : ''],
+        ['medal', 'On the Podium', 'Finished top 3 in a weekly challenge', P[0] + P[1] + P[2] > 0, P[0] + P[1] + P[2] ? `${P[0] + P[1] + P[2]} plaques` : ''],
+        ['raid', 'Raid Breakers', 'Beat both fronts of this week\'s guild raid', !!(rt && rt.fallen), rt ? `${pct('ground')}% / ${pct('fleet')}%` : ''],
+        ['legend', 'Hall of Legends', '5 or more pilots in Legend league', legend >= 5, `${legend} Legend`],
+        ['kyber', 'Kyber Core', '15 or more pilots in Kyber league or higher', kyber >= 15, `${kyber} Kyber+`],
+        ['house', 'Full House', '40 or more members', M.length >= 40, `${M.length} members`],
+        ['star', 'Max Level', 'Reached guild level 10', lv.lv >= 10, `Level ${lv.lv}`],
+        ['badge', 'Decorated', 'Members hold 300+ badges between them', badges >= 300, `${fmt(badges)} badges`],
+        ['bolt', 'Busy Week', '10,000+ guild points this week', pts >= 10000, `${fmt(pts)} pts`],
+        ['clock', 'Veterans', 'Guild is 60 days old', days >= 60, cr ? `${days} days` : ''],
+      ];
+      const ICON = { crown: 'M4 17 L6 8 L10 12 L12 6 L14 12 L18 8 L20 17Z', medal: 'M12 9 a5 5 0 1 0 0.01 0Z M8 2 L11 8 M16 2 L13 8', raid: 'M12 3 L20 7 V13 C20 17 16 20 12 21 C8 20 4 17 4 13 V7Z', legend: 'M12 3 L14.5 9 L21 9.5 L16 13.5 L17.5 20 L12 16.5 L6.5 20 L8 13.5 L3 9.5 L9.5 9Z', kyber: 'M12 2 L17 9 L12 22 L7 9Z', house: 'M3 11 L12 4 L21 11 V20 H3Z', star: 'M12 4 L13.8 9.6 H19.6 L14.9 13 L16.7 18.6 L12 15.2 L7.3 18.6 L9.1 13 L4.4 9.6 H10.2Z', badge: 'M12 3 L19 6 V12 C19 16 16 19 12 21 C8 19 5 16 5 12 V6Z', bolt: 'M13 2 L5 13 H11 L10 22 L19 10 H13Z', clock: 'M12 3 a9 9 0 1 0 0.01 0Z M12 7 V12 L15 14' };
+      const got = F.filter((f) => f[3]).length;
+      return `<div class="h27-fhead"><b>${got}</b><span>of ${F.length} guild feats</span></div>
+        ${best ? `<p class="muted small" style="margin:0 0 8px">Top pilot: <b>${esc(Net.name(best.u))}</b> · ${esc(HN.divOf(best.p.rating).name)} · ${fmt(best.p.rating)}</p>` : ''}
+        <div class="h27-feats">${F.slice().sort((a, b) => b[3] - a[3]).map(([ic, nm, d, ok, v]) => `<div class="h27-feat ${ok ? 'ok' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[ic]}" fill="${ok ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span><b>${esc(nm)}</b><small>${esc(d)}</small></span>${v ? `<i>${esc(v)}</i>` : ''}</div>`).join('')}</div>`;
+    };
+    const TABS5 = [['over', 'Overview'], ['mem', 'Members'], ['feats', 'Feats']].concat(mine ? [['chat', 'Chat'], ['raid', 'Raid']] : []).concat(mine && officer ? [['set', 'Settings']] : []);
+    const body = () => (t === 'mem' ? members() : t === 'feats' ? feats() : over());
     const m = UI.openModal(`<div class="h27" style="--gc:${esc(g.color || '#5fd8ff')}" data-noswipe>
       <button type="button" class="pf-x" data-x aria-label="Close">✕</button>
       <div class="h27-hero">${hall(g)}</div><div class="h27-id">${SO.emblem(g, 54)}<div><p class="eyebrow">${mine ? 'Your guild' : 'Guild hall'}</p><h2 style="color:${esc(g.color || '#5fd8ff')}">[${esc(g.tag)}] ${esc(g.name)}</h2><p class="h27-motto">${esc(g.motto || '')}</p></div></div>
@@ -737,7 +767,7 @@
 .r27 svg{width:11px;height:11px}.r27.ok{color:#3bd16f;border-color:#1f6a3a;background:#0e2a18}.r27.no{color:#ff8a8a;border-color:#6a2a2a;background:#2a0e12}.r27.none{color:#8fe8ff}
 .r27-pre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.r27-list{display:grid;gap:8px}.r27-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;align-items:center}
 .r27-f{display:flex;gap:6px;flex-wrap:wrap}.r27-sel{width:auto;min-height:36px}.r27-add{margin-top:8px}.r27-save{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.k27-chips{display:flex;flex-wrap:wrap;gap:6px}.k27-custom{display:flex;gap:6px;align-items:center;margin-top:8px}.k27-own{margin-top:8px;width:100%}
+.k27-chips{display:flex;flex-wrap:wrap;gap:6px}.k27-custom{display:flex;gap:6px;align-items:center;margin-top:8px}.k27-custom[hidden]{display:none}.k27-own{margin-top:8px;width:100%}
 .ap27-fit{position:relative;height:18px;border-radius:999px;background:#0a1430;border:1px solid #2a3c62;overflow:hidden}.ap27-fit i{position:absolute;inset:0 auto 0 0;border-radius:999px}.ap27-fit span{position:relative;display:block;text-align:center;font-size:11.5px;line-height:16px;font-weight:700;color:#eef4ff;text-shadow:0 1px 2px #000}
 .ap27-log{max-height:46vh;overflow:auto;display:grid;gap:6px;margin:0 0 8px;padding:8px;border:1px solid #2a3c62;border-radius:10px;background:#0a1430}.ap27-m{margin:0;font-size:14px}.ap27-say{display:flex;gap:8px;align-items:center}.ap27-say input{flex:1;min-width:0}.ap27-log{min-height:110px}.ap27-m b{margin-right:6px;color:#8fe8ff}.ap27-m.me b{color:#ffd23f}
 .ap27-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #1a2c52}.ap27-body{display:grid;gap:4px}.ap27-act{display:flex;gap:6px;flex-wrap:wrap}.ap27-set{display:grid;gap:8px;margin:10px 0 0}
@@ -753,6 +783,9 @@
 .h27-wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.h27-pic{display:grid;justify-items:center;gap:3px;padding:8px 4px;border-radius:12px;background:#0a1430;border:1px solid #2a3c62;color:inherit;font:inherit;cursor:pointer;min-width:0}.h27-pic b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h27-pic small{font-size:11px;color:#9fc4d8}.h27-pic.p1{border-color:#ffd23f}.h27-pic.p2{border-color:#8fe8ff}.h27-pic.p3{border-color:#c8d4de}
 .h27-mem{display:grid;gap:5px;max-height:48vh;overflow:auto}.h27-row{display:flex;gap:9px;align-items:center;text-align:left;padding:6px 8px;border-radius:10px;background:#0a1430;border:1px solid #1a2c52;color:inherit;font:inherit;cursor:pointer;min-height:44px}.h27-row .nm{flex:1;display:grid;min-width:0}.h27-row .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.h27-row .nm small{color:#9fc4d8;font-size:12px}.h27-row .pts{display:grid;text-align:right;font-weight:700}.h27-row .pts small{font-size:10px;color:#9fc4d8;font-weight:400}.h27-role{font-style:normal;font-size:9.5px;letter-spacing:.08em;padding:1px 5px;border-radius:5px;background:var(--gc);color:#000;vertical-align:middle}
 .h27-tap{cursor:pointer}.h27-look{color:#8fe8ff!important;font-size:11.5px}.h27-hallbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:8px 0;padding:9px;border-radius:12px;border:1px solid #2a3c62;background:#0a1430;color:#8fe8ff;font:inherit;font-weight:700;cursor:pointer;min-height:44px}.h27-hallbtn svg{width:18px;height:18px}
+.h27-fhead{display:flex;align-items:baseline;gap:8px;margin:0 0 6px}.h27-fhead b{font-size:26px;color:var(--gc)}.h27-fhead span{color:#9fc4d8}
+.h27-feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}.h27-feat{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border-radius:10px;background:#0a1430;border:1px solid #1a2c52;color:#5a6c8a}.h27-feat svg{width:26px;height:26px}.h27-feat span{display:grid;min-width:0}.h27-feat b{color:#8a9ab8;font-size:13.5px}.h27-feat small{font-size:11.5px;color:#6a7a98}.h27-feat i{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
+.h27-feat.ok{color:var(--gc);border-color:var(--gc);background:linear-gradient(90deg,rgba(255,255,255,.06),#0a1430)}.h27-feat.ok b{color:#fff}.h27-feat.ok small{color:#b8cce0}
 @media (max-width:420px){.h27-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.ap27-row{grid-template-columns:minmax(0,1fr)}.r27-row{grid-template-columns:minmax(0,1fr) auto auto}.r27-row .r27-f{grid-column:1/-1;order:3}}`;
   document.head.appendChild(css);
