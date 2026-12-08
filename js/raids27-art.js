@@ -1366,6 +1366,184 @@
     + Array.from({ length: 14 }, (_, i) => R((i * 37) % 30 + 2, 50 + (i * 13) % 30, 1.6, 0.6, '#ffe6a8', 'opacity=".7"') + R(100 - ((i * 29) % 30) - 4, 50 + (i * 17) % 30, 1.6, 0.6, '#ffe6a8', 'opacity=".6"')).join('')
     + bolt(24, 40, 44, 54, '#4aff7a', 0.8) + bolt(78, 38, 58, 54, '#4aff7a', 0.8) + vaderTie(50, 66, 1.6) + gameShip('tie', 22, 84, 0.12) + gameShip('tie', 80, 86, 0.12);
   for (const k of ['r27_scythe', 'r27_gunchief', 'r27_gunner', 'r27_vadertie']) if (root.Art && root.Art.addArt) root.Art.addArt('char', k, CARD[k]);
+  // ---------- Round 4 (Dec 8 review) ----------
+  // Imperial Light Cruiser, rebuilt: one clean dagger with a true deck/flank geometry. Turrets sit on the deck edges
+  // (the bolts leave from them), neat port rows run along the flank, the recessed hangar glows from inside, the
+  // superstructure is three straight tiers and a command tower, and the stern carries four big engine nozzles.
+  const ilc4 = (x, y, s, o = {}) => { let g = '';
+    const B = [-66, 8], N = [44, -6], F = [32, -20], N2 = [48, 7], B2 = [-62, 12];
+    const M = [(F[0] + N[0]) / 2, (F[1] + N[1]) / 2];
+    // a point on the deck: u bow (0) to stern edge (1), v near edge (-1) to far edge (1)
+    const dk = (u, v) => [B[0] + u * (M[0] - B[0]) + v * u * (F[0] - N[0]) / 2, B[1] + u * (M[1] - B[1]) + v * u * (F[1] - N[1]) / 2];
+    // a point on the flank: u along, w from deck edge (0) to keel (1)
+    const fk = (u, w) => { const a = [B[0] + u * (N[0] - B[0]), B[1] + u * (N[1] - B[1])]; const b = [B2[0] + u * (N2[0] - B2[0]), B2[1] + u * (N2[1] - B2[1])]; return [a[0] + w * (b[0] - a[0]), a[1] + w * (b[1] - a[1])]; };
+    const pt = (p, dy = 0) => `${p[0].toFixed(2)} ${(p[1] - dy).toFixed(2)}`;
+    const quad = (a, b, c, d, f, ex = '') => P(`M${a} L${b} L${c} L${d}Z`, f, ex);
+    // ventral shadow and keel
+    g += P(`M${pt(B2)} L${pt(N2)} L${N2[0] + 2} ${N2[1] + 2.4} L${B2[0] + 8} ${B2[1] + 1.6}Z`, '#1c2028');
+    // flank
+    g += quad(pt(B), pt(N), pt(N2), pt(B2), '#4a515c') + quad(pt(fk(0, 0)), pt(fk(1, 0)), pt(fk(1, 0.32)), pt(fk(0, 0.32)), '#5a626e');
+    for (let i = 1; i < 12; i++) { const u = i / 12; g += L(...fk(u, 0), ...fk(u, 1), '#3a4049', 0.18); }
+    // port rows, evenly spaced along the flank
+    [[0.22, 34, '#ffe6a8', 0.85], [0.46, 30, '#ffd27a', 0.6], [0.7, 22, '#ffe6a8', 0.45]].forEach(([w, n, c, op]) => { for (let i = 0; i < n; i++) { const u = 0.08 + (i / (n - 1)) * 0.86; if (w > 0.4 && u > 0.36 && u < 0.62) continue; const [px, py] = fk(u, w); g += R(px - 0.45, py - 0.18, 0.9, 0.36, c, `opacity="${op}"`); } });
+    // the hangar: a recessed bay in the lower flank, lit from inside, with ribs and a landing strip
+    const h0 = 0.38, h1 = 0.6, w0 = 0.42, w1 = 0.9;
+    g += quad(pt(fk(h0, w0)), pt(fk(h1, w0)), pt(fk(h1, w1)), pt(fk(h0, w1)), '#0a0d12');
+    g += quad(pt(fk(h0 + 0.015, w0 + 0.12)), pt(fk(h1 - 0.015, w0 + 0.12)), pt(fk(h1 - 0.015, w1 - 0.06)), pt(fk(h0 + 0.015, w1 - 0.06)), '#26303e');
+    g += quad(pt(fk(h0 + 0.02, w0 + 0.14)), pt(fk(h1 - 0.02, w0 + 0.14)), pt(fk(h1 - 0.02, w0 + 0.24)), pt(fk(h0 + 0.02, w0 + 0.24)), '#bfe6ff', `opacity=".7" ${glow('#8fd0ff', 1.6)}`);
+    for (let i = 1; i < 7; i++) { const u = h0 + (h1 - h0) * i / 7; g += L(...fk(u, w0 + 0.12), ...fk(u, w1 - 0.06), '#3a4656', 0.3); }
+    g += L(...fk(h0 + 0.03, w1 - 0.12), ...fk(h1 - 0.03, w1 - 0.12), '#ffd23f', 0.25) + quad(pt(fk(h0, w0)), pt(fk(h1, w0)), pt(fk(h1, w1)), pt(fk(h0, w1)), 'none', 'stroke="#2a3038" stroke-width=".6"');
+    g += quad(pt(fk(h0, w1)), pt(fk(h1, w1)), pt(fk(h1 + 0.02, w1 + 0.4)), pt(fk(h0 - 0.02, w1 + 0.4)), '#8fd0ff', 'opacity=".07"');
+    // running lights along the keel
+    [0.1, 0.3, 0.5, 0.7, 0.9].forEach((u) => { const [px, py] = fk(u, 1); g += C(px, py + 0.2, 0.32, u === 0.1 ? '#ff3a3a' : '#ffd27a', 'opacity=".9"'); });
+    // the deck: far half lit, near half a shade down, centre ridge, panel seams
+    g += P(`M${pt(B)} L${pt(F)} L${pt(M)}Z`, '#d6dce4') + P(`M${pt(B)} L${pt(M)} L${pt(N)}Z`, '#b4bcc8') + L(...B, ...M, '#eef2f6', 0.45) + L(...B, ...N, '#e2e6ec', 0.35);
+    for (let i = 1; i < 10; i++) { const u = i / 10; g += L(...dk(u, -1), ...dk(u, 1), '#9aa2ae', 0.16); }
+    g += greebles(...dk(0.12, 0.5), ...dk(0.95, 0.5), 60, 71, '#c8ced8', '#9aa2ae') + greebles(...dk(0.12, -0.5), ...dk(0.95, -0.5), 50, 73, '#a4acb8', '#7c8490');
+    // turbolaser turrets along both deck edges, barrels pointing outboard
+    const tur = (u, v) => { const [tx, ty] = dk(u, v); return E(tx, ty, 1.15, 0.55, '#7a828e') + E(tx, ty - 0.2, 0.8, 0.35, '#9aa2ae') + L(tx - 0.3, ty - 0.1, tx - 2.4, ty + (v < 0 ? 0.9 : -0.7), '#3a404a', 0.32) + L(tx + 0.2, ty, tx - 1.9, ty + (v < 0 ? 1.3 : -0.3), '#3a404a', 0.32); };
+    const TU = [[0.26, -0.82], [0.36, -0.84], [0.46, -0.86], [0.56, -0.86], [0.3, 0.8], [0.44, 0.82], [0.58, 0.84]];
+    g += TU.map(([u, v]) => tur(u, v)).join('');
+    // superstructure: three straight tiers stacked on the stern of the deck, then the command tower
+    let base = 0;
+    const tier = (u0, w, h, top, front, side) => { const a = dk(u0, -w), b = dk(u0, w), c = dk(1, w), d = dk(1, -w); let o = '';
+      o += quad(pt(a, base), pt(d, base), pt(d, base + h), pt(a, base + h), side);
+      o += quad(pt(a, base), pt(b, base), pt(b, base + h), pt(a, base + h), front);
+      o += quad(pt(a, base + h), pt(b, base + h), pt(c, base + h), pt(d, base + h), top);
+      for (let i = 0; i < 8; i++) { const t = (i + 0.5) / 8; const p = [a[0] + (d[0] - a[0]) * t, a[1] + (d[1] - a[1]) * t]; o += R(p[0] - 0.4, p[1] - base - h * 0.55 - 0.15, 0.8, 0.3, '#ffe6a8', 'opacity=".75"'); }
+      base += h; return o; };
+    g += tier(0.66, 0.62, 2.8, '#cdd3dc', '#8a929e', '#6a727e') + tier(0.76, 0.42, 2.8, '#d8dde5', '#949ca8', '#646c78') + tier(0.86, 0.24, 2.4, '#e2e6ec', '#a0a8b4', '#5e6672');
+    // command tower: a short neck and the wide bridge head with its window strip, sensor mast
+    const tw = dk(0.93, 0); const ty0 = tw[1] - base;
+    g += P(`M${tw[0] - 1.6} ${ty0} L${tw[0] + 1.8} ${ty0 - 0.8} L${tw[0] + 1.8} ${ty0 - 6} L${tw[0] - 1.6} ${ty0 - 5.2}Z`, '#8a929e') + P(`M${tw[0] + 1.8} ${ty0 - 0.8} L${tw[0] + 3} ${ty0 - 0.4} L${tw[0] + 3} ${ty0 - 5.6} L${tw[0] + 1.8} ${ty0 - 6}Z`, '#5e6672');
+    const bx = tw[0], by = ty0 - 6;
+    g += P(`M${bx - 8} ${by + 1.4} L${bx + 6} ${by - 1.6} L${bx + 8.6} ${by - 0.6} L${bx - 5.4} ${by + 2.4}Z`, '#eef2f6') + P(`M${bx - 5.4} ${by + 2.4} L${bx + 8.6} ${by - 0.6} L${bx + 8.6} ${by + 1.6} L${bx - 5.4} ${by + 4.6}Z`, '#9aa2ae') + P(`M${bx - 8} ${by + 1.4} L${bx - 5.4} ${by + 2.4} L${bx - 5.4} ${by + 4.6} L${bx - 8} ${by + 3.6}Z`, '#6e7682');
+    g += windows(bx - 4.8, by + 3.3, bx + 8, by + 0.5, 12, '#8fd0ff', 0.7, 0.4, 0.95);
+    g += L(bx + 3, by - 1, bx + 3, by - 6, '#9aa2ae', 0.45) + L(bx + 1.8, by - 4, bx + 4.2, by - 4.5, '#9aa2ae', 0.3) + C(bx + 3, by - 6.3, 0.45, '#ff3a3a') + E(bx - 3, by + 0.2, 1.4, 0.5, '#c8ced8');
+    // stern: the engine block with four big nozzles and a soft plume
+    g += quad(pt(N), `${N[0] + 6} ${N[1] + 2}`, `${N2[0] + 6} ${N2[1] + 2}`, pt(N2), '#2e333c') + quad(pt(F), pt(N), `${N[0] + 6} ${N[1] + 2}`, `${F[0] + 6} ${F[1] + 2}`, '#5e6672');
+    const noz = [[0.18, 2.1], [0.45, 2.1], [0.72, 2.1], [0.32, 1.3]].map(([t, r], i) => { const ex = N[0] + 6 + (N2[0] - N[0]) * t, ey = N[1] + 2 + (N2[1] - N[1]) * t + (i === 3 ? 4.6 : 0); return [ex + (i === 3 ? -1.2 : 0), ey, r]; });
+    if (!o.noPlume) g += noz.map(([ex, ey, r]) => E(ex + 6, ey, 8, r * 0.9, '#8fd0ff', 'opacity=".07"')).join('');
+    g += noz.map(([ex, ey, r]) => E(ex, ey, r * 0.62, r, '#14171c') + E(ex, ey, r * 0.62, r, 'none', 'stroke="#6a727e" stroke-width=".35"') + `<g ${glow('#8fd0ff', 2.4)}>${E(ex + 0.2, ey, r * 0.42, r * 0.72, '#8fd0ff')}${E(ex + 0.3, ey, r * 0.18, r * 0.32, '#fff')}</g>`).join('');
+    g += C(...B, 0.45, '#ff3a3a');
+    const out = T(x, y, s, g);
+    // turret world positions, so bolts can leave from them
+    ilc4.guns = TU.map(([u, v]) => { const [tx, ty] = dk(u, v); return [x + (tx - 2.2) * s, y + (ty + (v < 0 ? 1 : -0.6)) * s]; });
+    return out; };
+  CARD.r27_cruiser = () => bg([[0, '#04060e'], [1, '#0a1226']]) + nebula([[30, 20, 30, 12, '#2a4a8a', 0.14]]) + starsIn(11, 60, 100, 100)
+    + world(86, 96, 38, TYTHON) + ilc4(46, 52, 0.66) + gameShip('tie', 14, 18, 0.1) + gameShip('tie', 24, 10, 0.08) + gameShip('tieint', 86, 18, 0.09);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_cruiser', CARD.r27_cruiser);
+  S.gideon_f = () => { let g = bg([[0, '#02030a'], [1, '#070a1c']], 160, 90) + nebula([[40, 18, 60, 18, '#2a4a8a', 0.12], [130, 10, 40, 12, '#4a2a6a', 0.1]]) + starsIn(7, 130, 160, 90)
+      + world(136, 84, 48, TYTHON) + ilc4(146, 16, 0.18, { noPlume: true });
+    g += ilc4(74, 50, 0.92); const G = ilc4.guns;
+    g += [[16, 14, 0.11], [28, 8, 0.09], [38, 22, 0.08], [116, 12, 0.1], [128, 28, 0.08], [112, 74, 0.1]].map(([px, py, k], i) => gameShip(i % 3 === 2 ? 'tieint' : 'tie', px, py, k)).join('');
+    g += bolt(G[0][0], G[0][1], 14, 70, '#ff3a3a', 0.5) + bolt(G[2][0], G[2][1], 36, 84, '#ff3a3a', 0.5) + bolt(G[4][0], G[4][1], 8, 34, '#ff3a3a', 0.45) + bolt(G[6][0], G[6][1], 30, 12, '#ff3a3a', 0.45)
+      + bolt(24, 10, 40, 22, '#4aff7a', 0.45) + bolt(114, 16, 100, 26, '#4aff7a', 0.45);
+    return g; };
+
+  // Thrawn's fleet, round 4: smaller, spread-out TIEs, a cratered moon with its own shadow and a second moonlet,
+  // short glowing turbolaser bolts in volleys, a third destroyer low in the middle, and the engines dimmed.
+  const tracer = (x1, y1, x2, y2, c, n = 3, w = 0.55) => { let o = ''; for (let i = 0; i < n; i++) { const a = 0.12 + i * 0.3, b = a + 0.12; o += bolt(x1 + (x2 - x1) * a, y1 + (y2 - y1) * a, x1 + (x2 - x1) * b, y1 + (y2 - y1) * b, c, w); } return o; };
+  const moon = (x, y, r) => { const [g1, d1] = RG([[0, '#e8e2d4'], [0.6, '#b8b2a6'], [1, '#6a665e']], 0.36, 0.34, 0.8); const rr = rnd(57); let o = d1 + C(x, y, r * 1.08, '#cfe0ff', 'opacity=".08"') + C(x, y, r, g1);
+    for (let i = 0; i < 12; i++) { const a = rr() * 6.28, d = rr() * r * 0.8, cr = r * (0.06 + rr() * 0.14); const cx = x + Math.cos(a) * d, cy = y + Math.sin(a) * d; o += C(cx, cy, cr, '#8a857a', 'opacity=".55"') + C(cx - cr * 0.25, cy - cr * 0.25, cr * 0.7, '#d8d2c4', 'opacity=".35"'); }
+    o += P(`M${x + r * 0.2} ${y - r} A${r} ${r} 0 0 1 ${x + r * 0.2} ${y + r} A${r * 0.8} ${r} 0 0 0 ${x + r * 0.2} ${y - r}Z`, '#060a18', 'opacity=".55"');
+    o += C(x, y, r, 'none', 'stroke="#f4eee0" stroke-width=".25" opacity=".5"'); return o; };
+  S.thrawn_f = () => { const sx = 82, sy = 44, k = 0.78; const gun = (i) => [sx + (-54 + i * 9.4) * k, sy + (13.4 - i * 2.06) * k];
+    let g = bg([[0, '#02030a'], [1, '#060a18']], 160, 90) + nebula([[110, 18, 54, 18, '#2a3a8a', 0.12], [30, 14, 30, 10, '#3a2a6a', 0.08]]) + starsIn(13, 150, 160, 90)
+      + world(18, 88, 44, LOTHAL) + moon(146, 13, 7.4) + moon(132, 7, 1.8)
+      + isd2(140, 74, 0.15) + isd2(46, 10, 0.11) + isd2(92, 80, 0.17);
+    g += isd2(sx, sy, k).replace(/<g style="filter:drop-shadow\(0 0 [0-9.]+px #8fd0ff\)">/g, '<g style="filter:drop-shadow(0 0 0.6px #8fd0ff)" opacity=".45">');
+    // the docking bay redrawn lit from inside, and extra trench and panel detail on the flank
+    { const tp = (lx, ly) => `${(sx + lx * k).toFixed(2)} ${(sy + ly * k).toFixed(2)}`; const ln = (a, b, c, d, col, w) => L(sx + a * k, sy + b * k, sx + c * k, sy + d * k, col, w);
+      g += P(`M${tp(-13, 10.2)} L${tp(7, 6.8)} L${tp(7, 9.2)} L${tp(-13, 12.6)}Z`, '#0a0d12') + P(`M${tp(-12.4, 10.7)} L${tp(6.4, 7.5)} L${tp(6.4, 8.2)} L${tp(-12.4, 11.4)}Z`, '#bfe6ff', `opacity=".75" ${glow('#8fd0ff', 1.4)}`)
+        + Array.from({ length: 6 }, (_, i) => ln(-10 + i * 3.2, 10.3 - i * 0.55, -10 + i * 3.2, 12.3 - i * 0.55, '#3a4656', 0.25)).join('')
+        + [[-60, 17, 60, -4.6], [-56, 19.2, 62, -2.2]].map(([a, b, c, d]) => ln(a, b, c, d, '#3a424e', 0.3)).join('')
+        + Array.from({ length: 14 }, (_, i) => ln(-58 + i * 9, 16 - i * 1.6, -57 + i * 9, 19.6 - i * 1.55, '#4a525e', 0.2)).join(''); }
+    g += [[30, 22, 0.075], [44, 30, 0.065], [56, 18, 0.06], [150, 50, 0.07], [138, 60, 0.06], [98, 8, 0.055], [112, 66, 0.06]].map(([px, py, kk]) => gameShip('tiedefender', px, py, kk)).join('')
+      + gameShip('tie', 60, 72, 0.07) + gameShip('tie', 148, 34, 0.06) + gameShip('tiebomber', 72, 84, 0.07) + gameShip('tie', 24, 46, 0.06);
+    g += [[1, 22, 66], [3, 36, 72], [5, 48, 80], [8, 112, 86], [10, 150, 70]].map(([i, tx, ty]) => { const [gx, gy] = gun(i); return tracer(gx, gy, tx, ty, '#4aff7a', 3, 0.5); }).join('')
+      + tracer(40, 26, 58, 36, '#ff3a3a', 2, 0.42) + tracer(146, 56, 124, 48, '#ff3a3a', 2, 0.42);
+    return g; };
+
+  // The Malevolence, round 4: rebuilt so every part is attached. A long armoured hull; two great ion cannon pods
+  // along its flanks with the ringed emitters at their fronts; a proper wedge bow between them; the command tower
+  // on a raised dorsal deck; and the engine cluster bolted to the stern.
+  const malev4 = (x, y, s) => { let g = '';
+    const [hg, hd] = LG([[0, '#9a96b0'], [0.45, '#625e76'], [1, '#2e2a3c']], 0, 0, 0, 1); g += hd;
+    const [pg2, pd] = LG([[0, '#8a86a0'], [0.5, '#56526a'], [1, '#26222e']], 0, 0, 0, 1); g += pd;
+    // far pod, behind the hull: its top and its emitter ring peek out
+    g += P('M-34 -9 C-30 -16 -10 -18 30 -17 C44 -16.6 52 -14 54 -10 L54 -6 L-34 -4Z', '#5a566c') + P('M-34 -9 C-30 -16 -10 -18 30 -17 C44 -16.6 52 -14 54 -10 L52 -12 C40 -14.6 0 -15.6 -30 -12Z', '#8a86a0', 'opacity=".6"') + Array.from({ length: 8 }, (_, i) => L(-26 + i * 10, -15.6 + (i > 5 ? (i - 5) * 0.4 : 0), -26 + i * 10, -6, '#3e3a4e', 0.3)).join('') + windows(-28, -10.6, 46, -11.4, 22, '#ffd27a', 0.7, 0.26, 0.5) + E(54, -10.2, 2.4, 3.6, '#1e1c28') + E(54, -10.2, 2.4, 3.6, 'none', 'stroke="#8a86a0" stroke-width=".45"') + `<g ${glow('#7ad8ff', 2)}>${E(54.3, -10.2, 1.3, 2.2, '#7ad8ff', 'opacity=".8"')}</g>`;
+    // main hull
+    g += P('M-78 -5 C-60 -8 -20 -9.6 40 -9 C54 -8.6 64 -7 70 -4 L78 0 L70 3.6 C60 6 40 7 -20 7 C-50 7 -70 6.4 -78 5Z', hg);
+    g += P('M-78 -5 C-60 -8 -20 -9.6 40 -9 C54 -8.6 64 -7 70 -4 L78 0 L-78 -1Z', '#a8a4bc', 'opacity=".35"');
+    // bow: a split wedge prow with the dark slot and red sensor
+    g += P('M62 -6.6 L80 -1.2 L80 1.2 L62 4.6Z', '#4a465c') + P('M66 -1 L80 -0.4 L80 0.4 L66 1.4Z', '#0e0c14') + P('M62 -6.6 L80 -1.2 L74 -1.6 L62 -4.4Z', '#b8b4ca') + C(80, 0, 0.5, '#ff3a5a', glow('#ff3a5a', 1.2));
+    // hull detail: armour bands, seams, port rows, Separatist blue-and-red trim
+    for (let i = 0; i < 14; i++) { const px = -70 + i * 10; g += L(px, -8.6 + (i > 10 ? (i - 10) * 0.4 : 0), px - 1, 6.6, '#3a3648', 0.3); }
+    g += L(-76, -1.2, 72, -1.6, '#3a3648', 0.45) + windows(-72, -3.4, 66, -4.6, 46, '#ffd27a', 0.9, 0.3, 0.75) + windows(-70, 2.6, 62, 2.2, 36, '#ff9ad8', 0.7, 0.26, 0.45);
+    [[-58, -6.8], [-20, -7.6], [20, -7.6]].forEach(([px, py]) => { g += R(px, py, 10, 0.9, '#8a2a3a'); });
+    g += greebles(-70, -8.6, 56, -8.6, 70, 93, '#aaa6bc', '#7a768c');
+    // dorsal deck and the command tower near the stern
+    g += P('M-60 -8 L-28 -9.6 L-24 -12.6 L-56 -11.2Z', '#7a768e') + P('M-56 -11.2 L-24 -12.6 L-26 -13.6 L-54 -12.2Z', '#a8a4bc');
+    g += P('M-50 -12 L-38 -12.6 L-36 -22 L-46 -21.6Z', '#6a667e') + P('M-38 -12.6 L-34 -12.8 L-33 -21.6 L-36 -22Z', '#4a465c');
+    g += P('M-50 -21.6 L-30 -22.6 L-28 -25.4 L-47 -24.6Z', '#b4b0c6') + P('M-50 -21.6 L-30 -22.6 L-30 -21 L-49 -20.2Z', '#4a465c') + windows(-48.6, -21.2, -31, -22, 12, '#ffd27a', 0.8, 0.45, 0.95);
+    g += L(-39, -25, -39, -30, '#9a96b0', 0.45) + C(-39, -30.3, 0.45, '#ff3a5a') + E(-44, -24.8, 1.4, 0.45, '#cfcbe0');
+    // engine cluster bolted to the stern: a housing and six nozzles
+    g += P('M-78 -5 L-86 -4 L-86 5 L-78 5Z', '#3a3648') + P('M-86 -4 L-88 -3 L-88 4 L-86 5Z', '#26222e');
+    g += [[-88, -1.8], [-88, 0.4], [-88, 2.6]].map(([ex, ey]) => E(ex, ey, 0.6, 1, '#14121a') + `<g ${glow('#9ad0ff', 2)}>${E(ex - 0.2, ey, 0.45, 0.75, '#bfe6ff')}</g>`).join('') + E(-96, 0.4, 8, 3.4, '#9ad0ff', 'opacity=".06"');
+    // near pod: long, armoured, on struts under the hull, with the great ringed emitter at its front
+    g += P('M-30 5 L-26 8 M-6 6 L-2 9 M20 6 L24 9', 'none', 'stroke="#2e2a3c" stroke-width="2.2"');
+    g += P('M-38 10 C-34 6 -10 5.4 30 5.6 C46 5.8 56 8 58 12 C59 16 56 19 48 20.4 C20 21.6 -20 21 -34 19 C-40 17 -41 13 -38 10Z', pg2);
+    g += P('M-38 10 C-34 6 -10 5.4 30 5.6 C46 5.8 56 8 58 12 L-39 12Z', '#a8a4bc', 'opacity=".3"');
+    for (let i = 0; i < 9; i++) { const px = -30 + i * 9.4; g += L(px, 6, px - 1.6, 20.6, '#2e2a3c', 0.35); }
+    g += windows(-32, 14.6, 46, 14.6, 24, '#ffd27a', 0.8, 0.28, 0.6) + R(-20, 17.6, 12, 0.9, '#8a2a3a') + R(10, 17.6, 12, 0.9, '#8a2a3a');
+    g += E(58, 13, 3.6, 6.8, '#1a1822') + E(58, 13, 3.6, 6.8, 'none', 'stroke="#a8a4bc" stroke-width=".6"') + E(58.4, 13, 2.8, 5.4, 'none', 'stroke="#5a566e" stroke-width=".5"');
+    g += Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * 6.283; return L(58.4 + Math.cos(a) * 1.5, 13 + Math.sin(a) * 2.8, 58.4 + Math.cos(a) * 2.6, 13 + Math.sin(a) * 5, '#5a566e', 0.3); }).join('');
+    g += `<g ${glow('#7ad8ff', 4)}>${E(58.7, 13, 1.8, 3.6, '#7ad8ff')}${E(58.9, 13, 0.8, 1.6, '#fff')}</g>`;
+    return T(x, y, s, g); };
+  const vulture4 = (x, y, s, a = 0) => vulture3(x, y, s * 0.55, a);
+  // A Venator-class Star Destroyer in the distance: a red-striped arrowhead with twin bridge towers.
+  const venS = (x, y, s, f = 1) => T(x, y, s, `<g transform="scale(${f} 1)">` + P('M-18 2 L16 -1 L18 1 L16 3.4 L-18 3.4Z', '#8a909c') + P('M-18 2 L14 -5 L16 -1Z', '#e8ecf2') + P('M-14 1.4 L10 -3.6 L11 -2.6 L-13 2Z', '#c8102e')
+    + P('M8 -4 L10 -4.4 L10.6 -8 L9 -7.8Z', '#c8ced8') + P('M11.4 -4.6 L13 -4.8 L13.6 -8.2 L12 -8Z', '#aab2be') + R(8.4, -9, 3, 1, '#dce2ea') + R(11.6, -9.4, 3, 1, '#dce2ea')
+    + `<g ${glow('#8fd0ff', 1.2)}>${C(18.2, 1.2, 0.7, '#8fd0ff')}${C(18.2, 2.8, 0.6, '#8fd0ff')}</g>` + '</g>');
+  CARD.r27_malevolence = () => rbg([[0, '#6a2aa8'], [0.45, '#2a0a4a'], [1, '#080214']], 100, 100, 0.75, 0.25, 0.9) + nebula([[70, 20, 26, 12, '#c86aff', 0.14]]) + starsIn(23, 50, 100, 100)
+    + strands([['M74 4 Q86 18 70 30 T80 52', 0.9, 0.45]], '#d08aff') + malev4(52, 56, 0.52) + vulture4(16, 22, 1.4, -10) + vulture4(26, 15, 1.1, -14) + vulture4(86, 84, 1.2, 8) + venS(84, 14, 0.7, -1);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_malevolence', CARD.r27_malevolence);
+  S.malev_f = () => rbg([[0, '#5a1a8a'], [0.5, '#1e0838'], [1, '#05020c']], 160, 90, 0.72, 0.3, 0.85) + nebula([[120, 22, 44, 18, '#c86aff', 0.14], [30, 72, 44, 14, '#6a2aa8', 0.16]]) + starsIn(19, 90, 160, 90)
+    + strands([['M126 0 Q138 14 124 28 T132 50', 1, 0.4], ['M150 40 Q140 54 150 70', 0.8, 0.3]], '#d08aff')
+    + venS(140, 14, 0.62, -1) + venS(120, 22, 0.4, -1) + venS(150, 30, 0.3, -1) + bolt(130, 15, 112, 28, '#4a8aff', 0.45) + bolt(114, 22, 100, 32, '#4a8aff', 0.4)
+    + malev4(80, 50, 0.74)
+    + [[16, 16, 1.2, -8], [26, 24, 1, -12], [12, 32, 0.9, -6], [36, 12, 0.9, -16], [134, 70, 1.1, 8], [122, 78, 1, 6], [104, 16, 0.9, -4], [146, 80, 0.8, 10], [60, 80, 0.8, 4]].map(([px, py, k, a]) => vulture4(px, py, k, a)).join('')
+    + bolt(30, 26, 48, 38, '#ff5a3a', 0.45) + bolt(118, 74, 104, 64, '#ff5a3a', 0.45);
+
+  // Jabba's court, round 4: Salacious Crumb is gone, and the band's blue keyboard player is now Max Rebo
+  // at his red Red Ball Jett organ: round blue body, big floppy ears, long snout over the keys.
+  const maxRebo = (x, y, s) => T(x, y, s, E(0, 0.6, 8, 1.2, '#000', 'opacity=".35"')
+    + P('M-6 -6 C-8 -9 -7 -12 -5 -13.6 L-4 -12 C-5.4 -10.4 -5.6 -8.6 -4.4 -6.6Z', '#c8a040') + P('M6 -6 C8 -9 7 -12 5 -13.6 L4 -12 C5.4 -10.4 5.6 -8.6 4.4 -6.6Z', '#c8a040') + C(-5, -13.6, 0.9, '#e8c860') + C(5, -13.6, 0.9, '#e8c860')
+    + E(0, -9.6, 5.4, 4.6, '#3a78d8') + P('M-5.4 -9.6 A5.4 4.6 0 0 0 0 -5 L0 -14.2 A5.4 4.6 0 0 0 -5.4 -9.6Z', '#2a5ab0')
+    + E(-5.2, -12.4, 2.4, 3.2, '#2e64c0') + E(5.2, -12.4, 2.4, 3.2, '#3a78d8') + E(-5.2, -12, 1.4, 2.2, '#5a8ae0', 'opacity=".5"') + E(5.2, -12, 1.4, 2.2, '#6a9ae8', 'opacity=".5"')
+    + E(0, -14, 3.6, 3, '#4a88e4') + C(-1.6, -14.8, 0.7, '#fff') + C(1.6, -14.8, 0.7, '#fff') + C(-1.5, -14.7, 0.4, '#101010') + C(1.7, -14.7, 0.4, '#101010')
+    + P('M-0.9 -13.4 C-1.2 -10.6 -0.6 -8.6 0.6 -7.2 C1.2 -6.8 1.6 -7.4 1.2 -7.8 C0.4 -9 0.4 -11 0.9 -13.4Z', '#3a78d8') + C(0.9, -7.4, 0.5, '#2a5ab0')
+    + P('M-3.6 -8 L-4.6 -5.4 M3.6 -8 L4.4 -5.6', 'none', 'stroke="#3a78d8" stroke-width="1" stroke-linecap="round"')
+    + P('M-7.6 -5.6 L7.6 -5.6 L8.4 -4 L8 2 C4 3 -4 3 -8 2 L-8.4 -4Z', '#b8202a') + P('M-7.6 -5.6 L7.6 -5.6 L8.4 -4 L-8.4 -4Z', '#d8343e') + L(-8, 2, 8, 2, '#e8c860', 0.5) + L(-8.4, -4, 8.4, -4, '#e8c860', 0.4)
+    + Array.from({ length: 12 }, (_, i) => R(-6.6 + i * 1.1, -5.4, 0.9, 1.2, '#f4f0e0')).join('') + Array.from({ length: 8 }, (_, i) => R(-5.9 + i * 1.6, -5.4, 0.5, 0.7, '#1a1010')).join('')
+    + [-5, -2.5, 0, 2.5, 5].map((k) => C(k, -1, 0.7, '#e8c860', 'opacity=".9"')).join('') + C(0, -1, 0.3, '#b8202a'));
+  S.jabba_g = ((base) => () => base().replace(crumb2(108, 45.6, 1.15), '')
+    .replace(T(10, 60, 0.8, R(-6, -6, 12, 6, '#2a4a8a') + R(-6, -6, 12, 1, '#4a6aaa') + [-4, -2, 0, 2, 4].map((k) => R(k - 0.4, -5, 0.8, 3, '#f4f0e0')).join('') + E(0, -9, 4, 3, '#4a7ad0') + C(-1.4, -10, 0.5, '#fff') + C(1.4, -10, 0.5, '#fff')), maxRebo(10, 62, 0.92)))(S.jabba_g);
+
+  // Death Star gunners, round 4: the helmet in proportion. A rounded dome only a little taller than the face,
+  // the centre ridge, a gentle flare at the sides and back; no more bishop's mitre.
+  const gunnerHead3 = (x, y, s, o = {}) => T(x, y, s, P('M-9.6 10 C-10.2 6 -10.4 1 -9.8 -3 C-9 -8.6 -5 -11.8 0 -12 C5 -11.8 9 -8.6 9.8 -3 C10.4 1 10.2 6 9.6 10 L12 11.6 L-12 11.6Z', '#141419', 'stroke="#4a4a58" stroke-width=".5"')
+    + P('M-1.2 -11.8 C-0.6 -12.4 0.6 -12.4 1.2 -11.8 L1.6 1 L-1.6 1Z', '#2a2a34') + L(0, -12, 0, 0.6, '#6a6a7a', 0.4)
+    + P('M-7.4 -6 C-6 -9 -3.6 -10.8 -1.8 -11.2', 'none', 'stroke="#5a5a6a" stroke-width="1" opacity=".8" stroke-linecap="round"')
+    + P('M-12 11.6 L-9.6 10 L-6 10 L-5.8 12.4Z M12 11.6 L9.6 10 L6 10 L5.8 12.4Z', '#0c0c10')
+    + P('M-5.6 1 L5.6 1 L5.2 10 C4 13 -4 13 -5.2 10Z', o.skin || SKIN) + P('M-5.8 0.4 L5.8 0.4 L5.8 2.4 L-5.8 2.4Z', '#0c0c10')
+    + (o.visor ? P('M-5.6 2.4 L5.6 2.4 L5.2 6.4 L-5.2 6.4Z', '#1a1e26') + L(-4.6, 3.2, 3, 3.2, '#5a6a8a', 0.4) : R(-3.6, 4.4, 2.2, 0.7, '#2a1a14') + R(1.4, 4.4, 2.2, 0.7, '#2a1a14'))
+    + L(-1, 9.4, 1, 9.4, '#8a5a4a', 0.4) + P('M-5.4 3 L-5 10.6 L-3 12.6', 'none', 'stroke="#0c0c10" stroke-width=".9"') + P('M5.4 3 L5 10.6 L3 12.6', 'none', 'stroke="#0c0c10" stroke-width=".9"') + R(-6.4, 4, 1.2, 2.4, '#26262e') + R(5.2, 4, 1.2, 2.4, '#26262e'));
+  CARD.r27_gunchief = ((base) => () => base().replace(gunnerHead2(50, 52, 1.75), gunnerHead3(50, 50, 1.9)))(CARD.r27_gunchief);
+  CARD.r27_gunner = ((base) => () => base().replace(gunnerHead2(50, 56, 2, { visor: true }), gunnerHead3(50, 54, 2.1, { visor: true })))(CARD.r27_gunner);
+  S.trench_g = ((base) => () => { let g = base(); [[58, 52, 0.62], [80, 50, 0.7], [102, 52, 0.62], [30, 60, 0.7], [130, 60, 0.7]].forEach(([gx, gy, k], i) => { g = g.replace(gunnerHead2(gx, gy, k, { visor: i === 1 || i === 4 }), gunnerHead3(gx, gy, k, { visor: i === 1 || i === 4 })); }); return g; })(S.trench_g);
+  for (const k of ['r27_gunchief', 'r27_gunner']) if (root.Art && root.Art.addArt) root.Art.addArt('char', k, CARD[k]);
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   root.Raid27Art = { cards: CARD, scenes: S, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
