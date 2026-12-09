@@ -7783,7 +7783,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const perm = (gmap.get(gid) || {}).annPerm || {};
     return r === 'leader' || (r === 'co' && perm.co !== false) || (r === 'elder' && perm.elder === true);
   };
-  async function sayLine(text, system, ann, poll) {
+  async function sayLine(text, system, ann, poll, extra) {
     const gid = S().guild;
     if (!gid || !Net.ready) return;
     const raw = cleanText(text, 140);
@@ -7797,7 +7797,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const msgs = ((mine && mine.msgs) || []).slice(-29);
     if (ann && !canAnnounce(Net.me, gid)) return toast('Your rank can\'t post announcements right now.');
     if (poll && !canTools(Net.me, gid)) return toast('Your rank can\'t start polls right now.');
-    msgs.push({ g: gid, t, ts: Date.now(), s: system ? 1 : 0, a: ann ? 1 : 0, ...(poll ? { p: poll } : {}) });
+    msgs.push({ g: gid, t, ts: Date.now(), s: system ? 1 : 0, a: ann ? 1 : 0, ...(poll ? { p: poll } : {}), ...(extra && !system ? extra : {}) });
     try { await Net.db.doc(`gchat/${Net.me}`).set({ g: gid, msgs, rx: (mine && mine.g === gid && mine.rx) || {}, pv: (mine && mine.g === gid && mine.pv) || {} }); } catch (e) { toast('Message not sent.'); }
     if (isNpcG(gid) && !system) { if (HN.botBrain && HN.botBrain.guildReply) HN.botBrain.guildReply(gid, npcCrew(gid), t); else if (Math.random() < 0.7) npcReply(gid); }
   }

@@ -65,3 +65,13 @@ self.addEventListener('fetch', (event) => {
     }
   })());
 });
+
+// Tapping a ping notification (2.7) brings the game back to the front, or opens it.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) if ('focus' in c) return c.focus();
+    return self.clients.openWindow ? self.clients.openWindow(url) : null;
+  }));
+});

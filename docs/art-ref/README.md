@@ -33,3 +33,7 @@ Saved renders of approved or in-progress art, kept so we can go back to a known-
 - `bib-approved-card.png`: Bib Fortuna APPROVED (`CARD.r27_bib`).
 - `b1-v4-portrait.png`: B1 front view looking at the viewer, on Coruscant (`CARD.r27_b1`). Replaces the three-quarter `b1-v3`.
 - `b2-v4-portrait.png`: B2 with the full detail pass (shading, bevels, vents, rivets, rim light).
+
+## Dec 12
+- `b2-27-ingame.png`: B2 APPROVED. It goes into the game as the B2 Super Battle Droid's card art when 2.7 goes live (`js/art27.js`, loaded only when 2.7 is on), with the droid foundry behind it.
+- B1: on hold (owner: don't touch it for now). Latest is `b1-v4-portrait.png`.
