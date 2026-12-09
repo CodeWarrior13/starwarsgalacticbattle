@@ -668,12 +668,12 @@
     return `<svg class="hall27" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(g.name)} guild hall">${s}</svg>`;
   }
   const roleRank = (u, gid) => { const r = SO.roleOf(u, gid); return r === 'leader' ? 0 : r === 'co' ? 1 : r === 'elder' ? 2 : 3; };
-  function openHall(gid, tab) {
+  // The hall's pieces (Overview, Members, Feats, the join button), shared by the hall pop-up and the guild screen.
+  function hallParts(gid) {
     const g = SO.guildOf(gid) || SO.G.guilds.find((x) => x.id === gid) || SO.gmap.get(gid);
-    if (!g) return;
+    if (!g) return null;
     const mine = SO.myGuildId() === gid; const role = mine ? SO.roleOf('me', gid) : '';
     const officer = role === 'leader' || role === 'co';
-    let t = tab || 'over';
     const lv = SO.guildLevel(gid); const n = SO.sizeOf(gid); const max = SO.maxMembers(gid);
     const mem = () => SO.membersOf(gid).map((u) => ({ u, p: SO.prof(u), r: roleRank(u, gid), w: SO.weekPoints(u) | 0 }));
     let p = null; try { p = me(); } catch (e) { /* */ }
@@ -727,6 +727,14 @@
         ${best ? `<p class="muted small" style="margin:0 0 8px">Top pilot: <b>${esc(Net.name(best.u))}</b> · ${esc(HN.divOf(best.p.rating).name)} · ${fmt(best.p.rating)}</p>` : ''}
         <div class="h27-feats">${F.slice().sort((a, b) => b[3] - a[3]).map(([ic, nm, d, ok, v]) => `<div class="h27-feat ${ok ? 'ok' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[ic]}" fill="${ok ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span><b>${esc(nm)}</b><small>${esc(d)}</small></span>${v ? `<i>${esc(v)}</i>` : ''}</div>`).join('')}</div>`;
     };
+    return { g, mine, officer, over, members, feats, join };
+  }
+  function openHall(gid, tab) {
+    // Your own guild: its hall is the guild screen itself.
+    if (SO.myGuildId() === gid && Net.ready) { SO.setGtab(tab === 'feats' ? 'feats' : 'home'); HN.ui.go('guild'); return; }
+    const HP = hallParts(gid); if (!HP) return;
+    const { g, mine, officer, over, members, feats, join } = HP;
+    let t = tab || 'over';
     const TABS5 = [['over', 'Overview'], ['mem', 'Members'], ['feats', 'Feats']].concat(mine ? [['chat', 'Chat'], ['raid', 'Raid']] : []).concat(mine && officer ? [['set', 'Settings']] : []);
     const body = () => (t === 'mem' ? members() : t === 'feats' ? feats() : over());
     const m = UI.openModal(`<div class="h27" style="--gc:${esc(g.color || '#5fd8ff')}" data-noswipe>
@@ -900,4 +908,66 @@
 .g-chat .msg.ping27>p{box-shadow:inset 3px 0 0 #ffd23f,0 0 12px rgba(255,210,63,.18);background:rgba(60,48,10,.75)}
 .mn27-who{display:grid;gap:4px;margin-top:6px;max-height:220px;overflow:auto}
 .ntf27{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);font-size:13px}.ntf27 span{flex:1 1 200px}`; document.head.appendChild(st); }
+  // ---------- 2.7: the Guild Hall is the guild screen ----------
+  // Opening your guild opens its hall: the hall art in the guild's colours with the crest, name, tag and motto, then
+  // every tab in one place (Overview, Chat, Members, Feats, Vault, Raid, and anything else the guild screen has).
+  // Everything inside wears the guild's colour.
+  const baseGuildH = V.guild;
+  V.guild = (...a) => {
+    const html = baseGuildH(...a);
+    try {
+      const gid = SO.myGuildId(); if (!gid || !Net.ready) return html;
+      const g = SO.guildOf(gid) || SO.gmap.get(gid); const HP = hallParts(gid); if (!g || !HP) return html;
+      const t = SO.gtabNow ? SO.gtabNow() : 'home';
+      const box = document.createElement('div'); box.innerHTML = html;
+      const back = box.querySelector('.hn-back'); const tabsEl = box.querySelector('.g-tabs'); const body = box.querySelector('.g-tab');
+      if (!tabsEl || !body) return html;
+      box.querySelectorAll('.hn-head, .g-strip, .g-hero, .h27-hallbtn').forEach((n) => n.remove());
+      // tabs: the guild screen's own (with their unread marks), Home renamed Overview, Feats added after Members
+      const btns = Array.from(tabsEl.querySelectorAll('[data-t]'));
+      const hb = btns.find((b) => b.dataset.t === 'home'); if (hb) hb.childNodes.forEach((n) => { if (n.nodeType === 3 && /Home/.test(n.textContent)) n.textContent = 'Overview'; });
+      const mb = btns.find((b) => b.dataset.t === 'members');
+      const fb = document.createElement('button'); fb.type = 'button'; fb.setAttribute('role', 'tab'); fb.dataset.hn = 'gtab'; fb.dataset.t = 'feats'; fb.textContent = 'Feats';
+      if (mb) mb.after(fb); else tabsEl.appendChild(fb);
+      tabsEl.querySelectorAll('[data-t]').forEach((b) => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+      tabsEl.classList.add('h27-tabs');
+      if (t === 'feats') { body.dataset.tab = 'feats'; body.innerHTML = HP.feats(); }
+      if (t === 'home') body.insertAdjacentHTML('afterbegin', `${ackCard(gid, true)}${HP.over()}`);
+      if (t === 'chat') { const c = body.querySelector('.g-chat'); if (c) c.insertAdjacentHTML('afterbegin', ackCard(gid, false)); }
+      const lv = SO.guildLevel(gid); const cost = lv.cost; const bank = SO.bankOf ? SO.bankOf(gid) : 0;
+      const hero = `<div class="h27-hero">${hall(g)}<div class="h27-ov">${SO.emblem(g, 58)}<div class="h27-ovt"><p class="eyebrow">Your guild hall</p><h2>[${esc(g.tag)}] ${esc(g.name)}</h2>${g.motto ? `<p class="h27-motto">“${esc(g.motto)}”</p>` : ''}</div></div></div>
+        <div class="h27-chips"><span><b>Level ${lv.lv}</b>${cost ? `<i class="h27-lvbar"><i style="width:${Math.min(100, (bank / cost) * 100)}%"></i></i>` : ' · Max'}</span><span><b>${SO.membersOf(gid).length}/${SO.maxMembers(gid)}</b> members</span><span>${esc(SO.MODES[SO.modeOf(g)] || 'Open')}</span><span>${esc(SO.roleOf(Net.me, gid) === 'leader' ? 'You lead' : SO.roleOf(Net.me, gid) === 'co' ? 'Co-leader' : SO.roleOf(Net.me, gid) === 'elder' ? 'Elder' : 'Member')}</span></div>`;
+      if (!PLQ[gid] && !plqAt) plaques().catch(() => {});
+      setTimeout(() => { const tb = document.querySelector('.h27-page .h27-tabs'); const on = tb && tb.querySelector('.on'); if (on) tb.scrollLeft = Math.max(0, on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2); }, 0);
+      return `${back ? back.outerHTML : ''}<div class="h27 h27-page" style="--gc:${esc(g.color || '#5fd8ff')}" data-noswipe>${hero}${tabsEl.outerHTML}<div class="h27-body">${body.outerHTML}</div></div>`;
+    } catch (e) { return html; }
+  };
+
+  // ---------- 2.7: Admiral Ackbar's launch announcement ----------
+  // When 2.7 goes live, Admiral Ackbar of HoloNet Command posts the Rise of the Clans announcement, pinned in every
+  // guild's chat and on its Overview for 3 days, with his own portrait, name tag and frame. In guilds with AI members,
+  // they reply over the first hour, all of it excited. Every device builds the same message, so nothing is sent.
+  const ACK_T = () => { if (root.Update27 && root.Update27.at && !root.__tbBuild) return root.Update27.at; let t = 0; try { t = +localStorage.getItem('swcg-ack27') || 0; if (!t) { t = Date.now(); localStorage.setItem('swcg-ack27', String(t)); } } catch (e) { t = Date.now(); } return t; };
+  const ACK_TEXT = ['📣 GUILDS 2.0 IS HERE · Update 2.7: Rise of the Clans', 'Every guild now has its own Guild Hall: Overview, Members, Feats, Chat, Vault and Raid, all in your guild\'s colours. New guilds are opening across the month. Don\'t meet a guild\'s requirements? Ask anyway and make your case. A new guild challenge every week, with plaques for the top three guilds and Beskar and Kyber for everyone who scores. And now you can @mention a guildmate, or @everyone if your leader allows it, with notifications on your phone, tablet or PC.', 'Gather your squad, commanders. The galaxy is yours.'];
+  const HYPE = ['Rise of the Clans!! 🔥', "Whoa, I didn't even know guilds could do this", '@everyone LET\'S GOOO', 'Our hall looks SO good', 'Who\'s ready for the weekly challenge?', 'Feats tab is so clean', 'Plaques?? We\'re getting 1st this week 🏆', 'Admiral Ackbar in OUR chat. Legendary.', 'Finally, @mentions!!', 'This update is huge 🙌', 'Best update yet, no question', 'Time to fill the Vault, crew!'];
+  const ackCard = (gid, compact) => { const T = ACK_T(); const now = Date.now(); if (now < T || now > T + 3 * 864e5) return '';
+    const portrait = (HN.ui && HN.ui.ACKBAR) || '';
+    const crew = SO.membersOf(gid).filter((u) => /^(npc[:_]|bot:)/.test(String(u)) || (HN.rg26 && HN.rg26.isPilot && HN.rg26.isPilot(u)) || (root.__tbBuild && /^fake/.test(String(u))));
+    const step = root.__tbBuild ? 15000 : 7 * 60000; let seed = 0; for (const ch of String(gid)) seed = (seed * 31 + ch.charCodeAt(0)) % 9973;
+    const replies = crew.slice(0, 6).map((u, i) => ({ u, t: HYPE[(seed + i * 5) % HYPE.length], at: T + (i + 1) * step })).filter((r) => now >= r.at);
+    const head = `<div class="ack27-who"><span class="ack27-av">${portrait}</span><div><b class="ack27-nm">ADMIRAL ACKBAR</b><span class="ack27-tag">HOLONET COMMAND</span></div><em class="ack27-pin">📌 Pinned</em></div>`;
+    if (compact) return `<button type="button" class="ack27 compact" data-hn="gtab" data-t="chat">${head}<p><b>${esc(ACK_TEXT[0])}</b></p><small>Read the announcement in Chat ›</small></button>`;
+    return `<div class="ack27">${head}<p><b>${esc(ACK_TEXT[0])}</b></p><p>${esc(ACK_TEXT[1])}</p><p>${esc(ACK_TEXT[2])}</p>${replies.length ? `<div class="ack27-re">${replies.map((r) => `<p><b>${esc(Net.name(r.u))}</b> ${esc(r.t)}</p>`).join('')}</div>` : ''}</div>`; };
+  HN.ack27 = { reset: () => { try { localStorage.setItem('swcg-ack27', String(Date.now())); } catch (e) { /* */ } } };
+  { const st = document.createElement('style'); st.textContent = `.h27-page{display:grid;gap:10px;margin-top:6px}.h27-page .h27-hero{position:relative}.h27-ov{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:12px 14px;background:linear-gradient(0deg,rgba(2,6,14,.92),rgba(2,6,14,.5) 70%,transparent)}
+.h27-ovt{min-width:0}.h27-ovt .eyebrow{margin:0;color:var(--gc);font-size:11px;letter-spacing:.16em}.h27-ovt h2{margin:0;font-family:var(--font-display);letter-spacing:.05em;font-size:clamp(17px,4.6vw,26px);color:#fff;overflow-wrap:anywhere;text-shadow:0 0 14px var(--gc)}.h27-ovt .h27-motto{margin:2px 0 0;color:#e8f2fa;font-style:italic}
+.h27-chips{display:flex;flex-wrap:wrap;gap:6px}.h27-chips>span{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:#0a1430;border:1px solid color-mix(in srgb,var(--gc) 45%,#2a3c62);font-size:12.5px;color:#cfe0f0}.h27-lvbar{display:inline-block;width:54px;height:6px;border-radius:3px;background:#1a2640;overflow:hidden}.h27-lvbar i{display:block;height:100%;background:var(--gc)}
+.h27-page .h27-tabs{position:sticky;top:0;z-index:5;margin:0;backdrop-filter:blur(6px)}.h27-page .h27-tabs button{position:relative;transition:background .18s,color .18s,transform .12s}.h27-page .h27-tabs button:active{transform:scale(.96)}.h27-page .h27-tabs button.on{background:var(--gc);color:#05080e;box-shadow:0 0 14px color-mix(in srgb,var(--gc) 55%,transparent)}
+.h27-page .h27-body .hn-sec{border-color:color-mix(in srgb,var(--gc) 30%,#24345a)}.h27-page .h27-body .hn-sec h3{color:color-mix(in srgb,var(--gc) 70%,#fff)}.h27-page .hn-btn.gold,.h27-page .hn-btn:not(.ghost){background:var(--gc);border-color:var(--gc);color:#05080e}.h27-page .hn-btn.ghost{border-color:color-mix(in srgb,var(--gc) 55%,#2a3c62)}.h27-page .hn-btn{transition:filter .15s,transform .12s}.h27-page .hn-btn:hover{filter:brightness(1.12)}.h27-page .hn-btn:active{transform:scale(.97)}
+.h27-page .g-chat{border-color:color-mix(in srgb,var(--gc) 35%,transparent)}.h27-page .g-chat .msg.me p{background:color-mix(in srgb,var(--gc) 28%,#0a1a2a)}
+.ack27{display:grid;gap:6px;margin:0 0 10px;padding:12px 14px;border-radius:14px;text-align:left;color:#eef4ff;font:inherit;background:radial-gradient(circle at 0 0,rgba(95,216,255,.22),transparent 55%),linear-gradient(135deg,#0c2440,#07121f);border:1px solid #ffd23f;box-shadow:0 0 0 1px rgba(255,210,63,.25),0 10px 30px -12px rgba(255,210,63,.5)}.ack27 p{margin:0;font-size:14px;line-height:1.45}.ack27.compact{width:100%;cursor:pointer}.ack27.compact small{color:#ffd23f;font-weight:700}
+.ack27-who{display:flex;align-items:center;gap:10px}.ack27-av{width:46px;height:46px;flex:none;border-radius:50%;overflow:hidden;padding:2px;background:conic-gradient(#ffd23f,#5fd8ff,#ffd23f,#5fd8ff,#ffd23f);box-shadow:0 0 12px rgba(255,210,63,.6);animation:ack27spin 6s linear infinite}.ack27-av svg{width:100%;height:100%;border-radius:50%;display:block;background:#07121f;animation:ack27spin 6s linear infinite reverse}
+@keyframes ack27spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.ack27-av,.ack27-av svg{animation:none}}
+.ack27-nm{display:block;font-family:Oxanium,var(--font-display),sans-serif;font-weight:800;letter-spacing:.14em;background:linear-gradient(90deg,#ffe58a,#ffd23f 40%,#fff3c0);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:15px}.ack27-tag{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:4px;background:#ffd23f;color:#1a1204;font-weight:800;font-size:10px;letter-spacing:.18em}.ack27-pin{margin-left:auto;font-style:normal;font-size:11px;color:#ffd23f}
+.ack27-re{display:grid;gap:4px;margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,210,63,.25)}.ack27-re p{font-size:13px;color:#d8e8f4}.ack27-re b{color:#8fe8ff}`; document.head.appendChild(st); }
 })(window);
