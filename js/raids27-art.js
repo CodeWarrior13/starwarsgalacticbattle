@@ -1642,8 +1642,7 @@
     + malev5(54, 60, 0.74, { yaw: -0.7, pitch: 0.36 })
     + vult5(12, 18, 1.1, -10) + vult5(22, 26, 0.9, -14) + vult5(88, 86, 1, 8) + jediShip('delta7', 30, 14, 0.07, 120, true) + bolt(28, 16, 22, 24, '#4aff7a', 0.4);
   if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_malevolence', CARD.r27_malevolence);
-  S.malev_f = () => { let g = rbg([[0, '#5a1a8a'], [0.5, '#1e0838'], [1, '#05020c']], 160, 90, 0.72, 0.3, 0.85) + nebula([[120, 22, 44, 18, '#c86aff', 0.14], [30, 72, 44, 14, '#6a2aa8', 0.16]]) + starsIn(19, 90, 160, 90)
-      + strands([['M126 0 Q138 14 124 28 T132 50', 1, 0.4], ['M150 40 Q140 54 150 70', 0.8, 0.3]], '#d08aff');
+  S.malev_f = () => { let g = rbg([[0, '#5a1a8a'], [0.5, '#1e0838'], [1, '#05020c']], 160, 90, 0.72, 0.3, 0.85) + nebula([[120, 22, 44, 18, '#c86aff', 0.14], [30, 72, 44, 14, '#6a2aa8', 0.16]]) + starsIn(19, 90, 160, 90);
     // the Republic fleet, top right
     g += ven5(152, 34, 0.3, -1) + ven5(108, 10, 0.34, -1) + ven5(132, 24, 0.48, -1) + ven5(146, 12, 0.66, -1) + ven5(124, 6, 0.26, -1)
       + bolt(138, 16, 118, 30, '#4a8aff', 0.4) + bolt(126, 26, 110, 36, '#4a8aff', 0.35) + bolt(150, 14, 136, 26, '#4a8aff', 0.35);
@@ -1653,7 +1652,13 @@
     g += jediShip('delta7', 22, 32, 0.075, -60, true) + jediShip('delta7', 40, 16, 0.06, -40) + jediShip('arc170', 136, 56, 0.07, -110) + jediShip('delta7', 112, 58, 0.055, 240, true) + jediShip('arc170', 62, 86, 0.06, -80) + jediShip('delta7', 100, 28, 0.05, -100);
     g += bolt(19, 28, 13, 17, '#4aff7a', 0.35) + bolt(37, 13, 31, 9, '#4aff7a', 0.35) + bolt(130, 60, 122, 66, '#ff5a3a', 0.35) + bolt(110, 60, 118, 66, '#4aff7a', 0.35) + bolt(64, 84, 52, 78, '#ff5a3a', 0.35) + bolt(98, 26, 94, 21, '#4aff7a', 0.35)
       + boom(28, 7, 1.4) + boom(126, 70, 1.2) + boom(48, 80, 1);
-    // the cannons charging toward the fleet
+    // round 6: the Republic presses the attack. A second Venator group low on the right, Y-wing bombers and more
+    // Jedi starfighters on attack runs, and Venator broadsides hitting the Malevolence's hull.
+    g += ven5(150, 72, 0.5, -1) + ven5(128, 84, 0.36, -1) + ven5(156, 56, 0.28, -1) + ven5(96, 4, 0.22, -1);
+    g += jediShip('ywing', 120, 44, 0.06, -100) + jediShip('ywing', 128, 48, 0.055, -100) + jediShip('ywing', 124, 52, 0.05, -100) + jediShip('arc170', 70, 14, 0.06, -120) + jediShip('arc170', 78, 18, 0.055, -120) + jediShip('delta7', 140, 40, 0.05, -95, true) + jediShip('delta7', 16, 60, 0.055, -30);
+    const hit = (x, y) => `<g ${glow('#9ad0ff', 2)}>${C(x, y, 1.1, '#bfe6ff', 'opacity=".85"')}${C(x, y, 0.5, '#fff')}</g>`;
+    g += bolt(144, 70, 112, 58, '#4a8aff', 0.45) + bolt(126, 82, 102, 66, '#4a8aff', 0.4) + bolt(150, 58, 116, 50, '#4a8aff', 0.4) + hit(112, 58) + hit(102, 66) + hit(116, 50)
+      + bolt(118, 45, 104, 42, '#4a8aff', 0.3) + bolt(126, 49, 110, 46, '#4a8aff', 0.3) + bolt(16, 58, 10, 48, '#4aff7a', 0.3) + boom(10, 46, 1);
     return g; };
   // Death Star gunners, round 5: much less helmet. The dome now hugs the head, rising only a little above the brow
   // and barely wider than the face, with the centre ridge and a small flare at the neck, like the reference photo.
@@ -1675,6 +1680,71 @@
     + [-11.8, -10.6, -9.4, -8.2, -7.1].map((ty, i) => P(`M${-1.8 + i * 0.1} ${ty} Q${-0.5 + i * 0.1} ${ty + 0.5} ${0.8 + i * 0.05} ${ty - 0.1}`, 'none', 'stroke="#22489a" stroke-width=".22" opacity=".9"')).join('')
     + E(2.1, -4.6, 0.35, 0.3, '#16306a'));
   S.jabba_g = ((base) => () => base().replace(maxRebo(10, 62, 0.92), maxRebo(10, 62, 0.92).replace(/<path d="M-0\.9 -13\.4[^>]*>(<\/path>)?/, '').replace(/<circle cx="0\.9" cy="-7\.4"[^>]*>(<\/circle>)?/, '') + trunk(10, 62, 0.92)))(S.jabba_g);
+  // ---- Round 6 ----
+  // Kom'rk-class fighter: Death Watch's heavy fighter, now a full 3D-shaded hull. The long armoured fuselage with the
+  // big round cockpit window in the nose, three wings in flight position (one up, two angled down and out) carrying
+  // the Death Watch blue, wingtip cannons, panel seams and the triple engine glow.
+  const komrk3d = (x, y, s, cam = {}) => { const M = M3(Object.assign({ yaw: -0.55, pitch: 0.22, dist: 200, f: 200, x, y, s, light: [0.6, -0.5, 0.8] }, cam));
+    const HULL = '#7a8290', BLUE = '#2a6ad8';
+    const sec = [[-1, 0], [-0.7, 0.75], [0, 1], [0.7, 0.75], [1, 0], [0.7, -0.75], [0, -1], [-0.7, -0.75]];
+    M.sweep(sec, [[-32, 4.6, 4.6], [-20, 5.6, 5.6], [6, 5.8, 6], [18, 5.4, 5.8], [26, 5, 5.4], [30, 4.4, 4.8]], HULL,
+      { sub: 2, cap0: '#3a404a', deco: (i, j, pp) => (j === 2 && i > 1 && i < 7 ? P(patch(pp, 0.05, 0.95, 0.35, 0.65), BLUE) : '') + ((j === 1 || j === 3) && i < 8 ? along(pp, 2, 0.5, (a, b) => R(a - 0.4, b - 0.15, 0.8, 0.3, '#2a3038')) : ''),
+        cap1: '#4a525e', deco1: () => { const w = M.ring3(30.1, 0, 0.6, 3.4, 28), w2 = M.ring3(30.1, 0, 0.6, 2.8, 28); const c0 = M.pr([30.1, 0, 0.6]);
+          return P(M.poly(w), '#2a3038') + P(M.poly(w2), '#4a7aaa') + P(M.poly(M.ring3(30.1, 0, 1.6, 1.4, 20)), '#8fc4ee', 'opacity=".55"') + [0, 1, 2, 3, 4, 5].map((q) => { const e = w2[Math.round(q * 28 / 6) % 28]; return L(c0[0], c0[1], e[0], e[1], '#1a2028', 0.3); }).join('') + P(M.poly(M.ring3(30.1, 0, 0.6, 0.9, 16)), '#2a3038'); }, deco0: () => [[-2.4, 0], [2.4, 0], [0, 2.4]].map(([ey, ez]) => P(M.poly(M.ring3(-32.1, ey, ez, 1.5, 16)), '#14181e') + `<g ${glow('#8fd0ff', 2.4)}>${P(M.poly(M.ring3(-32.2, ey, ez, 1, 16)), '#cfeaff')}</g>`).join('') });
+    // the cockpit: a big round window set into the upper nose, with its frame bars
+    { const rr = rnd(5); for (let i = 0; i < 12; i++) { const gx = -26 + i * 3.6, w = 0.8 + rr() * 1.6, gy = (rr() - 0.5) * 4; M.box(gx, gx + w, gy - 0.5, gy + 0.5 + rr() * 0.6, 5.6, 6.1 + rr() * 0.5, rr() > 0.5 ? '#9aa2ae' : '#6a727e', { bias: -0.5 }); } }
+    // three wings in flight position, each a tapered plate with a blue band and a cannon at its tip
+    [[90, 1], [-25, 0.85], [205, 0.85]].forEach(([deg, k]) => { const a = deg * Math.PI / 180, dy = Math.cos(a), dz = Math.sin(a); const r0 = 4.8, r1 = 4.8 + 20 * k;
+      const p = (xx, r) => [xx, dy * r, dz * r];
+      const plate = [p(-30, r0), p(4, r0), p(-10, r1), p(-26, r1)];
+      M.face(plate, '#6a727e', [-12, 0, 0], { both: true, deco: (pp) => { const at = (u, t) => [pp[0][0] + (pp[3][0] - pp[0][0]) * t + ((pp[1][0] + (pp[2][0] - pp[1][0]) * t) - (pp[0][0] + (pp[3][0] - pp[0][0]) * t)) * u, pp[0][1] + (pp[3][1] - pp[0][1]) * t + ((pp[1][1] + (pp[2][1] - pp[1][1]) * t) - (pp[0][1] + (pp[3][1] - pp[0][1]) * t)) * u];
+        const band = [at(0.08, 0.55), at(0.92, 0.55), at(0.92, 0.72), at(0.08, 0.72)]; let o = P(M.poly(band), BLUE);
+        for (let i = 1; i < 6; i++) { const a1 = at(i / 6, 0.05), a2 = at(i / 6, 0.95); o += L(a1[0], a1[1], a2[0], a2[1], '#4a525e', 0.15); }
+        const b1 = at(0, 0.3), b2 = at(1, 0.3); o += L(b1[0], b1[1], b2[0], b2[1], '#4a525e', 0.15); return o; } });
+      M.sweep([[-1, -1], [1, -1], [1, 1], [-1, 1]], [[-26, 0.7, 0.7, dy * r1, dz * r1], [-2, 0.5, 0.5, dy * r1, dz * r1]], '#3a404a', { bias: -0.5 }); });
+    const g = M.draw(); komrk3d.nose = M.pr([31, 0, 0]); komrk3d.tips = [90, -25, 205].map((d, i) => { const a = d * Math.PI / 180, r = 4.8 + 20 * (i ? 0.85 : 1); return M.pr([-2, Math.cos(a) * r, Math.sin(a) * r]); }); return g; };
+  CARD.r27_komrk = () => { let g = bg([[0, '#05101a'], [1, '#0c1c2c']]) + nebula([[24, 22, 26, 10, '#2a4a7a', 0.16]]) + starsIn(61, 60, 100, 100)
+      + planet(84, 90, 30, '#9aa8b4', '#2a343c') + C(84, 90, 30, 'none', 'stroke="#cfe0ff" stroke-width=".4" opacity=".4"');
+    // Concordia's moon base: a few domes catching light on the horizon
+    g += [[66, 70, 2.2], [72, 66, 1.6], [78, 64.5, 1.3]].map(([dx, dy, r]) => E(dx, dy, r, r * 0.6, '#c8d4de', 'opacity=".7"') + C(dx, dy - r * 0.2, 0.25, '#ffd27a')).join('');
+    g += komrk3d(84, 20, 0.3, { yaw: -0.8, pitch: 0.3 }) + komrk3d(14, 82, 0.24, { yaw: -1.1, pitch: 0.3 });
+    g += komrk3d(48, 44, 1.25, { yaw: -0.95, pitch: 0.32 }); const T2 = komrk3d.tips, N = komrk3d.nose;
+    g += bolt(T2[1][0], T2[1][1], T2[1][0] + 30, T2[1][1] + 6, '#ff4a4a', 0.5) + bolt(T2[0][0], T2[0][1], T2[0][0] + 34, T2[0][1] - 2, '#ff4a4a', 0.5) + C(N[0], N[1], 0.6, '#ff4a4a', 'opacity=".6"');
+    return g; };
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_komrk', CARD.r27_komrk);
+
+  // Bib Fortuna, round 6: the two head-tails grow from the top and back of his skull (not his cheeks). One drapes
+  // over his left shoulder and down his chest; the other wraps once around his neck, the way he wears it in the film.
+  CARD.r27_bib = () => { let g = bg([[0, '#2a1608'], [1, '#0c0703']]);
+    // Jabba's palace behind him: a carved stone arch and two torches
+    g += P('M8 100 L8 30 Q8 6 50 4 Q92 6 92 30 L92 100 L80 100 L80 32 Q80 16 50 15 Q20 16 20 32 L20 100Z', '#3e2814') + P('M20 100 L20 32 Q20 16 50 15 Q80 16 80 32 L80 100Z', '#170c05')
+      + Array.from({ length: 7 }, (_, i) => L(8, 36 + i * 9, 20, 36 + i * 9, '#2a1a0c', 0.5) + L(80, 36 + i * 9, 92, 36 + i * 9, '#2a1a0c', 0.5)).join('');
+    g += [14, 86].map((tx) => R(tx - 1, 40, 2, 7, '#5a3a1a') + `<g ${glow('#ffa040', 3)}>${E(tx, 37, 2, 3.4, '#ff8a2a')}${E(tx, 37.8, 1, 1.8, '#ffe08a')}</g>` + E(tx, 40, 10, 12, '#ff8a2a', 'opacity=".08"')).join('');
+    const SK = '#e6d6c4', SH = '#c4b2a0', DK = '#a8968a';
+    // the far ends of both lekku, behind him
+    g += P('M57 26 C68 24 74 34 72 48 C71 58 68 66 66 72 L61 71 C63 63 65 55 65 47 C65 37 61 31 55 31Z', SH);
+    // robe and shoulders
+    g += P('M18 100 C18 80 26 66 50 62 C74 66 82 80 82 100Z', '#2a1e1a') + P('M50 62 C44 70 42 86 44 100 L40 100 C36 86 36 72 44 63Z', '#3a2a22') + P('M50 62 C56 70 58 86 56 100 L60 100 C64 86 64 72 56 63Z', '#1e1410');
+    g += P('M33 66 L50 76 L67 66 L66 72 L50 82 L34 72Z', '#4a3018') + L(36, 70, 50, 79, '#c8a040', 0.6) + L(64, 70, 50, 79, '#c8a040', 0.6) + C(50, 80, 1.6, '#c8a040') + C(50, 80, 0.8, '#8a2a1a');
+    // neck
+    g += P('M45 48 L55 48 L54 62 L46 62Z', SH);
+    // the right lek wrapped once around the neck (the front loop)
+    g += P('M41 54 C44 58 56 58 60 53 C62 51 64 52 63 55 C59 61 43 62 39 57 C38 55 40 53 41 54Z', SK, `stroke="${DK}" stroke-width=".3"`) + [44, 48, 52, 56].map((wx) => L(wx, 56.8 + (wx === 44 || wx === 56 ? -0.4 : 0.2), wx + 0.6, 59.4, DK, 0.25)).join('');
+    // the lekku roots: both rise out of the top-back of the skull, thick where they leave it
+    g += P('M43 15 C38 13 33 16 31 24 C29 32 30 44 31 56 C32 68 34 78 37 90 L43 89 C41 78 39 67 38 56 C37 44 37 32 40 25 C41 21 43 19 46 18Z', SK, `stroke="${DK}" stroke-width=".3"`)
+      + P('M31 24 C29 32 30 44 31 56 C32 68 34 78 37 90 L39 90 C36 78 34 66 33.6 56 C33 44 32 32 33 24Z', SH, 'opacity=".7"')
+      + [30, 38, 46, 54, 62, 70, 78].map((ly, i) => P(`M${31.4 + i * 0.3} ${ly} Q${35 + i * 0.4} ${ly + 1} ${38.2 + i * 0.5} ${ly - 0.2}`, 'none', `stroke="${DK}" stroke-width=".25" opacity=".8"`)).join('');
+    // head: tall bald dome, hollow cheeks, narrow chin
+    g += P('M50 12 C59 12 63 20 63 28 C63 36 60 42 57 47 C55 50 52.5 52 50 52 C47.5 52 45 50 43 47 C40 42 37 36 37 28 C37 20 41 12 50 12Z', SK);
+    g += P('M37 28 C37 36 40 42 43 47 C45 50 47.5 52 50 52 L50 12 C41 12 37 20 37 28Z', SH, 'opacity=".35"');
+    g += P('M41 36 C42 40 43 43 45 45', 'none', `stroke="${DK}" stroke-width=".6" opacity=".8"`) + P('M59 36 C58 40 57 43 55 45', 'none', `stroke="${DK}" stroke-width=".6" opacity=".8"`);
+    // face: heavy brow, sunken dark eyes with a red glint, long thin nose, sly smile with pointed teeth
+    g += P('M41.5 29 C44 27 47 27.4 48.4 29 M51.6 29 C53 27.4 56 27 58.5 29', 'none', `stroke="${DK}" stroke-width="1.1" stroke-linecap="round"`);
+    g += E(44.6, 31.4, 2.6, 1.5, '#5a3a3a') + E(55.4, 31.4, 2.6, 1.5, '#5a3a3a') + C(44.8, 31.4, 0.9, '#e03a2a') + C(55.2, 31.4, 0.9, '#e03a2a') + C(45.1, 31.1, 0.3, '#fff') + C(55.5, 31.1, 0.3, '#fff');
+    g += P('M50 30 L49 39 C49.4 40.2 50.6 40.2 51 39Z', SH) + L(48.6, 39.6, 47.8, 40.2, DK, 0.35) + L(51.4, 39.6, 52.2, 40.2, DK, 0.35);
+    g += P('M45 44 C47 45.6 53 45.6 55.6 43.4 C53 47 47 47.2 45 44Z', '#6a2a2a') + P('M47 44.8 L47.6 46 L48.2 45 M51.8 45 L52.4 46 L53 44.8', '#f4f0e0');
+    return g; };
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_bib', CARD.r27_bib);
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   root.Raid27Art = { cards: CARD, scenes: S, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
