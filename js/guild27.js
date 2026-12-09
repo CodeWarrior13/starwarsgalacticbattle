@@ -796,6 +796,7 @@
   // Type @ and the names of your guild pop up as you type (every match, with rank and avatar, so three Bobs are easy
   // to tell apart); pick one and it's filled in. @everyone pings the whole guild, but only for the ranks the leader
   // allows in Settings. Mentioned players get a ping and the message is highlighted for them.
+  const myTag = () => { try { const t = S().prof && S().prof.tag; if (t) return String(t); } catch (e) { /* */ } return String(Net.name(Net.me) || '').replace(/\s*\(you\)$/, ''); };
   const PINGS = [['all', 'Everyone'], ['elder', 'Elders, co-leader and leader'], ['co', 'Co-leader and leader'], ['lead', 'Leader only'], ['custom', 'Leader and the people I pick']];
   const canPingAll = (uid, gid) => { const g = SO.gmap.get(gid) || {}; const r = SO.roleOf(uid, gid); if (r === 'leader') return true; const p = g.pingPerm || 'co';
     return p === 'all' || (p === 'elder' && r !== 'member') || (p === 'co' && r === 'co') || (p === 'custom' && (g.pingWho || []).includes(uid)); };
@@ -846,9 +847,9 @@
     try { if (root.Audio26 && root.Audio26.ping) root.Audio26.ping(); } catch (e) { /* */ } } catch (e) { /* */ } };
   setInterval(pingCheck, 2500);
   // Highlight @names in the chat, and the whole message when it pings you.
-  const mentionView = (html, gid) => { const names = SO.membersOf(gid).map((u) => Net.name(u === 'me' ? Net.me : u)).filter(Boolean); names.push('everyone');
+  const mentionView = (html, gid) => { const names = SO.membersOf(gid).map((u) => (u === 'me' || u === Net.me ? myTag() : Net.name(u))).filter(Boolean); names.push('everyone');
     const uniq = [...new Set(names.map((n) => esc(n)))].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-    if (!uniq.length) return html; const re = new RegExp(`@(${uniq.join('|')})(?![\\w])`, 'g'); const mine = esc(Net.name(Net.me) || '');
+    if (!uniq.length) return html; const re = new RegExp(`@(${uniq.join('|')})(?![\\w])`, 'g'); const mine = esc(myTag());
     const box = document.createElement('div'); box.innerHTML = html;
     box.querySelectorAll('.g-chat .msg > p').forEach((p) => { const sm = p.querySelector('small'); const keep = []; Array.from(p.childNodes).forEach((n) => { if (n.nodeType === 3) keep.push(n); });
       let hit = false; keep.forEach((n) => { const raw = esc(n.textContent); if (!raw.includes('@')) return; const out = raw.replace(re, (m0, nm) => { const me2 = nm === mine || nm === 'everyone'; if (me2) hit = true; return `<b class="mn27 ${me2 ? 'me' : ''}">@${nm}</b>`; });
