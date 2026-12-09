@@ -10432,8 +10432,11 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
           F.rows.set(d.id, { ...v, id: d.id });
           // A new request while you play: a small note that doesn't cover the screen.
           if (loaded[side] && !v.ok && v.by !== Net.me && !had && !F.view) toast(`${F.otherName({ ...v, id: d.id })} sent you a friend request. Tap the Friends button to answer.`);
+          // 2.7: the same as a device notification (Settings › Account › HoloNet), if it's on.
+          if (loaded[side] && !v.ok && v.by !== Net.me && !had && root.HN && root.HN.notify27) root.HN.notify27('New friend request', `${F.otherName({ ...v, id: d.id })} wants to be your friend.`);
           // They accepted yours.
           if (loaded[side] && v.ok && had && !had.ok && v.by === Net.me) toast(`${F.otherName({ ...v, id: d.id })} accepted your friend request!`);
+          if (loaded[side] && v.ok && had && !had.ok && v.by === Net.me && root.HN && root.HN.notify27) root.HN.notify27('Friend request accepted', `${F.otherName({ ...v, id: d.id })} accepted your friend request!`);
         }
         loaded[side] = true;
         dot(); redraw();

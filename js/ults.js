@@ -754,6 +754,44 @@
       await this.wait(200);
     },
 
+    // Kom'rk-class fighter (2.7 proposal; only that card uses it): the Death Watch sigil rises in blue, the fighter
+    // makes a slow strafing pass with its wings locked, both prong cannons raking every target in turn, then banks
+    // round for a second pass that drops jetpack warriors who rocket the whole line, and a final blue shock ring.
+    async mv_komrk(S, actor, from, T, spec, hit) {
+      const skull = '<path d="M50 30 C40 30 32 34 30 42 C29 50 33 56 38 60 L44 78 C46 84 54 84 56 78 L62 60 C67 56 71 50 70 42 C68 34 60 30 50 30Z"/><path d="M34 35 C26 30 20 22 20 10 C26 18 32 24 40 31 M66 35 C74 30 80 22 80 10 C74 18 68 24 60 31"/><path d="M38 61 C30 66 26 72 26 82 C32 74 36 70 42 68 M62 61 C70 66 74 72 74 82 C68 74 64 70 58 68"/><path d="M37 45 L46 48 L44 51 L37 48Z M63 45 L54 48 L56 51 L63 48Z M50 54 L50 74"/>';
+      const sigil = el(`<div class="sig-mytho" style="--c:${spec.color}"><svg viewBox="0 0 100 100"><g class="gl">${skull}</g><g class="co">${skull}</g></svg></div>`);
+      S.layer.appendChild(sigil);
+      sigil.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.7) rotate(-8deg)' }, { opacity: 0.7, transform: 'translate(-50%,-50%) scale(1.08) rotate(0deg)' }, { opacity: 0.5, transform: 'translate(-50%,-50%) scale(1)' }], { duration: 900 / S.speed, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+      if (root.Sound) root.Sound.play('whoosh');
+      await this.wait(700);
+      const ltr = actor.side === 'player';
+      const yA = S.H * 0.16;
+      // pass 1: the strafing run, slow and close
+      const p1 = follow(S, propEl('ship', '#9ad8ff', actor), [{ x: ltr ? -S.W * 0.25 : S.W * 1.25, y: yA + S.H * 0.14 }, { x: S.W * 0.35, y: yA + S.H * 0.04 }, { x: S.W * 0.65, y: yA }, { x: ltr ? S.W * 1.3 : -S.W * 0.3, y: yA - S.H * 0.06 }], { speed: 1.15, trail: '#bfe8ff', trailWidth: 0.9 });
+      await this.wait(520);
+      const order = ltr ? T : T.slice().reverse();
+      for (let i = 0; i < order.length; i++) {
+        const t = order[i]; const gx = S.W * (0.28 + 0.44 * (order.length > 1 ? i / (order.length - 1) : 0.5));
+        if (root.Sound) root.Sound.play('laser');
+        for (let k = 0; k < 2; k++) follow(S, propEl('bolt', spec.color, actor), [{ x: gx + (k ? 10 : -10), y: yA + 18 }, { ...t, x: t.x + (k ? 10 : -10) }], { speed: 3.4, delay: k * 70, trail: spec.color, trailWidth: 0.55, onNode: (r) => { if (r.uid) { if (k === 0) hit(r); else this.sigScorch(r, spec.color); } } });
+        await this.wait(240);
+      }
+      await p1;
+      // pass 2: back the other way, dropping jetpack warriors who rocket the line
+      if (root.Sound) root.Sound.play('whoosh');
+      const yB = S.H * 0.1;
+      const p2 = follow(S, propEl('ship', '#9ad8ff', actor), [{ x: ltr ? S.W * 1.25 : -S.W * 0.25, y: yB }, { x: S.W * 0.5, y: yB + S.H * 0.05 }, { x: ltr ? -S.W * 0.3 : S.W * 1.3, y: yB }], { speed: 1.6, trail: '#bfe8ff', trailWidth: 0.7 });
+      await this.wait(380);
+      const drop = { x: S.W / 2, y: yB + S.H * 0.06 }; const birds = [];
+      T.forEach((t, ti) => { for (let k = 0; k < 3; k++) { const apex = { x: drop.x + rand(-S.W * 0.34, S.W * 0.34), y: drop.y + rand(-30, 80) };
+        birds.push(follow(S, propEl('dart', '#ffb03a', actor), [drop, apex, { ...t, x: t.x + rand(-14, 14) }], { speed: 1.7, delay: ti * 90 + k * 70, trail: '#ffd8a0', trailWidth: 0.35, onNode: (r) => { if (r.uid) this.sigScorch(r, spec.color); } })); } });
+      await Promise.all([p2, ...birds]);
+      // the finale: a blue shock ring out from the middle of the enemy line
+      T.forEach((t) => this.sigSpark(t, spec.color));
+      sigil.animate([{ opacity: 0.5, transform: 'translate(-50%,-50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%,-50%) scale(1.5)' }], { duration: 700 / S.speed, fill: 'forwards' });
+      await this.wait(500);
+    },
+
     // Bomber crosses overhead dropping a string of bombs.
     async mv_carpet(S, actor, from, T, spec, hit) {
       const ltr = actor.side === 'player';
