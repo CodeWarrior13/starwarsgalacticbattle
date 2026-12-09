@@ -2324,6 +2324,80 @@
     const i = g.indexOf('<defs>'); void i;
     return g.replace(/(<circle cx="86" cy="92" r="30" fill="url\([^)]*\)"[^>]*\/>)/, conc).replace('<circle cx="86" cy="92" r="30" fill="none" stroke="#cfe0ff" stroke-width=".4" opacity=".4"/>', ''); })(CARD.r27_komrk);
   if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_komrk', CARD.r27_komrk);
+  // ---- Round 13: B1, looking straight at you, on Coruscant ----
+  // Front view after the owner's front photo: the head seen nose-on, a tall rounded skull narrowing to the snout's
+  // tip pointing at you, the small eyes set on the sides of the skull, the seams running down the snout; the thin
+  // neck under it; the flat backpack chest, shoulder discs, the E-5 across the chest. Coruscant at dusk behind:
+  // layered towers with lit windows, air-traffic lanes, the Senate dome and the Jedi Temple's spires far off.
+  CARD.r27_b1 = () => { const H = '#e8d4a6', B = '#cfb27c', SD = '#a6895a', DK = '#5e4628', J = '#8a6e44'; const st = `stroke="${DK}" stroke-width=".45" stroke-linejoin="round"`;
+    const [sky, skyd] = LG([[0, '#2a1a3e'], [0.45, '#7a3a5a'], [0.75, '#e07a4a'], [1, '#ffb86a']]); let g = skyd + R(0, 0, 100, 100, sky);
+    // far city: the Jedi Temple's five spires and the Senate dome, then layered towers
+    g += P('M8 62 L10 44 L12 62Z M14 62 L17 36 L20 62Z M22 62 L24 46 L26 62Z', '#5a2e4a', 'opacity=".8"') + R(6, 56, 22, 8, '#5a2e4a', 'opacity=".8"') + E(86, 60, 10, 4, '#5a2e4a', 'opacity=".8"') + R(76, 60, 20, 6, '#5a2e4a', 'opacity=".8"');
+    const tower = (x, w, top, c, seed) => { const rr = rnd(seed); let o = R(x, top, w, 100 - top, c) + R(x + w * 0.2, top - 3, w * 0.6, 3, c); for (let yy = top + 2; yy < 100; yy += 2.4) for (let xx = x + 0.8; xx < x + w - 1; xx += 1.8) if (rr() > 0.55) o += R(xx.toFixed(1), yy.toFixed(1), 0.8, 0.6, '#ffd08a', `opacity="${(0.4 + rr() * 0.5).toFixed(2)}"`); return o; };
+    g += [[0, 9, 52, '#3a2238', 3], [30, 7, 48, '#3a2238', 5], [62, 8, 50, '#3a2238', 7], [90, 10, 46, '#3a2238', 9]].map(([x, w, t, c, sd]) => tower(x, w, t, c, sd)).join('');
+    g += [[-2, 14, 60, '#24142a', 11], [18, 10, 64, '#24142a', 13], [72, 12, 58, '#24142a', 15], [88, 14, 62, '#24142a', 17]].map(([x, w, t, c, sd]) => tower(x, w, t, c, sd)).join('');
+    // air-traffic lanes: strings of lights drifting across
+    { const tr = rnd(41); g += [[30, 0.85], [38, 0.65], [45, 0.5]].map(([ly, op]) => Array.from({ length: 9 }, () => { const tx = tr() * 100, ty = ly + (tr() - 0.5) * 2; return L(tx, ty, tx + 1.6, ty - 0.2, tr() > 0.3 ? '#fff2c8' : '#ff6a4a', 0.4).replace('/>', ` opacity="${op}"/>`); }).join('')).join(''); }
+    g += E(50, 60, 40, 30, '#ffb86a', 'opacity=".1"');
+    // torso: the flat backpack chest
+    g += P('M30 57 L70 57 L74 63 L68 100 L32 100 L26 63Z', B, st) + P('M30 57 L70 57 L74 63 L26 63Z', H, st) + P('M50 63 L68 100 L32 100Z', SD, 'opacity=".16"');
+    g += R(35, 66, 30, 9, SD, `rx="1" ${st}`) + R(37, 67.6, 12, 5.8, B, st) + R(51, 67.6, 12, 5.8, B, st) + L(50, 63, 50, 100, DK, 0.5) + L(29, 80, 71, 80, DK, 0.4) + P('M40 84 L60 84 L58 96 L42 96Z', 'none', `stroke="${DK}" stroke-width=".4"`)
+      + [[32, 60], [68, 60], [36, 78], [64, 78], [38, 98], [62, 98], [44, 86], [56, 86]].map(([bx, by]) => C(bx, by, 0.55, SD, st)).join('') + [70, 72].map((yy) => L(41, yy, 47, yy, SD, 0.3) + L(53, yy, 59, yy, SD, 0.3)).join('');
+    [-1, 1].forEach((m) => { const sx = 50 + m * 23; g += C(sx, 61, 4.4, J, st) + C(sx, 61, 2.6, B, st) + C(sx, 61, 1, DK); });
+    g += limb(27, 63, 22, 80, 3.4, 3, B, st) + C(22, 81, 2.4, J, st) + limb(22, 81, 37, 88, 3.6, 3.4, B, st) + P('M26 83 L34 86.4 L33.4 88.6 L25.6 85.4Z', H, 'opacity=".7"');
+    g += limb(73, 63, 79, 77, 3.4, 3, B, st) + C(79, 78, 2.4, J, st) + limb(79, 78, 66, 79, 3.6, 3.4, B, st) + P('M76 76.4 L68 77.4 L68.2 79.4 L76 78.6Z', H, 'opacity=".7"');
+    g += `<g transform="translate(44 87) rotate(-22) scale(1.7)">` + R(-14, -1.6, 34, 2.8, '#2a2c30', 'rx=".5"') + R(-14, -1.6, 34, 0.8, '#4a4e56') + R(20, -1, 8, 1.6, '#1e2024') + R(27.6, -0.8, 1.6, 1.2, '#3a3e46')
+      + R(4, -3.6, 9, 1.8, '#3a3e46', 'rx=".4"') + C(13.4, -2.7, 0.9, '#1e2024') + C(13.4, -2.7, 0.4, '#5a8ac8') + P('M-14 -1.6 L-21 0 L-21 3 L-14 1.2Z', '#2a2c30') + P('M-1 1.2 L1 1.2 L2.2 5.6 L0.2 5.6Z', '#2a2c30') + R(14, 1.2, 3.4, 2, '#2a2c30')
+      + Array.from({ length: 8 }, (_, k) => L(-6 + k * 2.4, -1.2, -6 + k * 2.4, 0.8, '#5a5e66', 0.25)).join('') + '</g>';
+    const hand = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})">` + R(-1.8, -1.2, 3.6, 2.8, B, st) + [-1.2, 0, 1.2].map((fx) => limb(fx, 1.4, fx * 1.1, 4.8, 0.9, 0.7, B, st)).join('') + C(-2.2, 0.2, 0.9, B, st) + '</g>';
+    g += hand(38, 88, -70) + hand(65, 79, -110);
+    // neck under the head
+    g += R(48.4, 42, 3.2, 16, J, st) + [46, 49, 52, 55].map((yy) => R(47.8, yy, 4.4, 1.1, SD, st)).join('') + P('M46.4 44 C45 49 45.4 53 46.8 58', 'none', `stroke="${DK}" stroke-width=".7"`) + P('M53.6 44 C55 49 54.6 53 53.2 58', 'none', `stroke="${DK}" stroke-width=".7"`);
+    // the head, nose-on: a tall skull, widest at the eyes, narrowing to the snout's tip pointing at you
+    const [hg, hd] = RG([[0, H], [0.55, B], [1, SD]], 0.5, 0.35, 0.65); g += hd;
+    g += P('M50 5 C55.6 5 59.4 9.6 59.6 16 C59.8 21 58.4 25 56.6 29 C55.2 33 54.6 37.6 53.4 41.6 C52.6 44 51.4 45 50 45 C48.6 45 47.4 44 46.6 41.6 C45.4 37.6 44.8 33 43.4 29 C41.6 25 40.2 21 40.4 16 C40.6 9.6 44.4 5 50 5Z', hg, st);
+    // the shading down both sides shows the snout's length coming toward you
+    g += P('M40.4 16 C40.2 21 41.6 25 43.4 29 C44.8 33 45.4 37.6 46.6 41.6 C47 43 47.6 44 48.4 44.6 C47 40 46.4 34 45.6 29 C44.6 23 44 18 44.6 12 C42 13 40.6 14.4 40.4 16Z', SD, 'opacity=".55"')
+      + P('M59.6 16 C59.8 21 58.4 25 56.6 29 C55.2 33 54.6 37.6 53.4 41.6 C53 43 52.4 44 51.6 44.6 C53 40 53.6 34 54.4 29 C55.4 23 56 18 55.4 12 C58 13 59.4 14.4 59.6 16Z', SD, 'opacity=".55"');
+    // seams running down the top of the snout, the crest on the crown, the tip cap pointing at you
+    g += L(50, 5.4, 50, 36, DK, 0.4) + P('M46.6 13 C46.8 22 47.6 30 48.6 38', 'none', `stroke="${DK}" stroke-width=".3"`) + P('M53.4 13 C53.2 22 52.4 30 51.4 38', 'none', `stroke="${DK}" stroke-width=".3"`) + P('M49 5.6 L50 2.4 L51 5.6Z', B, st);
+    g += E(50, 40.6, 3.2, 2.8, H, st) + E(50, 40.6, 2, 1.6, B) + R(48.8, 41.2, 2.4, 0.6, DK, 'rx=".3"') + P('M46.8 37.4 C48.6 36.6 51.4 36.6 53.2 37.4', 'none', `stroke="${DK}" stroke-width=".35"`);
+    // the eyes: small round sockets set on the sides of the skull at its widest point, looking out at you
+    g += [-1, 1].map((m) => { const ex = 50 + m * 7.2; return E(ex, 18, 2.2, 2.6, SD, st) + E(ex, 18, 1.5, 1.9, '#3a2a18') + E(ex, 18, 0.9, 1.2, '#140c04') + C(ex - 0.4, 17.4, 0.35, '#fff', 'opacity=".6"'); }).join('');
+    g += [[45, 9], [55, 9], [43, 24], [57, 24]].map(([bx, by]) => C(bx, by, 0.4, SD, st)).join('') + L(41.4, 22, 44, 21.6, DK, 0.3) + L(58.6, 22, 56, 21.6, DK, 0.3);
+    g += L(47.2, 8, 49, 7.2, '#fff4d8', 0.4).replace('/>', ' opacity=".7"/>');
+    // wear
+    g += [[34, 90, 38, 91], [61, 69, 64, 71]].map(([a, b, c, d]) => L(a, b, c, d, '#f4e6c4', 0.3).replace('/>', ' opacity=".6"/>')).join('');
+    return g; };
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_b1', CARD.r27_b1);
+  // B2, round 13: a full detail pass. Shading across the torso (lit from the left, the foundry's orange rim light on
+  // the right), bevelled plate edges, chest vents, rows of rivets, a sensor band on the head knob, shoulder pad bolts
+  // and edges, wrist-blaster barrels and cooling fins on the forearms, more ribs at the waist, grime under the plates.
+  CARD.r27_b2 = () => { const D2 = root.__droids; let g = bg([[0, '#2a1a14'], [0.6, '#3a2418'], [1, '#120a08']]) + E(80, 60, 50, 40, '#ff7a2a', 'opacity=".14"') + E(50, 70, 60, 30, '#ff7a2a', 'opacity=".08"')
+      + [10, 26, 74, 90].map((x) => R(x - 3, 0, 6, 100, '#1e1410', 'opacity=".7"')).join('') + L(0, 30, 100, 30, '#3a2a1e', 1.4) + [14, 86].map((x) => C(x, 18, 1.4, '#ff9a4a', `opacity=".6" ${glow('#ff7a2a', 3)}`)).join('');
+    const TOR = 'M-15 -72 C-18 -80 -18 -92 -14 -98 C-10 -103 -4 -104.6 0 -104.6 C4 -104.6 10 -103 14 -98 C18 -92 18 -80 15 -72 C10 -69 -10 -69 -15 -72Z';
+    const [sg, sd] = RG([[0, '#fff', 0.22], [0.55, '#000', 0], [1, '#000', 0.7]], 0.3, 0.25, 0.9);
+    let d = sd + `<path d="${TOR}" fill="${sg}"/>`;
+    d += P('M-17 -86 C-17.6 -80 -16.4 -76 -15 -72 C-16 -78 -16.2 -84 -15.4 -90Z', '#d8dce4', 'opacity=".6"') + P('M17 -86 C17.6 -80 16.4 -76 15 -72 C16 -78 16.2 -84 15.4 -90Z', '#ff8a4a', 'opacity=".55"');
+    // bevels on the chest panels and the ridge plate
+    d += P('M-12 -96 L-4 -94', 'none', 'stroke="#d8dce4" stroke-width=".35"') + P('M4 -94 L12 -96', 'none', 'stroke="#d8dce4" stroke-width=".35"') + P('M-2.6 -100.4 L-3.5 -92', 'none', 'stroke="#d8dce4" stroke-width=".3"') + P('M-15.6 -83.6 C-10 -78.6 10 -78.6 15.6 -83.6', 'none', 'stroke="#c8ccd4" stroke-width=".25" transform="translate(0 .6)"');
+    // chest vents either side, low
+    d += [-1, 1].map((m) => [0, 1, 2, 3].map((k) => R(m > 0 ? 7 : -11, -78.6 + k * 1.1, 4, 0.45, '#2e3038')).join('')).join('');
+    // rivet rows along the chest arc and the panel edges
+    d += Array.from({ length: 15 }, (_, k) => { const x = -14 + k * 2; return C(x, -82.2 + Math.abs(x) * 0.1 - (14 - Math.abs(x)) * 0.12, 0.28, '#4e525c'); }).join('') + [[-12, -95.4], [-4.6, -93.8], [12, -95.4], [4.6, -93.8], [-12.6, -90.4], [12.6, -90.4]].map(([bx, by]) => C(bx, by, 0.32, '#4e525c')).join('');
+    // the head knob: a darker sensor band (no eye on top) and a highlight
+    d += P('M-3 -102.4 C-1.6 -101.6 1.6 -101.6 3 -102.4', 'none', 'stroke="#2e3038" stroke-width=".7"') + P('M-2 -104 C-0.6 -104.6 0.8 -104.6 1.8 -104.2', 'none', 'stroke="#eef0f4" stroke-width=".4"');
+    // grime streaks under the plates
+    d += [[-10, -88, -9.6, -84], [6, -90, 6.4, -86], [-2, -86, -1.8, -82], [10, -80, 10.4, -76]].map(([a1, b1, a2, b2]) => L(a1, b1, a2, b2, '#3a3a3a', 0.6).replace('/>', ' opacity=".25"/>')).join('');
+    // shoulder pads: edge highlights and bolts
+    d += [-1, 1].map((m) => P(`M${m * 13} -99 C${m * 20} -99 ${m * 22.4} -92 ${m * 22} -84`, 'none', `stroke="${m < 0 ? '#eef0f4' : '#ffb07a'}" stroke-width=".4" opacity=".8"`) + C(m * 17, -96, 0.35, '#4e525c') + C(m * 20.4, -90, 0.35, '#4e525c') + C(m * 20.6, -86, 0.35, '#4e525c')).join('');
+    // forearms: cooling fins and the wrist-blaster muzzles
+    d += [-1, 1].map((m) => [0, 1, 2, 3].map((k) => L(m * 16.8, -68 + k * 1.6, m * 17.6, -68 + k * 1.6, '#2e3038', 0.35)).join('') + [-1, 1].map((q) => C(m * 19.4 + q * 1.1, -57.4, 0.55, '#14161a')).join('')).join('');
+    // more ribs at the waist
+    d += [0, 1, 2, 3, 4, 5].map((k) => L(-7 + k * 0.4, -69 + k * 1, 7 - k * 0.4, -69 + k * 1, '#6a6e78', 0.25)).join('');
+    g += T(50, 226, 2.05, (D2 ? D2.b2Front() : '') + d);
+    return g; };
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_b2', CARD.r27_b2);
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   root.Raid27Art = { cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a) }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };

@@ -27,3 +27,9 @@ Saved renders of approved or in-progress art, kept so we can go back to a known-
 - `gonk-v2-card.png`: Gonk with more detail and a workshop background.
 - `bib-v4-card.png`: Bib with both head-tails leaving the back of the skull at the same height.
 - `komrk-approved-card.png`: updated with a detailed Concordia moon.
+
+## Dec 11, round 13
+- `gonk-approved-card.png`: Gonk APPROVED (`CARD.r27_gonk`, `gonk2`).
+- `bib-approved-card.png`: Bib Fortuna APPROVED (`CARD.r27_bib`).
+- `b1-v4-portrait.png`: B1 front view looking at the viewer, on Coruscant (`CARD.r27_b1`). Replaces the three-quarter `b1-v3`.
+- `b2-v4-portrait.png`: B2 with the full detail pass (shading, bevels, vents, rivets, rim light).
