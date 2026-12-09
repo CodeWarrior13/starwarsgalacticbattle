@@ -20,3 +20,10 @@ Saved renders of approved or in-progress art, kept so we can go back to a known-
 - `b1-v2-portrait.png`: B1, detailed front upper-body portrait (`CARD.r27_b1`). Replaces the full-body sheet the owner rejected (`b1-v1-sheet.png`, kept for reference only).
 - `b2-v2-portrait.png`: B2, detailed front upper-body portrait (`CARD.r27_b2`).
 - `bib-v3-card.png`: Bib Fortuna with smoother head-tails.
+
+## Dec 11, round 12
+- `b1-v3-portrait.png`: B1 rebuilt from scratch, three-quarter view traced from the owner's photo (`CARD.r27_b1`). The front-facing `b1-v2-portrait.png` was rejected.
+- `b2-v3-portrait.png`: B2 with the sensor dot on top of the head removed.
+- `gonk-v2-card.png`: Gonk with more detail and a workshop background.
+- `bib-v4-card.png`: Bib with both head-tails leaving the back of the skull at the same height.
+- `komrk-approved-card.png`: updated with a detailed Concordia moon.
