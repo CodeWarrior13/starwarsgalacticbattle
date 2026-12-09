@@ -14,3 +14,9 @@ Saved renders of approved or in-progress art, kept so we can go back to a known-
 - `b1-v1-sheet.png`: B1 battle droid, front / side / action (E-5 blaster). Code: `b1Front`, `b1Side`, `e5`.
 - `b2-v1-sheet.png`: B2 super battle droid, front / side / action (wrist blasters). Code: `b2Front`, `b2Side`.
 - `gonk-v1-card.png`: GNK "Gonk" power droid, experimental card. Code: `gonk`, `CARD.r27_gonk`.
+
+## Dec 11, round 11
+- `komrk-approved-sheet.png`, `komrk-approved-card.png`: the Kom'rk APPROVED (version 3). It now flies in both Death Watch scenes in place of the Gauntlet.
+- `b1-v2-portrait.png`: B1, detailed front upper-body portrait (`CARD.r27_b1`). Replaces the full-body sheet the owner rejected (`b1-v1-sheet.png`, kept for reference only).
+- `b2-v2-portrait.png`: B2, detailed front upper-body portrait (`CARD.r27_b2`).
+- `bib-v3-card.png`: Bib Fortuna with smoother head-tails.
