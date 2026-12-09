@@ -889,9 +889,9 @@
     + concordia(24, 18, 11) + mandalore(118, 74, 34)
     // a far Mandalorian cruiser burning and a few explosions near the ring
     + farShip(146, 40, 0.9, '#4a4a56') + E(150, 39.6, 2, 1, '#ff8a3a', `opacity=".7" ${glow('#ff6a2a', 2)}`) + [[78, 70, 1.6], [96, 60, 1], [152, 66, 1.2]].map(([ex, ey, er]) => `<g ${glow('#ff8a3a', 2)}>${C(ex, ey, er, '#ffb43a', 'opacity=".85"')}${C(ex, ey, er * 0.5, '#fff')}</g>`).join('')
-    // the Gauntlet, big and banking, with its Kom'rk escorts
-    + rot(-28, 66, 42, gauntlet(66, 42, 0.62, { trail: true }))
-    + [[30, 56, 0.17, -40], [44, 66, 0.15, -34], [100, 22, 0.15, -20], [116, 30, 0.13, -24], [86, 12, 0.12, -30], [132, 18, 0.11, -18]].map(([px, py, k, a]) => rot(a, px, py, gauntlet(px, py, k, { trail: true }))).join('')
+    // the Kom'rk-class fighter (approved model), big and banking, with more Kom'rks escorting
+    + komrk2(66, 44, 0.66, -28)
+    + [[30, 56, 0.19, -40], [44, 68, 0.17, -34], [100, 22, 0.17, -20], [116, 30, 0.15, -24], [86, 12, 0.14, -30], [132, 18, 0.13, -18]].map(([px, py, k, a]) => komrk2(px, py, k, a)).join('')
     + bolt(40, 58, 60, 40, '#ff5a4a', 0.5) + bolt(110, 24, 92, 34, '#ff5a4a', 0.5) + bolt(46, 70, 70, 50, '#ff5a4a', 0.4);
   // The Death Watch camp on Concordia's moon, from The Clone Wars: snow peaks, pine forest, prefab shelters,
   // supply crates, flood lights, a comms mast, banners, warriors on guard and on jetpacks, speeder bikes, a fire.
@@ -915,7 +915,7 @@
   S.dw_g = () => { const [sky, skyd] = LG([[0, '#050f1c'], [0.45, '#16304a'], [0.8, '#4a6a84'], [1, '#c8dce8']]);
     return skyd + R(0, 0, 160, 90, sky) + starsIn(31, 70, 160, 34, 0.7)
       + mandalore(126, 15, 8.5, { small: true })
-      + rot(-100, 20, 16, gauntlet(20, 16, 0.1, { trail: true }))
+      + komrk2(20, 16, 0.12, -100)
       // far range: blue peaks with snow fields, rock striations and shaded faces
       + ridge([[0, 42], [10, 30], [18, 36], [30, 18], [42, 34], [54, 26], [64, 36], [78, 20], [92, 34], [104, 22], [118, 36], [132, 24], [146, 34], [160, 28]], '#6a8098')
       + P('M30 18 L42 34 L36 35 L30 26 L26 30Z M78 20 L92 34 L84 33 L78 26 L73 28Z M104 22 L118 36 L110 35 L104 28 L100 31Z M132 24 L146 34 L139 34 L132 29Z M10 30 L18 36 L12 36Z', '#4a5e78')
@@ -2155,6 +2155,64 @@
   S.b1_sheet = () => sheetBg() + lbl(4, 6, 'B1 BATTLE DROID · FRONT') + lbl(58, 6, 'SIDE') + lbl(104, 6, 'ACTION') + T(28, 86, 0.72, b1Front()) + T(74, 86, 0.72, b1Side()) + T(118, 86, 0.72, b1Side('action'));
   S.b2_sheet = () => sheetBg() + lbl(4, 6, 'B2 SUPER BATTLE DROID · FRONT') + lbl(62, 6, 'SIDE') + lbl(102, 6, 'ACTION') + T(30, 86, 0.74, b2Front()) + T(78, 86, 0.74, b2Side()) + T(116, 86, 0.74, b2Front('action'));
   root.__droids = { b1Front, b1Side, b2Front, b2Side, gonk };
+  // ---- Round 11 ----
+  // B1 battle droid, highly detailed front portrait (upper body only), after the owner's favourite earlier proposal:
+  // the head faces you, the long snout dropping from the skull with the two round eye sockets up top; the thin
+  // segmented neck with its cables; the flat backpack chest with its plates and bolts; shoulder discs; arms holding
+  // an E-5 blaster across the chest with three-fingered hands; more B1s in ranks behind.
+  CARD.r27_b1 = () => { const H = '#e6d2a4', B = '#cdb17c', SD = '#a2875a', DK = '#6a5232', J = '#8a6e44'; const st = `stroke="${DK}" stroke-width=".45" stroke-linejoin="round"`;
+    let g = bg([[0, '#2a2438'], [0.6, '#3e3044'], [1, '#1a1420']]) + E(50, 40, 46, 30, '#ffb86a', 'opacity=".08"');
+    // ranks of droids behind, out of focus
+    const mini = (x, y, k, op) => T(x, y, k, P('M-2 -10 C-2 -13 2 -13 2 -10 L1.4 -4 L-1.4 -4Z', '#7a6a58') + R(-0.4, -4, 0.8, 2, '#5a4a3a') + P('M-4 -2 L4 -2 L3 6 L-3 6Z', '#6a5a4a'), `opacity="${op}"`);
+    g += [8, 20, 80, 92, 14, 86].map((x, i) => mini(x, i < 4 ? 46 : 58, i < 4 ? 1.6 : 2.2, i < 4 ? 0.45 : 0.6)).join('');
+    // torso: the flat backpack chest, wider at the shoulders
+    g += P('M30 57 L70 57 L74 63 L68 100 L32 100 L26 63Z', B, st) + P('M30 57 L70 57 L74 63 L26 63Z', H, st) + P('M50 63 L68 100 L32 100Z', SD, 'opacity=".18"');
+    g += R(35, 66, 30, 9, SD, `rx="1" ${st}`) + R(37, 67.6, 12, 5.8, B, st) + R(51, 67.6, 12, 5.8, B, st) + L(50, 63, 50, 100, DK, 0.5) + L(29, 80, 71, 80, DK, 0.4) + P('M40 84 L60 84 L58 96 L42 96Z', 'none', `stroke="${DK}" stroke-width=".4"`)
+      + [[32, 60], [68, 60], [36, 78], [64, 78], [38, 98], [62, 98], [44, 86], [56, 86]].map(([bx, by]) => C(bx, by, 0.55, SD, st)).join('') + [70, 72].map((yy) => L(41, yy, 47, yy, SD, 0.3) + L(53, yy, 59, yy, SD, 0.3)).join('');
+    // shoulder discs and arms
+    [-1, 1].forEach((m) => { const sx = 50 + m * 23; g += C(sx, 61, 4.4, J, st) + C(sx, 61, 2.6, B, st) + C(sx, 61, 1, DK); });
+    g += limb(27, 63, 22, 80, 3.4, 3, B, st) + C(22, 81, 2.4, J, st) + limb(22, 81, 37, 88, 3.4, 3.2, B, st) + P('M26 83 L34 86.4 L33.4 88.6 L25.6 85.4Z', H, 'opacity=".7"');
+    g += limb(73, 63, 79, 77, 3.4, 3, B, st) + C(79, 78, 2.4, J, st) + limb(79, 78, 66, 79, 3.4, 3.2, B, st) + P('M76 76.4 L68 77.4 L68.2 79.4 L76 78.6Z', H, 'opacity=".7"');
+    // the E-5 across the chest
+    g += `<g transform="translate(44 87) rotate(-22) scale(1.7)">` + R(-14, -1.6, 34, 2.8, '#2a2c30', 'rx=".5"') + R(-14, -1.6, 34, 0.8, '#4a4e56') + R(20, -1, 8, 1.6, '#1e2024') + R(27.6, -0.8, 1.6, 1.2, '#3a3e46')
+      + R(4, -3.6, 9, 1.8, '#3a3e46', 'rx=".4"') + C(13.4, -2.7, 0.9, '#1e2024') + C(13.4, -2.7, 0.4, '#5a8ac8') + P('M-14 -1.6 L-21 0 L-21 3 L-14 1.2Z', '#2a2c30') + P('M-1 1.2 L1 1.2 L2.2 5.6 L0.2 5.6Z', '#2a2c30') + R(14, 1.2, 3.4, 2, '#2a2c30')
+      + Array.from({ length: 8 }, (_, k) => L(-6 + k * 2.4, -1.2, -6 + k * 2.4, 0.8, '#5a5e66', 0.25)).join('') + '</g>';
+    // hands: three long fingers wrapped on the grip and under the barrel
+    const hand = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})">` + R(-1.8, -1.2, 3.6, 2.8, B, st) + [-1.2, 0, 1.2].map((fx) => limb(fx, 1.4, fx * 1.1, 4.8, 0.9, 0.7, B, st)).join('') + C(-2.2, 0.2, 0.9, B, st) + '</g>';
+    g += hand(38, 88, -70) + hand(65, 79, -110);
+    // neck: thin segmented stalk with a cable each side
+    g += R(48.4, 44, 3.2, 14, J, st) + [47, 50, 53, 56].map((yy) => R(47.8, yy, 4.4, 1.2, SD, st)).join('') + P('M46.6 46 C45 50 45.4 54 46.8 58', 'none', `stroke="${DK}" stroke-width=".7"`) + P('M53.4 46 C55 50 54.6 54 53.2 58', 'none', `stroke="${DK}" stroke-width=".7"`);
+    // head: the skull with its eye sockets, the long snout dropping toward you
+    g += P('M40 20 C40 10 45 6 50 6 C55 6 60 10 60 20 C60 24.6 58.6 27.6 57.4 30 L56 43 C55.6 47 53.4 49.4 50 49.4 C46.6 49.4 44.4 47 44 43 L42.6 30 C41.4 27.6 40 24.6 40 20Z', B, st);
+    g += P('M40 20 C40 10 45 6 50 6 L50 49.4 C46.6 49.4 44.4 47 44 43 L42.6 30 C41.4 27.6 40 24.6 40 20Z', H, 'opacity=".5"') + P('M57.4 30 L56 43 C55.6 47 53.4 49.4 50 49.4 L50 30Z', SD, 'opacity=".35"');
+    g += P('M47.2 28 L52.8 28 L52.4 46 C51.6 47.6 48.4 47.6 47.6 46Z', H, st) + L(50, 7, 50, 26, DK, 0.35) + [33, 36.6, 40.2].map((yy) => L(47.4, yy, 52.6, yy, SD, 0.35)).join('') + R(48.6, 43.4, 2.8, 0.9, DK, 'rx=".4"');
+    g += [-1, 1].map((m) => { const ex = 50 + m * 5.2; return C(ex, 19.4, 3.6, SD, st) + C(ex, 19.4, 2.8, '#3a2a1a') + C(ex, 19.4, 1.7, '#1a120a') + C(ex - 0.6, 18.6, 0.55, '#fff', 'opacity=".6"') + P(`M${ex - m * 3.4} 15.6 C${ex} 14 ${ex + m * 2} 14.6 ${ex + m * 3.4} 16.6`, 'none', `stroke="${H}" stroke-width=".5" opacity=".8"`); }).join('');
+    g += [[44, 11], [56, 11], [43.4, 27], [56.6, 27]].map(([bx, by]) => C(bx, by, 0.45, SD, st)).join('') + L(42.6, 30, 57.4, 30, DK, 0.35);
+    // wear: scuffs and scratches
+    g += [[34, 90, 38, 91], [61, 69, 64, 71], [53, 12, 55.4, 13.6], [45, 38, 46, 40]].map(([a, b, c, d]) => L(a, b, c, d, '#f4e6c4', 0.3).replace('/>', ' opacity=".6"/>')).join('');
+    return g; };
+  // B2 super battle droid, detailed front portrait (upper body): the same model, closer, with rivets, seams, a sensor
+  // slot in the head knob, chest arc bolts, weathering, a foundry glow behind.
+  CARD.r27_b2 = () => { const D2 = root.__droids; let g = bg([[0, '#2a1a14'], [0.6, '#3a2418'], [1, '#120a08']]) + E(50, 70, 60, 30, '#ff7a2a', 'opacity=".12"')
+      + [10, 26, 74, 90].map((x) => R(x - 3, 0, 6, 100, '#1e1410', 'opacity=".7"')).join('') + L(0, 30, 100, 30, '#3a2a1e', 1.4);
+    const det = [-14, -10, -6, -2, 2, 6, 10, 14].map((x) => C(x, -82 + Math.abs(x) * 0.12, 0.3, '#5e626c')).join('') + L(-12, -98, -4, -100, '#cfd3dc', 0.3) + L(6, -86, 11, -84, '#cfd3dc', 0.25)
+      + R(-1.6, -103.4, 3.2, 0.7, '#2e3038') + C(0, -103, 0.3, '#ff6a4a') + P('M-15 -90 C-16 -86 -15.6 -80 -14 -76', 'none', 'stroke="#5e626c" stroke-width=".35"') + P('M15 -90 C16 -86 15.6 -80 14 -76', 'none', 'stroke="#5e626c" stroke-width=".35"')
+      + [[-8, -96], [8, -96], [-11, -88], [11, -88]].map(([bx, by]) => C(bx, by, 0.35, '#5e626c')).join('');
+    g += T(50, 226, 2.05, (D2 ? D2.b2Front() : '') + det);
+    return g; };
+  if (root.Art && root.Art.addArt) { root.Art.addArt('char', 'r27_b1', CARD.r27_b1); root.Art.addArt('char', 'r27_b2', CARD.r27_b2); }
+
+  // Bib Fortuna, round 11: smoother head-tails. Each leaves the back of the skull thick, swells slightly, then tapers
+  // evenly to a rounded tip; ringed wrinkles follow its curve; no hard corners.
+  CARD.r27_bib = ((base) => () => { let g = base();
+    const a = g.indexOf("<path d=\"M43 15 C38 13"); const b = g.indexOf("<path d=\"M50 12 C59 12");
+    if (a < 0 || b < 0) return g;
+    const SK = '#e6d6c4', SH = '#c4b2a0', DK = '#a8968a';
+    const lek = P('M46 16 C38 13.6 30.4 19 28.4 31 C26.6 44 29.6 60 32.6 75 C33.8 81 35.6 87 38 89.6 C39.6 91 41.4 90 41.2 87.6 C40.6 82 39 77 38.2 72 C36.4 58 34.8 46 36 36 C36.8 29 40 24.4 45.4 22Z', SK, `stroke="${DK}" stroke-width=".35"`)
+      + P('M46 16 C38 13.6 30.4 19 28.4 31 C26.6 44 29.6 60 32.6 75 C33.8 81 35.6 87 38 89.6 C36 84 34 76 32.6 66 C30.6 52 30.6 40 32.6 30 C34 24 38.6 19.6 46 18Z', SH, 'opacity=".6"')
+      + [[30.4, 30, 37.6, 31], [29.6, 38, 36.4, 39], [29.8, 46, 35.8, 47], [30.6, 54, 36, 55], [31.6, 62, 36.8, 63], [32.6, 70, 37.6, 71], [34, 78, 39, 79]].map(([x1, y1, x2, y2]) => P(`M${x1} ${y1} Q${(x1 + x2) / 2} ${y1 + 1.4} ${x2} ${y2}`, 'none', `stroke="${DK}" stroke-width=".3" opacity=".8"`)).join('');
+    return g.slice(0, a) + lek + g.slice(b); })(CARD.r27_bib);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_bib', CARD.r27_bib);
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   root.Raid27Art = { cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a) }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
