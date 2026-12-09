@@ -1855,7 +1855,7 @@
   S.komrk_sheet = () => bg([[0, '#0a1420'], [1, '#05080e']], 160, 90) + starsIn(3, 50, 160, 90, 0.4)
     + komrk7(28, 24, 0.36, { wings: 0 }) + komrk7(84, 30, 0.36, { wings: 45, cam: { yaw: -0.9, pitch: 0.3 } }) + komrk7(134, 36, 0.36, { wings: 90, cam: { yaw: -1.3, pitch: 0.12 } })
     + ['deathwatch', 'mando', 'fett', 'nite'].map((k, i) => komrk7(22 + i * 39, 68, 0.3, { wings: 0, skin: k })).join('');
-  // ---- Round 8: the Kom'rk, top down, traced from the owner's size chart ----
+  // ---- Round 8: the Kom'rk, top down, traced from the owner's size chart (VERSION 1, approved fallback: keep as is) ----
   // Three long parts side by side with gaps between them: a narrow centre body with a forked two-prong nose, the
   // cockpit and a rounded engine block; and a tall blade wing on each side. Each wing has a needle tip that reaches
   // past the nose, a straight inner edge, an outer edge that steps down and out to a broad shoulder, an inset panel
@@ -1901,7 +1901,117 @@
     return g; };
   if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_komrk', CARD.r27_komrk);
   S.komrk_sheet = () => bg([[0, '#e8eaee'], [1, '#d4d8de']], 160, 90) + komrkTop(48, 46, 1.05) + komrkTop(122, 52, 0.75);
+  // ---- Round 9: the Kom'rk, version 2 (more detail) and its model sheet ----
+  // Version 1 (komrkTop above) is frozen as the approved fallback; its renders are saved in docs/art-ref.
+  // Version 2 keeps the same traced outline and adds: panel seams, rivet rows, vents and hatches, edge highlights and
+  // light weathering on the wings; a framed canopy, side intakes, sensor dots, prong cannon barrels, ringed engine
+  // nozzles and a bolted hinge bar with pistons on the body. Parts are separate so the same drawing gives three views:
+  // top (flight), side (flight) and front with the wings standing up (landed).
+  const KP = { hi: '#d8dde4', base: '#b4bac4', sh: '#8a929e', dk: '#4a525e', pan: '#5a6c8c', band: '#3a5a8a', glass: '#2a3a52' };
+  const kWing = (m, p = KP, under) => { const X = (v) => (m < 0 ? v : 84.4 - v); const xs = (v) => X(v).toFixed(2); const pth = (pts) => 'M' + pts.map(([px, py]) => `${xs(px)} ${py}`).join(' L') + 'Z';
+    const OUT = [[33.4, 6.6], [30.2, 24], [24, 43], [9.6, 57.6], [8, 59.6], [8, 70.4], [17.6, 73.2], [35, 73.2], [35, 8.4]];
+    const base = under ? p.sh : p.base, hi = under ? p.base : p.hi;
+    const [g1, d1] = LG([[0, hi], [0.55, base], [1, under ? p.dk : p.sh]], m < 0 ? 0 : 1, 0, m < 0 ? 1 : 0, 0.3);
+    let w = d1 + P(pth(OUT), g1);
+    // needle tip and its dark leading streak
+    w += P(pth([[33.4, 6.6], [35, 8.4], [35, 25], [32.4, 27], [30.2, 24]]), p.dk, 'opacity=".85"') + L(xs(33.6), 9, xs(34.4), 22, p.sh, 0.3);
+    // outer leading-edge highlight
+    w += P(pth([[30.2, 24], [24, 43], [9.6, 57.6], [11, 58.4], [25.4, 43.6], [31.4, 25.6]]), hi, 'opacity=".75"');
+    if (!under) {
+      // inset panel, frame, brace, and small detail inside it
+      w += P(pth([[30.6, 30], [31, 53], [22.4, 53], [25.6, 41]]), p.hi) + P(pth([[30, 32], [30.2, 52], [23.6, 52], [26.4, 41.4]]), p.pan) + L(xs(24.4), 47.6, xs(30.2), 44.4, p.hi, 0.7)
+        + P(pth([[29.2, 35], [29.4, 43], [27.2, 43.6], [27.6, 39]]), '#4a5a78') + [36, 38.4, 40.8].map((yy) => L(xs(28), yy, xs(29.2), yy, '#7a8cac', 0.25)).join('') + R(Math.min(X(24.6), X(26.6)), 49.4, 2, 1.6, '#4a5a78');
+      // shoulder band and seam
+      w += P(pth([[9.6, 59.4], [26, 48.6], [35, 48.6], [35, 50.6], [26.8, 50.6], [11.2, 61]]), p.hi, 'opacity=".85"') + L(xs(11.6), 63.6, xs(27.6), 53.4, p.sh, 0.5) + L(xs(27.6), 53.4, xs(35), 53.4, p.sh, 0.5);
+      // vents on the shoulder, a hatch, the blue base band with its edge
+      w += [0, 1, 2, 3].map((k) => L(xs(14 + k * 1.2), 64.6 - k * 0.8, xs(17.6 + k * 1.2), 62.2 - k * 0.8, p.dk, 0.35)).join('') + R(Math.min(X(28.4), X(32.4)), 57, 4, 2.4, 'none', `stroke="${p.sh}" stroke-width=".3"`) + C(xs(30.4), 58.2, 0.35, p.sh)
+        + P(pth([[8, 65.6], [16.4, 65.6], [17.6, 70], [8, 70]]), p.band) + L(xs(8), 65.6, xs(16.4), 65.6, '#6a8ab8', 0.3);
+    } else {
+      w += P(pth([[30, 32], [30.2, 52], [23.6, 52], [26.4, 41.4]]), p.dk, 'opacity=".35"') + P(pth([[8, 65.6], [16.4, 65.6], [17.6, 70], [8, 70]]), p.band, 'opacity=".8"');
+      w += [[12, 64], [20, 64], [28, 64]].map(([vx, vy]) => R(Math.min(X(vx), X(vx + 3)), vy, 3, 4, p.dk, 'opacity=".5"')).join('');
+    }
+    // panel seams: lines parallel to the outer edge, cross seams, rivet rows along the inner edge
+    w += L(xs(31.4), 30, xs(27.2), 44, p.sh, 0.22) + L(xs(27.2), 44, xs(14), 57.6, p.sh, 0.22) + [30, 40, 56].map((yy) => L(xs(31), yy, xs(35), yy, p.sh, 0.22)).join('')
+      + L(xs(18), 58, xs(18), 73, p.sh, 0.3) + L(xs(27), 56, xs(27), 73, p.sh, 0.3) + L(xs(8.2), 70.4, xs(34.8), 70.4, p.dk, 0.4)
+      + Array.from({ length: 22 }, (_, k) => C(xs(34.2), 12 + k * 2.8, 0.16, p.sh)).join('') + Array.from({ length: 10 }, (_, k) => C(xs(9 + k * 2.5), 72, 0.16, p.sh)).join('');
+    // light weathering streaks
+    w += [[20, 60, 22, 68], [29, 58, 30, 66], [12, 62, 13, 69]].map(([a, b, c, d]) => L(xs(a), b, xs(c), d, p.dk, 0.5).replace('/>', ' opacity=".12"/>')).join('');
+    w += P(pth(OUT), 'none', `stroke="${p.dk}" stroke-width=".35" stroke-linejoin="round"`);
+    return w; };
+  const kWingEngine = (m, p = KP) => { const cx = m < 0 ? 30.5 : 84.4 - 30.5; return R(cx - 2.5, 71.8, 5, 2.4, p.dk) + R(cx - 2.2, 73.4, 4.4, 0.6, '#2a3038') + `<g ${glow('#8fd0ff', 1.6)}>${E(cx, 74.6, 1.7, 0.85, '#cfeaff')}${E(cx, 74.5, 0.8, 0.4, '#fff')}</g>`; };
+  const kBodyTop = (p = KP) => { const body = 'M37 73 L36.2 34 L37 29 L39 21.6 L40.4 29 L42.2 31.4 L44 29 L45.4 21.6 L47.4 29 L48.2 34 L47.4 73 L45 74.6 L39.4 74.6Z';
+    const [fg, fd] = LG([[0, p.base], [0.5, p.hi], [1, p.sh]], 0, 0, 1, 0); let g = fd;
+    g += [39.8, 42.2, 44.6].map((ex) => E(ex, 78, 1.2, 4, '#8fd0ff', 'opacity=".12"')).join('');
+    g += P(body, fg) + P('M37 29 L39 21.6 L40.4 29 L42.2 31.4 L44 29 L45.4 21.6 L47.4 29 L48.2 34 L36.2 34Z', p.hi);
+    // prong cannons: dark barrels and muzzle tips
+    g += P('M38.6 24 L39 21.6 L39.6 24Z M44.8 24 L45.4 21.6 L46 24Z', p.dk) + L(39, 21.6, 39, 19.4, '#2a3038', 0.45) + L(45.4, 21.6, 45.4, 19.4, '#2a3038', 0.45) + C(39, 19.3, 0.3, '#ff6a4a', 'opacity=".8"') + C(45.4, 19.3, 0.3, '#ff6a4a', 'opacity=".8"');
+    g += L(37.6, 30, 39.6, 26, p.sh, 0.2) + L(46.8, 30, 44.8, 26, p.sh, 0.2);
+    // side rails, centre spine, cross seams, intakes and sensor dots
+    g += L(38, 34, 38, 62, p.sh, 0.35) + L(46.4, 34, 46.4, 62, p.sh, 0.35) + L(42.2, 31.4, 42.2, 47, p.dk, 0.5) + [36, 41, 46, 60].map((yy) => L(36.4, yy, 48, yy, p.sh, 0.2)).join('');
+    g += R(39.4, 37.4, 1.4, 6.4, p.sh, 'opacity=".7"') + R(43.6, 37.4, 1.4, 6.4, p.sh, 'opacity=".7"') + [38.4, 39.8, 41.2, 42.6].map((yy) => L(39.6, yy, 40.6, yy, p.dk, 0.2) + L(43.8, yy, 44.8, yy, p.dk, 0.2)).join('');
+    g += C(40.2, 33.6, 0.3, '#ffd27a') + C(44.2, 33.6, 0.3, '#ffd27a') + C(42.2, 45, 0.3, '#ff4a4a', 'opacity=".8"');
+    // canopy: dark framed arrowhead with glass highlights
+    g += P('M39.6 57.4 L42.2 47.2 L44.8 57.4 L43.4 58.4 L42.2 53.2 L41 58.4Z', '#1e2430') + P('M40.4 56.4 L42.2 49.2 L44 56.4 L43.2 57 L42.2 52.6 L41.2 57Z', p.glass)
+      + P('M41.4 52 L42.2 49.4 L43 52Z', '#6a9ac8', 'opacity=".75"') + L(41, 55.6, 41.8, 52.6, '#9ac4ee', 0.2) + L(42.2, 47.2, 42.2, 49, p.dk, 0.3);
+    // rear: access hatch, engine block, ringed nozzles
+    g += R(40.6, 60, 3.2, 2, p.dk) + L(41, 61, 43.4, 61, p.sh, 0.2);
+    g += P('M38.4 64.6 L46 64.6 L46.4 72.6 C44.6 74.2 39.8 74.2 38 72.6Z', p.dk) + C(42.2, 68.8, 2.2, '#3a404a') + C(42.2, 68.8, 1.2, p.sh) + C(42.2, 68.8, 0.5, p.dk)
+      + [0, 1, 2, 3, 4, 5].map((k) => { const a = k / 6 * 6.283; return C(42.2 + Math.cos(a) * 1.7, 68.8 + Math.sin(a) * 1.7, 0.15, p.sh); }).join('');
+    g += `<g ${glow('#8fd0ff', 1.8)}>${[39.8, 42.2, 44.6].map((ex) => E(ex, 74.4, 1.05, 0.62, '#cfeaff') + E(ex, 74.35, 0.5, 0.3, '#fff')).join('')}</g>` + [39.8, 42.2, 44.6].map((ex) => E(ex, 74.4, 1.15, 0.7, 'none', `stroke="${p.dk}" stroke-width=".2"`)).join('');
+    g += P(body, 'none', `stroke="${p.dk}" stroke-width=".35" stroke-linejoin="round"`);
+    return g; };
+  const kHinge = (p = KP) => R(34.4, 62.6, 15.6, 1.6, p.dk) + R(33.6, 62.2, 1.6, 2.4, '#2a3038') + R(49.2, 62.2, 1.6, 2.4, '#2a3038') + [35.4, 36.6, 47.8, 49].map((bx) => C(bx, 63.4, 0.2, p.sh)).join('') + R(36.6, 61.2, 2.4, 0.6, p.sh) + R(45.4, 61.2, 2.4, 0.6, p.sh);
+  // top view (flight). Nose up; rotate with a.
+  const komrk2 = (x, y, s, a = 0, p = KP) => { const g = kBodyTop(p) + kWing(-1, p) + kWing(1, p) + kWingEngine(-1, p) + kWingEngine(1, p) + kHinge(p);
+    komrk2.guns = [[39, 19.4], [45.4, 19.4]].map(([gx, gy]) => { const r = a * Math.PI / 180, dx = (gx - 42.2) * s, dy = (gy - 40) * s; return [x + dx * Math.cos(r) - dy * Math.sin(r), y + dx * Math.sin(r) + dy * Math.cos(r)]; });
+    return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s}) translate(-42.2 -40)">${g}</g>`; };
+  // side view (flight), nose right: the wing seen edge-on in front of the body, prongs, canopy, engine block.
+  const komrk2Side = (x, y, s, p = KP) => { let g = '';
+    const [bg2, bd] = LG([[0, p.hi], [0.6, p.base], [1, p.sh]], 0, 0, 0, 1); g += bd;
+    g += E(-6, -2.6, 6, 1.6, '#8fd0ff', 'opacity=".14"');
+    // far wing edge (behind) and body
+    g += P('M0 -4.6 L68 -3.4 L0 -2.6Z', p.sh);
+    g += P('M0 -6.2 L38 -6.6 L46 -5.4 L53 -3.6 L53 -2.8 L46 -1.6 L40 -0.6 L0 0.2Z', bg2) + L(2, -3, 44, -3.2, p.sh, 0.25) + [8, 16, 24, 32, 40].map((ux) => L(ux, -6.2, ux, 0, p.sh, 0.2)).join('');
+    // canopy hump with glass
+    g += P('M17 -6.4 C19 -9.4 26 -9.8 30 -6.6Z', p.dk) + P('M18.6 -6.8 C20.4 -8.8 25.4 -9 28.4 -6.9Z', p.glass) + L(20, -7.4, 24, -8.4, '#9ac4ee', 0.25);
+    // prong cannons
+    g += P('M44 -5.2 L53 -3.8 L53 -3 L44 -3.6Z', p.base) + L(53, -3.4, 56, -3.4, '#2a3038', 0.5) + C(56.2, -3.4, 0.3, '#ff6a4a');
+    // engine block and nozzles
+    g += P('M0 -6.6 L10 -6.6 L10 0.6 L0 0.6Z', p.dk) + [-5, -3, -1].map((ey) => R(-1, ey, 1.2, 1.4, '#2a3038') + `<g ${glow('#8fd0ff', 1.4)}>${E(-1.2, ey + 0.7, 0.4, 0.6, '#cfeaff')}</g>`).join('');
+    // near wing, edge-on: a long thin blade from the stern to the needle tip, blue band at the base, wing engine under it
+    g += P('M0 -5.4 L68 -3.5 L0 -1.4Z', p.base) + P('M0 -5.4 L68 -3.5 L0 -3.6Z', p.hi) + [10, 20, 30, 40].map((ux) => L(ux, -5.4 + ux * 0.028, ux, -1.4 - ux * 0.031, p.sh, 0.2)).join('') + L(0, -1.8, 68, -3.5, p.dk, 0.25) + P('M0 -4.9 L12 -4.6 L12 -2.4 L0 -1.9Z', p.band) + R(0.6, -1.6, 5, 1.6, p.dk) + `<g ${glow('#8fd0ff', 1.4)}>${E(0.2, -0.8, 0.5, 0.7, '#cfeaff')}</g>`;
+    // hinge knob
+    g += C(11, -3.4, 1, '#2a3038') + C(11, -3.4, 0.45, p.sh);
+    g += P('M0 -6.2 L38 -6.6 L46 -5.4 L53 -3.6 L53 -2.8 L46 -1.6 L40 -0.6 L0 0.2Z', 'none', `stroke="${p.dk}" stroke-width=".3"`);
+    return `<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`; };
+  // front view, landed: the wings swing up on their rear hinges and stand like towers, showing their undersides; the
+  // body sits low between them on its landing legs, prong cannons pointing at you.
+  const komrk2Landed = (x, y, s, p = KP) => { let g = '';
+    const tower = (m) => `<g transform="translate(${m < 0 ? -4 : 4} 0)">${kWing(m, p, true)}</g>`;
+    g += E(42.2, 82, 40, 2.4, '#000', 'opacity=".18"');
+    g += tower(-1) + tower(1);
+    // legs
+    g += [[34, 76], [50.4, 76], [12, 77], [72.4, 77]].map(([lx, ly]) => L(lx, ly - 4, lx, ly + 4.6, '#3a404a', 0.9) + R(lx - 1.6, ly + 4.4, 3.2, 0.8, '#2a3038')).join('');
+    // body seen from the front: an armoured hexagon, prong muzzles, canopy window on top, hinge bar across
+    g += P('M36 72 L38 66.4 L46.4 66.4 L48.4 72 L46.4 77 L38 77Z', p.base) + P('M36 72 L38 66.4 L46.4 66.4 L48.4 72Z', p.hi) + P('M38 77 L46.4 77 L48.4 72 L36 72Z', p.sh, 'opacity=".5"');
+    g += P('M39.4 66.4 L42.2 63.6 L45 66.4Z', p.dk) + P('M40.2 66.2 L42.2 64.4 L44.2 66.2Z', p.glass) + C(39.4, 71.4, 1, '#2a3038') + C(45, 71.4, 1, '#2a3038') + C(39.4, 71.4, 0.4, '#ff6a4a', 'opacity=".8"') + C(45, 71.4, 0.4, '#ff6a4a', 'opacity=".8"');
+    g += R(31, 73.6, 22.4, 1.4, p.dk) + R(30.4, 73.2, 1.4, 2.2, '#2a3038') + R(52.6, 73.2, 1.4, 2.2, '#2a3038');
+    return `<g transform="translate(${x} ${y}) scale(${s}) translate(-42.2 -40)">${g}</g>`; };
+  // the model sheet: top, side and landed views on a light board like the reference chart
+  S.komrk_sheet = () => { const T2 = (tx, ty, t) => `<text x="${tx}" y="${ty}" font-family="Oxanium,sans-serif" font-size="2.6" font-weight="700" letter-spacing=".3" fill="#4a525e">${t}</text>`;
+    return bg([[0, '#eceef1'], [1, '#d6dae0']], 160, 90) + L(76, 6, 76, 86, '#c4c8d0', 0.3) + L(80, 46, 156, 46, '#c4c8d0', 0.3)
+      + T2(4, 6, "KOM'RK-CLASS · TOP (FLIGHT)") + komrk2(40, 50, 1.08)
+      + T2(82, 6, 'SIDE (FLIGHT)') + komrk2Side(84, 28, 1.05)
+      + T2(82, 51, 'FRONT · WINGS UP') + T2(82, 55, '(LANDED)') + komrk2Landed(124, 66, 0.4); };
+  CARD.r27_komrk = () => { let g = bg([[0, '#05101a'], [1, '#0c1c2c']]) + nebula([[24, 22, 26, 10, '#2a4a7a', 0.16]]) + starsIn(61, 60, 100, 100)
+      + planet(86, 92, 30, '#9aa8b4', '#2a343c') + C(86, 92, 30, 'none', 'stroke="#cfe0ff" stroke-width=".4" opacity=".4"')
+      + [[68, 72, 2.2], [74, 68, 1.6], [80, 66.5, 1.3]].map(([dx, dy, r]) => E(dx, dy, r, r * 0.6, '#c8d4de', 'opacity=".7"') + C(dx, dy - r * 0.2, 0.25, '#ffd27a')).join('');
+    g += komrk2(84, 18, 0.22, 30) + komrk2(14, 82, 0.18, 30);
+    g += komrk2(50, 50, 0.94, 30); const G4 = komrk2.guns;
+    g += G4.map(([gx, gy]) => bolt(gx, gy, gx + 16, gy - 27.7, '#ff4a4a', 0.5)).join('');
+    return g; };
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_komrk', CARD.r27_komrk);
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
-  root.Raid27Art = { cards: CARD, scenes: S, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
+  root.Raid27Art = { cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a) }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
 })(window);
