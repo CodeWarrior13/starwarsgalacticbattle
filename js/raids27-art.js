@@ -1929,11 +1929,19 @@
     } else {
       w += P(pth([[30, 32], [30.2, 52], [23.6, 52], [26.4, 41.4]]), p.dk, 'opacity=".35"') + P(pth([[8, 65.6], [16.4, 65.6], [17.6, 70], [8, 70]]), p.band, 'opacity=".8"');
       w += [[12, 64], [20, 64], [28, 64]].map(([vx, vy]) => R(Math.min(X(vx), X(vx + 3)), vy, 3, 4, p.dk, 'opacity=".5"')).join('');
+      // underside: landing-gear bay, hydraulic struts, ribs, warning stripes, access plates and vents
+      w += R(Math.min(X(24), X(32)), 44, 8, 10, '#2a3038', 'rx=".6"') + R(Math.min(X(24.6), X(31.4)), 44.6, 6.8, 8.8, 'none', `stroke="${p.sh}" stroke-width=".3"`) + L(xs(26), 46, xs(30), 52, p.sh, 0.5) + L(xs(30), 46, xs(26), 52, p.sh, 0.5)
+        + [0, 1, 2, 3].map((k) => P(pth([[24 + k * 2, 54], [25 + k * 2, 54], [24.4 + k * 2, 55.4], [23.4 + k * 2, 55.4]]), '#e8b820', 'opacity=".8"')).join('')
+        + [14, 20, 26, 32].map((yy) => L(xs(33), yy, xs(34.6), yy + 6, p.dk, 0.3)).join('') + [16, 26, 36].map((yy) => R(Math.min(X(30.6), X(33.4)), yy, 2.8, 4, p.dk, 'opacity=".45"')).join('')
+        + L(xs(30), 24, xs(12), 60, p.dk, 0.3) + L(xs(28), 32, xs(14), 58, p.dk, 0.25) + [0, 1, 2, 3, 4].map((k) => L(xs(10 + k * 3), 61 - k * 2.8, xs(10.6 + k * 3), 69, p.dk, 0.25)).join('')
+        + Array.from({ length: 6 }, (_, k) => R(Math.min(X(12 + k * 3.4), X(14 + k * 3.4)), 71.2, 2, 0.8, '#1e2228')).join('') + C(xs(33.6), 12, 0.5, '#ff3a3a', glow('#ff3a3a', 0.8));
     }
     // panel seams: lines parallel to the outer edge, cross seams, rivet rows along the inner edge
     w += L(xs(31.4), 30, xs(27.2), 44, p.sh, 0.22) + L(xs(27.2), 44, xs(14), 57.6, p.sh, 0.22) + [30, 40, 56].map((yy) => L(xs(31), yy, xs(35), yy, p.sh, 0.22)).join('')
       + L(xs(18), 58, xs(18), 73, p.sh, 0.3) + L(xs(27), 56, xs(27), 73, p.sh, 0.3) + L(xs(8.2), 70.4, xs(34.8), 70.4, p.dk, 0.4)
       + Array.from({ length: 22 }, (_, k) => C(xs(34.2), 12 + k * 2.8, 0.16, p.sh)).join('') + Array.from({ length: 10 }, (_, k) => C(xs(9 + k * 2.5), 72, 0.16, p.sh)).join('');
+    if (!under) w += C(xs(33.8), 10, 0.5, m < 0 ? '#ff3a3a' : '#3aff6a', glow(m < 0 ? '#ff3a3a' : '#3aff6a', 0.9)) + P(pth([[32.6, 14], [34.4, 14], [34.4, 20], [31.8, 21]]), p.sh, 'opacity=".5"') + [[30.2, 24, 24, 43], [24, 43, 9.6, 57.6]].map(([a1, b1, a2, b2]) => Array.from({ length: 7 }, (_, k) => { const t = (k + 0.5) / 7; return C(xs(a1 + (a2 - a1) * t + 2.4), b1 + (b2 - b1) * t + 1.2, 0.15, p.sh); }).join('')).join('')
+      + R(Math.min(X(19), X(22)), 60, 3, 2, 'none', `stroke="${p.sh}" stroke-width=".25"`) + R(Math.min(X(12), X(14.4)), 66.4, 2.4, 1.6, p.dk, 'opacity=".4"');
     // light weathering streaks
     w += [[20, 60, 22, 68], [29, 58, 30, 66], [12, 62, 13, 69]].map(([a, b, c, d]) => L(xs(a), b, xs(c), d, p.dk, 0.5).replace('/>', ' opacity=".12"/>')).join('');
     w += P(pth(OUT), 'none', `stroke="${p.dk}" stroke-width=".35" stroke-linejoin="round"`);
@@ -1979,7 +1987,7 @@
     // engine block and nozzles
     g += P('M0 -6.6 L10 -6.6 L10 0.6 L0 0.6Z', p.dk) + [-5, -3, -1].map((ey) => R(-1, ey, 1.2, 1.4, '#2a3038') + `<g ${glow('#8fd0ff', 1.4)}>${E(-1.2, ey + 0.7, 0.4, 0.6, '#cfeaff')}</g>`).join('');
     // near wing, edge-on: a long thin blade from the stern to the needle tip, blue band at the base, wing engine under it
-    g += P('M0 -5.4 L68 -3.5 L0 -1.4Z', p.base) + P('M0 -5.4 L68 -3.5 L0 -3.6Z', p.hi) + [10, 20, 30, 40].map((ux) => L(ux, -5.4 + ux * 0.028, ux, -1.4 - ux * 0.031, p.sh, 0.2)).join('') + L(0, -1.8, 68, -3.5, p.dk, 0.25) + P('M0 -4.9 L12 -4.6 L12 -2.4 L0 -1.9Z', p.band) + R(0.6, -1.6, 5, 1.6, p.dk) + `<g ${glow('#8fd0ff', 1.4)}>${E(0.2, -0.8, 0.5, 0.7, '#cfeaff')}</g>`;
+    g += P('M0 -5.4 L68 -3.5 L0 -1.4Z', p.base) + P('M0 -5.4 L68 -3.5 L0 -3.6Z', p.base, 'opacity=".6"') + L(0, -5.4, 68, -3.5, p.sh, 0.25) + [10, 20, 30, 40].map((ux) => L(ux, -5.4 + ux * 0.028, ux, -1.4 - ux * 0.031, p.sh, 0.2)).join('') + L(0, -1.8, 68, -3.5, p.dk, 0.25) + P('M0 -4.9 L12 -4.6 L12 -2.4 L0 -1.9Z', p.band) + R(0.6, -1.6, 5, 1.6, p.dk) + `<g ${glow('#8fd0ff', 1.4)}>${E(0.2, -0.8, 0.5, 0.7, '#cfeaff')}</g>`;
     // hinge knob
     g += C(11, -3.4, 1, '#2a3038') + C(11, -3.4, 0.45, p.sh);
     g += P('M0 -6.2 L38 -6.6 L46 -5.4 L53 -3.6 L53 -2.8 L46 -1.6 L40 -0.6 L0 0.2Z', 'none', `stroke="${p.dk}" stroke-width=".3"`);
@@ -1996,13 +2004,33 @@
     g += P('M36 72 L38 66.4 L46.4 66.4 L48.4 72 L46.4 77 L38 77Z', p.base) + P('M36 72 L38 66.4 L46.4 66.4 L48.4 72Z', p.hi) + P('M38 77 L46.4 77 L48.4 72 L36 72Z', p.sh, 'opacity=".5"');
     g += P('M39.4 66.4 L42.2 63.6 L45 66.4Z', p.dk) + P('M40.2 66.2 L42.2 64.4 L44.2 66.2Z', p.glass) + C(39.4, 71.4, 1, '#2a3038') + C(45, 71.4, 1, '#2a3038') + C(39.4, 71.4, 0.4, '#ff6a4a', 'opacity=".8"') + C(45, 71.4, 0.4, '#ff6a4a', 'opacity=".8"');
     g += R(31, 73.6, 22.4, 1.4, p.dk) + R(30.4, 73.2, 1.4, 2.2, '#2a3038') + R(52.6, 73.2, 1.4, 2.2, '#2a3038');
+    // more on the body: armour seams, intakes either side of the canopy, sensor lights, the boarding ramp lowered with light spilling out
+    g += L(38, 69, 46.4, 69, p.sh, 0.25) + L(42.2, 66.4, 42.2, 69, p.sh, 0.25) + R(36.8, 67.6, 1.6, 2.4, p.dk) + R(46, 67.6, 1.6, 2.4, p.dk) + C(38.6, 75.6, 0.35, '#ffd27a') + C(45.8, 75.6, 0.35, '#ffd27a');
+    g += P('M39.6 77 L44.8 77 L46.4 82 L38 82Z', '#ffe6a8', 'opacity=".22"') + P('M39.6 77 L44.8 77 L45.6 81.6 L38.8 81.6Z', p.sh, `stroke="${p.dk}" stroke-width=".25"`) + [78.4, 79.8, 81].map((yy) => L(39.2, yy, 45.2, yy, p.dk, 0.2)).join('');
     return `<g transform="translate(${x} ${y}) scale(${s}) translate(-42.2 -40)">${g}</g>`; };
+  // head-on (attack): the nose pointing straight at you, both prong cannons staring down the barrel, the wings
+  // rolled around the body mid-turn, with motion arcs. roll in degrees turns the wings around the body.
+  const komrk2Head = (x, y, s, roll = 35, p = KP) => { let g = E(0, 0, 22, 22, '#8fd0ff', 'opacity=".05"');
+    const wingEdge = (deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), sn = Math.sin(r); const pt = (a, b) => `${(c * a - sn * b).toFixed(2)} ${(sn * a + c * b).toFixed(2)}`;
+      return P(`M${pt(6, -1.8)} L${pt(33, -0.5)} L${pt(34, 0)} L${pt(33, 0.6)} L${pt(6, 2)}Z`, p.base, `stroke="${p.dk}" stroke-width=".3"`) + P(`M${pt(6, -1.8)} L${pt(33, -0.5)} L${pt(33, 0)} L${pt(6, 0)}Z`, p.hi, 'opacity=".5"')
+        + P(`M${pt(8, -1.6)} L${pt(14, -1.4)} L${pt(14, 1.6)} L${pt(8, 1.8)}Z`, p.band) + `<circle cx="${(c * 33.8).toFixed(2)}" cy="${(sn * 33.8).toFixed(2)}" r=".6" fill="#2a3038"/>` + `<g ${glow('#8fd0ff', 1.4)}><circle cx="${(c * 10).toFixed(2)}" cy="${(sn * 10).toFixed(2)}" r=".9" fill="#cfeaff" opacity=".7"/></g>`; };
+    // motion arcs swept by the wing tips
+    g += [0, 180].map((d) => { const a0 = (roll + d - 40) * Math.PI / 180, a1 = (roll + d - 6) * Math.PI / 180; return P(`M${(Math.cos(a0) * 36).toFixed(2)} ${(Math.sin(a0) * 36).toFixed(2)} A36 36 0 0 1 ${(Math.cos(a1) * 36).toFixed(2)} ${(Math.sin(a1) * 36).toFixed(2)}`, 'none', 'stroke="#cfeaff" stroke-width=".5" opacity=".35" stroke-linecap="round"'); }).join('');
+    g += wingEdge(roll + 180) + wingEdge(roll);
+    // body face-on: armoured hexagon, hinge bar, cockpit window, two cannon muzzles glowing at you
+    g += P('M-6.6 0 L-4.4 -5.6 L4.4 -5.6 L6.6 0 L4.4 5.4 L-4.4 5.4Z', p.base, `stroke="${p.dk}" stroke-width=".35"`) + P('M-6.6 0 L-4.4 -5.6 L4.4 -5.6 L6.6 0Z', p.hi, 'opacity=".6"');
+    g += P('M-2.6 -5.6 L0 -8.4 L2.6 -5.6Z', p.dk) + P('M-1.8 -5.8 L0 -7.6 L1.8 -5.8Z', p.glass) + L(-1, -6.2, 0, -7.2, '#9ac4ee', 0.2);
+    g += [-2.6, 2.6].map((cx) => C(cx, -0.4, 1.6, '#2a3038') + C(cx, -0.4, 1, '#14161a') + `<g ${glow('#ff6a3a', 1.6)}>${C(cx, -0.4, 0.6, '#ff8a5a')}${C(cx, -0.4, 0.25, '#fff')}</g>`).join('');
+    g += L(-4.4, 3, 4.4, 3, p.sh, 0.25) + C(0, 4.2, 0.4, '#ffd27a') + R(-1.2, 1.2, 2.4, 1, p.dk);
+    return `<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`; };
+  root.Raid27Art_komrkHead = (...a) => komrk2Head(...a);
   // the model sheet: top, side and landed views on a light board like the reference chart
-  S.komrk_sheet = () => { const T2 = (tx, ty, t) => `<text x="${tx}" y="${ty}" font-family="Oxanium,sans-serif" font-size="2.6" font-weight="700" letter-spacing=".3" fill="#4a525e">${t}</text>`;
-    return bg([[0, '#eceef1'], [1, '#d6dae0']], 160, 90) + L(76, 6, 76, 86, '#c4c8d0', 0.3) + L(80, 46, 156, 46, '#c4c8d0', 0.3)
-      + T2(4, 6, "KOM'RK-CLASS · TOP (FLIGHT)") + komrk2(40, 50, 1.08)
-      + T2(82, 6, 'SIDE (FLIGHT)') + komrk2Side(84, 28, 1.05)
-      + T2(82, 51, 'FRONT · WINGS UP') + T2(82, 55, '(LANDED)') + komrk2Landed(124, 66, 0.4); };
+  S.komrk_sheet = () => { const T2 = (tx, ty, t) => `<text x="${tx}" y="${ty}" font-family="Oxanium,sans-serif" font-size="2.6" font-weight="700" letter-spacing=".3" fill="#8a9ab0">${t}</text>`;
+    return bg([[0, '#141a24'], [1, '#080b10']], 160, 90) + Array.from({ length: 16 }, (_, i) => L(i * 10, 0, i * 10, 90, '#1e2632', 0.15)).join('') + Array.from({ length: 9 }, (_, i) => L(0, i * 10, 160, i * 10, '#1e2632', 0.15)).join('')
+      + T2(4, 6, "KOM'RK-CLASS · TOP (FLIGHT)") + komrk2(38, 50, 1.04)
+      + T2(80, 6, 'SIDE (FLIGHT)') + komrk2Side(84, 20, 1.02)
+      + T2(80, 31, 'HEAD-ON (ROLLING)') + komrk2Head(102, 50, 0.46, 32)
+      + T2(130, 31, 'LANDED') + komrk2Landed(141, 66, 0.4); };
   CARD.r27_komrk = () => { let g = bg([[0, '#05101a'], [1, '#0c1c2c']]) + nebula([[24, 22, 26, 10, '#2a4a7a', 0.16]]) + starsIn(61, 60, 100, 100)
       + planet(86, 92, 30, '#9aa8b4', '#2a343c') + C(86, 92, 30, 'none', 'stroke="#cfe0ff" stroke-width=".4" opacity=".4"')
       + [[68, 72, 2.2], [74, 68, 1.6], [80, 66.5, 1.3]].map(([dx, dy, r]) => E(dx, dy, r, r * 0.6, '#c8d4de', 'opacity=".7"') + C(dx, dy - r * 0.2, 0.25, '#ffd27a')).join('');
@@ -2011,6 +2039,122 @@
     g += G4.map(([gx, gy]) => bolt(gx, gy, gx + 16, gy - 27.7, '#ff4a4a', 0.5)).join('');
     return g; };
   if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_komrk', CARD.r27_komrk);
+  // ---- Round 10: droid model sheets traced from the owner's reference photos (proposals, not in the game yet) ----
+  // A tapered limb between two joints: w1 wide at the first end, w2 at the second.
+  const limb = (x1, y1, x2, y2, w1, w2, fill, ex = '') => { const dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+    const q = (x, y) => `${x.toFixed(2)} ${y.toFixed(2)}`; return P(`M${q(x1 + nx * w1 / 2, y1 + ny * w1 / 2)} L${q(x2 + nx * w2 / 2, y2 + ny * w2 / 2)} L${q(x2 - nx * w2 / 2, y2 - ny * w2 / 2)} L${q(x1 - nx * w1 / 2, y1 - ny * w1 / 2)}Z`, fill, ex); };
+  // E-5 blaster rifle, pointing +x from the grip at (0,0)
+  const e5 = (x, y, s, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})">` + R(-6, -1.6, 22, 2.6, '#2a2c30', 'rx=".4"') + R(-6, -1.6, 22, 0.8, '#4a4e56') + R(16, -1.1, 6, 1.4, '#1e2024') + R(22, -0.8, 1.2, 0.8, '#3a3e46')
+    + R(2, -3.2, 6, 1.6, '#3a3e46') + C(8.4, -2.4, 0.7, '#1e2024') + P('M-6 -1.6 L-10 -0.6 L-10 2 L-6 1Z', '#2a2c30') + P('M-1 1 L0.6 1 L1.6 4.6 L0 4.6Z', '#2a2c30') + R(9, 1, 2.6, 1.6, '#2a2c30')
+    + [4, 6, 10, 12].map((vx) => L(vx, -1.3, vx, 0.8, '#5a5e66', 0.2)).join('') + '</g>';
+  // ---------- B1 battle droid ----------
+  const B1 = { hi: '#e4cfa0', base: '#c9ad78', sh: '#9a7e52', dk: '#6a5232', joint: '#8a6e44' };
+  const b1st = `stroke="${B1.dk}" stroke-width=".35" stroke-linejoin="round"`;
+  const b1Hand = (x, y, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a})">` + R(-1.1, -0.6, 2.2, 1.6, B1.base, b1st) + [-0.8, 0, 0.8].map((fx) => limb(fx, 1, fx * 1.2, 3.4, 0.5, 0.4, B1.base, b1st)).join('') + '</g>';
+  const b1Front = () => { let g = E(0, 0.4, 13, 1.4, '#000', 'opacity=".25"');
+    [-1, 1].forEach((m) => {
+      g += P(`M${m * 3.4} -3.6 L${m * 9.4} -3.6 L${m * 10.4} 0 L${m * 2.6} 0Z`, B1.base, b1st) + L(m * 4, -1.6, m * 9.6, -1.6, B1.sh, 0.3);
+      g += limb(m * 6.4, -4, m * 6.8, -38, 1.8, 2.2, B1.base, b1st) + P(`M${m * 5.4} -30 L${m * 8.6} -28 L${m * 8.2} -14 L${m * 6.2} -10 L${m * 5.2} -16Z`, B1.base, b1st) + L(m * 7, -28, m * 6.6, -14, B1.hi, 0.4);
+      g += C(m * 6.8, -39.6, 2.2, B1.joint, b1st) + C(m * 6.8, -39.6, 1, B1.sh);
+      g += limb(m * 6.8, -41, m * 6, -61, 2.4, 2.2, B1.base, b1st) + L(m * 6.4, -44, m * 6.1, -58, B1.sh, 0.3);
+    });
+    // hips and pelvis
+    g += R(-9, -66, 18, 4.4, B1.joint, `rx="1.6" ${b1st}`) + [-6.4, 6.4].map((hx) => E(hx, -63.8, 2.2, 2.6, B1.base, b1st) + E(hx, -63.8, 1, 1.4, B1.sh)).join('') + P('M-3.2 -66 L3.2 -66 L1.6 -60 L-1.6 -60Z', B1.base, b1st);
+    // spine and backpack chest
+    g += limb(0, -66, 0, -73, 1.8, 2.4, B1.joint, b1st) + [-68, -70].map((yy) => L(-1.2, yy, 1.2, yy, B1.dk, 0.25)).join('');
+    g += P('M-9.4 -88 C-10 -84 -8 -78 -5 -73 L5 -73 C8 -78 10 -84 9.4 -88 L5 -90 L-5 -90Z', B1.base, b1st) + P('M-9.4 -88 L-5 -90 L5 -90 L9.4 -88 L6 -85 L-6 -85Z', B1.hi, b1st) + L(0, -85, 0, -74, B1.sh, 0.35) + P('M-5 -82 L5 -82 L3.6 -76 L-3.6 -76Z', 'none', `stroke="${B1.sh}" stroke-width=".3"`);
+    // arms hanging
+    [-1, 1].forEach((m) => { g += C(m * 10, -86.4, 2, B1.joint, b1st) + limb(m * 10.4, -86, m * 11.8, -74.6, 1.6, 1.4, B1.base, b1st) + C(m * 11.8, -74, 1.2, B1.joint, b1st) + limb(m * 11.8, -73.4, m * 11.2, -64, 1.4, 1.2, B1.base, b1st) + b1Hand(m * 11.2, -63.6, m * 4); });
+    // neck and head: seen from the front the long snout narrows to a tall slim face, eyes set on its flanks
+    g += limb(0, -90, 0, -95.6, 1.2, 1, B1.joint, b1st);
+    g += P('M-2.6 -96 C-3.2 -100 -2.6 -106 0 -107 C2.6 -106 3.2 -100 2.6 -96 C1.6 -94.4 -1.6 -94.4 -2.6 -96Z', B1.base, b1st) + P('M-1.2 -106 C0 -106.8 1.4 -106 1.8 -103 L0 -102Z', B1.hi, 'opacity=".7"')
+      + E(-2.3, -99.4, 0.7, 1.2, B1.dk) + E(2.3, -99.4, 0.7, 1.2, B1.dk) + L(0, -103, 0, -95.6, B1.sh, 0.25);
+    return g; };
+  const b1Side = (pose) => { let g = E(0, 0.4, 12, 1.2, '#000', 'opacity=".25"');
+    const act = pose === 'action';
+    // far leg, then near leg (action: stride)
+    const leg = (hx, hy, kx, ky, ax, ay, c) => limb(hx, hy, kx, ky, 2.4, 2.2, c, b1st) + C(kx, ky, 2, B1.joint, b1st) + limb(kx, ky, ax, ay, 2, 1.6, c, b1st) + P(`M${kx - 1} ${ky + 8} L${kx + 1.8} ${ky + 10} L${ax + 1.6} ${ay - 8} L${ax} ${ay - 4}Z`, c, b1st)
+      + P(`M${ax - 2} ${ay} L${ax + 7} ${ay + 1} L${ax + 7.6} ${ay + 4} L${ax - 2.4} ${ay + 4}Z`, c, b1st);
+    g += act ? leg(-0.6, -63, -6, -38, -10, -4, B1.sh) : leg(-0.4, -63, 1.6, -39, -0.4, -4, B1.sh);
+    g += C(0, -63.6, 2.8, B1.joint, b1st) + C(0, -63.6, 1.4, B1.sh);
+    g += act ? leg(0.4, -63, 5.6, -38, 4, -4, B1.base) : leg(0.4, -63, 2.4, -39, 0.6, -4, B1.base);
+    // spine curving up to the backpack
+    g += P('M-1 -66 C-1.6 -69 -1 -71 0 -73 L1.8 -73 C1 -71 0.6 -69 1 -66Z', B1.joint, b1st);
+    // torso: the backpack hump behind, the chest in front
+    g += P('M-7 -88 C-9 -84 -8.4 -78 -6 -74 L4 -73 C5.6 -78 5.6 -84 4 -89 L-2 -90.4Z', B1.base, b1st) + P('M-7 -88 C-9 -84 -8.4 -78 -6 -74 L-3.4 -74 C-5.6 -78 -6 -84 -4.6 -88.6Z', B1.sh, 'opacity=".6"') + L(-2, -88, 0, -74, B1.sh, 0.3);
+    // neck rising forward to the head, and the long snout pointing forward and down
+    g += P('M0.6 -89.6 C1 -93 2.4 -95.6 4 -96.6 L5 -95.4 C3.6 -94.4 2.4 -92 2 -89.4Z', B1.joint, b1st);
+    g += P('M1.6 -98 C2 -102 5 -104 8 -103.4 C11 -102.8 13.6 -100.6 15.4 -97.4 C15.8 -96.4 15 -95.8 14 -96.2 C11 -97 8 -96.6 5 -95.4 C3 -95 1.4 -96 1.6 -98Z', B1.base, b1st)
+      + P('M3 -101 C5 -103.4 9 -103.4 12 -101 C9 -102 6 -102 3 -100Z', B1.hi, 'opacity=".8"') + E(9.4, -98.6, 1.2, 0.9, B1.dk) + E(9.6, -98.7, 0.5, 0.4, '#2a1e10') + L(4, -97, 14, -97.2, B1.sh, 0.25);
+    if (!act) { g += C(0.4, -86.4, 1.8, B1.joint, b1st) + limb(0.6, -86, 1.6, -74.6, 1.6, 1.4, B1.base, b1st) + C(1.6, -74, 1.1, B1.joint, b1st) + limb(1.6, -73.4, 3.4, -64.4, 1.4, 1.2, B1.base, b1st) + b1Hand(3.4, -64, -8); }
+    else {
+      // aiming: rifle shouldered, near arm on the grip, far arm under the barrel; a bolt leaving the muzzle
+      g += limb(-0.4, -86, 4, -77, 1.6, 1.4, B1.sh, b1st) + limb(4, -77, 12.6, -80.4, 1.4, 1.2, B1.sh, b1st) + b1Hand(12.6, -80.6, -100);
+      g += e5(3, -80.4, 0.86, -2);
+      g += C(0.4, -86.4, 1.8, B1.joint, b1st) + limb(0.6, -86, 2, -77, 1.6, 1.4, B1.base, b1st) + C(2, -77, 1.1, B1.joint, b1st) + limb(2, -77, 4.4, -80.4, 1.4, 1.2, B1.base, b1st) + b1Hand(4.6, -80.4, -100);
+      g += bolt(23.4, -81.8, 44, -82.6, '#ff4a3a', 0.9) + `<g ${glow('#ff8a5a', 1.6)}>${C(23.6, -81.8, 1, '#ffd0a0')}</g>`;
+    }
+    return g; };
+  // ---------- B2 super battle droid ----------
+  const B2 = { hi: '#b8bcc6', base: '#8a8e98', sh: '#5e626c', dk: '#2e3038', rib: '#4a4e56' };
+  const b2st = `stroke="${B2.dk}" stroke-width=".4" stroke-linejoin="round"`;
+  const b2Fist = (x, y, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a})">` + R(-2.2, -1, 4.4, 3.4, B2.base, `rx=".6" ${b2st}`) + [-1.4, 0, 1.4].map((fx) => R(fx - 0.6, 2.2, 1.2, 1.6, B2.sh, b2st)).join('') + '</g>';
+  const b2Gun = (x, y, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a})">` + R(-2.6, -6, 5.2, 9, B2.sh, `rx=".6" ${b2st}`) + R(-2, -5, 1.4, 7, B2.dk) + R(0.6, -5, 1.4, 7, B2.dk) + C(-1.3, 3.4, 0.6, '#14161a') + C(1.3, 3.4, 0.6, '#14161a') + '</g>';
+  const b2Torso = (k = 1) => { let g = '';
+    g += P('M-15 -72 C-18 -80 -18 -92 -14 -98 C-10 -103 -4 -104.6 0 -104.6 C4 -104.6 10 -103 14 -98 C18 -92 18 -80 15 -72 C10 -69 -10 -69 -15 -72Z', B2.base, b2st);
+    g += P('M-14 -98 C-10 -103 -4 -104.6 0 -104.6 C4 -104.6 10 -103 14 -98 C10 -99.6 4 -100.4 0 -100.4 C-4 -100.4 -10 -99.6 -14 -98Z', B2.hi, 'opacity=".8"');
+    g += P('M-15.6 -84 C-10 -79 10 -79 15.6 -84', 'none', `stroke="${B2.dk}" stroke-width=".45"`) + P('M-15 -76 C-8 -72.4 8 -72.4 15 -76 L12 -71 L0 -68 L-12 -71Z', B2.sh, b2st) + P('M-3 -76.6 L0 -72 L3 -76.6Z', B2.hi, b2st);
+    // the "head": a rounded knob on top with the ridge plate running down the chest to its slot
+    g += E(0, -102.6, 3.4, 2.4, B2.hi, b2st) + P('M-2.6 -100.6 L2.6 -100.6 L3.6 -92 L2.2 -88 L-2.2 -88 L-3.6 -92Z', B2.base, b2st) + P('M-1.4 -90.4 L1.4 -90.4 L1.2 -88 L-1.2 -88Z', B2.dk) + L(0, -100, 0, -92, B2.hi, 0.35);
+    g += P('M-12 -96 L-4 -94 L-6 -89 L-13 -90Z', 'none', `stroke="${B2.sh}" stroke-width=".35"`) + P('M12 -96 L4 -94 L6 -89 L13 -90Z', 'none', `stroke="${B2.sh}" stroke-width=".35"`);
+    g += C(8.6 * k, -94, 1, '#e02a2a', glow('#ff4a4a', 0.8)) + C(8.4 * k, -94.3, 0.3, '#ffb0a0');
+    return g; };
+  const b2Front = (pose) => { let g = E(0, 0.4, 16, 1.6, '#000', 'opacity=".25"'); const act = pose === 'action';
+    [-1, 1].forEach((m) => {
+      g += P(`M${m * 3.6} -4 L${m * 10} -4 L${m * 11.4} 0 L${m * 2.6} 0Z`, B2.base, b2st) + R(m > 0 ? 4.6 : -8.6, -6.4, 4, 2.4, B2.sh, b2st);
+      g += limb(m * 7, -6, m * 7.4, -38, 2.4, 3, B2.base, b2st) + P(`M${m * 5.6} -32 L${m * 9.4} -30 L${m * 8.8} -14 L${m * 7} -9 L${m * 5.8} -16Z`, B2.base, b2st) + L(m * 7.3, -30, m * 7.1, -12, B2.sh, 0.3);
+      g += E(m * 7.4, -40, 2.6, 3, B2.base, b2st) + E(m * 7.4, -40, 1.4, 1.8, B2.sh);
+      g += limb(m * 7.4, -43, m * 6.4, -60, 3, 3, B2.base, b2st);
+    });
+    // ribbed hip cylinders and the pelvis wedge
+    g += [-1, 1].map((m) => [0, 1, 2, 3].map((k) => R(m * (4 + k * 1.3) - 0.6, -65.4 + (k === 0 || k === 3 ? 0.4 : 0), 1.2, 5.6 - (k === 0 || k === 3 ? 0.8 : 0), k % 2 ? B2.sh : B2.base, `rx=".5" ${b2st}`)).join('')).join('') + P('M-3 -66 L3 -66 L2.2 -59 L0 -57.6 L-2.2 -59Z', B2.base, b2st);
+    // corrugated waist
+    g += P('M-8 -70 L8 -70 L5.4 -64 L-5.4 -64Z', B2.dk) + [0, 1, 2, 3, 4].map((k) => { const yy = -69.4 + k * 1.2, w = 7.6 - k * 0.5; return R(-w, yy, w * 2, 0.6, B2.rib); }).join('');
+    // arms: shoulder pads, thick upper arms, forearm blaster housings
+    const armDown = (m) => limb(m * 17.6, -88, m * 19, -72, 6.4, 5.4, B2.base, b2st) + P(`M${m * 13} -99 C${m * 20} -99 ${m * 22.4} -92 ${m * 22} -84 L${m * 17} -80 L${m * 14} -92Z`, B2.hi, b2st) + E(m * 19, -71, 3, 2.4, B2.sh, b2st)
+      + limb(m * 19, -70, m * 19.4, -56, 6.4, 6, B2.base, b2st) + P(`M${m * 16.4} -68 L${m * 23.2} -66 L${m * 22.8} -56 L${m * 17} -56Z`, B2.hi, b2st) + R(m > 0 ? 17.4 : -21.4, -66, 4, 8, B2.sh, `rx=".5" ${b2st}`) + [-64, -61.6, -59.2].map((yy) => L(m * 17.8, yy, m * 21, yy, B2.dk, 0.3)).join('') + b2Fist(m * 19.4, -55, 0);
+    if (!act) g += armDown(-1) + armDown(1);
+    else {
+      // left arm down; right arm raised forward, wrist blasters firing
+      g += armDown(-1) + P('M13 -98 C19 -98 21 -92 21 -86 L17 -84 L14 -92Z', B2.base, b2st) + limb(18, -88, 24, -92, 4, 3.6, B2.base, b2st) + limb(24, -92, 30, -94, 4.4, 4, B2.base, b2st) + b2Gun(30.6, -94.4, -90) + b2Fist(34, -94.4, -90)
+        + bolt(36, -96.4, 58, -98, '#ff4a3a', 0.9) + bolt(36, -92.6, 58, -93.6, '#ff4a3a', 0.9) + `<g ${glow('#ff8a5a', 1.6)}>${C(36, -96.4, 1, '#ffd0a0')}${C(36, -92.6, 1, '#ffd0a0')}</g>`;
+    }
+    g += b2Torso(1);
+    return g; };
+  const b2Side = () => { let g = E(0, 0.4, 12, 1.2, '#000', 'opacity=".25"');
+    const leg = (dx, c) => limb(dx, -62, dx + 2, -38, 3, 2.6, c, b2st) + E(dx + 2, -38, 2.4, 2.6, B2.sh, b2st) + limb(dx + 2, -36, dx, -4, 2.6, 2, c, b2st) + P(`M${dx - 2.4} -4 L${dx + 7} -3.4 L${dx + 8} 0 L${dx - 2.6} 0Z`, c, b2st);
+    g += leg(-1, B2.sh) + leg(1, B2.base);
+    g += E(0, -63, 3.4, 3.4, B2.base, b2st) + E(0, -63, 1.8, 1.8, B2.sh) + [0, 1, 2, 3, 4].map((k) => R(-3.4 + k * 0.3, -69.6 + k * 1.2, 6.4 - k * 0.6, 0.6, B2.rib)).join('');
+    g += P('M-9 -74 C-12 -82 -11 -94 -6 -100 C-2 -104 4 -104 8 -101 C13 -97 14 -86 11 -78 C8 -72 -4 -70 -9 -74Z', B2.base, b2st) + P('M-6 -100 C-2 -104 4 -104 8 -101 C3 -101 -2 -100 -6 -98Z', B2.hi, 'opacity=".8"')
+      + E(2, -102.4, 3, 2, B2.hi, b2st) + P('M8 -100 L12 -94 L12 -88 L9.6 -86Z', B2.sh, b2st) + P('M-9 -82 C-2 -78 6 -78 12 -82', 'none', `stroke="${B2.dk}" stroke-width=".45"`) + C(5, -94, 0.9, '#e02a2a', glow('#ff4a4a', 0.8));
+    g += P('M-6 -98 C-1 -98 2 -94 2 -86 L-2 -84 L-5 -92Z', B2.sh, b2st) + limb(0, -86, 1, -72, 4, 3.6, B2.base, b2st) + E(1, -71, 2.2, 2, B2.sh, b2st) + limb(1, -70, 3, -58, 4.4, 4, B2.base, b2st) + b2Gun(2.6, -63, -8) + b2Fist(3.2, -57, -8);
+    return g; };
+  // ---------- Gonk (GNK power droid): an experimental card ----------
+  const gonk = (x, y, s) => T(x, y, s, E(0, 0.6, 9, 1.4, '#000', 'opacity=".3"')
+    + [-1, 1].map((m) => limb(m * 4, -6, m * 4.6, -1, 2.2, 2, '#4a4e56', 'stroke="#22242a" stroke-width=".3"') + P(`M${m * 6.8} -0.4 L${m * 2.4} -0.4 L${m * 2.8} -2 L${m * 6.4} -2Z`, '#5a5e66', 'stroke="#22242a" stroke-width=".3"')).join('')
+    + R(-7, -24, 14, 19, '#8a8e86', 'rx="2.4" stroke="#2a2c30" stroke-width=".4"') + R(-7, -24, 14, 3, '#a8aca4', 'rx="1.6"') + R(-7, -8, 14, 2.6, '#6a6e66', 'rx="1"')
+    + R(-5, -19.6, 10, 3.4, '#1e2024', 'rx=".8"') + R(-4.2, -18.8, 4, 1.6, '#3a6a4a') + C(2.6, -18, 0.6, '#ffb43a', glow('#ffb43a', 1)) + C(3.9, -18, 0.4, '#e03a2a')
+    + [-13.4, -12.2, -11, -9.8].map((yy) => L(-5, yy, 5, yy, '#5a5e56', 0.3)).join('') + R(-6.2, -15, 1.4, 5, '#6a6e66') + R(4.8, -15, 1.4, 5, '#6a6e66') + C(0, -26, 0.8, '#5a5e66') + L(0, -26, 0, -28.6, '#5a5e66', 0.4) + C(0, -28.8, 0.4, '#3aff6a', 'opacity=".8"'));
+  CARD.r27_gonk = () => bg([[0, '#2a2418'], [1, '#100c06']]) + R(0, 64, 100, 36, '#3a3022') + [12, 30, 48, 66, 84].map((gx) => L(gx, 64, gx - 8, 100, '#2a2216', 0.5)).join('')
+    + R(6, 10, 26, 30, '#1e1a12', 'rx="2"') + R(8, 12, 22, 12, '#3a6a8a', 'opacity=".25"') + R(68, 14, 24, 22, '#1e1a12', 'rx="2"') + [72, 78, 84].map((lx) => C(lx, 30, 1, lx === 78 ? '#3aff6a' : '#ffb43a', 'opacity=".7"')).join('')
+    + gonk(50, 90, 2.6) + `<text x="70" y="52" font-family="Oxanium,sans-serif" font-size="5" font-weight="800" fill="#ffd27a" opacity=".9" transform="rotate(-12 70 52)">GONK!</text>`;
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_gonk', CARD.r27_gonk);
+  // the droid model sheets: front, side and action, on a dark board
+  const sheetBg = () => bg([[0, '#141a24'], [1, '#080b10']], 160, 90) + Array.from({ length: 16 }, (_, i) => L(i * 10, 0, i * 10, 90, '#1e2632', 0.15)).join('') + Array.from({ length: 9 }, (_, i) => L(0, i * 10, 160, i * 10, '#1e2632', 0.15)).join('');
+  const lbl = (tx, ty, t) => `<text x="${tx}" y="${ty}" font-family="Oxanium,sans-serif" font-size="2.6" font-weight="700" letter-spacing=".3" fill="#8a9ab0">${t}</text>`;
+  S.b1_sheet = () => sheetBg() + lbl(4, 6, 'B1 BATTLE DROID · FRONT') + lbl(58, 6, 'SIDE') + lbl(104, 6, 'ACTION') + T(28, 86, 0.72, b1Front()) + T(74, 86, 0.72, b1Side()) + T(118, 86, 0.72, b1Side('action'));
+  S.b2_sheet = () => sheetBg() + lbl(4, 6, 'B2 SUPER BATTLE DROID · FRONT') + lbl(62, 6, 'SIDE') + lbl(102, 6, 'ACTION') + T(30, 86, 0.74, b2Front()) + T(78, 86, 0.74, b2Side()) + T(116, 86, 0.74, b2Front('action'));
+  root.__droids = { b1Front, b1Side, b2Front, b2Side, gonk };
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   root.Raid27Art = { cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a) }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
