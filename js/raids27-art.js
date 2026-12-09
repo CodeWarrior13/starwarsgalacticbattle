@@ -1646,7 +1646,7 @@
     // the Republic fleet, top right
     g += ven5(152, 34, 0.3, -1) + ven5(108, 10, 0.34, -1) + ven5(132, 24, 0.48, -1) + ven5(146, 12, 0.66, -1) + ven5(124, 6, 0.26, -1)
       + bolt(138, 16, 118, 30, '#4a8aff', 0.4) + bolt(126, 26, 110, 36, '#4a8aff', 0.35) + bolt(150, 14, 136, 26, '#4a8aff', 0.35);
-    g += malev5(82, 50, 1.02);
+    g += root.__malev6 ? root.__malev6(76, 50, 0.6, -1) : '';
     // the dogfight: Jedi starfighters and ARC-170s tangling with small swarms of vultures
     g += [[10, 12, -10], [18, 22, -16], [8, 34, -6], [30, 8, -20], [118, 66, 10], [128, 74, 6], [104, 78, 14], [146, 60, 4], [150, 80, 12], [40, 82, 4], [52, 76, 10], [96, 20, -8], [84, 12, -4]].map(([px, py, a]) => vult5(px, py, 1, a)).join('');
     g += jediShip('delta7', 22, 32, 0.075, -60, true) + jediShip('delta7', 40, 16, 0.06, -40) + jediShip('arc170', 136, 56, 0.07, -110) + jediShip('delta7', 112, 58, 0.055, 240, true) + jediShip('arc170', 62, 86, 0.06, -80) + jediShip('delta7', 100, 28, 0.05, -100);
@@ -1655,10 +1655,10 @@
     // round 6: the Republic presses the attack. A second Venator group low on the right, Y-wing bombers and more
     // Jedi starfighters on attack runs, and Venator broadsides hitting the Malevolence's hull.
     g += ven5(150, 72, 0.5, -1) + ven5(128, 84, 0.36, -1) + ven5(156, 56, 0.28, -1) + ven5(96, 4, 0.22, -1);
-    g += jediShip('ywing', 120, 44, 0.06, -100) + jediShip('ywing', 128, 48, 0.055, -100) + jediShip('ywing', 124, 52, 0.05, -100) + jediShip('arc170', 70, 14, 0.06, -120) + jediShip('arc170', 78, 18, 0.055, -120) + jediShip('delta7', 140, 40, 0.05, -95, true) + jediShip('delta7', 16, 60, 0.055, -30);
+    g += jediShip('ywing', 112, 30, 0.06, -100) + jediShip('ywing', 120, 34, 0.055, -100) + jediShip('ywing', 116, 38, 0.05, -100) + jediShip('arc170', 70, 14, 0.06, -120) + jediShip('arc170', 78, 18, 0.055, -120) + jediShip('delta7', 140, 40, 0.05, -95, true) + jediShip('delta7', 16, 60, 0.055, -30);
     const hit = (x, y) => `<g ${glow('#9ad0ff', 2)}>${C(x, y, 1.1, '#bfe6ff', 'opacity=".85"')}${C(x, y, 0.5, '#fff')}</g>`;
-    g += bolt(144, 70, 112, 58, '#4a8aff', 0.45) + bolt(126, 82, 102, 66, '#4a8aff', 0.4) + bolt(150, 58, 116, 50, '#4a8aff', 0.4) + hit(112, 58) + hit(102, 66) + hit(116, 50)
-      + bolt(118, 45, 104, 42, '#4a8aff', 0.3) + bolt(126, 49, 110, 46, '#4a8aff', 0.3) + bolt(16, 58, 10, 48, '#4aff7a', 0.3) + boom(10, 46, 1);
+    g += bolt(144, 70, 112, 47.6, '#4a8aff', 0.45) + bolt(126, 82, 102, 53.6, '#4a8aff', 0.4) + bolt(150, 58, 116, 50, '#4a8aff', 0.4) + hit(112, 47.6) + hit(102, 53.6) + hit(116, 50)
+      + bolt(110, 31, 96, 38, '#4a8aff', 0.3) + bolt(118, 35, 104, 42, '#4a8aff', 0.3) + bolt(16, 58, 10, 48, '#4aff7a', 0.3) + boom(10, 46, 1);
     return g; };
   // Death Star gunners, round 5: much less helmet. The dome now hugs the head, rising only a little above the brow
   // and barely wider than the face, with the centre ridge and a small flare at the neck, like the reference photo.
@@ -1745,6 +1745,101 @@
     g += P('M45 44 C47 45.6 53 45.6 55.6 43.4 C53 47 47 47.2 45 44Z', '#6a2a2a') + P('M47 44.8 L47.6 46 L48.2 45 M51.8 45 L52.4 46 L53 44.8', '#f4f0e0');
     return g; };
   if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_bib', CARD.r27_bib);
+  // ---- Round 7: rebuilt from the owner's reference pictures ----
+  // The Malevolence, side on, the way it reads on screen: a long shark-and-alligator hull ending in a sharp bird's
+  // beak; a raised upper deck with a jagged crest like a Venator's top; a lit window band between the upper deck and
+  // the swooped blade of the lower hull; the great circular ion cannon ring and the drum pod on its flank; and the
+  // swept-back bridge tower rising from the stern. Drawn bow-left; f = -1 points the bow right.
+  const malev6 = (x, y, s, f = 1, o = {}) => { const L1 = o.light || '#aeb6cc', MID = o.mid || '#6e7690', DK = o.dark || '#353a4c';
+    const [ug, ud] = LG([[0, L1], [0.55, MID], [1, '#4a5068']], 0, 0, 0, 1); const [lg, ld] = LG([[0, '#4a5068'], [0.6, DK], [1, '#1e212c']], 0, 0, 0, 1);
+    const top = [[-100, 0], [-80, -3], [-60, -6.4], [-30, -9.8], [0, -12.2], [30, -13], [60, -12], [80, -10.4], [100, -6.4]];
+    const topY = (xx) => { for (let i = 1; i < top.length; i++) if (xx <= top[i][0]) { const [a, b] = [top[i - 1], top[i]]; return a[1] + (b[1] - a[1]) * (xx - a[0]) / (b[0] - a[0]); } return -6; };
+    const rr = rnd(o.seed || 77); let g = ud + ld;
+    // bridge neck behind the deck
+    g += P('M72 -10 C79 -15 85 -23 88 -33 L94 -33 C92 -23 88 -15 83 -9Z', MID) + P('M88 -33 L94 -33 C92 -23 88 -15 83 -9 L80 -9.6 C85 -16 89 -24 90.6 -33Z', DK, 'opacity=".55"');
+    // lower hull: a long blade that swoops down under the middle and sweeps back up to the stern
+    g += P('M-96 2.4 C-74 5 -46 10.6 -14 16.6 C6 20 26 20.4 46 17 C66 13.4 86 8.6 102 4.6 L102 2 L-96 1Z', lg);
+    g += P('M-96 2.4 C-74 5 -46 10.6 -14 16.6 C6 20 26 20.4 46 17 C66 13.4 86 8.6 102 4.6', 'none', `stroke="${L1}" stroke-width=".5" opacity=".55"`);
+    g += P('M-40 9.6 C-20 14 0 17.4 18 18 L16 15.6 C0 15 -18 12 -38 8Z', DK, 'opacity=".7"') + Array.from({ length: 14 }, (_, i) => { const xx = -80 + i * 13; return L(xx, 3, xx + 4, 6 + Math.max(0, 9 - Math.abs(xx - 10) / 8), '#262a38', 0.3); }).join('');
+    // the lit window band between the decks
+    g += P('M-80 -1.4 L74 -2.6 L80 7.6 L-72 6.4Z', '#12141c');
+    for (let row = 0; row < 6; row++) for (let xx = -74; xx < 72; xx += 1.6) { if (rr() < 0.42 || (row > 3 && (xx < -66 + row * 2 || xx > 70))) continue; const yy = -1.2 + row * 1.35 + (xx + 74) * -0.006; g += R(xx.toFixed(1), yy.toFixed(2), 0.9, 0.5, rr() > 0.15 ? '#ffd860' : '#fff2b0', `opacity="${(0.55 + rr() * 0.45).toFixed(2)}"`); }
+    // upper deck: rises from the beak, sloped armour facets, a jagged Venator-style crest along the top
+    g += P('M-100 0 C-80 -3 -60 -6.6 -30 -10 C0 -12.6 30 -13.2 60 -12.2 C78 -11.4 92 -9.4 102 -6.2 L102 -1.6 L74 -2.6 L-80 -1.4Z', ug);
+    g += P('M-100 0 C-80 -3 -60 -6.6 -30 -10 C0 -12.6 30 -13.2 60 -12.2 C78 -11.4 92 -9.4 102 -6.2 L102 -4.4 C90 -7.4 76 -9.2 60 -9.8 C30 -10.6 0 -10 -30 -7.6 C-60 -4.6 -80 -1.6 -100 0Z', '#d4dae8', 'opacity=".35"');
+    g += L(-90, -1, 100, -3.4, '#2a2e3c', 0.35) + Array.from({ length: 22 }, (_, i) => { const xx = -84 + i * 8.6; return L(xx, topY(xx) + 0.6, xx - 2, -1.6, '#3e4458', 0.22); }).join('');
+    for (let xx = -62; xx < 70; xx += 2.2 + rr() * 1.6) { const ty = topY(xx), h = 0.8 + rr() * (xx > -40 && xx < 40 ? 2.6 : 1.4), w = 0.8 + rr() * 1.4; g += P(`M${xx.toFixed(1)} ${(ty + 0.4).toFixed(2)} L${(xx + w * 0.3).toFixed(1)} ${(ty - h).toFixed(2)} L${(xx + w).toFixed(1)} ${(ty - h * 0.7).toFixed(2)} L${(xx + w * 1.2).toFixed(1)} ${(ty + 0.4).toFixed(2)}Z`, rr() > 0.5 ? MID : '#5a6078'); }
+    g += [[-78, 66, -1.6, 0.9], [-60, 50, 0.6, 0.7], [-40, 30, 2.8, 0.5]].map(([a, b, yy, op], k) => P(`M${a} ${yy} L${b} ${yy - 1.4} L${b + 8} ${yy - 0.6} L${b + 2} ${yy + 1.1} L${a + 10} ${yy + 1.4}Z`, k ? MID : L1, `opacity="${op}"`) + L(a + 2, yy + 1.2, b + 4, yy - 0.2, '#262a38', 0.25)).join('');
+    g += P('M-72 6.4 L80 7.6 C70 9.6 50 12 30 13 C0 13.4 -30 11 -60 7.6Z', '#4a5068', 'opacity=".9"') + L(-70, 6.6, 78, 7.8, L1, 0.3);
+    // the beak: upper and lower jaws meeting in a needle point, a dark seam and running lights
+    g += P('M-100 0 L-62 -3.6 L-58 1.2 Z', '#c8d0e0', 'opacity=".5"') + P('M-100 0.4 L-60 1 L-62 3.8 Z', '#2a2e3c') + L(-99, 0.3, -58, 0.8, '#0c0e14', 0.4)
+      + [-90, -82, -74, -66].map((xx) => C(xx, 0.5 + (xx + 100) * 0.008, 0.35, '#ffd860', 'opacity=".9"')).join('') + C(-100, 0.2, 0.5, '#ff3a5a', glow('#ff3a5a', 1));
+    // the drum pod behind the cannon, with its circular end and bands
+    g += R(36, -8, 24, 17, MID, 'rx="8"') + R(36, -8, 24, 5, '#c8d0e0', 'rx="4" opacity=".25"') + [42, 48, 54].map((xx) => L(xx, -7.6, xx, 8.6, '#3a4054', 0.35)).join('');
+    g += C(54, 0.5, 7.4, '#4a5068') + C(54, 0.5, 7.4, 'none', `stroke="${L1}" stroke-width=".5"`) + C(54, 0.5, 5.2, '#2a2e3c') + C(54, 0.5, 3, MID) + C(54, 0.5, 1.4, '#1a1c26');
+    // the great ion cannon ring on the flank
+    g += C(22, 1, 15.4, '#2a2e3c') + C(22, 1, 15, MID) + C(22, 1, 15, 'none', `stroke="${L1}" stroke-width=".7"`) + C(22, 1, 12.6, '#1a1c26') + C(22, 1, 12.6, 'none', 'stroke="#5a6078" stroke-width=".5"');
+    g += Array.from({ length: 10 }, (_, i) => { const a = i / 10 * 6.283; return L(22 + Math.cos(a) * 5.4, 1 + Math.sin(a) * 5.4, 22 + Math.cos(a) * 12.4, 1 + Math.sin(a) * 12.4, '#4a5068', 0.6); }).join('');
+    g += Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 6.283; return C(22 + Math.cos(a) * 13.8, 1 + Math.sin(a) * 13.8, 0.32, '#ffd860', 'opacity=".7"'); }).join('');
+    g += C(22, 1, 5.6, '#5a6078') + C(22, 1, 5.6, 'none', `stroke="${L1}" stroke-width=".4"`) + `<g ${glow('#7ad8ff', 3)}>${C(22, 1, 3.4, '#7ad8ff', 'opacity=".9"')}${C(22, 1, 1.4, '#fff')}</g>`;
+    // stern: engine block and glow
+    g += P('M98 -6.6 L106 -5.6 L106 5 L100 5.6Z', '#2a2e3c') + `<g ${glow('#9ad0ff', 2.4)}>${[-3.6, -0.6, 2.4].map((ey) => E(106.4, ey, 0.8, 1.2, '#cfeaff')).join('')}</g>` + E(114, -0.6, 9, 4, '#9ad0ff', 'opacity=".06"');
+    // bridge head: a flat swept wedge on top of the neck
+    g += P('M82 -33 L104 -37.4 L110 -35.6 L105 -32.4 L86 -30.6Z', L1) + P('M86 -30.6 L105 -32.4 L104.6 -31 L87 -29.6Z', DK) + windows(88, -31.4, 104, -33, 10, '#ffd860', 0.8, 0.35, 0.9) + L(96, -36, 97, -40, L1, 0.4) + C(97, -40.4, 0.4, '#ff3a5a');
+    return `<g transform="translate(${x} ${y}) scale(${s * f} ${s})">${g}</g>`; };
+
+  // The Kom'rk-class fighter as a real, poseable 3D model. A long, narrow centre body with a needle nose and a stepped
+  // cockpit, and two big swept blade wings hinged along its flanks. The wings swing on their hinge: 0 is flat in flight,
+  // they pivot up from a hinge at their rear, so 90 stands them straight up like towers, as when landed. Five engines: three on
+  // the body, one on each wing. Every colour comes from a skin, so other Mandalorian clans and factions can reuse it.
+  root.__malev6 = malev6; root.__komrk7 = (...a) => komrk7(...a);
+  const KOMRK_SKINS = { deathwatch: { hull: '#5a626e', wing: '#6a727e', a: '#2a6ad8', b: '#1a2028' }, mando: { hull: '#9aa4b0', wing: '#aab4c0', a: '#c8d4e0', b: '#3a4048' }, fett: { hull: '#5a7a5a', wing: '#6a8a5e', a: '#b8402a', b: '#2a2a1e' }, nite: { hull: '#3a3e46', wing: '#44484f', a: '#b8202a', b: '#14161a' } };
+  const komrk7 = (x, y, s, o = {}) => { const sk = KOMRK_SKINS[o.skin || 'deathwatch'] || o.skin; const th = (o.wings == null ? 28 : o.wings) * Math.PI / 180;
+    const M = M3(Object.assign({ yaw: -0.42, pitch: 0.95, dist: 220, f: 220, x, y, s, light: [0.5, -0.4, 0.9] }, o.cam || {}));
+    const hex = [[-1, 0], [-0.6, 0.9], [0.6, 0.9], [1, 0], [0.6, -0.8], [-0.6, -0.8]];
+    // centre body: needle nose, stepped cockpit, long spine
+    M.sweep(hex, [[-40, 3.6, 3.2], [-20, 4, 3.6], [4, 4, 3.8], [16, 3.4, 3.4], [26, 2.4, 2.6], [36, 1.2, 1.4], [44, 0.2, 0.3]], sk.hull,
+      { sub: 2, cap0: sk.b, deco: (i, j, pp) => (j === 1 && i >= 6 && i <= 8 ? P(patch(pp, 0.05, 0.95, 0.15, 0.85), '#2a4a6a') + P(patch(pp, 0.1, 0.5, 0.3, 0.5), '#8fc4ee', 'opacity=".5"') : '') + (j === 1 && i < 5 ? P(patch(pp, 0, 1, 0.42, 0.58), sk.a) : '') + (j === 2 && i < 6 ? P(patch(pp, 0, 1, 0.1, 0.9), sk.wing, 'opacity=".5"') : ''),
+        deco0: () => [[-1.8, 0.4], [1.8, 0.4], [0, -1.4]].map(([ey, ez]) => P(M.poly(M.ring3(-40.1, ey, ez, 1.2, 14)), '#101216') + `<g ${glow('#8fd0ff', 2)}>${P(M.poly(M.ring3(-40.2, ey, ez, 0.8, 14)), '#cfeaff')}</g>`).join('') });
+    // dorsal spine fin and greebles
+    M.box(-34, -8, -0.5, 0.5, 3.2, 4.4, sk.wing); { const r = rnd(9); for (let i = 0; i < 9; i++) { const gx = -36 + i * 4 + r() * 2; M.box(gx, gx + 1 + r(), -2.4 + r() * 1.4, -1 + r() * 1.4, 3, 3.6 + r() * 0.5, '#8a929e', { bias: -0.4 }); } }
+    // the wings: a thick blade outline in wing coordinates (u along the ship, w out from the hinge)
+    const WING = [[22, 0], [10, 3.4], [-14, 13], [-34, 22], [-44, 23], [-42, 16], [-36, 10], [-42, 4], [-40, 0]];
+    [-1, 1].forEach((sd) => { const hy = sd * 3.8, cph = Math.cos(th), sph = Math.sin(th);
+      // the wing pivots on a hinge at its rear (u = -40): 0 lies flat along the body, 90 stands it straight up
+      const pt = (u, w, t) => [-40 + (u + 40) * cph - t * sph, hy + sd * w, (u + 40) * sph + t * cph];
+      const tk = (w) => 1.4 * (1 - w / 26);
+      const upper = WING.map(([u, w]) => pt(u, w, tk(w) / 2)), lower = WING.map(([u, w]) => pt(u, w, -tk(w) / 2));
+      const ctr = pt(-14, 8, 0);
+      const wdeco = (sg) => (pp) => { const wp = (u, w) => M.pr(pt(u, w, sg * tk(w) / 2)); const band = [wp(12, 2.6), wp(-12, 12), wp(-30, 19.6), wp(-32, 17.6), wp(-14, 9.8), wp(10, 1.4)];
+        let d = P(M.poly(band), sk.a); for (let k = 0; k < 6; k++) { const u = 12 - k * 8; const a = wp(u, 0.4), b = wp(u - 6, Math.min(22, 4 + k * 3.6)); d += L(a[0], a[1], b[0], b[1], sk.b, 0.15); }
+        const r1 = wp(-6, 1), r2 = wp(-40, 1); d += L(r1[0], r1[1], r2[0], r2[1], sk.b, 0.25); const c1 = wp(-38, 21.4), c2 = wp(-44, 22.6); d += L(c1[0], c1[1], c2[0], c2[1], '#ffd27a', 0.3); return d; };
+      M.face(upper, sk.wing, ctr, { deco: wdeco(1) });
+      M.face(lower, sk.wing, ctr, { deco: wdeco(-1) });
+      for (let i = 0; i < WING.length; i++) { const j = (i + 1) % WING.length; M.face([upper[i], upper[j], lower[j], lower[i]], sk.b, ctr); }
+      // wing engine at the root's trailing edge, and a cannon at the wing's leading tip
+      M.sweep(hex, [[-44, 1.4, 1.4, pt(0, 3, 0)[1], pt(0, 3, 0)[2]], [-34, 1.6, 1.6, pt(0, 3, 0)[1], pt(0, 3, 0)[2]]], sk.b, { bias: -0.5, deco0: () => { const c = pt(-44.1, 3, 0); return `<g ${glow('#8fd0ff', 2)}>${P(M.poly(M.ring3(c[0], c[1], c[2], 1, 12)), '#cfeaff')}</g>`; } });
+      const cn = pt(-30, 21, 0); if (th < 0.3) M.sweep(hex, [[-36, 0.5, 0.5, cn[1], cn[2]], [-18, 0.4, 0.4, cn[1], cn[2]]], '#2a2e34', { bias: -0.6 });
+      (komrk7.guns = komrk7.guns || [])[sd < 0 ? 0 : 1] = M.pr([-18, cn[1], cn[2]]); });
+    komrk7.nose = M.pr([44, 0, 0]); return M.draw(); };
+
+  CARD.r27_malevolence = () => rbg([[0, '#4a1a7a'], [0.5, '#1a0832'], [1, '#05020c']], 100, 100, 0.7, 0.3, 0.9) + nebula([[70, 20, 26, 12, '#a85aff', 0.12]]) + starsIn(23, 60, 100, 100)
+    + ven5(84, 16, 0.5, -1) + ven5(66, 10, 0.3, -1)
+    + `<g transform="rotate(-7 50 56)">${malev6(48, 58, 0.43, -1)}</g>`
+    + vult5(12, 22, 1, -10) + vult5(20, 30, 0.9, -14) + vult5(84, 86, 0.9, 8) + jediShip('delta7', 30, 16, 0.07, 120, true) + bolt(28, 18, 20, 26, '#4aff7a', 0.4) + bolt(78, 18, 70, 30, '#4a8aff', 0.4);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_malevolence', CARD.r27_malevolence);
+  CARD.r27_komrk = () => { let g = bg([[0, '#05101a'], [1, '#0c1c2c']]) + nebula([[24, 22, 26, 10, '#2a4a7a', 0.16]]) + starsIn(61, 60, 100, 100)
+      + planet(86, 92, 30, '#9aa8b4', '#2a343c') + C(86, 92, 30, 'none', 'stroke="#cfe0ff" stroke-width=".4" opacity=".4"')
+      + [[68, 72, 2.2], [74, 68, 1.6], [80, 66.5, 1.3]].map(([dx, dy, r]) => E(dx, dy, r, r * 0.6, '#c8d4de', 'opacity=".7"') + C(dx, dy - r * 0.2, 0.25, '#ffd27a')).join('');
+    g += komrk7(84, 16, 0.26, { wings: 0, cam: { yaw: -0.8 } }) + komrk7(14, 84, 0.22, { wings: 0, cam: { yaw: -1.1 } });
+    g += komrk7(50, 48, 1, { wings: 0 }); const G2 = komrk7.guns.slice(), N = komrk7.nose;
+    g += bolt(G2[0][0], G2[0][1], G2[0][0] + 26, G2[0][1] - 18, '#ff4a4a', 0.5) + bolt(G2[1][0], G2[1][1], G2[1][0] + 28, G2[1][1] - 14, '#ff4a4a', 0.5);
+    return g; };
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_komrk', CARD.r27_komrk);
+  // Kom'rk model sheet (for review only): the three wing poses, and the same model in four clan skins.
+  S.komrk_sheet = () => bg([[0, '#0a1420'], [1, '#05080e']], 160, 90) + starsIn(3, 50, 160, 90, 0.4)
+    + komrk7(28, 24, 0.36, { wings: 0 }) + komrk7(84, 30, 0.36, { wings: 45, cam: { yaw: -0.9, pitch: 0.3 } }) + komrk7(134, 36, 0.36, { wings: 90, cam: { yaw: -1.3, pitch: 0.12 } })
+    + ['deathwatch', 'mando', 'fett', 'nite'].map((k, i) => komrk7(22 + i * 39, 68, 0.3, { wings: 0, skin: k })).join('');
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   root.Raid27Art = { cards: CARD, scenes: S, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
