@@ -253,7 +253,9 @@
   // ---------- stage 2: the friend-request switch (Settings › Account) ----------
   root.HNSettings27 = () => (HN.hasProfile && HN.hasProfile() ? `<section class="set-sec"><h3>${root.Icons ? root.Icons.svg('holocron') : ''} HoloNet</h3>
     <div class="snd-row"><label class="switch"><input type="checkbox" data-nofr27 ${S().nofr ? '' : 'checked'}><i></i> Allow friend requests</label></div>
-    <p class="muted small" style="margin:4px 0 0">When it's off, pilots who try to add you see that you aren't taking requests right now. You can still send requests, and your friends stay friends.</p></section>` : '');
+    <p class="muted small" style="margin:4px 0 0">When it's off, pilots who try to add you see that you aren't taking requests right now. You can still send requests, and your friends stay friends.</p>
+    <div class="snd-row" style="margin-top:10px"><label class="switch"><input type="checkbox" data-ntf27 ${S().ntf === false ? '' : 'checked'}><i></i> Device notifications</label></div>
+    <p class="muted small" style="margin:4px 0 0">A notification on your phone, tablet or PC, like a text, when someone in your guild @mentions you or pings everyone.${('Notification' in root) && root.Notification.permission === 'denied' ? ' <b>Your browser is blocking them:</b> allow notifications for this site in your browser settings.' : ''}</p></section>` : '');
   document.addEventListener('change', (e) => { const t = e.target.closest && e.target.closest('[data-nofr27]'); if (!t) return; S().nofr = !t.checked; HN.save(); try { Net.publish(); } catch (x) { /* */ } toast(t.checked ? 'Friend requests are on.' : 'Friend requests are off for now.'); });
   HN.pub27 = (body) => { if (S().nofr) body.nofr = true; };
   HN.nofr = async (uid) => { try { const r = Net.rows && Net.rows.get(uid); if (r && 'nofr' in r) return !!r.nofr; const d = await Net.db.doc(`arena/${uid}`).get(); return !!(d.exists && d.data().nofr); } catch (e) { return false; } };
@@ -790,4 +792,111 @@
 @media (max-width:520px){.ap27-row{grid-template-columns:minmax(0,1fr)}.r27-row{grid-template-columns:minmax(0,1fr) auto auto}.r27-row .r27-f{grid-column:1/-1;order:3}}`;
   document.head.appendChild(css);
   HN.g27 = { TYPES, PRESETS, me, meets, reqsOf, clean };
+  // ---------- 2.7: @mentions in guild chat ----------
+  // Type @ and the names of your guild pop up as you type (every match, with rank and avatar, so three Bobs are easy
+  // to tell apart); pick one and it's filled in. @everyone pings the whole guild, but only for the ranks the leader
+  // allows in Settings. Mentioned players get a ping and the message is highlighted for them.
+  const PINGS = [['all', 'Everyone'], ['elder', 'Elders, co-leader and leader'], ['co', 'Co-leader and leader'], ['lead', 'Leader only'], ['custom', 'Leader and the people I pick']];
+  const canPingAll = (uid, gid) => { const g = SO.gmap.get(gid) || {}; const r = SO.roleOf(uid, gid); if (r === 'leader') return true; const p = g.pingPerm || 'co';
+    return p === 'all' || (p === 'elder' && r !== 'member') || (p === 'co' && r === 'co') || (p === 'custom' && (g.pingWho || []).includes(uid)); };
+  HN.canPingAll = canPingAll;
+  let picks = []; let acList = []; let acIdx = 0; let acAt = -1;
+  const acBox = (f) => { let b = f.querySelector('.mn27-ac'); if (!b) { b = document.createElement('div'); b.className = 'mn27-ac'; b.setAttribute('role', 'listbox'); f.appendChild(b); } return b; };
+  const acHide = () => { document.querySelectorAll('.mn27-ac').forEach((b) => b.remove()); acList = []; acAt = -1; };
+  const RKN = { leader: 'Leader', co: 'Co-leader', elder: 'Elder', member: 'Member' };
+  const acOptions = (q) => { const gid = SO.myGuildId(); if (!gid) return []; const ql = q.toLowerCase();
+    let out = SO.membersOf(gid).filter((u) => u && u !== Net.me && u !== 'me').map((u) => ({ uid: u, name: Net.name(u) || '' })).filter((o) => o.name && o.name.toLowerCase().includes(ql));
+    out.sort((a, b) => (a.name.toLowerCase().startsWith(ql) ? 0 : 1) - (b.name.toLowerCase().startsWith(ql) ? 0 : 1) || a.name.localeCompare(b.name));
+    out = out.slice(0, 8); if ('everyone'.startsWith(ql) && canPingAll(Net.me, gid)) out.unshift({ uid: '*', name: 'everyone' }); return out; };
+  const acDraw = (inp) => { const f = inp.closest('.g-say'); if (!f) return; const gid = SO.myGuildId(); if (!acList.length) { acHide(); return; } const b = acBox(f);
+    b.innerHTML = acList.map((o, i) => `<button type="button" class="mn27-o ${i === acIdx ? 'on' : ''}" data-mn27="${i}" role="option" aria-selected="${i === acIdx}">${o.uid === '*' ? '<span class="mn27-all">@</span><span class="mn27-nm"><b>@everyone</b><small>Pings the whole guild</small></span>'
+      : `${(() => { try { return SO.avatar(SO.prof(o.uid), 'sm'); } catch (e) { return ''; } })()}<span class="mn27-nm"><b>${esc(o.name)}</b><small>${RKN[SO.roleOf(o.uid, gid)] || 'Member'}${(() => { const a = (Net.arena || []).find((x) => x.uid === o.uid); return a && a.rating ? ` · ${fmt(a.rating | 0)} rating` : ''; })()}</small></span>`}</button>`).join(''); };
+  const acRead = (inp) => { const v = inp.value.slice(0, inp.selectionStart == null ? inp.value.length : inp.selectionStart); const m = v.match(/(^|\s)@([^@\n]{0,20})$/); if (!m || /\s{2}/.test(m[2])) return null; return { q: m[2], at: v.length - m[2].length - 1 }; };
+  const acPick = (inp, o) => { if (!o || acAt < 0) return; const end = inp.selectionStart == null ? inp.value.length : inp.selectionStart; const ins = `@${o.name} `;
+    inp.value = (inp.value.slice(0, acAt) + ins + inp.value.slice(end)).slice(0, 140); if (o.uid !== '*') picks.push({ uid: o.uid, name: o.name }); const c = Math.min(140, acAt + ins.length); try { inp.setSelectionRange(c, c); } catch (e) { /* */ } acHide(); inp.focus(); };
+  document.addEventListener('input', (e) => { const inp = e.target.closest && e.target.closest('.g-say [data-chat]'); if (!inp) return; if (!inp.value) picks = []; const r = acRead(inp); if (!r) return acHide();
+    acList = acOptions(r.q.trim()); acIdx = 0; acAt = r.at; acDraw(inp); });
+  document.addEventListener('keydown', (e) => { const inp = e.target.closest && e.target.closest('.g-say [data-chat]'); if (!inp || !acList.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); acIdx = (acIdx + (e.key === 'ArrowDown' ? 1 : -1) + acList.length) % acList.length; acDraw(inp); }
+    else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); e.stopPropagation(); acPick(inp, acList[acIdx]); }
+    else if (e.key === 'Escape') acHide(); }, true);
+  document.addEventListener('mousedown', (e) => { if (e.target.closest && e.target.closest('[data-mn27]')) e.preventDefault(); }, true);
+  document.addEventListener('click', (e) => { const o = e.target.closest && e.target.closest('[data-mn27]'); if (o) { const inp = o.closest('.g-say').querySelector('[data-chat]'); acPick(inp, acList[+o.dataset.mn27]); return; }
+    if (!(e.target.closest && e.target.closest('.g-say'))) acHide(); });
+  // On send: work out who was mentioned (picked names, or a typed name that matches exactly one member).
+  document.addEventListener('submit', (e) => { const f = e.target.closest && e.target.closest('.g-say'); if (!f) return; const inp = f.querySelector('[data-chat]'); const t = (inp.value || '').trim(); const gid = SO.myGuildId(); if (!t || !gid) return;
+    acHide(); const all = /(^|\s)@everyone\b/i.test(t);
+    if (all && !canPingAll(Net.me, gid)) { e.preventDefault(); e.stopImmediatePropagation(); toast("Your rank can't ping everyone in this guild."); return; }
+    const uids = new Set(picks.filter((p) => t.includes(`@${p.name}`)).map((p) => p.uid));
+    const mem = SO.membersOf(gid).filter((u) => u && u !== Net.me && u !== 'me'); const byName = {}; mem.forEach((u) => { const n = Net.name(u); if (n) (byName[n] = byName[n] || []).push(u); });
+    Object.keys(byName).forEach((n) => { if (byName[n].length === 1 && t.includes(`@${n}`) && !picks.some((p) => p.name === n)) uids.add(byName[n][0]); });
+    picks = [];
+    if (!uids.size && !all) return;
+    e.preventDefault(); e.stopImmediatePropagation(); inp.value = '';
+    SO.sayLine(t, false, false, null, { m: [...uids].slice(0, 10), ...(all ? { e: 1 } : {}) }).then(() => setTimeout(() => { SO.rerender(); const i2 = document.querySelector('[data-chat]'); if (i2) i2.focus(); const c = document.querySelector('.g-chat'); if (c) c.scrollTop = c.scrollHeight; }, 300));
+  }, true);
+  // Pings: when someone mentions you (or pings everyone), you get a toast, and the message is highlighted.
+  let seenPing = 0; try { seenPing = +localStorage.getItem('swcg-g27ping') || 0; } catch (e) { /* */ } if (!seenPing) { seenPing = Date.now(); try { localStorage.setItem('swcg-g27ping', String(seenPing)); } catch (e) { /* */ } }
+  const pingCheck = () => { try { const gid = SO.myGuildId(); if (!gid || !SO.G || !SO.G.chat) return; let best = null;
+    SO.G.chat.forEach((c) => { if (c.uid === Net.me || c.g !== gid) return; (c.msgs || []).forEach((l) => { if ((l.ts | 0) > seenPing && !l.s && (l.e || (Array.isArray(l.m) && l.m.includes(Net.me)))) if (!best || l.ts > best.l.ts) best = { uid: c.uid, l }; }); });
+    if (!best) return; seenPing = best.l.ts; try { localStorage.setItem('swcg-g27ping', String(seenPing)); } catch (e) { /* */ }
+    const inChat = root.App && root.App.current === 'holonet' && SO.gtabNow && SO.gtabNow() === 'chat';
+    if (!inChat || document.visibilityState === 'hidden') toast(`📣 ${Net.name(best.uid)} ${best.l.e ? 'pinged everyone' : 'mentioned you'} in guild chat: “${String(best.l.t).slice(0, 60)}”`);
+    if (document.visibilityState === 'hidden' || !document.hasFocus() || !inChat) HN.notify27(`${Net.name(best.uid)} ${best.l.e ? 'pinged everyone' : 'mentioned you'}`, String(best.l.t).slice(0, 120));
+    try { if (root.Audio26 && root.Audio26.ping) root.Audio26.ping(); } catch (e) { /* */ } } catch (e) { /* */ } };
+  setInterval(pingCheck, 2500);
+  // Highlight @names in the chat, and the whole message when it pings you.
+  const mentionView = (html, gid) => { const names = SO.membersOf(gid).map((u) => Net.name(u === 'me' ? Net.me : u)).filter(Boolean); names.push('everyone');
+    const uniq = [...new Set(names.map((n) => esc(n)))].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    if (!uniq.length) return html; const re = new RegExp(`@(${uniq.join('|')})(?![\\w])`, 'g'); const mine = esc(Net.name(Net.me) || '');
+    const box = document.createElement('div'); box.innerHTML = html;
+    box.querySelectorAll('.g-chat .msg > p').forEach((p) => { const sm = p.querySelector('small'); const keep = []; Array.from(p.childNodes).forEach((n) => { if (n.nodeType === 3) keep.push(n); });
+      let hit = false; keep.forEach((n) => { const raw = esc(n.textContent); if (!raw.includes('@')) return; const out = raw.replace(re, (m0, nm) => { const me2 = nm === mine || nm === 'everyone'; if (me2) hit = true; return `<b class="mn27 ${me2 ? 'me' : ''}">@${nm}</b>`; });
+        if (out !== raw) { const s2 = document.createElement('span'); s2.innerHTML = out; n.replaceWith(s2); } });
+      if (hit && !p.closest('.msg').classList.contains('me')) p.closest('.msg').classList.add('ping27'); void sm; });
+    const inp = box.querySelector('[data-chat]'); if (inp) inp.setAttribute('placeholder', 'Message your guild… type @ to mention');
+    return box.innerHTML; };
+  // Leader's setting: who can @everyone.
+  const pingSettings = (gid) => { const g = SO.gmap.get(gid) || {}; const p = g.pingPerm || 'co'; const who = g.pingWho || [];
+    const mem = SO.membersOf(gid).filter((u) => u && u !== Net.me && u !== 'me' && !/^npc/.test(u));
+    return `<div class="hn-sec mn27-set"><h3>@everyone pings</h3><p class="muted small" style="margin:0 0 6px">Anyone can @mention one person. Choose who can ping the whole guild with @everyone.</p>
+      <label class="muted small">Who can @everyone <select class="pf-in r27-sel" data-mn27s>${PINGS.map(([k, n]) => `<option value="${k}" ${k === p ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      ${p === 'custom' ? `<div class="mn27-who">${mem.length ? mem.map((u) => `<label class="switch"><input type="checkbox" data-mn27w="${esc(u)}" ${who.includes(u) ? 'checked' : ''}><i></i> ${esc(Net.name(u))} <small class="muted">${RKN[SO.roleOf(u, gid)] || ''}</small></label>`).join('') : '<p class="muted small">No members yet.</p>'}</div>` : ''}</div>`; };
+  document.addEventListener('change', async (e) => { const t = e.target.closest && e.target.closest('[data-mn27s],[data-mn27w]'); if (!t) return; const gid = SO.myGuildId(); if (!gid || SO.roleOf(Net.me, gid) !== 'leader') return;
+    const g = SO.gmap.get(gid) || {}; let change;
+    if (t.dataset.mn27s != null) change = { pingPerm: PINGS.some(([k]) => k === t.value) ? t.value : 'co' };
+    else { const w = new Set(g.pingWho || []); if (t.checked) w.add(t.dataset.mn27w); else w.delete(t.dataset.mn27w); change = { pingWho: [...w].slice(0, 40) }; }
+    if (await SO.writeGuild(gid, change)) { toast('Saved.'); SO.rerender(); } else toast('Could not save. Try again.'); });
+  const baseGuild6 = V.guild;
+  V.guild = (...a) => { let html = baseGuild6(...a);
+    try { const gid = SO.myGuildId(); if (!gid || !Net.ready) return html; const tab = SO.gtabNow ? SO.gtabNow() : '';
+      if (tab === 'chat') { html = mentionView(html, gid); const nb = ntfBanner(); if (nb) { const at = html.indexOf('<div class="g-chat"'); if (at >= 0) html = html.slice(0, at) + nb + html.slice(at); } }
+      if (tab === 'members' && SO.roleOf(Net.me, gid) === 'leader' && !/^npc_/.test(gid)) { const at = html.indexOf('<div class="r27-save">'); if (at >= 0) html = html.slice(0, at) + pingSettings(gid) + html.slice(at); }
+    } catch (e) { /* keep the base screen */ }
+    return html; };
+  // Device notifications (Settings › Account › HoloNet, on by default). The browser asks once for permission, after
+  // you tap. They arrive while the game is open or running in the background; a fully closed game would need a push
+  // server (a paid Firebase feature), so that isn't used.
+  const canNtf = () => 'Notification' in root;
+  const askNtf = async () => { if (!canNtf()) { toast("This browser can't show notifications."); return false; } if (root.Notification.permission === 'granted') return true;
+    if (root.Notification.permission === 'denied') { toast('Notifications are blocked for this site: allow them in your browser settings.'); return false; }
+    try { const r = await root.Notification.requestPermission(); if (r === 'granted') { toast("Notifications are on. You'll get one when someone pings you."); return true; } } catch (e) { /* */ } return false; };
+  HN.notify27 = (title, body) => { try { if (S().ntf === false || !canNtf() || root.Notification.permission !== 'granted') return;
+    const opt = { body, icon: 'icons/icon-192.png', badge: 'icons/favicon-64.png', tag: 'g27ping', renotify: true, data: { url: location.href.split('#')[0] } };
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then((r) => r.showNotification(title, opt)).catch(() => { try { new root.Notification(title, opt); } catch (e) { /* */ } });
+    else new root.Notification(title, opt); } catch (e) { /* */ } };
+  document.addEventListener('change', async (e) => { const t = e.target.closest && e.target.closest('[data-ntf27]'); if (!t) return;
+    if (t.checked) { S().ntf = true; HN.save(); await askNtf(); } else { S().ntf = false; HN.save(); toast('Device notifications are off.'); } });
+  document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-ntf27on]'); if (b) { await askNtf(); SO.rerender(); return; }
+    const x = e.target.closest && e.target.closest('[data-ntf27x]'); if (x) { try { localStorage.setItem('swcg-ntf27x', '1'); } catch (er) { /* */ } SO.rerender(); } });
+  const ntfBanner = () => { try { if (S().ntf === false || !canNtf() || root.Notification.permission !== 'default' || localStorage.getItem('swcg-ntf27x')) return ''; } catch (e) { return ''; }
+    return '<div class="ntf27"><span>🔔 Get a notification on this device when someone @mentions you?</span><button type="button" class="hn-btn gold" data-ntf27on>Turn on</button><button type="button" class="hn-btn ghost" data-ntf27x aria-label="Not now">Not now</button></div>'; };
+  { const st = document.createElement('style'); st.textContent = `.g-say{position:relative}.mn27-ac{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:30;display:grid;gap:2px;padding:6px;border-radius:12px;background:#08121e;border:1px solid rgba(95,216,255,.35);box-shadow:0 10px 28px rgba(0,0,0,.55);max-height:260px;overflow:auto}
+.mn27-o{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:6px 8px;color:#eef3ff;cursor:pointer;min-height:40px;font:inherit}.mn27-o.on,.mn27-o:hover{background:rgba(95,216,255,.14)}
+.mn27-o .pf-av{flex:none;width:28px;height:28px}.mn27-nm{display:grid;line-height:1.15;min-width:0}.mn27-nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mn27-nm small{color:#9fc4d8;font-size:11px}
+.mn27-all{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ffd23f;color:#1a1204;font-weight:800;flex:none}
+.g-chat b.mn27{color:#8fe8ff;font-weight:700}.g-chat b.mn27.me{color:#1a1204;background:#ffd23f;border-radius:4px;padding:0 3px}
+.g-chat .msg.ping27>p{box-shadow:inset 3px 0 0 #ffd23f,0 0 12px rgba(255,210,63,.18);background:rgba(60,48,10,.75)}
+.mn27-who{display:grid;gap:4px;margin-top:6px;max-height:220px;overflow:auto}
+.ntf27{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);font-size:13px}.ntf27 span{flex:1 1 200px}`; document.head.appendChild(st); }
 })(window);

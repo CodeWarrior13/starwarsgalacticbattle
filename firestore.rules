@@ -122,7 +122,7 @@ service cloud.firestore {
       function isLead(gid) { return me() == lead(gid); }
       function isCo() { return resource.data.get('co', '') != '' && me() == resource.data.get('co', ''); }
       function isElder() { return me() in resource.data.get('elders', []); }
-      function leaderOnly() { return ['lead', 'banPerm', 'toolPerm', 'anaPerm']; }
+      function leaderOnly() { return ['lead', 'banPerm', 'toolPerm', 'anaPerm', 'pingPerm', 'pingWho']; }
       function officerOnly() { return ['bl', 'tk', 'ap', 'apE', 'reqs', 'part', 'co', 'elders', 'name', 'tag', 'mode', 'min', 'desc', 'motto', 'annPerm', 'appPerm', 'kr']; }
       function coTakeover() {
         return isCo() && data().lead == me() && data().get('co', '') == ''
@@ -148,6 +148,8 @@ service cloud.firestore {
           && (!('tk' in data()) || (data().tk is map && data().tk.size() <= 50))
           && (!('kr' in data()) || (data().kr is map && data().kr.size() <= 150))
           && (!('reqs' in data()) || (data().reqs is list && data().reqs.size() <= 3))
+          && (!('pingPerm' in data()) || data().pingPerm in ['all', 'elder', 'co', 'lead', 'custom'])
+          && (!('pingWho' in data()) || (data().pingWho is list && data().pingWho.size() <= 40))
           && (!('part' in data()) || (data().part is int && data().part >= 0 && data().part <= 3))
           && (!('ap' in data()) || data().ap is bool)
           && (!('apE' in data()) || data().apE is bool)
