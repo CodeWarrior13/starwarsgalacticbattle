@@ -703,7 +703,8 @@
 
     // ---------- Planet progress ----------
     planetCleared(id) {
-      return this.state.planets[id] || 0;
+      // Before the save has loaded there is no progress to read yet.
+      return (this.state && this.state.planets && this.state.planets[id]) || 0;
     },
 
     planetComplete(id) {
