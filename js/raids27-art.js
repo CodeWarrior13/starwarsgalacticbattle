@@ -1544,6 +1544,137 @@
   CARD.r27_gunner = ((base) => () => base().replace(gunnerHead2(50, 56, 2, { visor: true }), gunnerHead3(50, 54, 2.1, { visor: true })))(CARD.r27_gunner);
   S.trench_g = ((base) => () => { let g = base(); [[58, 52, 0.62], [80, 50, 0.7], [102, 52, 0.62], [30, 60, 0.7], [130, 60, 0.7]].forEach(([gx, gy, k], i) => { g = g.replace(gunnerHead2(gx, gy, k, { visor: i === 1 || i === 4 }), gunnerHead3(gx, gy, k, { visor: i === 1 || i === 4 })); }); return g; })(S.trench_g);
   for (const k of ['r27_gunchief', 'r27_gunner']) if (root.Art && root.Art.addArt) root.Art.addArt('char', k, CARD[k]);
+  // ---- Round 5 ----
+  // A tiny flat-shaded 3D kit: solids are built from cross-sections swept along the ship's length, every face is lit
+  // by one light and drawn back to front, so big ships read as real hulls with depth instead of flat outlines.
+  const M3 = (cam) => { const cyw = Math.cos(cam.yaw), syw = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const LD = (() => { const v = cam.light || [0.35, -0.55, 0.75]; const n = Math.hypot(...v); return v.map((a) => a / n); })();
+    const cs = ([x, y, z]) => { const x1 = x * cyw - y * syw, d1 = x * syw + y * cyw; return [x1, z * cp + d1 * sp, d1 * cp - z * sp]; };
+    const pr = (p) => { const [X, U, D] = cs(p); const k = cam.f / (cam.dist + D); return [cam.x + X * k * cam.s, cam.y - U * k * cam.s]; };
+    const faces = []; const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    const tint = (c, k) => '#' + hex(c).map((v) => Math.max(0, Math.min(255, Math.round(v * k))).toString(16).padStart(2, '0')).join('');
+    const face = (pts, col, ctr, o = {}) => { let n = cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])); const fc = pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length, a[2] + p[2] / pts.length], [0, 0, 0]);
+      if (dot(n, sub(fc, ctr)) < 0) n = n.map((v) => -v); const nl = Math.hypot(...n) || 1; n = n.map((v) => v / nl);
+      // cull faces turned away from the camera
+      const cn = cs(n), cc = cs(fc); if (dot(cn, [cc[0], cc[1], cc[2] + cam.dist]) >= 0 && !o.both) return;
+      const lit = o.emit ? 1 : 0.42 + 0.78 * Math.max(0, dot(n, LD)) + 0.12 * Math.max(0, -n[2]);
+      faces.push({ pts, col: o.emit ? col : tint(col, lit), d: cs(fc)[2] + (o.bias || 0), deco: o.deco, n, edge: o.edge }); };
+    // sweep a convex cross-section (pairs of [y, z]) through stations [x, sy, sz, oy, oz]
+    const sweep = (sec, st0, col, o = {}) => { const st = []; const nd = o.sub || 1; st0.forEach((a, i) => { if (i) { const b = st0[i - 1]; for (let k = 1; k < nd; k++) st.push(b.map((v, q) => v + ((a[q] || 0) - (v || 0)) * k / nd)); } st.push(a); }); const rings = st.map(([x, a, b, oy = 0, oz = 0]) => sec.map(([u, v]) => [x, oy + u * a, oz + v * b]));
+      const all = rings.flat(); const ctr = all.reduce((a, p) => [a[0] + p[0] / all.length, a[1] + p[1] / all.length, a[2] + p[2] / all.length], [0, 0, 0]);
+      for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < sec.length; j++) { const j2 = (j + 1) % sec.length;
+        face([rings[i][j], rings[i + 1][j], rings[i + 1][j2], rings[i][j2]], (o.cols && o.cols[j]) || col, ctr, { deco: o.deco && ((P2) => o.deco(i, j, P2)), bias: o.bias }); }
+      if (!o.open0) face(rings[0], o.cap0 || col, ctr, { deco: o.deco0, bias: o.bias });
+      if (!o.open1) face(rings[rings.length - 1], o.cap1 || col, ctr, { deco: o.deco1, bias: o.bias }); };
+    const box = (x0, x1, y0, y1, z0, z1, col, o = {}) => sweep([[-1, -1], [1, -1], [1, 1], [-1, 1]], [[x0, (y1 - y0) / 2, (z1 - z0) / 2, (y0 + y1) / 2, (z0 + z1) / 2], [x1, (y1 - y0) / 2, (z1 - z0) / 2, (y0 + y1) / 2, (z0 + z1) / 2]], col, o);
+    const ring3 = (x, y, z, r, n = 28, ry = r) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.2832; return pr([x, y + Math.cos(a) * r, z + Math.sin(a) * ry]); });
+    const poly = (pp) => 'M' + pp.map((p) => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join(' L') + 'Z';
+    const draw = () => faces.sort((a, b) => b.d - a.d).map((f) => { const pp = f.pts.map(pr); return P(poly(pp), f.col, `stroke="${tint(f.col, 0.72)}" stroke-width="${f.edge || 0.12}" stroke-linejoin="round"`) + (f.deco ? f.deco(pp, f) || '' : ''); }).join('');
+    return { pr, face, sweep, box, ring3, poly, draw, tint, faces }; };
+  // points along a projected quad (corners a b c d as swept: a,b along the length, d,c on the far edge)
+  const along = (pp, n, t, fn) => { let o = ''; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; const x = pp[0][0] + (pp[1][0] - pp[0][0]) * u, y = pp[0][1] + (pp[1][1] - pp[0][1]) * u; const x2 = pp[3][0] + (pp[2][0] - pp[3][0]) * u, y2 = pp[3][1] + (pp[2][1] - pp[3][1]) * u; o += fn(x + (x2 - x) * t, y + (y2 - y) * t, i); } return o; };
+
+  const patch = (pp, u0, u1, t0, t1) => { const at = (u, t) => { const x = pp[0][0] + (pp[1][0] - pp[0][0]) * u, y = pp[0][1] + (pp[1][1] - pp[0][1]) * u, x2 = pp[3][0] + (pp[2][0] - pp[3][0]) * u, y2 = pp[3][1] + (pp[2][1] - pp[3][1]) * u; return (x + (x2 - x) * t).toFixed(2) + ' ' + (y + (y2 - y) * t).toFixed(2); }; return `M${at(u0, t0)} L${at(u1, t0)} L${at(u1, t1)} L${at(u0, t1)}Z`; };
+  // The Malevolence, round 5, rebuilt from scratch as a real hull: the Subjugator's long knife-nosed spine, the two great
+  // angular ion cannon arms along its flanks, open at the front, each ending in the huge ringed cannon mouth; the bridge
+  // tower standing alone at the stern; the stern engine block; armour plating, port rows, greebles and dark red markings.
+  const malev5 = (x, y, s, cam = {}) => { const M = M3(Object.assign({ yaw: -0.62, pitch: 0.34, dist: 260, f: 260, x, y, s, light: [0.5, -0.7, 0.8] }, cam));
+    const HULL = '#a4a6b8', DARK = '#6e7084', RED = '#7a1e2a';
+    const hexS = [[-1, 0.15], [-0.62, 0.85], [0.62, 0.85], [1, 0.15], [0.7, -0.8], [-0.7, -0.8]];
+    const winRow = (j0, n, t, c = '#ffd27a') => (i, j, pp) => (j === j0 && pp ? along(pp, n, t, (a, b) => R(a - 0.25, b - 0.12, 0.5, 0.24, c, 'opacity=".85"')) : '');
+    // the spine: long hexagonal hull tapering to a knife bow, its upper sides lined with ports
+    M.sweep(hexS, [[-50, 8.5, 5.5], [-36, 9, 6], [-10, 8.6, 5.8], [16, 7.4, 5], [34, 5.4, 4], [48, 2.6, 2.4], [58, 0.3, 0.6, 0, -0.4]], HULL,
+      { sub: 2, deco: (i, j, pp) => (j === 0 || j === 3 || j === 4 ? along(pp, 7, 0.5, (a, b) => R(a - 0.2, b - 0.09, 0.4, 0.18, '#ffd27a', 'opacity=".8"')) : '') + (j === 1 && (i === 2 || i === 5) ? P(patch(pp, 0.1, 0.9, 0.38, 0.5), RED) : '') + (j === 2 && i === 3 ? P(patch(pp, 0.2, 0.8, 0.45, 0.55), RED) : '') });
+    // keel fin under the spine
+    M.sweep([[-0.2, 0], [0.2, 0], [0, -1]], [[-40, 1, 9, 0, -4], [20, 1, 6, 0, -4], [40, 0.6, 2, 0, -3]], DARK);
+    // the two ion cannon arms: long angular pods, wider than the spine, joined to it at the stern half only
+    [-1, 1].forEach((sd) => { const oy = sd * 22;
+      M.sweep(hexS, [[-44, 4, 3.6, oy, 0.5], [-34, 7.6, 6.4, oy, 1], [-10, 8, 6.8, oy, 1.2], [14, 8, 6.8, oy, 1.2], [30, 7.6, 6.4, oy, 1], [38, 7, 6, oy, 1]], sd < 0 ? '#9a9cb0' : '#8e90a6',
+        { sub: 2, cap1: '#5a5c70', deco: (i, j, pp) => (j === 0 || j === 3 || j === 4 || j === 5 ? along(pp, 6, j > 3 ? 0.3 : 0.45, (a, b) => R(a - 0.2, b - 0.09, 0.4, 0.18, '#ffd27a', 'opacity=".7"')) : '') + (j === 1 && (i === 2 || i === 7) ? P(patch(pp, 0.05, 0.95, 0.3, 0.42), RED) : '') + (j === 2 && i === 4 ? P(patch(pp, 0.1, 0.9, 0.2, 0.3), RED) : ''),
+          deco1: () => { // the cannon mouth: deep rings and the blue charge in the middle
+            const cx = 38.2, r = 5.4; return P(M.poly(M.ring3(cx, oy, 1, r)), '#26262e', 'stroke="#c8cad8" stroke-width=".5"') + P(M.poly(M.ring3(cx, oy, 1, r * 0.78)), '#1a1a22', 'stroke="#5a5c70" stroke-width=".4"')
+              + P(M.poly(M.ring3(cx, oy, 1, r * 0.56)), '#12121a', 'stroke="#4a4c60" stroke-width=".35"')
+              + `<g ${glow('#7ad8ff', 3)}>${P(M.poly(M.ring3(cx, oy, 1, r * 0.36)), '#7ad8ff', 'opacity=".9"')}${P(M.poly(M.ring3(cx, oy, 1, r * 0.15)), '#fff')}</g>`; } });
+      // armoured collar around each cannon mouth
+      M.sweep(hexS, [[32, 8.4, 7.2, oy, 1], [36, 8.6, 7.4, oy, 1]], '#b4b6c8', { open0: true, open1: true });
+      // the arm joins the spine aft: two heavy pylons
+      [[-40, -30], [-24, -14]].forEach(([a, b]) => M.box(a, b, sd < 0 ? oy + 6 : 6, sd < 0 ? -6 : oy - 6, -1.6, 2.4, DARK));
+      // engine bells at the back of each arm
+      M.sweep([[0, 1], [0.87, -0.5], [-0.87, -0.5]].map(([u, v]) => [u * 1.6, v * 1.6]), [[-48, 2, 2, oy, 0.5], [-44, 2.4, 2.4, oy, 0.5]], '#4a4c5c', { deco0: (pp) => `<g ${glow('#9ad0ff', 2)}>${P(M.poly(M.ring3(-48.1, oy, 0.5, 2.2)), '#bfe6ff')}</g>` });
+      // greebles along the arm top
+      const rr = rnd(sd < 0 ? 91 : 37); for (let i = 0; i < 22; i++) { const gx = -32 + i * 3 + rr() * 2, gy = oy + (rr() - 0.5) * 7, w = 0.6 + rr() * 1.4; M.box(gx, gx + w, gy - 0.4 - rr() * 0.6, gy + 0.4 + rr() * 0.6, 7.1, 7.5 + rr() * 0.7, rr() > 0.5 ? '#b8bacc' : '#9294a8', { bias: -0.5 }); } });
+    // spine top greebles and turret mounts
+    { const rr = rnd(13); for (let i = 0; i < 26; i++) { const gx = -32 + i * 2.6 + rr() * 1.5, gy = (rr() - 0.5) * 9, w = 0.6 + rr() * 1.3; M.box(gx, gx + w, gy - 0.4 - rr() * 0.6, gy + 0.4 + rr() * 0.6, 5.2, 5.7 + rr() * 0.8, rr() > 0.5 ? '#babccc' : '#9294a8', { bias: -0.5 }); } }
+    // stern engine block
+    M.box(-60, -48, -9, 9, -4.6, 4.6, '#585a6c', { deco0: () => [[-5, -2], [0, -2], [5, -2], [-5, 2], [0, 2], [5, 2]].map(([ey, ez]) => P(M.poly(M.ring3(-60.1, ey, ez, 1.9, 18)), '#14141c') + `<g ${glow('#9ad0ff', 2.4)}>${P(M.poly(M.ring3(-60.2, ey, ez, 1.3, 18)), '#bfe6ff')}</g>`).join('') });
+    // the bridge tower, standing on its own at the stern: a neck, then the wide wedge of the bridge with its window band
+    M.box(-44, -36, -2.2, 2.2, 5, 15, '#8a8ca0');
+    M.sweep([[-1, -1], [1, -1], [1, 0.4], [0.6, 1], [-0.6, 1], [-1, 0.4]], [[-47, 6, 2.6, 0, 16.4], [-36, 7, 2.8, 0, 16.6], [-30, 4.6, 1.8, 0, 16.2]], '#b8bacc',
+      { deco: (i, j, pp) => (j === 0 || j === 5 ? along(pp, 9, 0.55, (a, b) => R(a - 0.28, b - 0.12, 0.56, 0.24, '#8fd0ff', 'opacity=".95"')) : ''), deco1: (pp) => '' });
+    M.box(-42, -40, -0.3, 0.3, 19, 25, '#9a9cb0'); M.box(-44, -38, -3, 3, 19.4, 19.8, '#a4a6b8');
+    let g = M.draw();
+    const tip = M.pr([-41, 0, 25.4]); g += C(tip[0], tip[1], 0.5 * s, '#ff3a5a', glow('#ff3a5a', 1.2));
+    malev5.mouths = [-1, 1].map((sd) => M.pr([40, sd * 22, 1])); malev5.bow = M.pr([58, 0, -0.4]);
+    return g; };
+
+  // A Venator in the distance, round 5: the red-striped arrowhead with its dorsal ridge, flight deck seam,
+  // twin command towers with their sensor globes, the flank trench and engine glow.
+  const ven5 = (x, y, s, f = 1) => T(x, y, s, `<g transform="scale(${f} 1)">`
+    + P('M-22 2.4 L18 -0.6 L21 1.2 L18 4 L-22 4.4Z', '#6a707c') + P('M-22 2.4 L18 -0.6 L21 1.2 L-22 3Z', '#8a909c')
+    + P('M-22 2.4 L16 -6.4 L18 -0.6Z', '#e4e8ee') + P('M-22 2.4 L16 -6.4 L-4 -1.6Z', '#f4f6f9') + L(-22, 2.4, 17, -3.6, '#b4bac4', 0.35)
+    + P('M-18 1.2 L12 -5 L13 -4.2 L-17 2Z', '#c8102e') + P('M-10 -0.6 L10 -4.6 L10.6 -4 L-9.6 0Z', '#c8102e', 'opacity=".75"')
+    + Array.from({ length: 6 }, (_, i) => L(-14 + i * 5, 1.8 - i * 1.15, -12 + i * 5, 2.8 - i * 0.9, '#9aa0aa', 0.2)).join('')
+    + windows(-18, 3.4, 16, 1.8, 18, '#ffe6a8', 0.5, 0.2, 0.7)
+    + P('M6 -3.6 L8.4 -4.2 L9.2 -8.8 L7.4 -8.6Z', '#c8ced8') + P('M10.4 -4.6 L12.6 -5 L13.2 -9.4 L11.4 -9.2Z', '#aab2be')
+    + P('M6.6 -8.6 L10.2 -9.2 L10.4 -10 L6.8 -9.4Z', '#e4e8ee') + P('M10.8 -9.2 L14.2 -9.8 L14.4 -10.6 L11 -10Z', '#dce2ea')
+    + C(8.6, -10.2, 0.55, '#c8ced8') + C(12.6, -10.9, 0.55, '#c8ced8') + R(7.4, -9.2, 2, 0.3, '#8fd0ff') + R(11.6, -9.8, 2, 0.3, '#8fd0ff')
+    + `<g ${glow('#8fd0ff', 1.4)}>${C(21.2, 1, 0.8, '#bfe6ff')}${C(21.2, 2.6, 0.8, '#bfe6ff')}${C(20.8, 3.8, 0.6, '#bfe6ff')}</g>` + '</g>');
+  // Jedi starfighters from the game's own ship art, turned to face their heading; Anakin's Delta-7 in yellow.
+  const jediShip = (k, x, y, s, a, yellow) => { let sv = (K.SHIPS && K.SHIPS[k]) ? K.SHIPS[k]() : ''; if (yellow) sv = sv.replace(/#c8302a/gi, '#e8b820').replace(/#f0e8e0/gi, '#f6e08a').replace(/#a89890/gi, '#b89a3a'); return sv ? `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s}) translate(-50 -50)">${sv}</g>` : ''; };
+  const vult5 = (x, y, s, a = 0) => vulture3(x, y, s * 0.38, a);
+  const boom = (x, y, r) => `<g ${glow('#ff8a3a', 2)}>${C(x, y, r, '#ff8a3a', 'opacity=".75"')}${C(x, y, r * 0.55, '#ffd27a')}${C(x, y, r * 0.22, '#fff')}</g>` + [0, 1.3, 2.5, 3.8, 5].map((t) => L(x + Math.cos(t) * r * 0.8, y + Math.sin(t) * r * 0.8, x + Math.cos(t) * r * 1.7, y + Math.sin(t) * r * 1.7, '#ffb84a', 0.25)).join('');
+
+  CARD.r27_malevolence = () => rbg([[0, '#6a2aa8'], [0.45, '#2a0a4a'], [1, '#080214']], 100, 100, 0.75, 0.25, 0.9) + nebula([[70, 20, 26, 12, '#c86aff', 0.14]]) + starsIn(23, 50, 100, 100)
+    + ven5(82, 12, 0.6, -1) + ven5(64, 8, 0.36, -1)
+    + malev5(54, 60, 0.74, { yaw: -0.7, pitch: 0.36 })
+    + vult5(12, 18, 1.1, -10) + vult5(22, 26, 0.9, -14) + vult5(88, 86, 1, 8) + jediShip('delta7', 30, 14, 0.07, 120, true) + bolt(28, 16, 22, 24, '#4aff7a', 0.4);
+  if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_malevolence', CARD.r27_malevolence);
+  S.malev_f = () => { let g = rbg([[0, '#5a1a8a'], [0.5, '#1e0838'], [1, '#05020c']], 160, 90, 0.72, 0.3, 0.85) + nebula([[120, 22, 44, 18, '#c86aff', 0.14], [30, 72, 44, 14, '#6a2aa8', 0.16]]) + starsIn(19, 90, 160, 90)
+      + strands([['M126 0 Q138 14 124 28 T132 50', 1, 0.4], ['M150 40 Q140 54 150 70', 0.8, 0.3]], '#d08aff');
+    // the Republic fleet, top right
+    g += ven5(152, 34, 0.3, -1) + ven5(108, 10, 0.34, -1) + ven5(132, 24, 0.48, -1) + ven5(146, 12, 0.66, -1) + ven5(124, 6, 0.26, -1)
+      + bolt(138, 16, 118, 30, '#4a8aff', 0.4) + bolt(126, 26, 110, 36, '#4a8aff', 0.35) + bolt(150, 14, 136, 26, '#4a8aff', 0.35);
+    g += malev5(82, 50, 1.02);
+    // the dogfight: Jedi starfighters and ARC-170s tangling with small swarms of vultures
+    g += [[10, 12, -10], [18, 22, -16], [8, 34, -6], [30, 8, -20], [118, 66, 10], [128, 74, 6], [104, 78, 14], [146, 60, 4], [150, 80, 12], [40, 82, 4], [52, 76, 10], [96, 20, -8], [84, 12, -4]].map(([px, py, a]) => vult5(px, py, 1, a)).join('');
+    g += jediShip('delta7', 22, 32, 0.075, -60, true) + jediShip('delta7', 40, 16, 0.06, -40) + jediShip('arc170', 136, 56, 0.07, -110) + jediShip('delta7', 112, 58, 0.055, 240, true) + jediShip('arc170', 62, 86, 0.06, -80) + jediShip('delta7', 100, 28, 0.05, -100);
+    g += bolt(19, 28, 13, 17, '#4aff7a', 0.35) + bolt(37, 13, 31, 9, '#4aff7a', 0.35) + bolt(130, 60, 122, 66, '#ff5a3a', 0.35) + bolt(110, 60, 118, 66, '#4aff7a', 0.35) + bolt(64, 84, 52, 78, '#ff5a3a', 0.35) + bolt(98, 26, 94, 21, '#4aff7a', 0.35)
+      + boom(28, 7, 1.4) + boom(126, 70, 1.2) + boom(48, 80, 1);
+    // the cannons charging toward the fleet
+    return g; };
+  // Death Star gunners, round 5: much less helmet. The dome now hugs the head, rising only a little above the brow
+  // and barely wider than the face, with the centre ridge and a small flare at the neck, like the reference photo.
+  const gunnerHead4 = (x, y, s, o = {}) => T(x, y, s, P('M-7.6 10 C-8 6 -8.2 2 -7.8 -1 C-7.2 -5 -4 -6.8 0 -7 C4 -6.8 7.2 -5 7.8 -1 C8.2 2 8 6 7.6 10 L9.2 11.4 L-9.2 11.4Z', '#141419', 'stroke="#4a4a58" stroke-width=".5"')
+    + P('M-1 -6.9 C-0.5 -7.3 0.5 -7.3 1 -6.9 L1.3 0.6 L-1.3 0.6Z', '#2a2a34') + L(0, -7, 0, 0.4, '#6a6a7a', 0.35)
+    + P('M-5.8 -3 C-4.8 -5 -3 -6 -1.6 -6.3', 'none', 'stroke="#5a5a6a" stroke-width=".8" opacity=".8" stroke-linecap="round"')
+    + P('M-9.2 11.4 L-7.6 10 L-5.6 10 L-5.4 12.2Z M9.2 11.4 L7.6 10 L5.6 10 L5.4 12.2Z', '#0c0c10')
+    + P('M-5.6 1 L5.6 1 L5.2 10 C4 13 -4 13 -5.2 10Z', o.skin || SKIN) + P('M-6 0 L6 0 L6 2.2 L-6 2.2Z', '#0c0c10')
+    + (o.visor ? P('M-5.6 2.2 L5.6 2.2 L5.2 6.2 L-5.2 6.2Z', '#1a1e26') + L(-4.6, 3, 3, 3, '#5a6a8a', 0.4) : R(-3.6, 4.4, 2.2, 0.7, '#2a1a14') + R(1.4, 4.4, 2.2, 0.7, '#2a1a14'))
+    + L(-1, 9.4, 1, 9.4, '#8a5a4a', 0.4) + P('M-5.4 3 L-5 10.6 L-3 12.6', 'none', 'stroke="#0c0c10" stroke-width=".9"') + P('M5.4 3 L5 10.6 L3 12.6', 'none', 'stroke="#0c0c10" stroke-width=".9"') + R(-6.6, 3.8, 1.2, 2.4, '#26262e') + R(5.4, 3.8, 1.2, 2.4, '#26262e'));
+  CARD.r27_gunchief = ((base) => () => base().replace(gunnerHead3(50, 50, 1.9), gunnerHead4(50, 50, 1.9)))(CARD.r27_gunchief);
+  CARD.r27_gunner = ((base) => () => base().replace(gunnerHead3(50, 54, 2.1, { visor: true }), gunnerHead4(50, 54, 2.1, { visor: true })))(CARD.r27_gunner);
+  S.trench_g = ((base) => () => { let g = base(); [[58, 52, 0.62], [80, 50, 0.7], [102, 52, 0.62], [30, 60, 0.7], [130, 60, 0.7]].forEach(([gx, gy, k], i) => { g = g.replace(gunnerHead3(gx, gy, k, { visor: i === 1 || i === 4 }), gunnerHead4(gx, gy, k, { visor: i === 1 || i === 4 })); }); return g; })(S.trench_g);
+  for (const k of ['r27_gunchief', 'r27_gunner']) if (root.Art && root.Art.addArt) root.Art.addArt('char', k, CARD[k]);
+  // Max Rebo, round 5: a proper elephant trunk. Thick at the face, ringed with wrinkles, hanging down over the organ
+  // keys and curling up at the tip.
+  const trunk = (x, y, s) => T(x, y, s, P('M-1.7 -13.4 C-2.1 -11 -1.6 -8.4 -0.9 -6.2 C-0.4 -4.6 0.4 -3.6 1.6 -3.8 C2.6 -4 2.8 -5.2 2 -5.6 C1.4 -5.9 1 -5.2 0.9 -5.2 C0.5 -6.2 0.5 -8.6 0.8 -10.6 C1 -11.8 1.6 -12.8 1.7 -13.4', '#3a78d8', 'stroke="#22489a" stroke-width=".3"') + E(0, -13.6, 2.2, 1.1, '#4a88e4')
+    + P('M-1.7 -13.4 C-2.1 -11 -1.6 -8.4 -0.9 -6.2 C-0.6 -5.4 -0.3 -4.8 0 -4.4 C-0.6 -6.4 -1 -9 -0.6 -13.4Z', '#2a5ab0', 'opacity=".7"')
+    + [-11.8, -10.6, -9.4, -8.2, -7.1].map((ty, i) => P(`M${-1.8 + i * 0.1} ${ty} Q${-0.5 + i * 0.1} ${ty + 0.5} ${0.8 + i * 0.05} ${ty - 0.1}`, 'none', 'stroke="#22489a" stroke-width=".22" opacity=".9"')).join('')
+    + E(2.1, -4.6, 0.35, 0.3, '#16306a'));
+  S.jabba_g = ((base) => () => base().replace(maxRebo(10, 62, 0.92), maxRebo(10, 62, 0.92).replace(/<path d="M-0\.9 -13\.4[^>]*>(<\/path>)?/, '').replace(/<circle cx="0\.9" cy="-7\.4"[^>]*>(<\/circle>)?/, '') + trunk(10, 62, 0.92)))(S.jabba_g);
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
   root.Raid27Art = { cards: CARD, scenes: S, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
