@@ -8,5 +8,6 @@ window.BugFix = {
     ACSUCH48: ['f', 'Black Market error message', 1, 'Fixed: opening the Black Market no longer shows an error.'],
     FYXY83K9: ['f', 'Red wrapping paper back shows black', 1, 'Fixed: Snow Day card backs show their real red and green paper in Try it on and when you open crates.'],
     LRU7H476: ['f', 'Faceless Maul in Dark Loom pose', 1, 'Fixed: Darth Maul has his face again in the Dark Loom MVP pose.'],
+    TJX5GYPX: ['f', 'Ornament Shot shows as a still picture', 1, 'Fixed: Luthen\'s stall and Try it on now show the Ornament Shot as a real shot, and Cosmetics shows its bauble.'],
   },
 };

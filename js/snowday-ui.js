@@ -178,7 +178,7 @@
   const tier = (c) => c >= 1700 ? ['leg', 'Legendary'] : c >= 900 ? ['epic', 'Epic'] : c >= 400 ? ['rare', 'Rare'] : ['com', 'Common'];
   // shop pictures are still; the moving version only plays when you try it on
   const still = (s) => String(s).replace(/<animate(Transform|Motion)?\b[^>]*\/>/g, '').replace(/<animate(Transform|Motion)?\b[^>]*>[\s\S]*?<\/animate(Transform|Motion)?>/g, '');
-  function tryOn(key) { const it = SD.STALL.find((s) => s.key === key); const [t, nm] = key.split(/:(.+)/); const f = info([t, nm]); const own = S.own[key];
+  function tryOn(key) { const it = SD.STALL.find((s) => s.key === key); const [t, nm] = key.split(/:(.+)/); const f = (t === 'shot' && boltOf(key)) || info([t, nm]); const own = S.own[key];
     const me = API.myAvatar();
     let scene = '';
     if (t === 'skin') scene = `<div class="to-hangar"><div class="to-art">${f.art}</div><p class="muted small">Your Millennium Falcon card, in battle and in your collection.</p></div>`;
@@ -188,7 +188,10 @@
     const m = modal(`<div class="tryon2 t-${tier(it.cost)[0]}"><p class="eyebrow">Trying on · ${tier(it.cost)[1]}</p><h2>${esc(it.n)}</h2><div class="to-stage">${scene}</div>
       <div class="row end"><button type="button" class="btn ghost" data-act="mclose">Back</button>${own ? '<span class="eqd">Owned ✓</span>' : `<button type="button" class="btn primary" data-act="buy-go" data-key="${esc(key)}" ${W().beskar < it.cost ? 'disabled' : ''}><i class="ic">${CUR.beskar[1]}</i>${W().beskar < it.cost ? 'Not enough Beskar' : 'Buy · ' + it.cost.toLocaleString('en-US')}</button>`}</div></div>`, 'reveal');
     return m; }
-  const stockArt = (it) => it.art ? { art: it.art, kind: 'sq' } : (() => { const [t, a] = it.key.split(/:(.+)/); return info([t, a]); })();
+  // Blaster shots show the shot itself (the bolt as it fires in battle, from js/col25.js), not the whole reward picture.
+  const SHOT_ID = { 'Candy Cane': 'sd_candy', 'Gingerbread Blaster': 'sd_ginger', 'Ornament Shot': 'sd_ornament' };
+  const boltOf = (key) => { const [t, a] = String(key).split(/:(.+)/); const C = root.Col25; const c = t === 'shot' && C && C.COL && C.COL[SHOT_ID[a]]; return c ? { art: uq(C.swatch(c, true)), kind: 'wide shot' } : null; };
+  const stockArt = (it) => it.art ? { art: it.art, kind: 'sq' } : boltOf(it.key) || (() => { const [t, a] = it.key.split(/:(.+)/); return info([t, a]); })();
   function buySheet(key) { const it = SD.STALL.concat(EXTRA_STOCK).find((s) => s.key === key); if (API.limit(key) && API.left(key) <= 0) return toast('Sold out for this Advent.'); const f = stockArt(it); const tr = tier(it.cost); const left = W().beskar - it.cost;
     modal(`<div class="buy t-${tr[0]}"><div class="buy-art"><span class="buy-rays" aria-hidden="true"></span><div class="item-art ${f.kind}">${f.art}</div></div><p class="eyebrow">${tr[1]} · Luthen's stall</p><h2>${esc(it.n)}</h2>${it.d ? `<p class="muted">${esc(it.d)}</p>` : ''}
       <div class="buy-wal"><span>You have <b>${W().beskar.toLocaleString('en-US')}</b></span><span>Price <b>${it.cost.toLocaleString('en-US')}</b></span><span>After <b class="${left < 0 ? 'neg' : ''}">${left.toLocaleString('en-US')}</b></span><i class="ic">${CUR.beskar[1]}</i></div>
@@ -205,7 +208,7 @@
       <div class="talk-c"><p class="eyebrow">Luthen Rael · Antiquities</p><div class="bubble lu-bubble" data-lines='${esc(JSON.stringify(SD.LUTHEN.hello))}'><div class="lu-top" aria-hidden="true"><svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M0 6 Q75 26 150 8 Q225 26 300 6" fill="none" stroke="#1f7a3e" stroke-width="6"/><path d="M0 6 Q75 26 150 8 Q225 26 300 6" fill="none" stroke="#2fb060" stroke-width="2" stroke-dasharray="3 5"/>${[18, 48, 78, 108, 192, 222, 252, 282].map((x, k) => `<circle cx="${x}" cy="${x < 150 ? 6 + Math.sin(x / 150 * Math.PI) * 13 : 6 + Math.sin((x - 150) / 150 * Math.PI) * 13}" r="3.2" fill="${['#e8252f', '#ffd23f', '#3bd16f', '#4aa8ff'][k % 4]}"/>`).join('')}</svg><span class="lu-plate">✦ Luthen Rael ✦</span></div><p class="say"></p><button type="button" class="btn small ghost" data-act="next-line">Next ▸</button></div>
         <div class="row"><button type="button" class="btn" data-act="talk-lu">Talk to Luthen</button></div></div></div>
       <h3>For sale this Advent</h3>
-      <div class="shop">${SD.STALL.concat(EXTRA_STOCK).slice().sort((p, q) => q.cost - p.cost).map((it, idx) => { const own = S.own[it.key] && !it.key.startsWith('x:'); const lim = API.limit(it.key); const lft = lim ? API.left(it.key) : 0; const out = lim && lft <= 0; const f = it.art ? { art: it.art, kind: 'sq' } : (() => { const [t, a] = it.key.split(/:(.+)/); return info([t, a]); })();
+      <div class="shop">${SD.STALL.concat(EXTRA_STOCK).slice().sort((p, q) => q.cost - p.cost).map((it, idx) => { const own = S.own[it.key] && !it.key.startsWith('x:'); const lim = API.limit(it.key); const lft = lim ? API.left(it.key) : 0; const out = lim && lft <= 0; const f = stockArt(it);
         const tr = tier(it.cost); const fe = !!XMAS_PRICE[it.key]; return `<article class="item t-${tr[0]} ${fe ? 'feat' : ''} ${idx === 0 ? 'big' : ''}">${fe ? '<span class="feat-bar">★ Featured</span>' : ''}<span class="tier">${tr[1]}</span><div class="item-art ${f.kind}">${still(f.art)}</div><b>${esc(it.n)}</b>${it.d ? `<small class="muted">${esc(it.d)}</small>` : ''}<button type="button" class="btn ${own || out ? '' : 'primary'}" data-buy="${esc(it.key)}" ${own || out ? 'disabled' : ''}>${own ? 'Owned ✓' : out ? 'Sold out' : `<i class="ic">${CUR.beskar[1]}</i>${it.cost.toLocaleString('en-US')}`}</button>${lim ? `<small class="left ${out ? 'out' : ''}">${out ? 'Cleaned me out of those, pilot.' : `${lft} of ${lim} left`}</small>` : ''}${fe ? `<button type="button" class="btn small ghost try" data-tryon="${esc(it.key)}">Try it on</button>` : ''}</article>`; }).join('')}</div>
       `);
   }
