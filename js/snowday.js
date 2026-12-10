@@ -76,9 +76,17 @@
   API_picsReady = () => {
     const P = root.SD26PICS; if (!P) return;
     for (const [id, svg] of Object.entries(P.PF)) if (root.Art && root.Art.addArt) root.Art.addArt('char', id, () => svg);
-    if (root.CB25 && root.CB25.add) for (const [id, svg] of Object.entries(P.CB)) root.CB25.add(id, svg);
-    // Card backs already on screen (Cosmetics, Try it on) waiting for this file get their real art now.
-    try { if (root.CB25) document.querySelectorAll('[data-cbwait]').forEach((el) => { if (root.CB25.has(el.dataset.cbwait)) el.outerHTML = root.CB25.svg(el.dataset.cbwait); }); } catch (e) { /* drawn next time */ }
+    // Card backs join js/cb25.js, which loads when the page is idle: if this file got here first, wait for it,
+    // or the backs stay a plain colour.
+    let cbN = 0; const uq = (svg) => { const p = 'sdw' + (++cbN).toString(36) + '_'; return String(svg || '').replace(/id="([^"]+)"/g, `id="${p}$1"`).replace(/url\(#([^)]+)\)/g, `url(#${p}$1)`).replace(/href="#([^"]+)"/g, `href="#${p}$1"`); };
+    const cb = () => {
+      if (!(root.CB25 && root.CB25.add)) return false;
+      for (const [id, svg] of Object.entries(P.CB)) root.CB25.add(id, svg);
+      // Card backs already on screen (Cosmetics, Try it on) waiting for this file get their real art now, each copy with its own ids.
+      try { document.querySelectorAll('[data-cbwait]').forEach((el) => { if (root.CB25.has(el.dataset.cbwait)) el.outerHTML = uq(root.CB25.svg(el.dataset.cbwait)); }); } catch (e) { /* drawn next time */ }
+      return true;
+    };
+    if (!cb()) { let k = 0; const t = setInterval(() => { if (cb() || ++k > 120) { clearInterval(t); try { if (UI.App && UI.App.refresh && !(UI.App.battleActive)) UI.App.refresh(); } catch (e) { /* drawn next time */ } } }, 500); }
     // The Gift Box crate theme joins the crate scenes (js/fx25.js loads a little after the game starts).
     const pa = () => { const FX = root.Cos25FX; if (!FX || !FX.add) return false; for (const [id, svg] of Object.entries(P.PA || {})) FX.add('pa', id, `<span class="crate sdgb"><span class="cart">${svg}</span></span>`, '.fx25 .crate.sdgb{width:200px!important;height:160px!important;margin:-80px 0 0 -100px!important}'); return true; };
     if (!pa()) { let k = 0; const t = setInterval(() => { if (pa() || ++k > 60) clearInterval(t); }, 1000); }
