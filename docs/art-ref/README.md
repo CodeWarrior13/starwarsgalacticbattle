@@ -37,3 +37,10 @@ Saved renders of approved or in-progress art, kept so we can go back to a known-
 ## Dec 12
 - `b2-27-ingame.png`: B2 APPROVED. It goes into the game as the B2 Super Battle Droid's card art when 2.7 goes live (`js/art27.js`, loaded only when 2.7 is on), with the droid foundry behind it.
 - B1: on hold (owner: don't touch it for now). Latest is `b1-v4-portrait.png`.
+
+## Dec 12, Mandalorian Fighter liveries (proposal)
+- `mando-fighter-liveries-v1.png`: the approved Kom'rk-class model as the "Mandalorian Fighter" card, in four liveries, each with its owner's crest on both wings (`Raid27Art.komrk.liv(id, x, y, s, angle)`, palettes and crests in `KLIV` / `kCrest` in `js/raids27-art.js`):
+  - `mando`: Mandalorian Fighter, the card's base look (sand hull, orange bands, Mythosaur crest).
+  - `deathwatch`: Death Watch, the blue version approved earlier (skin).
+  - `bokatan`: Bo-Katan Kryze (white hull, teal bands, owl crest) (skin).
+  - `deathtrooper`: Death Trooper Squadron (black hull, crimson bands, Imperial crest) (skin).

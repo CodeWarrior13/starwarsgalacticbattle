@@ -6982,7 +6982,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   const roleOf = (uid, gid) => { const g = gmap.get(gid) || {}; const id = uid === 'me' ? Net.me : uid; return id === leaderOf(gid) ? 'leader' : g.co === id ? 'co' : (g.elders || []).includes(id) ? 'elder' : 'member'; };
   const ROLE_NAME = { leader: 'Leader', co: 'Co-leader', elder: 'Elder', member: 'Member' };
   const canManage = (gid) => ['leader', 'co'].includes(roleOf(Net.me, gid));
-  const canReview = (gid) => canManage(gid) || (roleOf(Net.me, gid) === 'elder' && ((gmap.get(gid) || {}).appPerm || {}).elder === true);
+  const canReview = (gid) => canManage(gid) || (roleOf(Net.me, gid) === 'elder' && ((gmap.get(gid) || {}).appPerm || {}).elder === true) || permX(Net.me, gid, 'apps');
   // How a guild takes new members: open to all, by request, or by invite only.
   const MODES = { open: 'Open to all', request: 'Request to join', invite: 'Invite only' };
   const modeOf = (g) => (g && MODES[g.mode] ? g.mode : 'open');
@@ -7778,10 +7778,12 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const perm = (gmap.get(gid) || {}).toolPerm || {};
     return r === 'leader' || (r === 'co' && perm.co !== false) || (r === 'elder' && perm.elder === true);
   };
+  // 2.7 custom ranks can be given single powers (never more than a co-leader has); HN.permX answers for them.
+  const permX = (uid, gid, k) => { try { return !!(root.HN && root.HN.permX && root.HN.permX(uid, gid, k)); } catch (e) { return false; } };
   const canAnnounce = (uid, gid) => {
     const r = roleOf(uid, gid);
     const perm = (gmap.get(gid) || {}).annPerm || {};
-    return r === 'leader' || (r === 'co' && perm.co !== false) || (r === 'elder' && perm.elder === true);
+    return r === 'leader' || (r === 'co' && perm.co !== false) || (r === 'elder' && perm.elder === true) || permX(uid, gid, 'ann');
   };
   async function sayLine(text, system, ann, poll, extra) {
     const gid = S().guild;
@@ -7796,7 +7798,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const mine = G.chat.find((c) => c.uid === Net.me);
     const msgs = ((mine && mine.msgs) || []).slice(-29);
     if (ann && !canAnnounce(Net.me, gid)) return toast('Your rank can\'t post announcements right now.');
-    if (poll && !canTools(Net.me, gid)) return toast('Your rank can\'t start polls right now.');
+    if (poll && !(canTools(Net.me, gid) || permX(Net.me, gid, 'poll'))) return toast('Your rank can\'t start polls right now.');
     msgs.push({ g: gid, t, ts: Date.now(), s: system ? 1 : 0, a: ann ? 1 : 0, ...(poll ? { p: poll } : {}), ...(extra && !system ? extra : {}) });
     try { await Net.db.doc(`gchat/${Net.me}`).set({ g: gid, msgs, rx: (mine && mine.g === gid && mine.rx) || {}, pv: (mine && mine.g === gid && mine.pv) || {} }); } catch (e) { toast('Message not sent.'); }
     if (isNpcG(gid) && !system) { if (HN.botBrain && HN.botBrain.guildReply) HN.botBrain.guildReply(gid, npcCrew(gid), t); else if (Math.random() < 0.7) npcReply(gid); }
@@ -8492,7 +8494,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   CL.gvote = (b) => vote(b.dataset.u, +b.dataset.ts, +b.dataset.i);
   CL.gpoll = () => {
     const gid = S().guild;
-    if (!gid || !canTools(Net.me, gid)) return;
+    if (!gid || !(canTools(Net.me, gid) || permX(Net.me, gid, 'poll'))) return;
     const m = openModal(`<div class="hn-result g-pollform" data-noswipe><h3 style="margin:0 0 8px">📊 New poll</h3>
       <input class="pf-in" data-pq maxlength="100" placeholder="Question (e.g. Which raid front first?)">
       ${[0, 1, 2, 3].map((i) => `<input class="pf-in" data-po="${i}" maxlength="40" placeholder="Option ${i + 1}${i > 1 ? ' (optional)' : ''}">`).join('')}

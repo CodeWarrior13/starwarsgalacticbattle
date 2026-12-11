@@ -122,8 +122,8 @@ service cloud.firestore {
       function isLead(gid) { return me() == lead(gid); }
       function isCo() { return resource.data.get('co', '') != '' && me() == resource.data.get('co', ''); }
       function isElder() { return me() in resource.data.get('elders', []); }
-      function leaderOnly() { return ['lead', 'banPerm', 'toolPerm', 'anaPerm', 'pingPerm', 'pingWho']; }
-      function officerOnly() { return ['bl', 'tk', 'ap', 'apE', 'reqs', 'part', 'co', 'elders', 'name', 'tag', 'mode', 'min', 'desc', 'motto', 'annPerm', 'appPerm', 'kr']; }
+      function leaderOnly() { return ['lead', 'banPerm', 'toolPerm', 'anaPerm', 'pingPerm', 'pingWho', 'setPerm']; }
+      function officerOnly() { return ['bl', 'tk', 'ap', 'apE', 'reqs', 'part', 'co', 'elders', 'name', 'tag', 'mode', 'min', 'desc', 'motto', 'annPerm', 'appPerm', 'kr', 'cr', 'crm', 'jt', 'aup']; }
       function coTakeover() {
         return isCo() && data().lead == me() && data().get('co', '') == ''
           && leadSeen() < nowMs() - 604800000
@@ -134,6 +134,21 @@ service cloud.firestore {
           && data().lead == me() && leadSeen() < nowMs() - 1209600000
           && changed().hasOnly(['lead', 'elders', 'leadSeen'])
           && !(me() in data().get('elders', []));
+      }
+      // 2.7 custom ranks: a member given a custom rank may change only what its powers cover (never more than a co-leader).
+      function aboutF() { return ['desc', 'motto']; }
+      function joinF() { return ['reqs', 'mode', 'min', 'ap', 'apE', 'part']; }
+      function crPerms() { return resource.data.get('cr', {}).get(resource.data.get('crm', {}).get(me(), '_'), {}).get('p', []); }
+      function crEdit(gid) {
+        return me() in resource.data.get('crm', {}) && !(me() in resource.data.get('kicked', []))
+          && get(/databases/$(database)/documents/hn/$(env)/arena/$(request.auth.uid)).data.get('guild', null) == gid
+          && (('about' in crPerms() && changed().hasOnly(aboutF()))
+            || ('join' in crPerms() && changed().hasOnly(joinF()))
+            || ('apps' in crPerms() && changed().hasOnly(['ok', 'no'])));
+      }
+      function elderSettings() {
+        return isElder() && resource.data.get('setPerm', {}).get('elder', false) == true
+          && (changed().hasOnly(aboutF()) || changed().hasOnly(joinF()));
       }
       function coStepDown() { return !('co' in changed()) || data().get('co', '') == ''; }
       function guildOk() {
@@ -150,6 +165,11 @@ service cloud.firestore {
           && (!('reqs' in data()) || (data().reqs is list && data().reqs.size() <= 3))
           && (!('pingPerm' in data()) || data().pingPerm in ['all', 'elder', 'co', 'lead', 'custom'])
           && (!('pingWho' in data()) || (data().pingWho is list && data().pingWho.size() <= 40))
+          && (!('cr' in data()) || (data().cr is map && data().cr.size() <= 6))
+          && (!('crm' in data()) || (data().crm is map && data().crm.size() <= 40))
+          && (!('jt' in data()) || (data().jt is map && data().jt.size() <= 60))
+          && (!('aup' in data()) || data().aup is map)
+          && (!('setPerm' in data()) || data().setPerm is map)
           && (!('part' in data()) || (data().part is int && data().part >= 0 && data().part <= 3))
           && (!('ap' in data()) || data().ap is bool)
           && (!('apE' in data()) || data().apE is bool)
@@ -164,7 +184,9 @@ service cloud.firestore {
           || (isCo() && !changed().hasAny(leaderOnly()) && coStepDown())
           || coTakeover()
           || (isElder() && !changed().hasAny(leaderOnly()) && !changed().hasAny(officerOnly()))
-          || elderTakeover());
+          || elderTakeover()
+          || elderSettings()
+          || crEdit(gid));
         allow delete: if signedIn() && isLead(gid);
       }
       match /gchat/{uid} {
