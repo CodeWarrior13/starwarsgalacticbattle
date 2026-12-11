@@ -44,3 +44,4 @@ Saved renders of approved or in-progress art, kept so we can go back to a known-
   - `deathwatch`: Death Watch, the blue version approved earlier (skin).
   - `bokatan`: Bo-Katan Kryze (white hull, teal bands, owl crest) (skin).
   - `deathtrooper`: Death Trooper Squadron (black hull, crimson bands, Imperial crest) (skin).
+- `mando-fighter-liveries-v2.png`: crests moved into the open panel at the back of each wing (`kDecals`, 24.2/60.2, 66.4) and redrawn in full detail with a riveted rim and a dark plate (`kCrest`, `kRing`): Mythosaur skull with three horns, Death Watch sigil, Kryze owl, Imperial cog. Death Watch and owl crests brightened for contrast.

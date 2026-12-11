@@ -237,12 +237,12 @@
   // The removed pilot: one pop-up, the next time the HoloNet is open.
   function watchKick() {
     const h = S(); const gid = h.guild;
-    if (gid && Net.me) { const r = SO.gmap.get(gid); if (r && (r.kicked || []).includes(Net.me) && (!h.k27 || h.k27.g !== gid || h.k27.shown)) { const tag = r.tag ? `[${r.tag}] ` : ''; h.k27 = { g: gid, name: tag + (r.name || 'your guild'), until: (r.tk || {})[Net.me] || 0, why: (r.kr || {})[Net.me] || '', shown: false }; HN.save(); } }
+    if (gid && Net.me) { const r = SO.gmap.get(gid); if (r && (r.kicked || []).includes(Net.me) && (!h.k27 || h.k27.g !== gid || h.k27.shown)) { const tag = r.tag ? `[${r.tag}] ` : ''; h.k27 = { g: gid, c: r.color || '#5fd8ff', name: tag + (r.name || 'your guild'), until: (r.tk || {})[Net.me] || 0, why: (r.kr || {})[Net.me] || '', shown: false }; HN.save(); } }
     const k = h.k27;
     if (!k || k.shown || h.guild === k.g || UI.App.current !== 'holonet' || document.querySelector('.modal-backdrop')) return;
     k.shown = true; HN.save();
     const left = k.until ? k.until - Date.now() : 0;
-    UI.openModal(`<div class="hn-result"><p class="eyebrow" style="margin:0">Guild</p><h3 style="margin:2px 0 8px">You were removed from ${esc(k.name)}</h3>
+    UI.openModal(`<div class="hn-result k27k" style="--gc:${esc(/^#[0-9a-f]{3,8}$/i.test(k.c || '') ? k.c : '#5fd8ff')}"><div class="k27k-ic" aria-hidden="true">⛔</div><p class="eyebrow" style="margin:0">Guild</p><h3 style="margin:2px 0 8px">You were removed from ${esc(k.name)}</h3>
       ${k.until ? `<p style="margin:0 0 6px">${left > 0 ? `You can ask to join again after <b>${esc(when(k.until))}</b> (about ${howLong(left)} from now).` : 'You can ask to join again now.'}</p>` : '<p style="margin:0 0 6px">Ask its leader for an invite if you want to come back.</p>'}
       ${k.why ? `<p style="margin:0 0 6px">Reason: <b>${esc(k.why)}</b></p>` : ''}
       <p class="muted small" style="margin:0">There are plenty of other guilds looking for pilots.</p>
@@ -722,7 +722,7 @@
         ['clock', 'Veterans', 'Guild is 60 days old', days >= 60, cr ? `${days} days` : ''],
       ];
       const ICON = { crown: 'M4 17 L6 8 L10 12 L12 6 L14 12 L18 8 L20 17Z', medal: 'M12 9 a5 5 0 1 0 0.01 0Z M8 2 L11 8 M16 2 L13 8', raid: 'M12 3 L20 7 V13 C20 17 16 20 12 21 C8 20 4 17 4 13 V7Z', legend: 'M12 3 L14.5 9 L21 9.5 L16 13.5 L17.5 20 L12 16.5 L6.5 20 L8 13.5 L3 9.5 L9.5 9Z', kyber: 'M12 2 L17 9 L12 22 L7 9Z', house: 'M3 11 L12 4 L21 11 V20 H3Z', star: 'M12 4 L13.8 9.6 H19.6 L14.9 13 L16.7 18.6 L12 15.2 L7.3 18.6 L9.1 13 L4.4 9.6 H10.2Z', badge: 'M12 3 L19 6 V12 C19 16 16 19 12 21 C8 19 5 16 5 12 V6Z', bolt: 'M13 2 L5 13 H11 L10 22 L19 10 H13Z', clock: 'M12 3 a9 9 0 1 0 0.01 0Z M12 7 V12 L15 14' };
-      const got = F.filter((f) => f[3]).length;
+      feats.list = F; const got = F.filter((f) => f[3]).length;
       return `<div class="h27-fhead"><b>${got}</b><span>of ${F.length} guild feats</span></div>
         ${best ? `<p class="muted small" style="margin:0 0 8px">Top pilot: <b>${esc(Net.name(best.u))}</b> · ${esc(HN.divOf(best.p.rating).name)} · ${fmt(best.p.rating)}</p>` : ''}
         <div class="h27-feats">${F.slice().sort((a, b) => b[3] - a[3]).map(([ic, nm, d, ok, v]) => `<div class="h27-feat ${ok ? 'ok' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[ic]}" fill="${ok ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span><b>${esc(nm)}</b><small>${esc(d)}</small></span>${v ? `<i>${esc(v)}</i>` : ''}</div>`).join('')}</div>`;
@@ -805,7 +805,7 @@
   // to tell apart); pick one and it's filled in. @everyone pings the whole guild, but only for the ranks the leader
   // allows in Settings. Mentioned players get a ping and the message is highlighted for them.
   const myTag = () => { try { const t = S().prof && S().prof.tag; if (t) return String(t); } catch (e) { /* */ } return String(Net.name(Net.me) || '').replace(/\s*\(you\)$/, ''); };
-  const PINGS = [['all', 'Everyone'], ['elder', 'Elders, co-leader and leader'], ['co', 'Co-leader and leader'], ['lead', 'Leader only'], ['custom', 'Leader and the people I pick']];
+  const PINGS = [['all', 'Everyone'], ['elder', 'Elders, co-leader and leader'], ['co', 'Co-leader and leader'], ['lead', 'Leader only'], ['custom', 'Leader + custom list']];
   const canPingAll = (uid, gid) => { const g = SO.gmap.get(gid) || {}; const r = SO.roleOf(uid, gid); if (r === 'leader') return true; const p = g.pingPerm || 'co';
     return p === 'all' || (p === 'elder' && r !== 'member') || (p === 'co' && r === 'co') || (p === 'custom' && (g.pingWho || []).includes(uid)) || (HN.permX ? HN.permX(uid, gid, 'ping') : false); };
   HN.canPingAll = canPingAll;
@@ -939,9 +939,10 @@
       if (t === 'members') { body.querySelectorAll('.r27-ed, .g-set, .mn27-set').forEach((n) => n.remove());
         body.querySelectorAll('.g-row .pf-chip[data-uid]').forEach((c) => { const cr = crOf(gid, c.dataset.uid); const nm = c.querySelector('.nm'); if (cr && nm) nm.insertAdjacentHTML('beforeend', `<span class="cr27-mt" style="--rc:${esc(cr.c)}"><i class="sy27">${esc(cr.s)}</i> ${esc(cr.n)}</span>`); }); }
       if (t === 'set') { body.dataset.tab = 'set'; const keep = [...body.querySelectorAll('.r27-ed, .g-set, .mn27-set')]; body.innerHTML = '';
-        const parts = []; if (canMine('about', gid)) parts.push(aboutSec(gid)); if (!SO.canManage(gid) && canMine('join', gid)) parts.push(modeSec(gid));
-        body.insertAdjacentHTML('beforeend', parts.join('')); keep.forEach((n) => body.appendChild(n));
-        if (SO.canManage(gid)) body.insertAdjacentHTML('beforeend', `${SO.roleOf(Net.me, gid) === 'leader' ? accessSec(gid) : ''}${ranksSec(gid)}${autoSec(gid)}`); }
+        const pick = (sel) => keep.find((n) => n.matches(sel)); const add = (x) => { if (!x) return; if (typeof x === 'string') body.insertAdjacentHTML('beforeend', x); else body.appendChild(x); };
+        if (canMine('about', gid)) add(aboutSec(gid)); add(pick('.r27-ed')); if (canMine('join', gid)) add(minSec(gid)); if (!SO.canManage(gid) && canMine('join', gid)) add(modeSec(gid));
+        if (SO.roleOf(Net.me, gid) === 'leader') add(accessSec(gid)); if (SO.canManage(gid)) add(identSec(gid)); add(pick('.g-set')); add(pick('.mn27-set'));
+        if (SO.canManage(gid)) add(`${ranksSec(gid)}${autoSec(gid)}`); }
       if (t === 'chat') promoView(body, gid);
       if (t === 'vault') vaultView(body, gid);
       if (t === 'home') {
@@ -951,6 +952,7 @@
         const an = body.querySelector('.g-annsec'); if (an) { const f = an.querySelector('.g-ann'); if (f) f.remove(); an.remove(); }
         body.insertAdjacentHTML('afterbegin', HP.over());
         if (an && an.querySelector('.hv-annl')) { an.classList.add('h27-pinned'); body.insertAdjacentElement('afterbegin', an); }
+        { const evp = HN.ev27 ? HN.ev27.panel(gid, true) : ''; if (evp) body.insertAdjacentHTML('afterbegin', evp); }
         body.insertAdjacentHTML('afterbegin', ackCard(gid, true));
       }
       if (t === 'vault') body.insertAdjacentHTML('beforeend', `${SO.GP.week(gid)}${SO.GP.levels(gid)}`);
@@ -985,6 +987,7 @@
     if ((SO.canTools(Net.me, gid) || HN.permX(Net.me, gid, 'poll')) && !/^npc_/.test(gid)) items.push('<button type="button" data-hn="gpoll"><i>📊</i><span><b>Poll</b><small>Ask the guild a question with up to 4 answers</small></span></button>');
     if (SO.canAnnounce(Net.me, gid)) items.push('<button type="button" data-ann27><i>📣</i><span><b>Announcement</b><small>Pinned at the top of the Overview for everyone</small></span></button>');
     if (SO.canManage(gid) && !/^npc_/.test(gid)) items.push('<button type="button" data-pm27><i>🎖</i><span><b>Promote</b><small>Give someone a new rank, with a promotion card in chat</small></span></button>');
+    if (SO.canManage(gid) && !/^npc_/.test(gid)) items.push('<button type="button" data-ev27new><i>🏆</i><span><b>Event</b><small>Duels, top donor, most points or raid damage, with a live leaderboard</small></span></button>');
     if (canRally(gid) && !/^npc_/.test(gid)) items.push('<button type="button" data-rc27><i>⚔</i><span><b>Raid call</b><small>Ping everyone with a button straight to the raid</small></span></button>');
     f.insertAdjacentHTML('beforeend', `<div class="h27-tray" role="menu">${items.join('')}</div>`); tb.setAttribute('aria-expanded', 'true');
   });
@@ -1060,15 +1063,17 @@
       for (const uid of SO.membersOf(gid)) { const id = uid === 'me' ? Net.me : uid; if (lvlIn(after, gid, id) > lvlIn(before, gid, id)) await postPromo(gid, id, cardFor(after, gid, id), '', false); } } } catch (e) { /* */ }
     return ok; };
   const promoView = (body, gid) => { try {
-    const lines = SO.chatLines(gid).filter((l) => (l.pr && l.pr.u) || l.rc);
+    const lvls = new Set(SO.chatLines(gid).filter((l) => l.gx && l.gx.k === 'lvl').map((l) => l.gx.n | 0)); body.querySelectorAll('.g-chat p.sys').forEach((p) => { const m = /levelled the guild up to level (\d+)/.exec(p.textContent); if (m && lvls.has(+m[1])) p.remove(); });
+    const lines = SO.chatLines(gid).filter((l) => (l.pr && l.pr.u) || l.rc || l.gx);
     lines.forEach((l) => { const btn = body.querySelector(`[data-hn="grx"][data-u="${CSS.escape(String(l.uid))}"][data-ts="${l.ts}"]`); const m = btn && btn.closest('.msg'); if (!m) return; const p = m.querySelector(':scope > p'); if (!p) return;
       const keep = p.querySelector('.g-rx'); const sm = p.querySelector('small');
-      if (l.pr) { const col = /^#[0-9a-f]{3,8}$/i.test(l.pr.c || '') ? l.pr.c : '#ffd23f'; const note = l.pr.n ? (SO.SAFE.ok(String(l.pr.n)) ? String(l.pr.n) : '') : '';
+      if (l.gx) { const v = gxView(p, l, gid); if (!v) return; m.classList.add('pr27m'); p.className = v[0]; p.innerHTML = v[1]; }
+      else if (l.pr) { const col = /^#[0-9a-f]{3,8}$/i.test(l.pr.c || '') ? l.pr.c : '#ffd23f'; const note = l.pr.n ? (SO.SAFE.ok(String(l.pr.n)) ? String(l.pr.n) : '') : '';
         m.classList.add('pr27m'); p.className = 'pr27'; p.style.setProperty('--rc', col);
         p.innerHTML = `<span class="pr27-ey">🎖 ${l.pr.a ? 'Auto-promotion' : 'Promotion'}</span><b class="pr27-nm">${esc(Net.name(l.pr.u))}</b><span class="pr27-is">is now</span><em class="pr27-rk">${esc(l.pr.r)}</em>${note ? `<span class="pr27-note">“${esc(note)}”</span>` : ''}<span class="pr27-by">${l.pr.a ? 'promoted automatically · ' : `promoted by ${esc(Net.name(l.uid))} · `}${esc(SO.ago(l.ts))}</span>`; }
-      else { m.classList.add('rc27m'); p.className = 'rc27'; const rl = body.ownerDocument && root.HN.g27raidName ? root.HN.g27raidName(gid) : '';
-        p.innerHTML = `<span class="rc27-ey">⚔ Raid call</span><b class="rc27-t">${esc(l.t)}</b>${rl ? `<span class="rc27-r">${esc(rl)}</span>` : ''}<button type="button" class="hn-btn gold" data-hn="gtab" data-t="raid">Join the raid ›</button><span class="pr27-by">${esc(Net.name(l.uid))} · ${esc(SO.ago(l.ts))}</span>`; }
-      if (keep) p.appendChild(keep); void sm; });
+      else { m.classList.add('rc27m'); p.className = 'rc27'; const g = SO.graidNow(); const fr = l.f === 'fleet' ? 'fleet' : l.f === 'ground' ? 'ground' : ''; const bd = fr && g && g[fr] && D.UNIT_MAP[g[fr].boss];
+        p.innerHTML = `<span class="rc27-ey">⚔ Raid call</span><b class="rc27-t">${esc(l.t)}</b>${fr ? `<span class="rc27-r">Focus: <b>${fr === 'fleet' ? 'Fleet' : 'Ground'} front</b>${bd ? ` · ${esc(bd.name)}` : ''}</span>` : ''}<button type="button" class="hn-btn gold" data-hn="gtab" data-t="raid">Join the raid ›</button><span class="pr27-by">${esc(Net.name(l.uid))} · ${esc(SO.ago(l.ts))}</span>`; }
+      if (keep) { keep.classList.add('rx27u'); m.appendChild(keep); } void sm; });
   } catch (e) { /* */ } };
   // ---- Settings tab sections ----
   const sw27 = (on, attrs, label) => `<label class="switch s27-sw"><input type="checkbox" ${attrs} ${on ? 'checked' : ''}><i></i> ${label}</label>`;
@@ -1081,8 +1086,8 @@
   const accessSec = (gid) => { const g = gOf(gid); return `<div class="hn-sec"><h3>Who sees Settings</h3><p class="muted small" style="margin:0 0 8px">The leader and co-leader always do. Custom ranks see the parts their powers cover.</p>${sw27((g.setPerm || {}).elder === true, 'data-s27="setperm"', 'Elders can edit About us and join requirements')}</div>`; };
   let crd = null; // draft of the custom ranks: { gid, cr, crm }
   const crDraft = (gid) => { const g = gOf(gid); if (!crd || crd.gid !== gid) crd = { gid, cr: JSON.parse(JSON.stringify(g.cr || {})), crm: { ...(g.crm || {}) } }; return crd; };
-  const COLS27 = ['#ff5a6a', '#ff9a3c', '#ffd23f', '#5fe08a', '#3ad0ff', '#6f8cff', '#b8a8ff', '#ff9ad8', '#e6f2fa'];
-  const SYMS27 = ['✦', '★', '◆', '⚑', '✚', '⚔', '☄', '♛', '⬢'];
+  const COLS27 = ['#ff5a6a', '#ff9a3c', '#ffd23f', '#5fe08a', '#3ad0ff', '#6f8cff', '#b8a8ff', '#ff9ad8', '#e6f2fa', '#c8302a', '#ff6ad5', '#a0f05a', '#2fd4b4', '#1f8fff', '#8a5cff', '#d4a85a', '#9aa8ba', '#ffe9a8'];
+  const SYMS27 = ['✦', '★', '◆', '⚑', '✚', '⚔', '☄', '♛', '⬢', '☀', '☾', '⚡', '❄', '♞', '⚙', '✈', '☯', '♠', '♥', '✿', '⚓', '☠', '♜', '✪'];
   const ranksSec = (gid) => { const d = crDraft(gid); const g = gOf(gid); const ids = Object.keys(d.cr).sort();
     const mem = SO.membersOf(gid).map((u) => (u === 'me' ? Net.me : u)).filter((u) => { const r = SO.roleOf(u, gid); return r === 'member' || r === 'elder'; });
     const same = JSON.stringify(d.cr) === JSON.stringify(g.cr || {}) && JSON.stringify(d.crm) === JSON.stringify(g.crm || {});
@@ -1190,12 +1195,263 @@
   const RALLY_CD = 15 * 60000;
   const rallyModal = (gid) => { let last = 0; try { last = +localStorage.getItem('swcg-rc27') || 0; } catch (e) { /* */ }
     const wait = last + RALLY_CD - Date.now(); if (wait > 0) return toast(`You can send another raid call in ${Math.ceil(wait / 60000)} min.`);
-    const m = UI.openModal(`<div class="hn-result" data-noswipe><p class="eyebrow" style="margin:0">⚔ Raid call</p><h3 style="margin:2px 0 8px">Rally the guild to the raid</h3><input class="pf-in" data-rc27in maxlength="80" value="All hands to the raid!" style="width:100%"><p class="muted small" style="margin:6px 0 0">Everyone in the guild gets a ping with a button straight to the raid. One call every 15 minutes.</p><div class="modal-actions"><button type="button" class="btn btn-primary" data-rc27go>Send raid call</button><button type="button" class="btn" data-close>Cancel</button></div></div>`, { small: true });
+    const g = SO.graidNow(); let T = null; try { T = HN.graidTotals ? HN.graidTotals(gid) : null; } catch (e) { T = null; }
+    const left = (f) => (T && T[f] ? Math.round((T[f].left / Math.max(1, T[f].pool)) * 100) : 100);
+    const boss = (f) => { const d = g && g[f] && D.UNIT_MAP[g[f].boss]; return d ? d.name : f === 'fleet' ? 'the fleet boss' : 'the ground boss'; };
+    let f = T && T.ground && T.ground.down ? 'fleet' : T && T.fleet && T.fleet.down ? 'ground' : left('fleet') > left('ground') ? 'fleet' : 'ground';
+    const opt = (k) => { const down = T && T[k] && T[k].down; return `<button type="button" class="rc27-f ${k === f ? 'on' : ''}" data-rc27f="${k}" ${down ? 'disabled' : ''}><small>${k === 'fleet' ? 'Fleet front · ships' : 'Ground front · characters'}</small><b>${esc(boss(k))}</b><span class="rc27-hp"><i style="width:${left(k)}%"></i></span><em>${down ? 'Cleared' : `${left(k)}% health left`}</em></button>`; };
+    const m = UI.openModal(`<div class="hn-result rc27-m" data-noswipe><p class="eyebrow" style="margin:0">⚔ Raid call · ${esc(g ? g.name : 'Guild raid')}</p><h3 style="margin:2px 0 8px">Focus the guild on one front</h3><div class="rc27-fs" data-rc27fs>${opt('ground')}${opt('fleet')}</div><input class="pf-in" data-rc27in maxlength="80" value="All hands to the raid!" style="width:100%;margin-top:10px"><p class="muted small" style="margin:6px 0 0">Everyone in the guild gets a ping with a button straight to the raid, and most of your crew come online within a few minutes to hit that front. One call every 15 minutes.</p><div class="modal-actions"><button type="button" class="btn btn-primary" data-rc27go>Send raid call</button><button type="button" class="btn" data-close>Cancel</button></div></div>`, { small: true });
+    m.root.addEventListener('click', (e) => { const b = e.target.closest('[data-rc27f]'); if (!b || b.disabled) return; f = b.dataset.rc27f; m.root.querySelector('[data-rc27fs]').innerHTML = opt('ground') + opt('fleet'); });
     m.root.querySelector('[data-rc27go]').addEventListener('click', async () => { const t = SO.cleanText(m.root.querySelector('[data-rc27in]').value, 80) || 'All hands to the raid!'; if (!SO.SAFE.ok(t)) return toast('Keep it friendly: change the message.'); m.close();
-      await send27(t, { rc: 1, e: 1 }, (m) => m.rc); try { localStorage.setItem('swcg-rc27', String(Date.now())); } catch (e) { /* */ } toast('Raid call sent.'); setTimeout(() => SO.rerender(), 300); }); };
+      await send27(t, { rc: 1, e: 1, f, rid: g ? g.id : '' }, (x) => x.rc); try { localStorage.setItem('swcg-rc27', String(Date.now())); } catch (e) { /* */ } toast('Raid call sent.'); setTimeout(() => SO.rerender(), 300); }); };
   HN.g27tools = { promote: promoteModal, rally: rallyModal, canRally, canSet, crOf };
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-pm27],[data-rc27]'); if (!b) return; const tr = document.querySelector('.h27-tray'); if (tr) tr.remove();
     const gid = SO.myGuildId(); if (!gid) return; if ('pm27' in b.dataset) { if (SO.canManage(gid)) promoteModal(gid); } else if (canRally(gid)) rallyModal(gid); });
+  // ---------- 2.7: guildmates answer the chat cards, and raid calls bring the crew online ----------
+  // HoloNet pilots in your guild cheer promotions, level-ups, feats and podiums, and most of them answer a raid call
+  // within a few minutes and attack the front it named. Every device works out the same replies, so nothing is sent.
+  const h27 = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const rng27 = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+  const crewOf = (gid) => SO.membersOf(gid).filter((u) => (HN.rg26 && HN.rg26.isPilot && HN.rg26.isPilot(u)) || (root.__tbBuild && /^fake/.test(String(u))));
+  const FRONT = { ground: 'ground', fleet: 'fleet' };
+  const rcAnswer = (uid, ts) => { const r = rng27(h27(`${uid}:${ts}:rc`)); const yes = r() < 0.82; const delay = 50000 + r() * 330000; return { yes, delay, k: r(), amt: 0.7 + r() * 0.6 }; };
+  const rawCards = (gid, days = 2) => { const now = Date.now(); const out = [];
+    SO.G.chat.forEach((c) => (c.msgs || []).forEach((m) => { if (m && m.g === gid && !m.s && now - m.ts < days * 864e5 && (m.pr || m.rc || m.gx)) out.push({ ...m, uid: c.uid }); })); return out; };
+  const LINES = {
+    pr: ['Congrats {n}! 🎉', 'Well earned, {n}', 'GG {n}, you deserve it', "Let's gooo {n}!", '{n} moving up 🔥', 'Big moves {n} 👏', 'Huge, {n}!'],
+    prSelf: ['Thanks everyone! 🙏', "Thanks! I won't let you down", 'Appreciate it, crew 🫡'],
+    rc: ['On my way! ⚔', 'Hitting the {f} front now', 'Online, attacking the {f} front', 'Squad ready, going in', "Let's take this thing down 💥", 'In! {f} front it is', 'Logging in, give me a sec'],
+    lvl: ['Level {n}!! 🔥', "LET'S GO level {n}", "Guild's getting strong 💪", 'Level {n} already?! Nice', 'Worth every Beskar'],
+    feat: ['New feat! 🏅', "That's a cool one", "Didn't even know that was a feat lol", 'Another one for the wall 🏆'],
+    pod: ['PODIUM!! 🏆', '{p} place, let\'s go!', 'We did that 💪', 'Next week we take 1st'],
+    evs: ["I'm in!", 'Challenge accepted ⚔', 'Oh this is on', "You're going down 😤", 'Count me in'],
+    evw: ['GG {n}! 👏', 'Congrats {n}, well played', "Rematch next time, {n} 😤"],
+  };
+  const fill = (t, o) => t.replace(/\{(\w)\}/g, (_, k) => (o[k] != null ? o[k] : ''));
+  const cardReplies = (gid) => { const crew = crewOf(gid); if (!crew.length) return []; const now = Date.now(); const out = []; let next = 0;
+    const push = (uid, t, ts) => { if (ts <= now) out.push({ g: gid, uid, t, ts: Math.round(ts) }); else if (!next || ts < next) next = ts; };
+    for (const m of rawCards(gid)) { const r = rng27(h27(`${m.uid}:${m.ts}:re`));
+      if (m.rc) { crew.forEach((u) => { const a = rcAnswer(u, m.ts); if (a.yes && a.k < 0.45) push(u, fill(LINES.rc[Math.floor(r() * LINES.rc.length)], { f: m.f === 'fleet' ? 'fleet' : 'ground' }), m.ts + a.delay - 20000); }); continue; }
+      const kind = m.pr ? 'pr' : (m.gx && LINES[m.gx.k]) ? m.gx.k : null; if (!kind) continue;
+      const who = crew.filter((u) => !(m.pr && u === m.pr.u)); const n = Math.min(who.length, 1 + Math.floor(r() * 3));
+      const name = m.pr ? Net.name(m.pr.u) : m.gx && m.gx.u ? Net.name(m.gx.u) : '';
+      const pl = m.gx && m.gx.p ? ['1st', '2nd', '3rd'][m.gx.p - 1] || '' : '';
+      for (let i = 0; i < n; i++) { const u = who[Math.floor(r() * who.length)]; const L = LINES[kind]; push(u, fill(L[Math.floor(r() * L.length)], { n: name || (m.gx && m.gx.n) || '', p: pl }), m.ts + 15000 + r() * 220000); }
+      if (m.pr && crew.includes(m.pr.u) && r() < 0.7) push(m.pr.u, LINES.prSelf[Math.floor(r() * LINES.prSelf.length)], m.ts + 60000 + r() * 200000); }
+    if (next && next - now < 150000) { clearTimeout(cardReplies.t); cardReplies.t = setTimeout(() => { if (SO.gtabNow && SO.gtabNow() === 'chat' && root.App && root.App.current === 'holonet') SO.rerender(); }, next - now + 400); }
+    return out; };
+  if (HN.rg26 && HN.rg26.chat && !HN.rg26.__c27) { const baseRg = HN.rg26.chat; HN.rg26.__c27 = true;
+    HN.rg26.chat = (gid) => { const out = baseRg(gid) || []; try { return out.concat(cardReplies(gid)); } catch (e) { return out; } }; }
+  // Raid calls: each pilot who answers adds a run to the named front a few minutes after the call (2 calls a day count).
+  HN.rallyBoost = (uid, gid, gr) => { const g = SO.graidNow(); if (!g || gr.b !== g.id) return gr; const now = Date.now(); const perDay = {};
+    const calls = rawCards(gid, 7).filter((m) => m.rc && m.rid === g.id && now - m.ts < 7 * 864e5).sort((a, b) => a.ts - b.ts).filter((m) => { const d = Math.floor((m.ts - 6 * 3600000) / 864e5); perDay[d] = (perDay[d] || 0) + 1; return perDay[d] <= 2; });
+    if (!calls.length) return gr; const out = { ...gr };
+    for (const m of calls) { const a = rcAnswer(uid, m.ts); if (!a.yes || now < m.ts + a.delay) continue; const f = m.f === 'fleet' ? 'fleet' : 'ground'; const pool = HN.gpool ? HN.gpool(f, gid) : 0; const add = Math.round(pool * 0.006 * a.amt);
+      if (f === 'fleet') out.f = (out.f | 0) + add; else out.d = (out.d | 0) + add; }
+    return out; };
+  // ---------- 2.7: guild events (leader and co-leader) ----------
+  // A mini event with a live leaderboard: beat the host in a duel, donate the most, score the most guild points, or
+  // deal the most raid damage. The winner can be promoted automatically when it ends. One event at a time; it lives in
+  // the guild doc (ev), so everyone sees the same board.
+  const WEEK27 = 604800000;
+  const weekEnd = () => { let sh = 0; try { sh = (S().weekShift || 0) * WEEK27; } catch (e) { /* */ } return (HN.week() + 1) * WEEK27 - sh; };
+  const EVK = {
+    duel: { i: '⚔', n: 'Beat me in a duel', d: (h) => `Beat ${h} in a friendly duel. Most wins takes it.`, u: 'wins' },
+    donate: { i: '🪙', n: 'Top donor', d: () => 'Donate the most Beskar to the Vault.', u: 'Beskar' },
+    points: { i: '⚡', n: 'Most guild points', d: () => 'Score the most guild points: arena, raids and challenges all count.', u: 'pts', week: true },
+    raid: { i: '💥', n: 'Most raid damage', d: () => "Deal the most damage to this week's guild raid.", u: 'damage', week: true },
+  };
+  const EVD = [[3600000, '1 hour'], [3 * 3600000, '3 hours'], [6 * 3600000, '6 hours'], [12 * 3600000, '12 hours'], [864e5, '1 day'], [2 * 864e5, '2 days'], [3 * 864e5, '3 days'], [7 * 864e5, '7 days']];
+  const evOf = (gid) => { const e = gOf(gid).ev; return e && e.k && EVK[e.k] ? e : null; };
+  const liveEv = (gid) => { const e = evOf(gid); return e && !e.done ? e : null; };
+  const raidOf = (gid) => { const o = {}; try { const T = HN.graidTotals(gid); ['ground', 'fleet'].forEach((f) => (T[f].rows || []).forEach((r) => { const u = r.uid === 'me' ? Net.me : r.uid; o[u] = (o[u] || 0) + r.dmg; })); } catch (e) { /* */ } return o; };
+  const metric = (gid, k) => { const mem = SO.membersOf(gid).map((u) => (u === 'me' ? Net.me : u)); const o = {};
+    if (k === 'donate') { const d = SO.donors(gid) || {}; mem.forEach((u) => { o[u] = d[u] | 0; }); }
+    else if (k === 'points') mem.forEach((u) => { o[u] = SO.weekPoints(u) | 0; });
+    else if (k === 'raid') { const r = raidOf(gid); mem.forEach((u) => { o[u] = r[u] | 0; }); }
+    else mem.forEach((u) => { o[u] = 0; }); return o; };
+  const duelWins = (gid, e) => { const a = {}; const b = {}; (e.w || []).forEach((u) => { a[u] = (a[u] || 0) + 1; });
+    rawCards(gid, 8).forEach((m) => { if (m.gx && m.gx.k === 'duelw' && m.gx.h === e.by && m.uid !== e.by && m.ts >= e.at && m.ts <= e.end + 600000) b[m.uid] = (b[m.uid] || 0) + 1; });
+    const o = {}; new Set([...Object.keys(a), ...Object.keys(b)]).forEach((u) => { o[u] = Math.max(a[u] || 0, b[u] || 0); }); return o; };
+  const evBoard = (gid, e) => { const out = [];
+    if (e.k === 'duel') { const w = duelWins(gid, e); Object.keys(w).forEach((u) => out.push({ u, v: w[u] })); }
+    else { const now = metric(gid, e.k); const base = e.base || {}; Object.keys(now).forEach((u) => { const v = Math.max(0, now[u] - (base[u] | 0)); if (v > 0) out.push({ u, v }); }); }
+    return out.filter((x) => x.u !== e.by || e.k !== 'duel').sort((a, b) => b.v - a.v); };
+  const left27 = (ms) => { if (ms <= 0) return 'ended'; const h = Math.floor(ms / 3600000); const m = Math.max(1, Math.floor((ms % 3600000) / 60000)); return h >= 48 ? `${Math.floor(h / 24)} days left` : h ? `${h}h ${m}m left` : `${m} min left`; };
+  const prizeName = (gid, pz) => (pz === 'elder' ? 'Elder' : pz && pz.startsWith('cr:') ? (((gOf(gid).cr || {})[pz.slice(3)] || {}).n || 'a custom rank') : '');
+  const evPanel = (gid, compact) => { const e = evOf(gid); if (!e || (e.done && Date.now() - e.end > 864e5)) return ''; const K = EVK[e.k]; const B = evBoard(gid, e).slice(0, compact ? 3 : 10); const pz = prizeName(gid, e.pz);
+    const host = Net.name(e.by); const meHost = e.by === Net.me;
+    return `<div class="ev27 ${e.done ? 'done' : ''}"><div class="ev27-top"><span class="ev27-i">${K.i}</span><div><p class="eyebrow">Guild event · ${e.done ? 'finished' : esc(left27(e.end - Date.now()))}</p><b class="ev27-n">${esc(K.n)}</b><small>${esc(K.d(host))}${pz ? ` Winner is promoted to <b>${esc(pz)}</b>.` : ''}</small></div></div>
+      <ol class="ev27-b">${B.map((x, i) => `<li class="${x.u === Net.me ? 'me' : ''}"><i>${i + 1}</i><span>${esc(Net.name(x.u))}</span><b>${fmt(x.v)} <small>${esc(K.u)}</small></b></li>`).join('') || `<li class="none">${e.done ? 'Nobody scored.' : 'No scores yet. Be the first!'}</li>`}</ol>
+      ${e.done ? (e.win ? `<p class="ev27-win">🏆 Winner: <b>${esc(Net.name(e.win))}</b></p>` : '') : `<div class="ev27-act">${e.k === 'duel' && !meHost ? `<button type="button" class="hn-btn gold" data-ev27duel>Duel ${esc(host)} ›</button>` : e.k === 'donate' ? '<button type="button" class="hn-btn gold" data-hn="gtab" data-t="vault">Donate in the Vault ›</button>' : e.k === 'raid' ? '<button type="button" class="hn-btn gold" data-hn="gtab" data-t="raid">Go to the raid ›</button>' : ''}${SO.canManage(gid) && !compact ? '<button type="button" class="hn-btn ghost" data-ev27end>End now</button>' : ''}</div>`}</div>`; };
+  const eventModal = (gid) => { if (liveEv(gid)) return toast('Your guild already has an event running. End it first (Overview).');
+    let k = 'duel'; let dur = 864e5; let pz = 'none'; const g = gOf(gid);
+    const prizes = () => [['none', 'Bragging rights only']].concat((g.elders || []).length < SO.MAX_ELDERS ? [['elder', 'Promotion to Elder']] : []).concat(Object.keys(g.cr || {}).sort().map((rid) => [`cr:${rid}`, `Promotion to ${g.cr[rid].n}`]));
+    const body = () => { const K = EVK[k]; const end = Math.min(Date.now() + dur, K.week ? weekEnd() : Infinity); const cut = K.week && Date.now() + dur > weekEnd();
+      return `<p class="eyebrow" style="margin:0">Guild event</p><h3 style="margin:2px 0 8px">Start a mini event</h3>
+      <div class="ev27-ks">${Object.entries(EVK).map(([x, v]) => `<button type="button" class="ev27-k ${x === k ? 'on' : ''}" data-ev27k="${x}"><i>${v.i}</i><b>${esc(v.n)}</b><small>${esc(v.d('me'))}</small></button>`).join('')}</div>
+      <label class="pf-lbl">How long <select class="pf-in" data-ev27d>${EVD.map(([v, n]) => `<option value="${v}" ${v === dur ? 'selected' : ''}>${n}</option>`).join('')}</select></label>${cut ? `<p class="muted small" style="margin:2px 0 0">Guild points and raid damage reset with the week, so this one ends with the week (${esc(left27(end - Date.now()))}).</p>` : ''}
+      <label class="pf-lbl">Prize <select class="pf-in" data-ev27p>${prizes().map(([v, n]) => `<option value="${esc(v)}" ${v === pz ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+      <p class="muted small" style="margin:4px 0 0">Everyone gets a ping with a live leaderboard. The winner is announced in chat when it ends${pz !== 'none' ? ' and promoted automatically (if they hold a lower rank)' : ''}.</p>
+      <div class="modal-actions"><button type="button" class="btn btn-primary" data-ev27go>Start event</button><button type="button" class="btn" data-close>Cancel</button></div>`; };
+    const m = UI.openModal(`<div class="hn-result ev27-m" data-noswipe data-ev27b>${body()}</div>`, { small: true }); const redraw = () => { m.root.querySelector('[data-ev27b]').innerHTML = body(); };
+    m.root.addEventListener('change', (e) => { if (e.target.matches('[data-ev27d]')) { dur = +e.target.value; redraw(); } if (e.target.matches('[data-ev27p]')) { pz = e.target.value; redraw(); } });
+    m.root.addEventListener('click', async (e) => { const kb = e.target.closest('[data-ev27k]'); if (kb) { k = kb.dataset.ev27k; return redraw(); }
+      if (!e.target.closest('[data-ev27go]')) return; const K = EVK[k]; const at = Date.now(); const end = Math.min(at + dur, K.week ? weekEnd() : Infinity);
+      if (end - at < 10 * 60000) return toast('The week ends too soon for this one. Pick another event or start it after the reset.');
+      const base = k === 'duel' ? {} : metric(gid, k); const ev = { k, by: Net.me, at, end, pz, base, w: [], done: false };
+      m.close(); if (!(await SO.writeGuild(gid, { ev }))) return toast('Could not start the event. Try again.');
+      await send27(`started a guild event: ${K.n}!`, { gx: { k: 'evs', ek: k, end, pz }, e: 1 }, (x) => x.gx && x.gx.k === 'evs'); toast('Event started.'); SO.rerender(); }); };
+  // Duel the host: a live friendly duel when they're online.
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-ev27duel],[data-ev27end]'); if (!b) return; const gid = SO.myGuildId(); const ev = gid && liveEv(gid); if (!ev) return;
+    if ('ev27end' in b.dataset) { if (!SO.canManage(gid)) return; UI.confirmBox('End the event now?', 'The current leader wins.', 'End event').then((ok) => { if (ok) { ev.end = Date.now() - 1; evTick(true); } }); return; }
+    const host = ev.by; const nm = Net.name(host); const on = HN.Duel && (HN.Duel.peers || []).some((p) => p.by === host);
+    if (!on || !HN.Duel.challengeFriend) return toast(`${nm} isn't online right now. Try again when they are.`);
+    HN.Duel.challengeFriend({ peer: host, by: host, nm }, 'character', false, HN.fr26 ? HN.fr26.mode() : '', null); });
+  // Results: a member who beats the host posts a duel win; the host records anyone who beats them (bots included).
+  if (UI.hooks && UI.hooks.battleEnd) UI.hooks.battleEnd.push((battle, params, won) => { try { const gid = SO.myGuildId(); const ev = gid && liveEv(gid); if (!ev || ev.k !== 'duel' || !params || params.type !== 'hn') return;
+    const opp = params.hn === 'botfr' ? params.uid : params.hn === 'duel' ? (HN.Duel && HN.Duel.match && HN.Duel.match.by) : null; if (!opp) return;
+    if (ev.by === Net.me && !won && SO.membersOf(gid).includes(opp)) { const g = gOf(gid); const e2 = { ...g.ev, w: [...(g.ev.w || []), opp].slice(-60) }; SO.writeGuild(gid, { ev: e2 }).then(() => send27(`${Net.name(opp)} beat me in a duel!`, { gx: { k: 'duelw', h: Net.me, u: opp } }, (x) => x.gx && x.gx.k === 'duelw')); }
+    else if (opp === ev.by && won && ev.by !== Net.me) send27(`beat ${Net.name(ev.by)} in a duel!`, { gx: { k: 'duelw', h: ev.by, u: Net.me } }, (x) => x.gx && x.gx.k === 'duelw'); } catch (e) { /* */ } });
+  // The runner: the leader's game (or the co-leader's while the leader is away) finishes events, offers bot duels to
+  // the host, and posts level, feat and podium cards.
+  const runner = (gid) => { const g = gOf(gid); const role = SO.roleOf(Net.me, gid); return role === 'leader' || (role === 'co' && Date.now() - (g.leadSeen || g.created || 0) > DAY27); };
+  let evBusy = false;
+  const evTick = async (force) => { if (evBusy) return; evBusy = true; try { const gid = SO.myGuildId(); if (!gid || !Net.ready || npcG(gid)) return; const ev = liveEv(gid); if (!ev) return;
+    if (ev.k === 'duel' && ev.by === Net.me && !UI.App.battleActive) { let seen = {}; try { seen = JSON.parse(localStorage.getItem('swcg-ev27b') || '{}'); } catch (e) { /* */ }
+      for (const u of crewOf(gid)) { const r = rng27(h27(`${u}:${ev.at}:duel`)); if (r() > 0.6) continue; const at = ev.at + 90000 + r() * 18 * 60000; const key = `${ev.at}:${u}`; if (seen[key] || Date.now() < at || Date.now() > ev.end) continue;
+        seen[key] = 1; try { localStorage.setItem('swcg-ev27b', JSON.stringify(seen)); } catch (e) { /* */ }
+        if (HN.botBrain && HN.botBrain.start && HN.rg26 && HN.rg26.isPilot(u)) toast(`⚔ ${Net.name(u)} took your duel challenge`, { onTap: () => HN.botBrain.start(u, 'character'), tap: 'Tap to battle' }); break; } }
+    if (!(force || Date.now() >= ev.end) || !runner(gid) && !force) return;
+    const B = evBoard(gid, ev); const win = B[0] && B[0].v > 0 ? B[0].u : ''; const g = gOf(gid); const change = { ev: { ...g.ev, done: true, win, end: Math.min(g.ev.end, Date.now()) } };
+    if (win && ev.pz && ev.pz !== 'none') { const r = SO.roleOf(win, gid);
+      if (ev.pz === 'elder' && r === 'member' && (g.elders || []).length < SO.MAX_ELDERS) change.elders = [...(g.elders || []), win];
+      else if (ev.pz.startsWith('cr:') && (g.cr || {})[ev.pz.slice(3)] && (r === 'member' || r === 'elder') && !crOf(gid, win)) change.crm = { ...(g.crm || {}), [win]: ev.pz.slice(3) }; }
+    quietPromo++; let ok = false; try { ok = await SO.writeGuild(gid, change); } finally { quietPromo--; }
+    if (!ok) return; await send27(win ? `${Net.name(win)} won the guild event: ${EVK[ev.k].n}!` : `The guild event ended: ${EVK[ev.k].n}.`, { gx: { k: 'evw', ek: ev.k, u: win, v: B[0] ? B[0].v : 0 } }, (x) => x.gx && x.gx.k === 'evw');
+    if (change.elders || change.crm) await postPromo(gid, win, cardFor(gOf(gid), gid, win), 'Won the guild event', false); SO.rerender();
+  } catch (e) { /* */ } finally { evBusy = false; } };
+  // Level, feat and podium cards. Feats a guild already had when 2.7 arrived are announced a little later, one at a time.
+  const gxSeen = (gid) => { try { return JSON.parse(localStorage.getItem(`swcg-gx27-${gid}`) || 'null'); } catch (e) { return null; } };
+  const gxSave = (gid, v) => { try { localStorage.setItem(`swcg-gx27-${gid}`, JSON.stringify(v)); } catch (e) { /* */ } };
+  const posted = (gid, key) => rawCards(gid, 8).some((m) => m.gx && m.gx.key === key);
+  const WEEKLY = ['Raid Breakers', 'Busy Week'];
+  const FDESC = {}; let gxBusy = false;
+  const gxTick = async () => { if (gxBusy) return; gxBusy = true; try { const gid = SO.myGuildId(); if (!gid || !Net.ready || npcG(gid) || !runner(gid)) return;
+    const HP = hallParts(gid); if (!HP) return; HP.feats(); const F = HP.feats.list || []; const wk = HN.week(); let st = gxSeen(gid); const first = !st; st = st || { f: {}, q: [] }; const now = Date.now();
+    F.forEach(([, nm, d, ok]) => { FDESC[nm] = d; if (!ok) return; const key = `feat:${nm}${WEEKLY.includes(nm) ? `:${wk}` : ''}`; if (st.f[key]) return; st.f[key] = now; st.q.push({ key, nm, d, at: first ? now + 10 * 60000 + st.q.length * 90000 : now + 20000 }); });
+    try { const res = HN.ch27 && await HN.ch27.result(HN.ch27.chWeek() - 1); const i = res && res.top ? res.top.slice(0, 3).findIndex((x) => x.g === gid) : -1; if (i >= 0) { const key = `pod:${HN.ch27.chWeek() - 1}`; if (!st.f[key]) { st.f[key] = now; st.q.push({ key, pod: i + 1, at: first ? now + 12 * 60000 : now + 20000 }); } } } catch (e) { /* */ }
+    gxSave(gid, st); const due = st.q.find((x) => x.at <= now); if (!due) return; st.q = st.q.filter((x) => x !== due); gxSave(gid, st); if (posted(gid, due.key)) return;
+    if (due.pod) await send27(`Our guild finished ${['1st', '2nd', '3rd'][due.pod - 1]} in the weekly challenge!`, { gx: { k: 'pod', p: due.pod, key: due.key } }, (x) => x.gx && x.gx.key === due.key);
+    else await send27(`Guild feat unlocked: ${due.nm}!`, { gx: { k: 'feat', n: due.nm, d: String(due.d || '').slice(0, 80), key: due.key } }, (x) => x.gx && x.gx.key === due.key);
+  } catch (e) { /* */ } finally { gxBusy = false; } };
+  setTimeout(() => { evTick(); gxTick(); }, 9000); setInterval(() => { if (document.visibilityState !== 'hidden') { evTick(); gxTick(); } }, 30000);
+  HN.ev27 = { tick: () => evTick(true), gx: gxTick, board: evBoard, liveEv, panel: evPanel, modal: eventModal };
+  // Guild level-ups get their own card.
+  { const prevWG = SO.writeGuild; SO.writeGuild = async (gid, change) => { const lv0 = (gOf(gid).lvl | 0) || 1; const ok = await prevWG(gid, change);
+    try { if (ok && change && change.lvl && change.lvl > lv0) send27(`Our guild reached level ${change.lvl}!`, { gx: { k: 'lvl', n: change.lvl, key: `lvl:${change.lvl}` } }, (x) => x.gx && x.gx.k === 'lvl'); } catch (e) { /* */ } return ok; }; }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-ev27new]'); if (!b) return; const tr = document.querySelector('.h27-tray'); if (tr) tr.remove(); const gid = SO.myGuildId(); if (gid && SO.canManage(gid)) eventModal(gid); });
+  // Card faces for the guild cards (event started, winner, duel win, level up, feat, podium).
+  const gxView = (p, l, gid) => { const x = l.gx; const by = `<span class="pr27-by">${esc(Net.name(l.uid))} · ${esc(SO.ago(l.ts))}</span>`;
+    if (x.k === 'lvl') return ['gx27 lvl', `<span class="pr27-ey">⬆ Guild level up</span><b class="gx27-big">${x.n | 0}</b><span class="pr27-is">Level ${x.n | 0} reached. New upgrades and banners unlock in the Vault.</span>${by}`];
+    if (x.k === 'feat') return ['gx27 feat', `<span class="pr27-ey">🏅 Feat unlocked</span><b class="pr27-nm">${esc(x.n || '')}</b><span class="pr27-is">${esc(x.d || FDESC[x.n] || '')}</span><button type="button" class="hn-btn ghost" data-hn="gtab" data-t="feats">See all feats ›</button>${by}`];
+    if (x.k === 'pod') { const pl = ['1st', '2nd', '3rd'][(x.p | 0) - 1] || ''; return [`gx27 pod p${x.p | 0}`, `<span class="pr27-ey">🏆 Top 3 unlocked</span><b class="gx27-big">${pl}</b><span class="pr27-is">place in the weekly guild challenge</span>${by}`]; }
+    if (x.k === 'evs') { const K = EVK[x.ek] || EVK.duel; const pz = prizeName(gid, x.pz); return ['gx27 evs', `<span class="pr27-ey">${K.i} Guild event</span><b class="pr27-nm">${esc(K.n)}</b><span class="pr27-is">${esc(K.d(Net.name(l.uid)))}${pz ? ` Winner becomes ${esc(pz)}.` : ''} ${(x.end | 0) > Date.now() ? `${esc(left27((x.end | 0) - Date.now()))}.` : 'Finished.'}</span><button type="button" class="hn-btn gold" data-ev27lb>Leaderboard ›</button>${by}`]; }
+    if (x.k === 'evw') { const K = EVK[x.ek] || EVK.duel; return ['gx27 evw', `<span class="pr27-ey">🏆 Event winner</span>${x.u ? `<b class="pr27-nm">${esc(Net.name(x.u))}</b><span class="pr27-is">won ${esc(K.n)} with ${fmt(x.v | 0)} ${esc(K.u)}</span>` : `<b class="pr27-nm">${esc(K.n)}</b><span class="pr27-is">ended with no winner</span>`}${by}`]; }
+    if (x.k === 'duelw') return ['gx27 duelw', `<span class="pr27-ey">⚔ Duel won</span><b class="pr27-nm">${esc(Net.name(x.u || l.uid))}</b><span class="pr27-is">beat ${esc(Net.name(x.h))} in a duel</span>${by}`];
+    return null; };
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-ev27lb]'); if (!b) return; const gid = SO.myGuildId(); if (!gid) return; const pnl = evPanel(gid, false);
+    if (!pnl) return toast('That event has finished.'); UI.openModal(`<div class="hn-result" data-noswipe style="--gc:${esc(gOf(gid).color || '#5fd8ff')}">${pnl}<div class="modal-actions"><button type="button" class="btn" data-close>Close</button></div></div>`, { small: true }); });
+  // ---- Vault upgrades as cards: art for what each one does; tap to flip for every level's bonus ----
+  const PK = {
+    haul: { c: '#c9d4e2', b: 'Every arena win pays out extra Beskar.', art: () => { let o = ''; [[22, 44], [50, 44], [78, 44], [36, 30], [64, 30], [50, 16]].forEach(([x, y], i) => { o += `<g transform="translate(${x} ${y})"><path d="M-12 8 L-8 -6 L8 -6 L12 8Z" fill="#9aa8ba"/><path d="M-8 -6 L8 -6 L6 -2 L-6 -2Z" fill="#eef3f8"/><path d="M-12 8 L-8 -6 L-6 -2 L-9 8Z" fill="#7a889a"/><path d="M-3 1 L3 1" stroke="#5a6678" stroke-width="1.2"/>${i === 5 ? '<path d="M6 -9 l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2 -2.6 -2.6 -1.2 2.6 -1.2Z" fill="#fff"/>' : ''}</g>`; }); return o; } },
+    luck: { c: '#5fe08a', b: 'Better odds of rare cards from bounty pucks.', art: () => { const puck = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="5" rx="16" ry="6" fill="#1a2a22"/><rect x="-16" y="-2" width="32" height="7" fill="${c}"/><ellipse cx="0" cy="-2" rx="16" ry="6" fill="#d8f5e2"/><ellipse cx="0" cy="-2" rx="10" ry="3.6" fill="none" stroke="${c}" stroke-width="1.4"/><path d="M-3 -2 h6 M0 -4.4 v4.8" stroke="${c}" stroke-width="1.6"/></g>`;
+      const spark = (x, y, r) => `<path d="M${x} ${y - r} L${x + r * 0.28} ${y - r * 0.28} L${x + r} ${y} L${x + r * 0.28} ${y + r * 0.28} L${x} ${y + r} L${x - r * 0.28} ${y + r * 0.28} L${x - r} ${y} L${x - r * 0.28} ${y - r * 0.28}Z" fill="#fff6c8"/>`;
+      return puck(40, 42, 1.1, '#2f9a5a') + puck(78, 36, 0.9, '#b8862a') + spark(60, 14, 6) + spark(94, 18, 4) + spark(22, 20, 4.5); } },
+    xp: { c: '#3ad0ff', b: 'More account XP from HoloNet battles.', art: () => `<g transform="translate(60 37)">${[26, 19, 12, 5].map((r, i) => `<circle r="${r}" fill="${i % 2 ? '#e8f6ff' : '#2a7fb0'}"/>`).join('')}</g><path d="M6 12 L52 34" stroke="#ff4a3a" stroke-width="3.2" stroke-linecap="round"/><path d="M6 12 L52 34" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><circle cx="58" cy="36" r="4" fill="#ffd23f"/><path d="M92 14 l4 8 9 1 -6.6 6.2 1.8 8.8 -8.2 -4.4 -8.2 4.4 1.8 -8.8 -6.6 -6.2 9 -1Z" fill="#ffd23f"/>` },
+    gxp: { c: '#ff5a6a', b: 'Every guild point counts for more.', art: () => `<rect x="30" y="6" width="3" height="60" rx="1.2" fill="#c8ccd2"/><circle cx="31.5" cy="6" r="3" fill="#ffd23f"/><path d="M33 9 H92 L84 22 L92 35 H33Z" fill="#b8243a"/><path d="M33 9 H92 L88 15 H33Z" fill="#e2465a"/><path d="M56 15 l6 -3 6 3 -1.4 7 -4.6 4 -4.6 -4Z" fill="#ffd8a8"/><path d="M40 35 L46 46 L52 35" fill="#8a1a2a"/><path d="M98 44 h14 M98 50 h10 M98 56 h6" stroke="#ff8a9a" stroke-width="2" stroke-linecap="round"/>` },
+    barracks: { c: '#ffb52e', b: 'More room in the hall for new members.', art: () => [26, 60, 94].map((x, i) => `<g transform="translate(${x} ${i === 1 ? 32 : 38}) scale(${i === 1 ? 1.15 : 0.95})"><path d="M-13 6 C-13 -12 13 -12 13 6 L13 12 L-13 12Z" fill="#eef1f4"/><path d="M-9 0 H9 V4 H2 V12 H-2 V4 H-9Z" fill="#1c2430"/><path d="M-13 6 h26" stroke="#ffb52e" stroke-width="2"/><path d="M-6 -8 C-2 -11 2 -11 6 -8" stroke="#ffb52e" stroke-width="1.6" fill="none"/></g>`).join('') + '<path d="M100 8 v10 M95 13 h10" stroke="#ffd23f" stroke-width="2.6" stroke-linecap="round"/>' },
+  };
+  const perkCards = (gid) => { const lead = SO.canManage(gid); const glv = SO.guildLevel(gid).lv; const bank = SO.bankOf(gid);
+    return Object.keys(SO.PERKS).map((k) => { const P = SO.PERKS[k]; const A = PK[k] || { c: '#8fe8ff', b: '', art: () => '' }; const lv = SO.perkLevel(gid, k); const cost = SO.PERK_COST[lv]; const needs = SO.PERK_NEEDS[lv]; const locked = lv < 3 && glv < needs; const ok = !locked && bank >= cost;
+      const act = lv >= 3 ? '<span class="pk27-max">Maxed</span>' : locked ? `<span class="pk27-lock">Needs guild level ${needs}</span>` : lead ? `<button type="button" class="hn-btn ${ok ? 'gold' : 'ghost'}" data-hn="gperk" data-k="${k}" ${ok ? '' : 'disabled'}>Upgrade · ${fmt(cost)}</button>` : `<span class="pk27-lock">${fmt(cost)} Beskar · leader or co-leader upgrades</span>`;
+      return `<div class="pk27 ${lv ? 'on' : ''}" data-pk27 tabindex="0" role="button" aria-label="${esc(P.name)}, level ${lv} of 3. Tap to see every level." style="--pc:${A.c}"><div class="pk27-in">
+        <div class="pk27-f"><svg viewBox="0 0 120 70" aria-hidden="true">${A.art()}</svg><b>${esc(P.name)}</b><small>${esc(A.b)}</small><span class="pk27-pips">${[1, 2, 3].map((n) => `<i class="${n <= lv ? 'on' : ''}"></i>`).join('')}<em>Lv ${lv}/3</em></span>${act}<span class="pk27-hint">Tap to flip ↻</span></div>
+        <div class="pk27-b"><b>${esc(P.name)}</b><p>Level ${lv} of 3</p><ol>${[1, 2, 3].map((n) => `<li class="${n === lv ? 'cur' : n < lv ? 'got' : ''}"><i>Lv ${n}</i><span>${esc(P.desc(P.vals[n]))}</span><small>${fmt(SO.PERK_COST[n - 1])} · guild Lv ${SO.PERK_NEEDS[n - 1]}+</small></li>`).join('')}</ol><span class="pk27-hint">Tap to flip back ↻</span></div></div></div>`; }).join(''); };
+  document.addEventListener('click', (e) => { const c = e.target.closest && e.target.closest('[data-pk27]'); if (!c || e.target.closest('button')) return; c.classList.toggle('flip'); const f = c.querySelector('.pk27-f'); if (f) { f.classList.remove('fl'); void f.offsetWidth; f.classList.add('fl'); } });
+  document.addEventListener('keydown', (e) => { if (e.key !== 'Enter' && e.key !== ' ') return; const c = e.target.closest && e.target.closest('[data-pk27]'); if (!c || e.target !== c) return; e.preventDefault(); c.classList.toggle('flip'); });
+  // ---- Settings: identity (name is permanent; tag, picture, crest and colour can change) and minimum rating ----
+  const MINP = [[0, 'Anyone'], [1000, 'Bronze 1,000+'], [1300, 'Silver 1,300+'], [1600, 'Gold 1,600+'], [1800, '1,800+'], [2050, 'Kyber 2,050+'], [2300, '2,300+'], [2500, 'Legend 2,500+']];
+  const minSec = (gid) => { const cur = gOf(gid).min | 0; return `<div class="hn-sec"><h3>Minimum rating</h3><p class="muted small" style="margin:0 0 8px">Pilots below this arena rating can't join (invites skip it).</p><div class="min27">${MINP.map(([v, n]) => `<button type="button" class="hn-btn ${v === cur ? 'gold' : 'ghost'}" data-min27="${v}">${n}</button>`).join('')}</div></div>`; };
+  const identSec = (gid) => { const g = gOf(gid); return `<div class="hn-sec id27"><h3>Name, tag and look</h3>
+    <div class="id27-row"><span class="lb">Name</span><b>${esc(g.name || '')}</b><small class="muted">Permanent: a guild's name can't be changed.</small></div>
+    <div class="id27-row"><span class="lb">Tag</span><input class="pf-in" data-id27tag maxlength="4" value="${esc(g.tag || '')}" style="width:90px;text-transform:uppercase"><button type="button" class="hn-btn" data-id27save>Save tag</button></div>
+    <div class="id27-row"><span class="lb">Look</span>${SO.emblem(g, 44)}<button type="button" class="hn-btn gold" data-hn="gedit">Change picture, crest, colour and motto</button></div></div>`; };
+  document.addEventListener('click', async (e) => { const b = e.target.closest && e.target.closest('[data-min27],[data-id27save]'); if (!b) return; const gid = SO.myGuildId(); if (!gid) return;
+    if (b.dataset.min27 != null) { if (!canMine('join', gid)) return; const v = Math.max(0, Math.min(2500, +b.dataset.min27 | 0)); return save27(gid, { min: v }, v ? `Pilots need ${fmt(v)} rating to join.` : 'Anyone can join (no minimum rating).'); }
+    if (!SO.canManage(gid)) return; const inp = document.querySelector('[data-id27tag]'); const t = String(inp ? inp.value : '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+    if (t.length < 2) return toast('Pick a 2–4 letter tag.'); if (!SO.SAFE.ok(t)) return toast('Keep it friendly: pick a different tag.');
+    if ((SO.G.guilds || []).some((x) => x && x.id !== gid && String(x.tag || '').toUpperCase() === t)) return toast(`[${t}] is already taken by another guild.`);
+    if (t === gOf(gid).tag) return toast('That is already your tag.'); if (await UI.confirmBox(`Change your tag to [${t}]?`, 'It shows next to every member\'s name across the HoloNet.', 'Change tag')) save27(gid, { tag: t }, `Your tag is now [${t}].`); });
+  // Founding: the name is for keeps, so confirm it first; rating presets on the form.
+  if (CL.gcreate && !CL.gcreate.__27) { const baseCreate = CL.gcreate; CL.gcreate = async (b, ...rest) => { const f = b.closest('.g-form'); const v = (k) => ((f && f.querySelector(`[data-gf="${k}"]`)) || {}).value || '';
+      const name = SO.cleanText(v('name'), 22); const tag = SO.cleanText(v('tag'), 4).toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (name.length >= 3 && tag.length >= 2) { if ((SO.G.guilds || []).some((x) => x && String(x.tag || '').toUpperCase() === tag)) return toast(`[${tag}] is already taken by another guild. Pick another tag.`);
+        if (!(await UI.confirmBox(`Found [${tag}] ${name}?`, `Your guild's name can never be changed after this, so check the spelling. You can change the tag, motto, picture, crest, colour and who can join any time in Settings.`, 'Found guild'))) return; }
+      return baseCreate(b, ...rest); }; CL.gcreate.__27 = true; }
+  const foundView = (html) => { if (html.indexOf('data-gf="min"') < 0) return html; const box = document.createElement('div'); box.innerHTML = html; const inp = box.querySelector('[data-gf="min"]'); const fd = box.querySelector('.g-found');
+    if (fd) fd.classList.add('f27'); if (inp) { const lab = inp.closest('label'); const host = lab || inp; host.insertAdjacentHTML('afterend', `<div class="min27 f27-min" role="group" aria-label="Minimum rating presets">${MINP.map(([v, n]) => `<button type="button" class="hn-btn ${v === 0 ? 'gold' : 'ghost'}" data-min27f="${v}">${n}</button>`).join('')}</div>`); }
+    const nm = box.querySelector('[data-gf="name"]'); if (nm) { const lab = nm.closest('label') || nm; lab.insertAdjacentHTML('afterend', '<p class="f27-note">⚠ Your guild\'s name is permanent. The tag, motto, look and joining rules can change later.</p>'); }
+    return box.innerHTML; };
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-min27f]'); if (!b) return; const f = b.closest('.g-form, .g-found'); const inp = f && f.querySelector('[data-gf="min"]'); if (!inp) return; inp.value = b.dataset.min27f;
+    b.parentNode.querySelectorAll('[data-min27f]').forEach((x) => { x.classList.toggle('gold', x === b); x.classList.toggle('ghost', x !== b); }); });
+  if (V.guilds && !V.guilds.__f27) { const baseGs = V.guilds; V.guilds = (...a) => { const h = baseGs(...a); try { return foundView(h); } catch (e) { return h; } }; V.guilds.__f27 = true; }
+  // ---- 2.7 guild banners: one for every guild level (6, 7 and 9 join 2–5 and 8) and a legendary one at level 10 ----
+  if (SO.BANNERS && !SO.BANNERS.aurora) { Object.assign(SO.BANNERS, {
+    aurora: { name: 'Nebula Aurora', how: 'Guild level 6', lv: 6 }, storm: { name: 'Kamino Storm', how: 'Guild level 7', lv: 7 }, ion: { name: 'Ion Storm', how: 'Guild level 9', lv: 9 },
+    throne: { name: 'Throne of Mandalore', how: 'Guild level 10 · legendary', lv: 10 },
+    clans: { name: 'Clan Colours', how: '4,000 Beskar from the Vault', cost: 4000 }, station: { name: 'Battle Station', how: '6,000 Beskar from the Vault', cost: 6000 } });
+    const st = document.createElement('style'); st.textContent = `.gb-aurora{background:linear-gradient(180deg,#06121c,#0a0a22)}.gb-aurora .a{background:linear-gradient(100deg,transparent 10%,rgba(80,255,170,.35) 30%,rgba(120,90,255,.35) 55%,transparent 80%);filter:blur(6px);animation:gb27wave 7s ease-in-out infinite alternate}.gb-aurora .b{background:linear-gradient(80deg,transparent 20%,rgba(60,200,255,.25) 45%,rgba(255,90,200,.22) 65%,transparent 85%);filter:blur(8px);animation:gb27wave 9s ease-in-out infinite alternate-reverse}.gb-aurora .c{background-image:radial-gradient(1.2px 1.2px at 12px 18px,#fff,transparent),radial-gradient(1px 1px at 70px 40px,#cfe,transparent),radial-gradient(1.4px 1.4px at 44px 8px,#fff,transparent);background-size:90px 60px;opacity:.7}
+.gb-storm{background:linear-gradient(180deg,#0a141e,#16222e 60%,#0c1820)}.gb-storm .a{background:repeating-linear-gradient(105deg,rgba(170,210,240,.18) 0 1px,transparent 1px 9px);background-size:200px 200px;animation:gb27rain .6s linear infinite}.gb-storm .b{background:radial-gradient(ellipse 60% 80% at 70% 0,rgba(230,245,255,.55),transparent 60%);opacity:0;animation:gb27flash 5s steps(1) infinite}.gb-storm .c{background:linear-gradient(0deg,rgba(40,90,130,.5),transparent 40%)}
+.gb-ion{background:radial-gradient(ellipse 80% 120% at 50% 50%,#0a1e3a,#040814 70%)}.gb-ion .a{background:repeating-linear-gradient(70deg,transparent 0 22px,rgba(120,200,255,.5) 22px 23px,transparent 23px 46px),repeating-linear-gradient(-60deg,transparent 0 30px,rgba(170,140,255,.4) 30px 31px,transparent 31px 60px);animation:gb27zap 1.4s steps(3) infinite}.gb-ion .b{background:radial-gradient(circle at 30% 50%,rgba(90,180,255,.45),transparent 30%),radial-gradient(circle at 75% 40%,rgba(160,120,255,.35),transparent 28%);animation:gbPulse 2s ease-in-out infinite}.gb-ion .c{background:linear-gradient(110deg,transparent 40%,rgba(200,230,255,.25) 50%,transparent 60%);animation:gbShine 4s ease-in-out infinite}
+.gb-throne{background:radial-gradient(ellipse 70% 130% at 50% 110%,#6a4a10,#1a1206 60%,#0a0704)}.gb-throne .a{background:conic-gradient(from 0deg at 50% 120%,transparent 0 10deg,rgba(255,210,90,.28) 12deg,transparent 16deg 34deg,rgba(255,230,140,.22) 36deg,transparent 40deg 58deg,rgba(255,210,90,.28) 60deg,transparent 64deg 300deg,rgba(255,210,90,.28) 302deg,transparent 306deg 324deg,rgba(255,230,140,.22) 326deg,transparent 330deg 346deg,rgba(255,210,90,.28) 348deg,transparent 352deg);animation:gbPulse 3s ease-in-out infinite}.gb-throne .b{background:repeating-linear-gradient(90deg,rgba(200,210,225,.12) 0 2px,transparent 2px 38px),linear-gradient(0deg,rgba(190,200,215,.18),transparent 30%)}.gb-throne .c{background:linear-gradient(110deg,transparent 35%,rgba(255,240,190,.45) 50%,transparent 65%);animation:gbShine 3.2s ease-in-out infinite}
+.gb-clans{background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 45%,#05080e),#05080e)}.gb-clans .a{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--gc) 40%,transparent) 0 18px,transparent 18px 36px);animation:gb27slide 6s linear infinite}.gb-clans .b{background:linear-gradient(0deg,rgba(0,0,0,.45),transparent)}.gb-clans .c{background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);animation:gbShine 5s ease-in-out infinite}
+.gb-station{background:linear-gradient(180deg,#121418,#05060a)}.gb-station .a{background:repeating-linear-gradient(0deg,rgba(150,160,175,.14) 0 1px,transparent 1px 14px),repeating-linear-gradient(90deg,rgba(150,160,175,.1) 0 1px,transparent 1px 26px)}.gb-station .b{background:linear-gradient(90deg,transparent,rgba(80,255,120,.9) 48%,#e8fff0 50%,rgba(80,255,120,.9) 52%,transparent);height:3px;top:46%;bottom:auto;filter:drop-shadow(0 0 6px #4aff8a);animation:gb27laser 3.4s ease-in infinite}.gb-station .c{background:radial-gradient(circle at 82% 50%,rgba(255,255,255,.08),transparent 30%)}
+@keyframes gb27wave{0%{transform:translateX(-12%) skewX(-6deg)}100%{transform:translateX(12%) skewX(6deg)}}@keyframes gb27rain{to{background-position:-40px 200px}}@keyframes gb27flash{0%,88%,94%,100%{opacity:0}90%,92%{opacity:1}}@keyframes gb27zap{0%{opacity:.4}33%{opacity:1}66%{opacity:.2}}@keyframes gb27slide{to{background-position:102px 0}}@keyframes gb27laser{0%{transform:translateX(-100%);opacity:0}20%{opacity:1}60%{transform:translateX(100%);opacity:1}61%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.gb-aurora i,.gb-storm i,.gb-ion i,.gb-throne i,.gb-clans i,.gb-station i{animation:none!important}}`; document.head.appendChild(st); }
+  // ---------- 2.7: the whole HoloNet in the Guild Hall style ----------
+  // Glass panels with a coloured glow, accent-bar headings, tiles that lift and shine, icons on the small tiles, and a
+  // new "Join a guild" card. Only the look changes: every button does what it did before.
+  const MINI_IC = { forge: ['#ff9a3c', 'M6 20h12M8 20l1-6h6l1 6M7 14h10l-1-3H8zM12 4v4M9 6l3-2 3 2'], leaders: ['#ffd23f', 'M7 20V11M12 20V6M17 20v-6M4 20h16'], findpilot: ['#3ad0ff', 'M11 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15.5 15.5L20 20'],
+    databank: ['#b8a8ff', 'M5 6c0-1.5 3-2.5 7-2.5s7 1 7 2.5v12c0 1.5-3 2.5-7 2.5s-7-1-7-2.5zM5 6c0 1.5 3 2.5 7 2.5s7-1 7-2.5M5 12c0 1.5 3 2.5 7 2.5s7-1 7-2.5'], leagues: ['#5fe08a', 'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z'],
+    vault: ['#b8a8ff', 'M4 7h16v12H4zM8 7V5h8v2M12 11v4'], captured: ['#ff6a4a', 'M5 5h14v14H5zM9 9h6v6H9z'], guild: ['#5fd8ff', 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z'], duels: ['#ff6a4a', 'M5 19L15 9M9 19L19 9M14 4h6v6M4 14v6h6'] };
+  const hubView = (html) => { const box = document.createElement('div'); box.innerHTML = html;
+    box.querySelectorAll('.hn-mini[data-hn]').forEach((b) => { const ic = MINI_IC[b.dataset.hn]; if (!ic || b.querySelector('.hm27')) return; b.style.setProperty('--tc', ic[0]); b.insertAdjacentHTML('afterbegin', `<i class="hm27" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${ic[1]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`); });
+    const gt = box.querySelector('.hn-tile.hv-guild'); const gid = SO.myGuildId();
+    if (gt && !gid) { const npc = (HN.npcGuilds ? HN.npcGuilds() : []).slice(0, 3);
+      gt.classList.add('j27'); gt.innerHTML = `<div class="bg j27-bg"><span class="j27-rays"></span>${npc.map((g, i) => `<span class="j27-e e${i}">${SO.emblem(g, 74)}</span>`).join('')}</div><em>Guilds · Rise of the Clans</em><b>Join a Guild</b><span>Your own Guild Hall, guild raids, events, a weekly challenge and promotions. Find a clan or found your own.</span><span class="j27-chips"><i>Guild Hall</i><i>Raids</i><i>Events</i><i>Weekly plaques</i></span><span class="j27-go">Find your clan ›</span>`; }
+    return box.innerHTML; };
+  if (V.hub && !V.hub.__h27) { const baseHub = V.hub; V.hub = (...a) => { const h = baseHub(...a); try { return hubView(h); } catch (e) { return h; } }; V.hub.__h27 = true; }
+  { const st = document.createElement('style'); st.textContent = `.view.hn .hv-h{display:flex;align-items:center;gap:8px}.view.hn .hv-h::before{content:'';width:4px;height:14px;border-radius:2px;background:#5fd8ff;box-shadow:0 0 8px #5fd8ff}
+.view.hn .hn-tile{--tc:#5fd8ff;border:1px solid color-mix(in srgb,var(--tc) 45%,#1e2c48);border-radius:18px;box-shadow:0 14px 30px -22px var(--tc);transition:transform .15s,box-shadow .2s,border-color .2s;overflow:hidden;position:relative}
+.view.hn .hn-tile::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.12) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s}
+.view.hn .hn-tile:hover,.view.hn .hn-tile:focus-visible{transform:translateY(-3px);border-color:var(--tc);box-shadow:0 18px 34px -18px var(--tc),0 0 0 1px var(--tc)}.view.hn .hn-tile:hover::after{transform:translateX(120%)}
+.view.hn .hn-tile em{color:var(--tc);text-shadow:0 1px 3px #000}.view.hn .hn-tile[data-kind="ship"]{--tc:#b8a8ff}.view.hn .hn-tile[data-hn="duels"]{--tc:#ff6a4a}.view.hn .hn-tile[data-hn="raid"]{--tc:#ffd23f}.view.hn .hn-tile.hv-guild{--tc:var(--gc,#5fd8ff)}.view.hn .hn-tile[data-hn="forge"]{--tc:#ff9a3c}
+.view.hn .hn-mini{--tc:#5fd8ff;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;border:1px solid color-mix(in srgb,var(--tc) 35%,#1e2c48);border-radius:16px;background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--tc) 14%,transparent),transparent 60%),linear-gradient(160deg,#0c1a2e,#070e1a);transition:transform .15s,box-shadow .2s,border-color .2s}
+.view.hn .hn-mini:hover{transform:translateY(-2px);border-color:var(--tc);box-shadow:0 12px 24px -16px var(--tc)}.view.hn .hn-mini>b{grid-column:2;grid-row:1}.view.hn .hn-mini>small{grid-column:1/-1;grid-row:2;margin-top:4px}
+.hm27{grid-row:1;grid-column:1;display:grid;place-items:center;width:32px;height:32px;border-radius:12px;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,#08111e);border:1px solid color-mix(in srgb,var(--tc) 45%,transparent)}.hm27 svg{width:19px;height:19px}
+.view.hn .hn-head,.view.hn .hv-me{border-radius:18px;border:1px solid rgba(95,216,255,.4);background:radial-gradient(120% 140% at 0 0,rgba(95,216,255,.14),transparent 60%),linear-gradient(160deg,#0c1a2e,#070e1a);box-shadow:0 14px 30px -22px #5fd8ff}
+.view.hn .hn-seg{border-radius:16px;background:rgba(5,10,22,.85);border:1px solid #1e2c48}.view.hn .hn-seg button.on,.view.hn .hn-seg .on{box-shadow:0 0 14px -4px #5fd8ff}
+.view.hn:not(.hnv-guild) .hn-sec{padding:12px 14px;border-radius:16px;border:1px solid color-mix(in srgb,#5fd8ff 28%,#1e2c48);background:radial-gradient(120% 140% at 0 0,rgba(95,216,255,.08),transparent 60%),linear-gradient(160deg,#0c1a2e,#070e1a)}
+.view.hn .hn-board>div{border-radius:10px;transition:background .15s}.view.hn .hn-board>div:hover{background:rgba(95,216,255,.06)}.view.hn .hn-back{border-radius:999px}
+.hn-tile.j27{--tc:#ffd23f;min-height:250px;padding-top:86px!important}.hn-tile.j27 .bg{z-index:0}.hn-tile.j27>em,.hn-tile.j27>b,.hn-tile.j27>span{position:relative;z-index:1}.j27-bg{background:radial-gradient(ellipse 80% 90% at 70% 40%,rgba(255,210,63,.22),transparent 60%),radial-gradient(ellipse 60% 70% at 20% 80%,rgba(95,216,255,.18),transparent 60%),linear-gradient(160deg,#0e1c32,#060b16)}
+.j27-rays{position:absolute;inset:-40%;background:conic-gradient(from 0deg at 70% 40%,transparent 0 12deg,rgba(255,210,63,.12) 14deg,transparent 18deg 60deg,rgba(255,210,63,.1) 62deg,transparent 66deg 120deg,rgba(95,216,255,.1) 122deg,transparent 126deg 200deg,rgba(255,210,63,.12) 202deg,transparent 206deg 290deg,rgba(95,216,255,.1) 292deg,transparent 296deg);animation:pr27spin 30s linear infinite}
+.j27-e{position:absolute;top:10px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}.j27-e svg,.j27-e img{width:64px!important;height:64px!important}.j27-e.e0{right:14px;transform:rotate(8deg);animation:j27f 6s ease-in-out infinite}.j27-e.e1{right:90px;transform:scale(.86) rotate(-10deg);opacity:.9;animation:j27f 7s ease-in-out infinite -2s}.j27-e.e2{right:166px;transform:scale(.74) rotate(-4deg);opacity:.8;animation:j27f 8s ease-in-out infinite -4s}
+@keyframes j27f{50%{translate:0 -6px}}.j27-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;position:relative}.j27-chips i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(255,210,63,.14);border:1px solid rgba(255,210,63,.45);color:#ffe9a8}
+.j27-go{display:inline-block;justify-self:start;width:auto!important;margin-top:8px;padding:8px 14px;border-radius:999px;background:#ffd23f;color:#1a1204!important;opacity:1!important;font-weight:800;font-size:13px;position:relative;box-shadow:0 0 18px -4px #ffd23f}
+@media (prefers-reduced-motion:reduce){.j27-rays,.j27-e{animation:none!important}.view.hn .hn-tile::after{display:none}}`; document.head.appendChild(st); }
+  // ---- Launch day: a wave of HoloNet pilots of every level joins (or asks to join) real guilds for the first day ----
+  HN.rgSurge = (gid) => { const T = ACK_T(); const now = Date.now(); if (now < T || now > T + 864e5) return null; const k = h27(`surge:${gid}`); return { extra: 3 + (k % 3), gap: (20 + (k % 40)) * 60000 }; };
   // ---- Vault: the level-up goal everyone can see, and coloured donate buttons with a custom amount ----
   const vaultView = (body, gid) => { try {
     const L = SO.guildLevel(gid); const bank = SO.bankOf(gid); const box = body.querySelector('.g-lvup');
@@ -1204,6 +1460,7 @@
         ${cost ? `<div class="v27-bar"><i style="width:${pct}%"></i><span>${Math.floor(pct)}%</span></div>` : ''}
         <p class="v27-st">${!cost ? 'Your guild is at the top level. Spend the Vault on upgrades below.' : ready ? (lead ? 'Goal reached! Level the guild up now.' : 'Goal reached! The leader or co-leader can level the guild up now.') : `${fmt(cost - bank)} Beskar to go. Every donation counts.`}</p>
         ${cost && lead ? `<button type="button" class="hn-btn ${ready ? 'gold v27-go' : 'ghost'}" data-hn="glvl" ${ready ? '' : 'disabled'}>Level up to ${L.lv + 1}</button>` : ''}</div>`; }
+    const pms = body.querySelector('.g-ms'); if (pms && pms.querySelector('[data-hn="gperk"], .g-m')) { pms.className = 'pk27s'; pms.innerHTML = perkCards(gid); }
     const don = body.querySelector('.hv-don'); if (don) { const have = S().beskar | 0;
       don.className = 'v27-don'; don.innerHTML = `${[[100, 'd1'], [500, 'd2'], [1000, 'd3']].map(([n, c]) => `<button type="button" class="v27-d ${c}" data-hn="gdon" data-n="${n}" ${have >= n ? '' : 'disabled'}><small>Donate</small><b>${fmt(n)}</b></button>`).join('')}<button type="button" class="v27-d d4" data-v27c ${have >= 1 ? '' : 'disabled'}><small>Donate</small><b>Custom</b></button>`; }
   } catch (e) { /* */ } };
@@ -1222,7 +1479,7 @@
 .h27-page .h27-stats div{background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 14%,#0c1a2e),#08111e);border-color:color-mix(in srgb,var(--gc) 35%,#22365a);border-radius:12px}.h27-page .h27-stats b{font-size:17px}
 .h27-aboutc{margin:12px 0 4px;padding:12px 14px 12px 16px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 20%,#0c1a2e),#08111e);border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);border-left:4px solid var(--gc)}.h27-aboutc span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);font-weight:800;margin-bottom:4px}.h27-aboutc p{margin:0;font-size:15.5px;line-height:1.5;color:#f4f8ff}.h27-aboutc.empty p{color:#a9bbd8;font-size:13.5px;font-style:italic}
 .h27-page .h27-pinned{border-color:#ffd23f}.h27-page .h27-pinned>h3::before{background:#ffd23f;box-shadow:0 0 8px #ffd23f}.h27-page .hv-annl{padding:8px 10px;border-radius:10px;background:rgba(255,210,63,.07);margin:0 0 6px}
-.h27-page form.g-say{display:flex!important;flex-wrap:nowrap;gap:8px;align-items:center;padding:6px;border-radius:14px;background:rgba(5,10,22,.96);box-shadow:0 -8px 18px -10px rgba(0,0,0,.9)}.h27-page form.g-say [data-chat]{flex:1 1 auto;min-width:0;width:auto}.h27-page form.g-say button[type=submit]{flex:none;width:auto;min-width:84px}
+.h27-page form.g-say{position:relative;bottom:auto;margin-top:8px;display:flex!important;flex-wrap:nowrap;gap:8px;align-items:center;padding:6px;border-radius:14px;background:rgba(5,10,22,.96);box-shadow:0 -8px 18px -10px rgba(0,0,0,.9)}.h27-page form.g-say [data-chat]{flex:1 1 auto;min-width:0;width:auto}.h27-page form.g-say button[type=submit]{flex:none;width:auto;min-width:84px}
 .h27-tools{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--gc);background:transparent;color:var(--gc);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s}.h27-tools[aria-expanded=true]{background:var(--gc);color:#05080e}
 .h27-page .g-chat .msg{grid-template-columns:minmax(0,1fr);gap:3px}.h27-page .g-chat .msg>p{justify-self:start;max-width:min(600px,94%)}.h27-page .g-chat .msg.me{justify-items:end}.h27-page .g-chat .msg.me>p{justify-self:end;border-radius:12px 4px 12px 12px}
 .h27-tray{position:absolute;right:0;bottom:calc(100% + 6px);z-index:31;display:grid;gap:4px;width:min(300px,100%);padding:6px;border-radius:12px;background:#08121e;border:1px solid var(--gc);box-shadow:0 10px 28px rgba(0,0,0,.55)}.h27-tray button{display:flex;gap:10px;align-items:center;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px;min-height:44px;color:#eef3ff;font:inherit;cursor:pointer}.h27-tray button:hover{background:color-mix(in srgb,var(--gc) 16%,transparent)}.h27-tray i{font-style:normal;font-size:18px}.h27-tray small{display:block;color:#9fc4d8;font-size:11.5px}`; document.head.appendChild(st); }
@@ -1251,4 +1508,28 @@
 .v27-don{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 10px}.v27-d{display:grid;gap:1px;justify-items:center;padding:10px 4px;min-height:58px;border-radius:14px;border:1px solid;cursor:pointer;font:inherit;color:#fff;transition:transform .12s,box-shadow .15s}.v27-d small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}.v27-d b{font:800 17px/1.1 var(--font-display)}
 .v27-d:hover:not(:disabled){transform:translateY(-2px)}.v27-d:disabled{opacity:.4;cursor:not-allowed}.v27-d.d1{background:linear-gradient(160deg,#1a4f8a,#0c2440);border-color:#3a9bff}.v27-d.d2{background:linear-gradient(160deg,#2d6e3e,#0f2a18);border-color:#5fe08a}.v27-d.d3{background:linear-gradient(160deg,#8a5a10,#3a2406);border-color:#ffd23f;color:#ffe9a8}.v27-d.d4{background:linear-gradient(160deg,#4a2f7a,#1a1030);border-color:#b8a8ff}
 @media (max-width:420px){.v27-don{grid-template-columns:repeat(2,minmax(0,1fr))}}`; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = `.g-chat .msg>.g-rx.rx27u{justify-self:center;margin:4px 0 2px}
+.rc27-fs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rc27-f{display:grid;gap:3px;text-align:left;padding:10px;border-radius:12px;border:1px solid #2a3c5e;background:#0a1426;color:#eef3ff;font:inherit;cursor:pointer}.rc27-f small{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#9fb3cc}.rc27-f b{font-size:14px}.rc27-f em{font-style:normal;font-size:11.5px;color:#c8d6ea}.rc27-f.on{border-color:#ff6a4a;box-shadow:0 0 0 2px rgba(255,106,74,.35);background:linear-gradient(160deg,rgba(255,90,60,.18),#0a1426)}.rc27-f:disabled{opacity:.45;cursor:not-allowed}.rc27-hp{display:block;height:6px;border-radius:999px;background:#050b14;overflow:hidden}.rc27-hp i{display:block;height:100%;background:linear-gradient(90deg,#ff6a4a,#ffb04a)}.rc27-r{font-size:13px;color:#ffd0c0}
+.g-chat .msg>p.gx27{justify-self:stretch!important;max-width:none!important;display:grid;justify-items:center;gap:3px;text-align:center;padding:16px 14px 10px;border-radius:16px!important;border:1px solid var(--xc,#ffd23f);background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--xc,#ffd23f) 30%,transparent),transparent 70%),linear-gradient(160deg,#101d33,#070d18)!important;box-shadow:0 0 22px -8px var(--xc,#ffd23f)}
+.gx27 .pr27-ey{color:var(--xc,#ffd23f)}.gx27.lvl{--xc:#3ad0ff}.gx27.feat{--xc:#b8a8ff}.gx27.pod.p1{--xc:#ffd23f}.gx27.pod.p2{--xc:#d6dde8}.gx27.pod.p3{--xc:#e09a5a}.gx27.evs{--xc:#5fe08a}.gx27.evw{--xc:#ffd23f}.gx27.duelw{--xc:#ff6a4a}
+.gx27-big{font:900 clamp(34px,10vw,52px)/1 var(--font-display);color:#fff;text-shadow:0 0 18px var(--xc,#ffd23f);animation:pr27pop .7s cubic-bezier(.2,1.6,.4,1) both}.gx27 .hn-btn{margin-top:6px}
+.ev27{display:grid;gap:8px;margin:0 0 12px;padding:14px;border-radius:16px;border:1px solid #5fe08a;background:radial-gradient(120% 120% at 0 0,rgba(95,224,138,.16),transparent 60%),linear-gradient(160deg,#0c1a2e,#070e1a);box-shadow:0 0 22px -10px #5fe08a}.ev27.done{border-color:#ffd23f;box-shadow:0 0 22px -10px #ffd23f}
+.ev27-top{display:flex;gap:12px;align-items:flex-start}.ev27-i{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(95,224,138,.14);border:1px solid rgba(95,224,138,.5);font-size:24px}.ev27-top .eyebrow{margin:0;color:#5fe08a}.ev27-n{display:block;font-family:var(--font-display);font-size:18px;letter-spacing:.04em}.ev27-top small{display:block;color:#c8d6ea;font-size:13px;margin-top:2px}
+.ev27-b{list-style:none;margin:0;padding:0;display:grid;gap:4px}.ev27-b li{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:10px;background:rgba(8,16,30,.8);border:1px solid #1e2c48}.ev27-b li i{font-style:normal;flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:#1a2a44}.ev27-b li:nth-child(1) i{background:#ffd23f;color:#1a1204}.ev27-b li:nth-child(2) i{background:#d6dde8;color:#111}.ev27-b li:nth-child(3) i{background:#e09a5a;color:#1a0c04}.ev27-b li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ev27-b li b small{color:#9fb3cc;font-weight:600}.ev27-b li.me{border-color:#5fe08a}.ev27-b li.none{justify-content:center;color:#9fb3cc}
+.ev27-act{display:flex;flex-wrap:wrap;gap:8px}.ev27-win{margin:0;font-size:15px}
+.ev27-ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:8px}.ev27-k{display:grid;gap:2px;text-align:left;padding:10px;border-radius:12px;border:1px solid #2a3c5e;background:#0a1426;color:#eef3ff;font:inherit;cursor:pointer}.ev27-k i{font-style:normal;font-size:20px}.ev27-k small{font-size:11.5px;color:#9fb3cc}.ev27-k.on{border-color:#5fe08a;box-shadow:0 0 0 2px rgba(95,224,138,.35);background:linear-gradient(160deg,rgba(95,224,138,.14),#0a1426)}
+.pk27s{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px;align-items:stretch}.pk27{cursor:pointer;outline:none;border-radius:16px}.pk27-in{height:100%}
+.pk27-f,.pk27-b{height:100%;box-sizing:border-box;display:grid;align-content:start;gap:4px;padding:10px 12px 12px;border-radius:16px;border:1px solid color-mix(in srgb,var(--pc) 45%,#1e2c48);background:radial-gradient(120% 80% at 50% 0,color-mix(in srgb,var(--pc) 20%,transparent),transparent 70%),linear-gradient(170deg,#0e1c32,#070d18);transition:transform .15s,box-shadow .2s}
+.pk27-b{display:none;height:auto!important;min-height:100%}.pk27.flip .pk27-f{display:none}.pk27.flip .pk27-in{height:auto}.pk27.flip .pk27-b{display:grid;animation:pk27flip .4s cubic-bezier(.3,.7,.3,1)}.pk27:not(.flip) .pk27-f.fl{animation:pk27flip .4s cubic-bezier(.3,.7,.3,1)}
+@keyframes pk27flip{0%{transform:perspective(700px) rotateY(90deg);opacity:.4}100%{transform:none;opacity:1}}
+.pk27:hover .pk27-f,.pk27:focus-visible .pk27-f,.pk27:hover .pk27-b{box-shadow:0 10px 24px -12px var(--pc),0 0 0 1px var(--pc);transform:translateY(-3px)}.pk27.on .pk27-f{border-color:var(--pc)}
+.pk27-f svg{width:100%;height:auto;aspect-ratio:12/7;border-radius:10px;background:radial-gradient(circle at 50% 60%,color-mix(in srgb,var(--pc) 22%,#0a1424),#060b16)}.pk27-f b,.pk27-b>b{font-family:var(--font-display);font-size:15px;letter-spacing:.04em;color:#fff}.pk27-f small{color:#c8d6ea;font-size:12px;line-height:1.35}
+.pk27-pips{display:flex;align-items:center;gap:5px;margin:2px 0}.pk27-pips i{width:22px;height:6px;border-radius:999px;background:#1e2c48}.pk27-pips i.on{background:var(--pc);box-shadow:0 0 8px var(--pc)}.pk27-pips em{font-style:normal;font-size:11px;color:#9fb3cc;margin-left:4px}
+.pk27-max{font-weight:800;color:var(--pc);font-size:13px}.pk27-lock{font-size:11.5px;color:#9fb3cc}.pk27-hint{font-size:10.5px;color:#7f93ad;margin-top:auto;padding-top:4px}.pk27-f .hn-btn{justify-self:start}
+.pk27-b>p{margin:0;color:var(--pc);font-weight:800;font-size:13px}.pk27-b ol{list-style:none;margin:4px 0;padding:0;display:grid;gap:6px}.pk27-b li{display:grid;gap:1px;padding:7px 9px;border-radius:10px;background:rgba(8,16,30,.85);border:1px solid #1e2c48}.pk27-b li i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:#9fb3cc}.pk27-b li span{font-size:12.5px}.pk27-b li small{font-size:10.5px;color:#7f93ad}.pk27-b li.got{border-color:color-mix(in srgb,var(--pc) 40%,#1e2c48)}.pk27-b li.cur{border-color:var(--pc);box-shadow:0 0 12px -4px var(--pc)}.pk27-b li.cur i{color:var(--pc)}
+@media (prefers-reduced-motion:reduce){.pk27-f,.pk27-b{animation:none!important}}
+.min27{display:flex;flex-wrap:wrap;gap:6px}.min27 .hn-btn{padding:6px 10px;font-size:12px;min-height:34px}
+.id27-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 0;border-top:1px solid rgba(255,255,255,.06)}.id27-row:first-of-type{border-top:0}.id27-row .lb{width:46px;flex:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9fb3cc}.id27-row small{flex-basis:100%;padding-left:56px}
+.g-found.f27{border:1px solid rgba(95,216,255,.35);background:radial-gradient(120% 120% at 0 0,rgba(95,216,255,.12),transparent 60%),linear-gradient(160deg,#0c1a2e,#070e1a);border-radius:16px}.g-found.f27>summary{background:linear-gradient(120deg,rgba(255,210,63,.14),rgba(95,216,255,.06));border-radius:14px}.g-found.f27 .pf-in{border-radius:10px}.f27-min{margin:6px 0 4px}.f27-note{margin:4px 0 6px;padding:8px 10px;border-radius:10px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);color:#ffe9a8;font-size:12.5px}
+.hn-result.k27k{border:1px solid var(--gc);background:radial-gradient(120% 80% at 50% 0,color-mix(in srgb,var(--gc) 20%,transparent),transparent 65%),linear-gradient(170deg,#0e1c32,#070d18);border-radius:18px;text-align:center}.k27k .eyebrow{color:var(--gc)}.k27k-ic{width:54px;height:54px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:rgba(255,90,106,.12);border:1px solid rgba(255,90,106,.5)}.k27k .modal-actions{justify-content:center}`; document.head.appendChild(st); }
 })(window);

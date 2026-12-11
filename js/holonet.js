@@ -7204,9 +7204,11 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // How many pilots a guild wants: enough to reach 8 to 11, none once real players fill it.
   const rgTarget = (gid) => 8 + (hashS(gid) % 4);
   const rgReal = (gid) => membersOf(gid).filter((u) => !(NPC_ROWS.get(u) || {}).rg).length;
-  const rgWant = (gid) => { const real = rgReal(gid); return real < 1 ? 0 : Math.max(0, Math.min(RG_MAX, rgTarget(gid) - real)); };
+  // 2.7 launch day: a short wave of extra pilots (HN.rgSurge, js/guild27.js).
+  const rgSurge = (gid) => { try { return HN.rgSurge ? HN.rgSurge(gid) : null; } catch (e) { return null; } };
+  const rgWant = (gid) => { const real = rgReal(gid); const sg = rgSurge(gid); return real < 1 ? 0 : Math.max(0, Math.min(RG_MAX, rgTarget(gid) + (sg ? sg.extra : 0) - real)); };
   // Hours between one pilot coming or going and the next: the first comes sooner.
-  const rgGap = (gid, g, n) => (n ? 3 + (hashS(`${gid}:${g.botAt | 0}`) % 8) : 1 + (hashS(gid) % 3)) * 3600000;
+  const rgGap = (gid, g, n) => { const base = (n ? 3 + (hashS(`${gid}:${g.botAt | 0}`) % 8) : 1 + (hashS(gid) % 3)) * 3600000; const sg = rgSurge(gid); return sg ? Math.min(base, sg.gap) : base; };
   const rgNewId = (gid, at, salt) => `${Math.floor(at / 60000).toString(36)}${(hashS(`${gid}:${salt}`) % 1296).toString(36).padStart(2, '0')}`;
   // The leader's or co-leader's game moves things along.
   let rgBusy = false;
@@ -7262,6 +7264,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (next && next - now < 120000) { clearTimeout(rgTimer); rgTimer = setTimeout(() => { if (gtabNow() === 'chat') rerenderLive(); }, next - now + 300); }
     return out;
   }
+  HN.graidTotals = (gid) => graidTotals(gid); HN.gpool = (f, gid) => gpool(graidNow(), f, gid);
   HN.rg26 = { sync: rgSync, tend: rgTend, applicant: rgApplicant, accept: rgAccept, chat: rgChat, want: rgWant, isPilot: (uid) => !!(NPC_ROWS.get(uid) || {}).rg };
   setInterval(() => { const gid = myGuildId(); if (gid && document.visibilityState !== 'hidden') rgTend(gid); }, 10 * 60000);
   // Faces for the HoloNet: crew members show up as arena opponents and on the boards under their guild tag.
@@ -7882,7 +7885,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     for (const uid of membersOf(gid)) {
       let gr;
       if (uid === Net.me || uid === 'me') gr = P2().soc.gr;
-      else if (NPC_ROWS.has(uid)) gr = npcRaid(uid);
+      else if (NPC_ROWS.has(uid)) { gr = npcRaid(uid); if (gr && HN.rallyBoost) { try { gr = HN.rallyBoost(uid, gid, gr) || gr; } catch (e) { /* keep */ } } }
       else { const a = Net.arena.find((x) => x.uid === uid); gr = a && a.gr; }
       if (!gr || gr.w !== week() || gr.b !== g.id) continue;
       if (gr.d) { out.ground.dealt += gr.d; out.ground.rows.push({ uid, dmg: gr.d }); }

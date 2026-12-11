@@ -1977,17 +1977,48 @@
   // approved Kom'rk-class model in new colours, with the owner's crest on both wings.
   const KLIV = {
     mando: { n: 'Mandalorian Fighter', p: { hi: '#e2d6c0', base: '#bfae92', sh: '#8f7e64', dk: '#4f4434', pan: '#9a5a2a', band: '#c4561a', glass: '#2a3442' }, crest: 'mythosaur', cc: '#c4561a' },
-    deathwatch: { n: 'Death Watch', p: KP, crest: 'watch', cc: '#3a5a8a' },
-    bokatan: { n: 'Bo-Katan Kryze', p: { hi: '#eef2f6', base: '#c9d3dc', sh: '#93a2b0', dk: '#4c5866', pan: '#2f8796', band: '#1f6f86', glass: '#1e3442' }, crest: 'owl', cc: '#1f6f86' },
+    deathwatch: { n: 'Death Watch', p: KP, crest: 'watch', cc: '#6aa4f0' },
+    bokatan: { n: 'Bo-Katan Kryze', p: { hi: '#eef2f6', base: '#c9d3dc', sh: '#93a2b0', dk: '#4c5866', pan: '#2f8796', band: '#1f6f86', glass: '#1e3442' }, crest: 'owl', cc: '#36b4cc' },
     deathtrooper: { n: 'Death Trooper Squadron', p: { hi: '#5a6068', base: '#363b43', sh: '#24282e', dk: '#111317', pan: '#2c3038', band: '#8a1c24', glass: '#0c3a2a' }, crest: 'empire', cc: '#c8ccd2' },
   };
-  const kCrest = (kind, c) => { // drawn in a 10x10 box centred on 0,0
-    if (kind === 'mythosaur') return C(0, 0, 4.4, 'none', `stroke="${c}" stroke-width=".7"`) + P('M-2.2 1.6 Q-2.6 -0.6 -4 -2.6 Q-2.1 -1.6 -1.2 -0.2 L-0.6 -3.6 L0 -1 L0.6 -3.6 L1.2 -0.2 Q2.1 -1.6 4 -2.6 Q2.6 -0.6 2.2 1.6 Q1.2 3.2 0 3.4 Q-1.2 3.2 -2.2 1.6Z', c) + C(-0.9, 0.9, 0.45, '#111') + C(0.9, 0.9, 0.45, '#111');
-    if (kind === 'watch') return C(0, 0, 4.4, 'none', `stroke="${c}" stroke-width=".7"`) + P('M0 -3.4 L1 -0.6 L3 -2.2 L1.6 1 L0 3.6 L-1.6 1 L-3 -2.2 L-1 -0.6Z', c);
-    if (kind === 'owl') return C(0, 0, 4.4, 'none', `stroke="${c}" stroke-width=".7"`) + P('M-3.4 -2.6 L-1.4 -1.2 L0 -2 L1.4 -1.2 L3.4 -2.6 L2.8 1.2 Q1.6 3.6 0 3.8 Q-1.6 3.6 -2.8 1.2Z', c) + C(-1.3, 0.2, 0.85, '#f4f8fb') + C(1.3, 0.2, 0.85, '#f4f8fb') + P('M-0.45 1.2 L0.45 1.2 L0 2.2Z', '#f4f8fb');
-    return C(0, 0, 4.2, 'none', `stroke="${c}" stroke-width="1"`) + C(0, 0, 1.6, 'none', `stroke="${c}" stroke-width=".8"`) + [0, 60, 120, 180, 240, 300].map((d) => `<g transform="rotate(${d})">${R(-0.35, -3.9, 0.7, 2.4, c)}</g>`).join('');
+  // Crests, drawn in a 10x10 box centred on 0,0, with rims, bevels and highlights so they hold up at any size.
+  const kRing = (c, dk) => C(0, 0, 4.8, dk) + C(0, 0, 4.8, 'none', `stroke="${c}" stroke-width=".55"`) + C(0, 0, 4.15, 'none', `stroke="${c}" stroke-width=".22" opacity=".8"`)
+    + [...Array(16)].map((_, i) => { const a = (i / 16) * Math.PI * 2; return C((4.48 * Math.cos(a)).toFixed(2), (4.48 * Math.sin(a)).toFixed(2), 0.13, c); }).join('');
+  const kCrest = (kind, c, dk = '#141820') => {
+    if (kind === 'mythosaur') return kRing(c, dk)
+      // three swept horns, the outer two curling up
+      + `<g transform="scale(.84) translate(0 .3)">` + P('M-1.7 -0.4 C-2.4 -1.6 -3.4 -2.4 -3.9 -3.5 C-3.1 -3.1 -2.5 -2.9 -1.9 -2.2 C-1.6 -2.8 -1.4 -3.4 -1.5 -3.9 C-0.9 -3.1 -0.8 -2.1 -0.9 -1.2Z', c)
+      + P('M1.7 -0.4 C2.4 -1.6 3.4 -2.4 3.9 -3.5 C3.1 -3.1 2.5 -2.9 1.9 -2.2 C1.6 -2.8 1.4 -3.4 1.5 -3.9 C0.9 -3.1 0.8 -2.1 0.9 -1.2Z', c)
+      + P('M-0.45 -1.2 L0 -4.1 L0.45 -1.2Z', c) + '</g>'
+      // skull: brow ridge, cheekbones, tusks and jaw
+      + P('M-2.3 -0.6 Q0 -1.7 2.3 -0.6 L2.1 0.9 Q1.6 1.6 1.2 2.9 L0.5 3.6 L0 3.2 L-0.5 3.6 L-1.2 2.9 Q-1.6 1.6 -2.1 0.9Z', c)
+      + P('M-2.3 -0.6 Q0 -1.7 2.3 -0.6 L2.2 -0.1 Q0 -1.1 -2.2 -0.1Z', '#fff', 'opacity=".35"')
+      + P('M-1.75 0.1 L-0.55 0.25 L-0.75 1.15 L-1.55 1.05Z', dk) + P('M1.75 0.1 L0.55 0.25 L0.75 1.15 L1.55 1.05Z', dk)
+      + P('M-0.32 1.5 L0 1.15 L0.32 1.5 L0 2.1Z', dk)
+      + P('M-2.1 0.9 L-2.9 2.3 L-1.7 1.8Z', c) + P('M2.1 0.9 L2.9 2.3 L1.7 1.8Z', c)
+      + L(-0.9, 2.6, 0.9, 2.6, dk, 0.16) + L(-0.5, 2.6, -0.5, 3.1, dk, 0.12) + L(0, 2.6, 0, 3.2, dk, 0.12) + L(0.5, 2.6, 0.5, 3.1, dk, 0.12);
+    if (kind === 'watch') return kRing(c, dk)
+      // the Death Watch sigil: a central blade between two curved prongs, over a jaig-eye bar
+      + '<g transform="scale(.86)">' + P('M0 -3.9 L0.75 -1.4 L0.55 2.2 L0 3.9 L-0.55 2.2 L-0.75 -1.4Z', c)
+      + P('M0 -3.9 L0.75 -1.4 L0 -1.9Z', '#fff', 'opacity=".45"')
+      + P('M-0.95 -1.1 C-2.4 -1.8 -3.3 -3 -3.4 -3.9 C-2.6 -2.9 -1.8 -2.5 -1 -2.3Z', c) + P('M0.95 -1.1 C2.4 -1.8 3.3 -3 3.4 -3.9 C2.6 -2.9 1.8 -2.5 1 -2.3Z', c)
+      + P('M-1 -0.6 C-2.6 -0.6 -3.5 0.4 -3.7 1.7 C-2.8 0.9 -1.9 0.6 -0.9 0.7Z', c) + P('M1 -0.6 C2.6 -0.6 3.5 0.4 3.7 1.7 C2.8 0.9 1.9 0.6 0.9 0.7Z', c)
+      + P('M-2.6 2.2 L-0.7 1.6 L-0.6 2.3 L-2.2 2.8Z', c) + P('M2.6 2.2 L0.7 1.6 L0.6 2.3 L2.2 2.8Z', c)
+      + L(0, -1.2, 0, 2.6, dk, 0.14) + '</g>';
+    if (kind === 'owl') return kRing(c, dk)
+      // the Kryze owl: ear tufts, a feathered face disc, big eyes, beak and chest chevrons
+      + P('M-2.8 -3.1 L-1.7 -1.6 L-0.6 -2.2 L0 -1.7 L0.6 -2.2 L1.7 -1.6 L2.8 -3.1 L3 -0.6 Q3.1 1.9 1.6 3.3 L0 4 L-1.6 3.3 Q-3.1 1.9 -3 -0.6Z', c)
+      + P('M-2.8 -3.1 L-1.7 -1.6 L-2.4 -1.2Z', '#fff', 'opacity=".4"') + P('M2.8 -3.1 L1.7 -1.6 L2.4 -1.2Z', '#fff', 'opacity=".4"')
+      + C(-1.35, -0.25, 1.25, '#eef4f8') + C(1.35, -0.25, 1.25, '#eef4f8') + C(-1.35, -0.25, 1.25, 'none', `stroke="${dk}" stroke-width=".22"`) + C(1.35, -0.25, 1.25, 'none', `stroke="${dk}" stroke-width=".22"`)
+      + C(-1.2, -0.15, 0.6, dk) + C(1.2, -0.15, 0.6, dk) + C(-1.0, -0.38, 0.2, '#fff') + C(1.4, -0.38, 0.2, '#fff')
+      + P('M-0.42 0.6 L0.42 0.6 L0 1.75Z', '#ffd23f') + P('M-0.42 0.6 L0 0.6 L0 1.75Z', '#c89a1a')
+      + P('M-1.6 2.1 L0 2.7 L1.6 2.1 L1.4 2.5 L0 3.1 L-1.4 2.5Z', dk, 'opacity=".55"') + P('M-1 2.9 L0 3.3 L1 2.9 L0.8 3.2 L0 3.6 L-0.8 3.2Z', dk, 'opacity=".45"');
+    // the Imperial crest: a six-spoked cog
+    return kRing(c, dk) + C(0, 0, 3.75, 'none', `stroke="${c}" stroke-width=".95"`)
+      + [0, 60, 120, 180, 240, 300].map((d) => `<g transform="rotate(${d})">${P('M-0.42 -1.45 L-0.78 -3.3 L0.78 -3.3 L0.42 -1.45Z', c)}${P('M-0.42 -1.45 L-0.78 -3.3 L-0.3 -3.3 L-0.12 -1.45Z', '#fff', 'opacity=".3"')}</g>`).join('')
+      + C(0, 0, 1.45, 'none', `stroke="${c}" stroke-width=".55"`) + C(0, 0, 0.55, c) + C(-0.15, -0.15, 0.2, '#fff', 'opacity=".6"');
   };
-  const kDecals = (L) => [[18.5, 58], [65.9, 58]].map(([dx, dy]) => `<g transform="translate(${dx} ${dy}) scale(.62)" opacity=".92">${kCrest(L.crest, L.cc)}</g>`).join('');
+  const kDecals = (L) => [[24.2, 66.4], [60.2, 66.4]].map(([dx, dy]) => `<g transform="translate(${dx} ${dy}) scale(.74)">${kCrest(L.crest, L.cc, '#101722')}</g>`).join('');
   const komrkLiv = (id, x, y, s, a = 0) => { const L = KLIV[id] || KLIV.mando; const body = komrk2(x, y, s, a, L.p);
     return body.replace(/<\/g>$/, `${kDecals(L)}</g>`); };
   // side view (flight), nose right: the wing seen edge-on in front of the body, prongs, canopy, engine block.
