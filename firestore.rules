@@ -141,7 +141,7 @@ service cloud.firestore {
       function crEdit(gid, ch) {
         let p = resource.data.get('cr', {}).get(resource.data.get('crm', {}).get(me(), '_'), {}).get('p', []);
         return p.size() > 0
-          && ((p.hasAny(['about']) && ch.hasOnly(aboutF())) || (p.hasAny(['join']) && ch.hasOnly(joinF())) || (p.hasAny(['apps']) && ch.hasOnly(['ok', 'no'])))
+          && ((p.hasAny(['about']) && ch.hasOnly(aboutF())) || (p.hasAny(['join']) && ch.hasOnly(joinF())) || (p.hasAny(['apps']) && ch.hasOnly(['ok', 'no'])) || (p.hasAny(['event']) && ch.hasOnly(['ev'])))
           && !(me() in resource.data.get('kicked', []))
           && get(/databases/$(database)/documents/hn/$(env)/arena/$(request.auth.uid)).data.get('guild', null) == gid;
       }
@@ -151,10 +151,11 @@ service cloud.firestore {
       }
       // 2.7 event prize pots: the host's own Kyber, credits, Beskar or Aurodium, capped so a pot stays a treat.
       function prizeOk(rw) {
-        return rw == null || (rw is map && rw.keys().hasOnly(['cur', 'amt', 'split', 'pay'])
+        return rw == null || (rw is map && rw.keys().hasOnly(['cur', 'amt', 'split', 'part', 'pay'])
           && rw.cur in ['kyber', 'credits', 'beskar', 'auro'] && rw.amt is int && rw.amt >= 1
           && rw.amt <= {'kyber': 2000, 'credits': 500000, 'beskar': 20000, 'auro': 200}[rw.cur]
-          && rw.split in ['all', 'top3'] && (!('pay' in rw) || (rw.pay is map && rw.pay.size() <= 3)));
+          && rw.split in ['all', 'top3'] && (!('part' in rw) || (rw.part is bool && (rw.part == false || rw.split == 'top3')))
+          && (!('pay' in rw) || (rw.pay is map && rw.pay.size() <= 60)));
       }
       function guildOk() {
         return data().name is string && data().name.size() >= 3 && data().name.size() <= 22

@@ -3792,6 +3792,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     await capture(pk.tier, pk.target, pk.norm);
     render();
   }
+  // 2.7: open one reward puck at a time, on a target the Forge showed (js/guild27.js).
+  HN.capture27 = (tier, target) => capture(tier, A.ROSTER[target] && A.ROSTER[target].tier === tier ? target : Object.entries(A.ROSTER).filter(([, v]) => v.tier === tier).map(([k]) => k)[0], 0.5);
   async function openFree(render) {
     const h = S();
     const list = (h.freePucks || []).slice();

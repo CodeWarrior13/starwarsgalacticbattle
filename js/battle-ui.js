@@ -442,6 +442,22 @@
         <div class="est-line" data-est></div>
       </div>`;
       if (this.isTutorial()) root.Tutorial.reglow();
+      if (root.Update27 && root.Update27.on()) { const ui = actor.abilities.findIndex((x) => x.ultimate && (x.effects || []).some((e) => e.type === 'release')); if (ui >= 0) this.relPeek(box, actor, ui); }
+    },
+
+    // 2.7: peek at the Bendu's release before it's charged: hover the ultimate (PC) or tap it (phone) and every
+    // enemy shows what it would take right now.
+    relPeek(box, actor, ui) {
+      const wrap = $('.ability-buttons', box); const btn = $(`[data-ab="${ui}"]`, box); if (!wrap || !btn) return;
+      const hide = () => { $$('.rel27.peek', this.view).forEach((n) => n.remove()); };
+      const show = () => { hide(); const est = this.estimate(actor, ui).find((e) => e.rel); if (!est) return; for (const x of est.rel.list) { const c = this.cards[x.uid]; if (c && !$('.rel27:not(.peek)', c)) c.insertAdjacentHTML('beforeend', `<span class="rel27 peek ${x.ko ? 'ko' : ''}">−${fmt(x.d)}${x.ko ? ' KO' : ''}${x.stun ? ' ⚡' : ''}</span>`); } };
+      const inside = (e) => { const r = btn.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; };
+      this._peek = { btn, show, hide, inside, t: 0 };
+      if (this._peekOn) return; this._peekOn = true;
+      // One listener for the whole page (a disabled button sits under the field's layers and gets no events itself).
+      const cur = () => { const p = this._peek; return p && p.btn.isConnected && p.btn.disabled ? p : null; };
+      document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const p = cur(); if (!p) return; const on = !!$('.rel27.peek', this.view); if (p.inside(e)) { if (!on) p.show(); } else if (on) p.hide(); }, { passive: true });
+      document.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; const p = cur(); if (!p) return; if (!p.inside(e)) { p.hide(); return; } if ($('.rel27.peek', this.view)) { p.hide(); return; } p.show(); clearTimeout(p.t); p.t = setTimeout(p.hide, 4000); }, { passive: true });
     },
 
     isTutorial() {
