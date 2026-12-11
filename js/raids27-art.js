@@ -2006,13 +2006,19 @@
       + P('M-2.6 2.2 L-0.7 1.6 L-0.6 2.3 L-2.2 2.8Z', c) + P('M2.6 2.2 L0.7 1.6 L0.6 2.3 L2.2 2.8Z', c)
       + L(0, -1.2, 0, 2.6, dk, 0.14) + '</g>';
     if (kind === 'owl') return kRing(c, dk)
-      // the Kryze owl: ear tufts, a feathered face disc, big eyes, beak and chest chevrons
-      + P('M-2.8 -3.1 L-1.7 -1.6 L-0.6 -2.2 L0 -1.7 L0.6 -2.2 L1.7 -1.6 L2.8 -3.1 L3 -0.6 Q3.1 1.9 1.6 3.3 L0 4 L-1.6 3.3 Q-3.1 1.9 -3 -0.6Z', c)
-      + P('M-2.8 -3.1 L-1.7 -1.6 L-2.4 -1.2Z', '#fff', 'opacity=".4"') + P('M2.8 -3.1 L1.7 -1.6 L2.4 -1.2Z', '#fff', 'opacity=".4"')
-      + C(-1.35, -0.25, 1.25, '#eef4f8') + C(1.35, -0.25, 1.25, '#eef4f8') + C(-1.35, -0.25, 1.25, 'none', `stroke="${dk}" stroke-width=".22"`) + C(1.35, -0.25, 1.25, 'none', `stroke="${dk}" stroke-width=".22"`)
-      + C(-1.2, -0.15, 0.6, dk) + C(1.2, -0.15, 0.6, dk) + C(-1.0, -0.38, 0.2, '#fff') + C(1.4, -0.38, 0.2, '#fff')
-      + P('M-0.42 0.6 L0.42 0.6 L0 1.75Z', '#ffd23f') + P('M-0.42 0.6 L0 0.6 L0 1.75Z', '#c89a1a')
-      + P('M-1.6 2.1 L0 2.7 L1.6 2.1 L1.4 2.5 L0 3.1 L-1.4 2.5Z', dk, 'opacity=".55"') + P('M-1 2.9 L0 3.3 L1 2.9 L0.8 3.2 L0 3.6 L-0.8 3.2Z', dk, 'opacity=".45"');
+      // the Kryze owl, heraldic: spread feather blades, a hard-edged mask with swept brows and slit eyes (the Nite Owl
+      // helmet), and a hooked beak. No round cartoon eyes.
+      + '<g transform="scale(.9)">'
+      + P('M-4.2 0.4 L-2.7 0.2 L-3 1.3 L-2.3 1.2 L-2.5 2.3 L-1.7 2.3 L-1.6 3.3 Z', c) + P('M4.2 0.4 L2.7 0.2 L3 1.3 L2.3 1.2 L2.5 2.3 L1.7 2.3 L1.6 3.3 Z', c)
+      + ''
+      + P('M0 -1.7 L-1.1 -2.15 L-2.2 -3.3 L-2.75 -1.5 L-2.8 0.3 L-2.2 1.7 L-1.2 2.9 L0 3.9 L1.2 2.9 L2.2 1.7 L2.8 0.3 L2.75 -1.5 L2.2 -3.3 L1.1 -2.15 Z', c)
+      + P('M-2.45 -1.1 Q-1.3 -1.9 0 -0.9 Q1.3 -1.9 2.45 -1.1 L2.5 -0.6 Q1.3 -1.3 0 -0.35 Q-1.3 -1.3 -2.5 -0.6 Z', '#fff', 'opacity=".32"')
+      + P('M0 -1.7 L-1.1 -2.15 L-2.2 -3.3 L-1.7 -1.9 Z', '#fff', 'opacity=".28"')
+      + P('M-2.15 -0.45 L-0.35 -0.05 L-0.55 0.75 L-1.95 0.45 Z', dk) + P('M2.15 -0.45 L0.35 -0.05 L0.55 0.75 L1.95 0.45 Z', dk)
+      + L(-1.6, -0.25, -0.7, 0, '#eaf6fa', 0.12) + L(1.6, -0.25, 0.7, 0, '#eaf6fa', 0.12)
+      + P('M-0.5 0.5 L0.5 0.5 L0.28 1.6 L0 2.3 L-0.28 1.6 Z', dk)
+      + P('M-1.1 2.6 L0 3.1 L1.1 2.6 M-0.8 3.2 L0 3.6 L0.8 3.2', 'none', `stroke="${dk}" stroke-width=".22" stroke-linejoin="round"`)
+      + '</g>';
     // the Imperial crest: a six-spoked cog
     return kRing(c, dk) + C(0, 0, 3.75, 'none', `stroke="${c}" stroke-width=".95"`)
       + [0, 60, 120, 180, 240, 300].map((d) => `<g transform="rotate(${d})">${P('M-0.42 -1.45 L-0.78 -3.3 L0.78 -3.3 L0.42 -1.45Z', c)}${P('M-0.42 -1.45 L-0.78 -3.3 L-0.3 -3.3 L-0.12 -1.45Z', '#fff', 'opacity=".3"')}</g>`).join('')
@@ -2448,5 +2454,21 @@
   if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_b2', CARD.r27_b2);
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
-  root.Raid27Art = { cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a), liv: (...a) => komrkLiv(...a), LIV: KLIV, crest: kCrest }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
+  // 2.7 proposal: Varka with a neck and more armour detail. Built on the current portrait (HNArt.varka): the helmet
+  // lifts and the bodyglove neck seal and a beskar gorget show under it; the chest plate gains panel lines, rivets and
+  // a Mythosaur sigil; the pauldrons get layered plates and trim; a utility belt runs along the bottom.
+  const varka2 = () => { const base = root.HNArt && root.HNArt.varka ? root.HNArt.varka() : ''; if (!base) return '';
+    const HG = '<g transform="translate(50 44) scale(1.32) translate(-50 -42)">'; if (base.indexOf(HG) < 0) return base;
+    const st = 'stroke-linecap="round" stroke-linejoin="round"';
+    const neck = P('M40.2 61 L59.8 61 L61.4 77 L38.6 77Z', '#1c2028') + [64.5, 67.5, 70.5, 73.5].map((y) => L(40, y, 60, y, '#2e343e', 0.8)).join('')
+      + P('M40.2 61 L43.4 61 L42.4 77 L38.6 77Z', '#fff', 'opacity=".07"') + P('M56.6 61 L59.8 61 L61.4 77 L57.6 77Z', '#000', 'opacity=".2"')
+      + P('M33 77 C38 72.6 62 72.6 67 77 L65 81 C60 78.4 40 78.4 35 81Z', '#c8d2de') + P('M33 77 C38 72.6 50 72.6 50 72.6 L50 79 C42 79 38 79.6 35 81Z', '#fff', 'opacity=".18"')
+      + P('M35 81 C40 78.4 60 78.4 65 81', 'none', `stroke="#5a6676" stroke-width=".7" ${st}`) + [38, 44, 50, 56, 62].map((x) => C(x, 77.6 + Math.abs(x - 50) * 0.05, 0.45, '#6a7686')).join('');
+    const chest = P('M34 84 L66 84 M36 91 L64 91 M40 98 L60 98', 'none', `stroke="#5a6676" stroke-width=".55" ${st}`) + [[36, 82.5], [64, 82.5], [37, 89.5], [63, 89.5], [41, 96.6], [59, 96.6]].map(([x, y]) => C(x, y, 0.55, '#d8e0ea')).join('')
+      + `<g transform="translate(50 88.6) scale(.42)">${P('M-1.7 -0.4 C-2.4 -1.6 -3.4 -2.4 -3.9 -3.5 C-3.1 -3.1 -2.5 -2.9 -1.9 -2.2 C-1.6 -2.8 -1.4 -3.4 -1.5 -3.9 C-0.9 -3.1 -0.8 -2.1 -0.9 -1.2Z M1.7 -0.4 C2.4 -1.6 3.4 -2.4 3.9 -3.5 C3.1 -3.1 2.5 -2.9 1.9 -2.2 C1.6 -2.8 1.4 -3.4 1.5 -3.9 C0.9 -3.1 0.8 -2.1 0.9 -1.2Z M-0.45 -1.2 L0 -4.1 L0.45 -1.2Z M-2.3 -0.6 Q0 -1.7 2.3 -0.6 L2.1 0.9 Q1.6 1.6 1.2 2.9 L0.5 3.6 L0 3.2 L-0.5 3.6 L-1.2 2.9 Q-1.6 1.6 -2.1 0.9Z', '#8a1a12')}</g>`;
+    const pauld = P('M12 88 C16 80 25 77 32 79', 'none', `stroke="#c8402a" stroke-width="1.1" ${st}`) + P('M88 88 C84 80 75 77 68 79', 'none', `stroke="#c8402a" stroke-width="1.1" ${st}`)
+      + [[14.6, 89.4], [30.6, 90.6], [85.4, 89.4], [69.4, 90.6]].map(([x, y]) => C(x, y, 0.55, '#d8e0ea')).join('') + P('M13.4 91 C18 88.6 24 88.2 30.4 89.4 M86.6 91 C82 88.6 76 88.2 69.6 89.4', 'none', `stroke="#5a6676" stroke-width=".6" ${st}`);
+    const belt = R(31, 96.4, 38, 3.6, '#3a2616') + [34, 41, 55, 62].map((x) => R(x, 95.6, 4.6, 4.4, '#5a3a22', 'rx=".8"') + L(x + 0.6, 97, x + 4, 97, '#7a5638', 0.4)).join('') + R(47.6, 96, 4.8, 4, '#c8d2de', 'rx=".6"') + C(50, 98, 0.9, '#8a1a12');
+    return base.replace(HG, `${neck}${chest}${pauld}${belt}<g transform="translate(50 40.2) scale(1.24) translate(-50 -42)">`); };
+  root.Raid27Art = { varka2, cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a), liv: (...a) => komrkLiv(...a), LIV: KLIV, crest: kCrest }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
 })(window);

@@ -472,6 +472,15 @@
           out.push({ cls: 'heal', icon: '✚', text: `+${fmt(amt)}${rec.length > 1 ? ' each' : ''}`, tip: `heals ${Math.round(eff.pct * 100)}% max HP${rec.length > 1 ? ' to each ally' : rec[0] === actor ? ' to itself' : ` to ${rec[0].def.name}`}` });
         } else if (eff.type === 'revive') {
           out.push({ cls: 'heal', icon: '✚', text: `Revive ${Math.round(eff.pct * 100)}%`, tip: `brings back a fallen ally at ${Math.round(eff.pct * 100)}% HP` });
+        } else if (eff.type === 'release' && root.Update27 && root.Update27.on()) {
+          // 2.7: the Bendu's release, worked out exactly: his stored power (plus the bonus, never under half his max
+          // health) split evenly across every enemy still standing, and the strongest one is stunned.
+          const live = foes.filter((f) => f.alive);
+          const pool = Math.max(Math.round((actor.__store || 0) * eff.mult), Math.round(actor.maxHp * 0.5));
+          const share = live.length ? Math.max(1, Math.round(pool / live.length)) : 0;
+          const strong = live.filter((f) => !f.boss).sort((x, y) => y.atk - x.atk)[0];
+          const each = live.map((f) => `${f.def.name} ${fmt(Math.min(share, f.hp))}${share >= f.hp ? ' (KO)' : ''}${f === strong ? ' + Stun' : ''}`);
+          out.push({ cls: 'dmg', icon: '✦', text: `${fmt(share)} each`, tip: `releases ${fmt(pool)} stored power (${fmt(actor.__store || 0)} stored): ${each.join(', ')}`, rel: { pool, share, store: actor.__store || 0, list: live.map((f) => ({ uid: f.uid, n: f.def.name, d: Math.min(share, f.hp), ko: share >= f.hp, stun: f === strong })) } });
         }
       }
       return out;
@@ -495,6 +504,9 @@
       const est = this.estimate(p.actor, this.selected);
       const line = $('[data-est]', this.view);
       if (line) line.textContent = est.length ? `${est.map((e) => e.tip).join(' · ')}.` : '';
+      $$('.rel27', this.view).forEach((n) => n.remove());
+      const rel = est.find((e) => e.rel);
+      if (rel) for (const x of rel.rel.list) { const c = this.cards[x.uid]; if (c) c.insertAdjacentHTML('beforeend', `<span class="rel27 ${x.ko ? 'ko' : ''}">−${fmt(x.d)}${x.ko ? ' KO' : ''}${x.stun ? ' ⚡' : ''}</span>`); }
     },
 
     targetsFor(actor, index) {
