@@ -45,3 +45,5 @@ Saved renders of approved or in-progress art, kept so we can go back to a known-
   - `bokatan`: Bo-Katan Kryze (white hull, teal bands, owl crest) (skin).
   - `deathtrooper`: Death Trooper Squadron (black hull, crimson bands, Imperial crest) (skin).
 - `mando-fighter-liveries-v2.png`: crests moved into the open panel at the back of each wing (`kDecals`, 24.2/60.2, 66.4) and redrawn in full detail with a riveted rim and a dark plate (`kCrest`, `kRing`): Mythosaur skull with three horns, Death Watch sigil, Kryze owl, Imperial cog. Death Watch and owl crests brightened for contrast.
+- Dec 12: Mythosaur, Death Watch and Imperial crests APPROVED (owner). `mando-fighter-crests-v3.png` / `-liveries-v3.png`: the Kryze owl redrawn as a heraldic owl (swept brows, slit eyes, hooked beak, feather blades) after the round-eyed v2 owl was rejected.
+- `varka-v2-proposal.png`: Varka (Varka's Forge) with a bodyglove neck seal, beskar gorget, riveted chest plate with a Mythosaur sigil, pauldron trim and a utility belt (`Raid27Art.varka2`, built on `HNArt.varka`). Waiting for the owner's OK.

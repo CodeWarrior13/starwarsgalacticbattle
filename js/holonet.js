@@ -6406,7 +6406,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       if (!x) return;
       m.close();
       if (x.dataset.x === 'edit') editProfile();
-      if (x.dataset.x === 'invite') inviteTo(p.uid);
+      if (x.dataset.x === 'invite') { if (HN.invite27) HN.invite27(p.uid); else inviteTo(p.uid); }
       if (x.dataset.x === 'mute') {
         const list = muted();
         if (isMuted(p.uid)) { list.splice(list.indexOf(p.uid), 1); toast(`${Net.name(p.uid)} is unmuted.`); } else { list.push(p.uid); toast(`${Net.name(p.uid)} is muted. You won't see their chat.`); }
@@ -6532,7 +6532,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       if (!x) return;
       m.close();
       if (x.dataset.x === 'edit') editProfile();
-      if (x.dataset.x === 'invite') inviteTo(p.uid);
+      if (x.dataset.x === 'invite') { if (HN.invite27) HN.invite27(p.uid); else inviteTo(p.uid); }
       if (x.dataset.x === 'mute') {
         const list = muted();
         if (isMuted(p.uid)) { list.splice(list.indexOf(p.uid), 1); toast(`${Net.name(p.uid)} is unmuted.`); } else { list.push(p.uid); toast(`${Net.name(p.uid)} is muted. You won't see their chat.`); }
