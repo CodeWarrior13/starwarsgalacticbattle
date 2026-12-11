@@ -105,7 +105,7 @@
   const st = document.createElement('style');
   st.textContent = `.sk26-brush{position:absolute;top:9px;left:9px;z-index:3;width:22px;height:22px;padding:3px;border-radius:7px;background:rgba(6,10,20,.78);box-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:none}.sk26-brush svg{width:100%;height:100%;display:block}
 .portrait{position:relative}.ucard.foil-on .sk26-brush,.bigcard.foil-on .sk26-brush{top:32px}
-.mini .sk26-brush,.tmt-chip .sk26-brush,.to-chip .sk26-brush,.actor-chip .sk26-brush,.cs-portrait .sk26-brush{display:none}
+body.in-battle .sk26-brush{display:none!important}.mini .sk26-brush,.tmt-chip .sk26-brush,.to-chip .sk26-brush,.actor-chip .sk26-brush,.cs-portrait .sk26-brush{display:none}
 .sk26-panel{margin:14px auto 0;max-width:520px;padding:12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
 .sk26-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}.sk26-it{display:grid;gap:4px;justify-items:center;text-align:center;padding:8px;border-radius:12px;border:1px solid rgba(255,255,255,.12)}
 .sk26-it.on{border-color:#ffd23f;box-shadow:0 0 0 1px #ffd23f inset}.sk26-it.locked .sk26-th{opacity:.75}.sk26-it b{font-size:13px}.sk26-it small{font-size:11px;opacity:.8}

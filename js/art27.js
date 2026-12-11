@@ -1,4 +1,4 @@
-// Update 2.7: card art that switches on with 2.7 (loaded only when 2.7 is on, so nothing changes before then).
+// New card art. Loaded for everyone (the owner asked for the B2 to go in right away, Dec 12).
 // B2 super battle droid portrait, approved Dec 11. Drawn from the owner's reference photos; saved renders in
 // docs/art-ref (b2-v4-portrait.png, b2-27-ingame.png).
 (function (root) {

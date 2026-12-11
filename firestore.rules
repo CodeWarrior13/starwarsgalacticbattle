@@ -149,6 +149,13 @@ service cloud.firestore {
         return isElder() && resource.data.get('setPerm', {}).get('elder', false) == true
           && (ch.hasOnly(aboutF()) || ch.hasOnly(joinF()));
       }
+      // 2.7 event prize pots: the host's own Kyber, credits, Beskar or Aurodium, capped so a pot stays a treat.
+      function prizeOk(rw) {
+        return rw == null || (rw is map && rw.keys().hasOnly(['cur', 'amt', 'split', 'pay'])
+          && rw.cur in ['kyber', 'credits', 'beskar', 'auro'] && rw.amt is int && rw.amt >= 1
+          && rw.amt <= {'kyber': 2000, 'credits': 500000, 'beskar': 20000, 'auro': 200}[rw.cur]
+          && rw.split in ['all', 'top3'] && (!('pay' in rw) || (rw.pay is map && rw.pay.size() <= 3)));
+      }
       function guildOk() {
         return data().name is string && data().name.size() >= 3 && data().name.size() <= 22
           && data().tag is string && data().tag.size() >= 2 && data().tag.size() <= 4
@@ -167,7 +174,7 @@ service cloud.firestore {
           && (!('crm' in data()) || (data().crm is map && data().crm.size() <= 40))
           && (!('jt' in data()) || (data().jt is map && data().jt.size() <= 60))
           && (!('aup' in data()) || data().aup is map)
-          && (!('ev' in data()) || data().ev == null || (data().ev is map && data().ev.get('base', {}).size() <= 60 && data().ev.get('w', []).size() <= 60))
+          && (!('ev' in data()) || data().ev == null || (data().ev is map && data().ev.get('base', {}).size() <= 60 && data().ev.get('w', []).size() <= 60 && prizeOk(data().ev.get('rw', null))))
           && (!('setPerm' in data()) || data().setPerm is map)
           && (!('part' in data()) || (data().part is int && data().part >= 0 && data().part <= 3))
           && (!('ap' in data()) || data().ap is bool)
@@ -192,7 +199,7 @@ service cloud.firestore {
           && (!('crm' in ch) || (!('crm' in data()) || (data().crm is map && data().crm.size() <= 40)))
           && (!('jt' in ch) || (!('jt' in data()) || (data().jt is map && data().jt.size() <= 60)))
           && (!('aup' in ch) || (!('aup' in data()) || data().aup is map))
-          && (!('ev' in ch) || (!('ev' in data()) || data().ev == null || (data().ev is map && data().ev.get('base', {}).size() <= 60 && data().ev.get('w', []).size() <= 60)))
+          && (!('ev' in ch) || (!('ev' in data()) || data().ev == null || (data().ev is map && data().ev.get('base', {}).size() <= 60 && data().ev.get('w', []).size() <= 60 && prizeOk(data().ev.get('rw', null)))))
           && (!('setPerm' in ch) || (!('setPerm' in data()) || data().setPerm is map))
           && (!('part' in ch) || (!('part' in data()) || (data().part is int && data().part >= 0 && data().part <= 3)))
           && (!('ap' in ch) || (!('ap' in data()) || data().ap is bool))
@@ -215,6 +222,39 @@ service cloud.firestore {
         allow create: if isMe(gid) && guildOk() && data().get('lead', gid) == me();
         allow update: if signedIn() && updOk(gid, request.resource.data.diff(resource.data).affectedKeys());
         allow delete: if signedIn() && isLead(gid);
+      }
+      // 2.7 guild invitations: a letter from a guild's leader, co-leader (or elders, if allowed) to one pilot, with a
+      // short message. If the sender allows it, the two can message each other on the letter without being friends.
+      function canInvite(gid) {
+        let d = gd(gid);
+        return me() == d.get('lead', gid) || (d.get('co', '') != '' && me() == d.get('co', ''))
+          || (me() in d.get('elders', []) && d.get('appPerm', {}).get('elder', false) == true)
+          || d.get('cr', {}).get(d.get('crm', {}).get(me(), '_'), {}).get('p', []).hasAny(['apps']);
+      }
+      function invPath(id) { return /databases/$(database)/documents/hn/$(env)/ginv/$(id); }
+      function inv(id) { return get(invPath(id)).data; }
+      match /ginv/{id} {
+        allow read: if signedIn() && (resource.data.to == me() || resource.data.by == me());
+        allow create: if signedIn() && data().keys().hasOnly(['g', 'by', 'to', 'msg', 'dm', 't', 'st'])
+          && data().by == me() && data().g is string && data().to is string && data().to != me()
+          && id == data().g + '_' + data().to
+          && data().msg is string && data().msg.size() <= 200 && data().dm is bool
+          && data().t == request.time && data().st == 'open'
+          && exists(guildPath(data().g)) && canInvite(data().g);
+        allow update: if signedIn() && ((resource.data.to == me() && data().diff(resource.data).affectedKeys().hasOnly(['st'])
+            && data().st in ['open', 'read', 'declined', 'accepted'])
+          || (resource.data.by == me() && data().diff(resource.data).affectedKeys().hasOnly(['msg', 'dm', 't', 'st'])
+            && data().msg is string && data().msg.size() <= 200 && data().dm is bool && data().t == request.time && data().st == 'open'
+            && canInvite(resource.data.g)));
+        allow delete: if signedIn() && (resource.data.to == me() || resource.data.by == me());
+        match /m/{mid} {
+          allow read: if signedIn() && (inv(id).to == me() || inv(id).by == me());
+          allow create: if signedIn() && data().keys().hasOnly(['by', 'x', 't']) && data().by == me()
+            && data().x is string && data().x.size() >= 1 && data().x.size() <= 300 && data().t == request.time
+            && inv(id).dm == true && inv(id).st != 'declined' && (inv(id).to == me() || inv(id).by == me());
+          allow update: if false;
+          allow delete: if signedIn() && resource.data.by == me();
+        }
       }
       match /gchat/{uid} {
         allow read: if signedIn();
