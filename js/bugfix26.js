@@ -10,5 +10,7 @@ window.BugFix = {
     LRU7H476: ['f', 'Faceless Maul in Dark Loom pose', 1, 'Fixed: Darth Maul has his face again in the Dark Loom MVP pose.'],
     TJX5GYPX: ['f', 'Ornament Shot shows as a still picture', 1, 'Fixed: Luthen\'s stall and Try it on now show the Ornament Shot as a real shot, and Cosmetics shows its bauble.'],
     '5ADECJPP': ['f', 'Card backs squashed on PC', 1, 'Fixed: card back tiles in Cosmetics keep their full size on PC, so names and progress bars are no longer cut off.'],
+    QJTA778D: ['f', 'Wrapping paper backs show no design', 1, 'Fixed: Snow Day card backs now always get their wrapping paper art, even when the game loads them in a different order.'],
+    '256CQR94': ['f', 'Poll button where Send should be', 1, 'Fixed: in guild chat the poll button sits left of the message box and Send stays on the right.'],
   },
 };

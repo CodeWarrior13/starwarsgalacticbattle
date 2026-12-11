@@ -8266,7 +8266,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const lines = chatLines(gid);
     const rxRow = (l) => { if (!G23() || l.hid) return ''; const { out, mineE } = reactsFor(gid, l.uid, l.ts); return `<span class="g-rx">${REACTS.map((e) => `<button type="button" class="${out[e] ? 'has' : 'zero'} ${mineE === e ? 'mine' : ''}" data-hn="grx" data-u="${esc(l.uid)}" data-ts="${l.ts}" data-e="${e}">${e}${out[e] ? `<b>${out[e]}</b>` : ''}</button>`).join('')}<button type="button" class="more" data-hn="grxopen" aria-label="React">＋</button></span>`; };
     return `<div class="g-chat" data-noswipe>${lines.length ? lines.map((l) => l.s ? `<p class="sys ${G23() ? 'act' : ''}"><b${(() => { const rk = rankOf(l.uid, gid); return rk ? ` style="color:${rk.c}"` : ''; })()}>${(() => { const rk = rankOf(l.uid, gid); return rk ? `<i class="g-rk">${rk.s}</i> ` : ''; })()}${esc(Net.name(l.uid))}</b> ${esc(l.t)}</p>` : (Array.isArray(l.p) && l.p.length >= 2 ? pollCard(gid, l) : `<div class="msg ${l.uid === Net.me ? 'me' : ''} ${l.a ? 'ann' : ''}"${(() => { const rk = on25() ? rankOf(l.uid, gid) : null; return rk ? ` data-rk="${rk.r}" style="--rk:${rk.c}"` : ''; })()}>${chip(l.uid)}<p>${l.a ? '<em class="g-annflag">Announcement</em>' : ''}${esc(l.t)}<small>${ago(l.ts)}</small>${rxRow(l)}</p></div>`)).join('') : '<p class="muted" style="text-align:center">No messages yet. Say hello!</p>'}</div>
-      <form class="g-say" data-noswipe>${canTools(Net.me, gid) && !isNpcG(gid) ? '<button type="button" class="hn-btn ghost g-pollbtn" data-hn="gpoll" title="Start a poll">📊</button>' : ''}<input class="pf-in" data-chat maxlength="140" placeholder="Message your guild…" autocomplete="off"><button type="submit" class="hn-btn">Send</button></form>`;
+      <form class="g-say${canTools(Net.me, gid) && !isNpcG(gid) ? ' wp' : ''}" data-noswipe>${canTools(Net.me, gid) && !isNpcG(gid) ? '<button type="button" class="hn-btn ghost g-pollbtn" data-hn="gpoll" title="Start a poll">📊</button>' : ''}<input class="pf-in" data-chat maxlength="140" placeholder="Message your guild…" autocomplete="off"><button type="submit" class="hn-btn">Send</button></form>`;
   };
   const pollCard = (gid, l) => {
     const opts = l.p.slice(0, 4).map((o) => SAFE.clean(String(o).slice(0, 40)).text);
@@ -8685,6 +8685,8 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
 .g-chat .msg small { display: block; color: #9fc4d8; font-size: 10px; margin-top: 2px; }
 .g-chat .sys { margin: 0; text-align: center; color: #9fc4d8; font-size: 12px; }
 .g-say { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; position: sticky; bottom: calc(var(--nav-h, 64px) + 8px); }
+/* Leaders get the poll button first: it sits left of the message box, with Send kept on the right. */
+.g-say.wp { grid-template-columns: auto minmax(0, 1fr) auto; }
 .g-front { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding: 12px; border-radius: 16px; background: linear-gradient(135deg, rgba(20, 10, 12, 0.92), rgba(6, 8, 16, 0.92)); border: 1px solid var(--rc); }
 .g-front .art { border-radius: 12px; overflow: hidden; aspect-ratio: 1; } .g-front .art svg { width: 100%; height: 100%; display: block; }
 .g-front ul { margin: 8px 0; padding-left: 18px; font-size: 13px; color: #cfdde8; } .g-front li b { display: block; color: #fff; }

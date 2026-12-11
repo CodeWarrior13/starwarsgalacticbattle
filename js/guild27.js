@@ -690,8 +690,8 @@
       const top = mem().sort((a, b) => b.w - a.w).slice(0, 3);
       const founded = g.created ? new Date(typeof g.created === 'number' ? g.created : (g.created.seconds || 0) * 1000) : null;
       return `<div class="h27-stats"><div><b>${lv.lv}</b><span>Level</span></div><div><b>${n}/${max}</b><span>Members</span></div><div><b>${fmt(g.xp || 0)}</b><span>Guild XP</span></div><div><b>${esc(SO.MODES[SO.modeOf(g)] || 'Open')}</b><span>Joining</span></div></div>
-        ${g.desc ? `<p class="h27-about">${esc(g.desc)}</p>` : ''}
-        <h4 class="h27-h">Requirements</h4><div class="r27s">${p ? chips(g, p) : R.length ? R.map((q) => `<span class="r27">${esc(TYPES[q.t].text(q))}</span>`).join('') : '<span class="r27 none">No requirements</span>'}</div>
+        <h4 class="h27-h">Requirements</h4><div class="r27s">${p && !mine ? chips(g, p) : R.length ? R.map((q) => `<span class="r27">${esc(TYPES[q.t].text(q))}</span>`).join('') : '<span class="r27 none">No requirements</span>'}</div>
+        ${g.desc ? `<div class="h27-aboutc"><span>About us</span><p>${esc(g.desc)}</p></div>` : mine && officer ? '<div class="h27-aboutc empty"><span>About us</span><p>No description yet. Add one in Members › Guild settings so pilots know what your guild is about.</p></div>' : ''}
         ${PLQ[gid] && PLQ[gid][0] + PLQ[gid][1] + PLQ[gid][2] ? `<h4 class="h27-h">Plaques</h4><div class="h27-plq">${plaqueRow(gid)}</div>` : ''}
         <h4 class="h27-h">Wall of the week</h4><div class="h27-wall">${top.map((x, i) => `<button type="button" class="h27-pic p${i + 1}" data-u="${esc(x.u === Net.me ? 'me' : x.u)}">${SO.avatar(x.p, 'md')}<b>${esc(Net.name(x.u))}</b><small>${['1st', '2nd', '3rd'][i]} · ${fmt(x.w)} pts</small></button>`).join('') || '<p class="muted small">No points yet this week.</p>'}</div>
         ${founded && !isNaN(founded) ? `<p class="muted small" style="margin:8px 0 0">Founded ${founded.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</p>` : ''}`;
@@ -932,16 +932,53 @@
       tabsEl.querySelectorAll('[data-t]').forEach((b) => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
       tabsEl.classList.add('h27-tabs');
       if (t === 'feats') { body.dataset.tab = 'feats'; body.innerHTML = HP.feats(); }
-      if (t === 'home') body.insertAdjacentHTML('afterbegin', `${ackCard(gid, true)}${HP.over()}`);
+      if (t === 'home') {
+        // Overview: the hall's own overview first; announcements are posted from the chat tools now, and the weekly
+        // points and level rewards live in the Vault
+        body.querySelectorAll(':scope > .hn-sec').forEach((sec) => { const h = (sec.querySelector('h3') || {}).textContent || ''; if (/^This week|^Guild level rewards/.test(h)) sec.remove(); });
+        const an = body.querySelector('.g-annsec'); if (an) { const f = an.querySelector('.g-ann'); if (f) f.remove(); an.remove(); }
+        body.insertAdjacentHTML('afterbegin', HP.over());
+        if (an && an.querySelector('.hv-annl')) { an.classList.add('h27-pinned'); body.insertAdjacentElement('afterbegin', an); }
+        body.insertAdjacentHTML('afterbegin', ackCard(gid, true));
+      }
+      if (t === 'vault') body.insertAdjacentHTML('beforeend', `${SO.GP.week(gid)}${SO.GP.levels(gid)}`);
+      if (t === 'chat') {
+        const f = body.querySelector('form.g-say'); if (f) { const pb = f.querySelector('.g-pollbtn'); if (pb) pb.remove();
+          const tools = (SO.canTools(Net.me, gid) && !/^npc_/.test(gid)) || SO.canAnnounce(Net.me, gid);
+          if (tools) f.insertAdjacentHTML('beforeend', '<button type="button" class="h27-tools" data-tools27 aria-label="Polls and announcements" aria-expanded="false">＋</button>'); }
+      }
       if (t === 'chat') { const c = body.querySelector('.g-chat'); if (c) c.insertAdjacentHTML('afterbegin', ackCard(gid, false)); }
       const lv = SO.guildLevel(gid); const cost = lv.cost; const bank = SO.bankOf ? SO.bankOf(gid) : 0;
-      const hero = `<div class="h27-hero">${hall(g)}<div class="h27-ov">${SO.emblem(g, 58)}<div class="h27-ovt"><p class="eyebrow">Your guild hall</p><h2>[${esc(g.tag)}] ${esc(g.name)}</h2>${g.motto ? `<p class="h27-motto">“${esc(g.motto)}”</p>` : ''}</div></div></div>
+      const role0 = SO.roleOf(Net.me, gid);
+      const menu = `<details class="h27-menu"><summary aria-label="Guild options">⋯</summary><div class="h27-menu-list">${SO.canManage(gid) ? '<button type="button" data-hn="gedit">Edit guild</button>' : ''}<button type="button" class="danger" data-hn="gleave">${role0 === 'leader' ? 'Disband guild' : 'Leave guild'}</button></div></details>`;
+      const hero = `<div class="h27-herow">${menu}<div class="h27-hero">${hall(g)}<div class="h27-ov">${SO.emblem(g, 58)}<div class="h27-ovt"><p class="eyebrow">Your guild hall</p><h2>[${esc(g.tag)}] ${esc(g.name)}</h2>${g.motto ? `<p class="h27-motto">“${esc(g.motto)}”</p>` : ''}</div></div></div></div>
         <div class="h27-chips"><span><b>Level ${lv.lv}</b>${cost ? `<i class="h27-lvbar"><i style="width:${Math.min(100, (bank / cost) * 100)}%"></i></i>` : ' · Max'}</span><span><b>${SO.membersOf(gid).length}/${SO.maxMembers(gid)}</b> members</span><span>${esc(SO.MODES[SO.modeOf(g)] || 'Open')}</span><span>${esc(SO.roleOf(Net.me, gid) === 'leader' ? 'You lead' : SO.roleOf(Net.me, gid) === 'co' ? 'Co-leader' : SO.roleOf(Net.me, gid) === 'elder' ? 'Elder' : 'Member')}</span></div>`;
       if (!PLQ[gid] && !plqAt) plaques().catch(() => {});
       setTimeout(() => { const tb = document.querySelector('.h27-page .h27-tabs'); const on = tb && tb.querySelector('.on'); if (on) tb.scrollLeft = Math.max(0, on.offsetLeft - (tb.clientWidth - on.offsetWidth) / 2); }, 0);
       return `${back ? back.outerHTML : ''}<div class="h27 h27-page" style="--gc:${esc(g.color || '#5fd8ff')}" data-noswipe>${hero}${tabsEl.outerHTML}<div class="h27-body">${body.outerHTML}</div></div>`;
     } catch (e) { return html; }
   };
+
+  document.addEventListener('click', (e) => { document.querySelectorAll('.h27-menu[open]').forEach((d) => { if (!d.contains(e.target) || e.target.closest('.h27-menu-list button')) d.open = false; }); }, true);
+
+  // Chat tools: the small ＋ next to Send opens a tray with the tools your rank can use: a poll, or a guild
+  // announcement (pinned at the top of the Overview for everyone).
+  document.addEventListener('click', (e) => {
+    const tb = e.target.closest && e.target.closest('[data-tools27]');
+    const open = document.querySelector('.h27-tray');
+    if (!tb) { if (open && !e.target.closest('.h27-tray')) { open.remove(); document.querySelectorAll('[data-tools27]').forEach((b) => b.setAttribute('aria-expanded', 'false')); } return; }
+    if (open) { open.remove(); tb.setAttribute('aria-expanded', 'false'); return; }
+    const gid = SO.myGuildId(); if (!gid) return; const f = tb.closest('form');
+    const items = [];
+    if (SO.canTools(Net.me, gid) && !/^npc_/.test(gid)) items.push('<button type="button" data-hn="gpoll"><i>📊</i><span><b>Poll</b><small>Ask the guild a question with up to 4 answers</small></span></button>');
+    if (SO.canAnnounce(Net.me, gid)) items.push('<button type="button" data-ann27><i>📣</i><span><b>Announcement</b><small>Pinned at the top of the Overview for everyone</small></span></button>');
+    f.insertAdjacentHTML('beforeend', `<div class="h27-tray" role="menu">${items.join('')}</div>`); tb.setAttribute('aria-expanded', 'true');
+  });
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-ann27]'); if (!b) return; const tr = document.querySelector('.h27-tray'); if (tr) tr.remove();
+    const m = UI.openModal(`<div class="hn-result"><p class="eyebrow" style="margin:0">Guild announcement</p><h3 style="margin:2px 0 8px">Tell the whole guild</h3><textarea class="pf-in" data-ann27in maxlength="140" rows="3" placeholder="Raid starts at 7pm. Bring your best ships!" style="width:100%;resize:vertical"></textarea><p class="muted small" style="margin:6px 0 0">It's pinned at the top of everyone's Overview.</p><div class="modal-actions"><button type="button" class="btn btn-primary" data-ann27go>Post announcement</button><button type="button" class="btn" data-close>Cancel</button></div></div>`, { small: true });
+    const inp = m.root.querySelector('[data-ann27in]'); setTimeout(() => inp && inp.focus(), 50);
+    m.root.querySelector('[data-ann27go]').addEventListener('click', () => { const t = (inp.value || '').trim(); if (!t) return; m.close(); SO.sayLine(t, false, true).then(() => { toast('Announcement posted.'); setTimeout(() => SO.rerender(), 300); }); });
+  });
 
   // ---------- 2.7: Admiral Ackbar's launch announcement ----------
   // When 2.7 goes live, Admiral Ackbar of HoloNet Command posts the Rise of the Clans announcement, pinned in every
@@ -970,4 +1007,19 @@
 @keyframes ack27spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.ack27-av,.ack27-av svg{animation:none}}
 .ack27-nm{display:block;font-family:Oxanium,var(--font-display),sans-serif;font-weight:800;letter-spacing:.14em;background:linear-gradient(90deg,#ffe58a,#ffd23f 40%,#fff3c0);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:15px}.ack27-tag{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:4px;background:#ffd23f;color:#1a1204;font-weight:800;font-size:10px;letter-spacing:.18em}.ack27-pin{margin-left:auto;font-style:normal;font-size:11px;color:#ffd23f}
 .ack27-re{display:grid;gap:4px;margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,210,63,.25)}.ack27-re p{font-size:13px;color:#d8e8f4}.ack27-re b{color:#8fe8ff}`; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = `.h27-page .h27-tabs{background:rgba(5,10,22,.98);box-shadow:0 10px 18px -10px rgba(0,0,0,.9);backdrop-filter:none}
+.h27-herow{position:relative}.h27-menu{position:absolute;top:8px;right:8px;z-index:6}.h27-menu summary{list-style:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(2,6,14,.72);border:1px solid var(--gc);color:#fff;font-size:22px;line-height:1;cursor:pointer}.h27-menu summary::-webkit-details-marker{display:none}.h27-menu[open] summary{background:var(--gc);color:#05080e}
+.h27-menu-list{position:absolute;right:0;top:46px;display:grid;gap:4px;min-width:180px;padding:6px;border-radius:12px;background:#08121e;border:1px solid var(--gc);box-shadow:0 12px 30px rgba(0,0,0,.6)}.h27-menu-list button{min-height:42px;text-align:left;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:#eef3ff;font:inherit;font-weight:700;cursor:pointer}.h27-menu-list button:hover{background:color-mix(in srgb,var(--gc) 16%,transparent)}.h27-menu-list .danger{color:#ff8a8a}
+.h27-page .h27-body .hn-sec{background:radial-gradient(120% 140% at 0 0,color-mix(in srgb,var(--gc) 14%,transparent),transparent 60%),linear-gradient(160deg,#0c1a2e,#070e1a);border:1px solid color-mix(in srgb,var(--gc) 32%,#1e2c48);border-radius:16px;padding:14px 16px;box-shadow:0 12px 26px -18px color-mix(in srgb,var(--gc) 70%,transparent);margin:0 0 12px}
+.h27-page .h27-body .hn-sec>h3{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-family:var(--font-display);letter-spacing:.12em;font-size:13px;text-transform:uppercase}.h27-page .h27-body .hn-sec>h3::before{content:'';flex:none;width:4px;height:16px;border-radius:2px;background:var(--gc);box-shadow:0 0 8px var(--gc)}
+.h27-page .g-ms{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.h27-page .g-m{background:linear-gradient(160deg,#10223a,#08111e);border:1px solid #233658;border-radius:14px;padding:12px;transition:transform .12s,border-color .15s}.h27-page .g-m.ok{border-color:var(--gc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gc) 40%,transparent),0 0 16px -6px var(--gc)}.h27-page .g-m:hover{transform:translateY(-1px)}
+.h27-page .g-list{display:grid;gap:6px}.h27-page .g-row{background:linear-gradient(90deg,color-mix(in srgb,var(--gc) 10%,#0a1426),#08101c);border:1px solid #1e2c48;border-radius:12px;transition:transform .12s,border-color .15s,box-shadow .15s}.h27-page .g-row:hover{border-color:color-mix(in srgb,var(--gc) 70%,#1e2c48);transform:translateY(-1px)}.h27-page .g-row.me{border-color:var(--gc);box-shadow:0 0 14px -6px var(--gc)}
+.h27-page .g-front{border-radius:16px;border:1px solid color-mix(in srgb,var(--gc) 35%,#1e2c48);background:linear-gradient(160deg,#0c1a2e,#070e1a);overflow:hidden;box-shadow:0 14px 30px -20px color-mix(in srgb,var(--gc) 80%,transparent)}.h27-page .g-raidline{border-radius:14px}.h27-page .h27-body .hn-hp{border-radius:999px;overflow:hidden}
+.h27-page .h27-stats div{background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 14%,#0c1a2e),#08111e);border-color:color-mix(in srgb,var(--gc) 35%,#22365a);border-radius:12px}.h27-page .h27-stats b{font-size:17px}
+.h27-aboutc{margin:12px 0 4px;padding:12px 14px 12px 16px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 20%,#0c1a2e),#08111e);border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);border-left:4px solid var(--gc)}.h27-aboutc span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);font-weight:800;margin-bottom:4px}.h27-aboutc p{margin:0;font-size:15.5px;line-height:1.5;color:#f4f8ff}.h27-aboutc.empty p{color:#a9bbd8;font-size:13.5px;font-style:italic}
+.h27-page .h27-pinned{border-color:#ffd23f}.h27-page .h27-pinned>h3::before{background:#ffd23f;box-shadow:0 0 8px #ffd23f}.h27-page .hv-annl{padding:8px 10px;border-radius:10px;background:rgba(255,210,63,.07);margin:0 0 6px}
+.h27-page form.g-say{display:flex!important;flex-wrap:nowrap;gap:8px;align-items:center}.h27-page form.g-say [data-chat]{flex:1 1 auto;min-width:0;width:auto}.h27-page form.g-say button[type=submit]{flex:none;width:auto;min-width:84px}
+.h27-tools{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--gc);background:transparent;color:var(--gc);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s}.h27-tools[aria-expanded=true]{background:var(--gc);color:#05080e}
+.h27-page .g-chat .msg{grid-template-columns:minmax(0,1fr);gap:3px}.h27-page .g-chat .msg>p{justify-self:start;max-width:min(600px,94%)}.h27-page .g-chat .msg.me{justify-items:end}.h27-page .g-chat .msg.me>p{justify-self:end;border-radius:12px 4px 12px 12px}
+.h27-tray{position:absolute;right:0;bottom:calc(100% + 6px);z-index:31;display:grid;gap:4px;width:min(300px,100%);padding:6px;border-radius:12px;background:#08121e;border:1px solid var(--gc);box-shadow:0 10px 28px rgba(0,0,0,.55)}.h27-tray button{display:flex;gap:10px;align-items:center;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px;min-height:44px;color:#eef3ff;font:inherit;cursor:pointer}.h27-tray button:hover{background:color-mix(in srgb,var(--gc) 16%,transparent)}.h27-tray i{font-style:normal;font-size:18px}.h27-tray small{display:block;color:#9fc4d8;font-size:11.5px}`; document.head.appendChild(st); }
 })(window);
