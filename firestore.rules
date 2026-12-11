@@ -123,34 +123,32 @@ service cloud.firestore {
       function isCo() { return resource.data.get('co', '') != '' && me() == resource.data.get('co', ''); }
       function isElder() { return me() in resource.data.get('elders', []); }
       function leaderOnly() { return ['lead', 'banPerm', 'toolPerm', 'anaPerm', 'pingPerm', 'pingWho', 'setPerm']; }
-      function officerOnly() { return ['bl', 'tk', 'ap', 'apE', 'reqs', 'part', 'co', 'elders', 'name', 'tag', 'mode', 'min', 'desc', 'motto', 'annPerm', 'appPerm', 'kr', 'cr', 'crm', 'jt', 'aup']; }
-      function coTakeover() {
+      function officerOnly() { return ['bl', 'tk', 'ap', 'apE', 'reqs', 'part', 'co', 'elders', 'name', 'tag', 'mode', 'min', 'desc', 'motto', 'annPerm', 'appPerm', 'kr', 'cr', 'crm', 'jt', 'aup', 'ev']; }
+      function coTakeover(ch) {
         return isCo() && data().lead == me() && data().get('co', '') == ''
           && leadSeen() < nowMs() - 604800000
-          && changed().hasOnly(['lead', 'co', 'leadSeen']);
+          && ch.hasOnly(['lead', 'co', 'leadSeen']);
       }
-      function elderTakeover() {
+      function elderTakeover(ch) {
         return isElder() && resource.data.get('co', '') == '' && resource.data.get('elders', [])[0] == me()
           && data().lead == me() && leadSeen() < nowMs() - 1209600000
-          && changed().hasOnly(['lead', 'elders', 'leadSeen'])
+          && ch.hasOnly(['lead', 'elders', 'leadSeen'])
           && !(me() in data().get('elders', []));
       }
       // 2.7 custom ranks: a member given a custom rank may change only what its powers cover (never more than a co-leader).
       function aboutF() { return ['desc', 'motto']; }
       function joinF() { return ['reqs', 'mode', 'min', 'ap', 'apE', 'part']; }
-      function crPerms() { return resource.data.get('cr', {}).get(resource.data.get('crm', {}).get(me(), '_'), {}).get('p', []); }
-      function crEdit(gid) {
-        return me() in resource.data.get('crm', {}) && !(me() in resource.data.get('kicked', []))
-          && get(/databases/$(database)/documents/hn/$(env)/arena/$(request.auth.uid)).data.get('guild', null) == gid
-          && (('about' in crPerms() && changed().hasOnly(aboutF()))
-            || ('join' in crPerms() && changed().hasOnly(joinF()))
-            || ('apps' in crPerms() && changed().hasOnly(['ok', 'no'])));
+      function crEdit(gid, ch) {
+        let p = resource.data.get('cr', {}).get(resource.data.get('crm', {}).get(me(), '_'), {}).get('p', []);
+        return p.size() > 0
+          && ((p.hasAny(['about']) && ch.hasOnly(aboutF())) || (p.hasAny(['join']) && ch.hasOnly(joinF())) || (p.hasAny(['apps']) && ch.hasOnly(['ok', 'no'])))
+          && !(me() in resource.data.get('kicked', []))
+          && get(/databases/$(database)/documents/hn/$(env)/arena/$(request.auth.uid)).data.get('guild', null) == gid;
       }
-      function elderSettings() {
+      function elderSettings(ch) {
         return isElder() && resource.data.get('setPerm', {}).get('elder', false) == true
-          && (changed().hasOnly(aboutF()) || changed().hasOnly(joinF()));
+          && (ch.hasOnly(aboutF()) || ch.hasOnly(joinF()));
       }
-      function coStepDown() { return !('co' in changed()) || data().get('co', '') == ''; }
       function guildOk() {
         return data().name is string && data().name.size() >= 3 && data().name.size() <= 22
           && data().tag is string && data().tag.size() >= 2 && data().tag.size() <= 4
@@ -169,6 +167,7 @@ service cloud.firestore {
           && (!('crm' in data()) || (data().crm is map && data().crm.size() <= 40))
           && (!('jt' in data()) || (data().jt is map && data().jt.size() <= 60))
           && (!('aup' in data()) || data().aup is map)
+          && (!('ev' in data()) || data().ev == null || (data().ev is map && data().ev.get('base', {}).size() <= 60 && data().ev.get('w', []).size() <= 60))
           && (!('setPerm' in data()) || data().setPerm is map)
           && (!('part' in data()) || (data().part is int && data().part >= 0 && data().part <= 3))
           && (!('ap' in data()) || data().ap is bool)
@@ -176,17 +175,45 @@ service cloud.firestore {
           && (!('mode' in data()) || data().mode in ['open', 'request', 'invite'])
           && small();
       }
+      function guildUpdOk(ch) {
+        return (!ch.hasAny(['name', 'tag']) || (data().name is string && data().name.size() >= 3 && data().name.size() <= 22 && data().tag is string && data().tag.size() >= 2 && data().tag.size() <= 4))
+          && (!ch.hasAny(['motto', 'desc']) || (shortText('motto', 70) && shortText('desc', 400)))
+          && (!('elders' in ch) || (!('elders' in data()) || (data().elders is list && data().elders.size() <= 4)))
+          && (!('ok' in ch) || (!('ok' in data()) || (data().ok is list && data().ok.size() <= 60)))
+          && (!('no' in ch) || (!('no' in data()) || (data().no is list && data().no.size() <= 40)))
+          && (!('bl' in ch) || (!('bl' in data()) || (data().bl is list && data().bl.size() <= 100)))
+          && (!('kicked' in ch) || (!('kicked' in data()) || (data().kicked is list && data().kicked.size() <= 200)))
+          && (!('tk' in ch) || (!('tk' in data()) || (data().tk is map && data().tk.size() <= 50)))
+          && (!('kr' in ch) || (!('kr' in data()) || (data().kr is map && data().kr.size() <= 150)))
+          && (!('reqs' in ch) || (!('reqs' in data()) || (data().reqs is list && data().reqs.size() <= 3)))
+          && (!('pingPerm' in ch) || (!('pingPerm' in data()) || data().pingPerm in ['all', 'elder', 'co', 'lead', 'custom']))
+          && (!('pingWho' in ch) || (!('pingWho' in data()) || (data().pingWho is list && data().pingWho.size() <= 40)))
+          && (!('cr' in ch) || (!('cr' in data()) || (data().cr is map && data().cr.size() <= 6)))
+          && (!('crm' in ch) || (!('crm' in data()) || (data().crm is map && data().crm.size() <= 40)))
+          && (!('jt' in ch) || (!('jt' in data()) || (data().jt is map && data().jt.size() <= 60)))
+          && (!('aup' in ch) || (!('aup' in data()) || data().aup is map))
+          && (!('ev' in ch) || (!('ev' in data()) || data().ev == null || (data().ev is map && data().ev.get('base', {}).size() <= 60 && data().ev.get('w', []).size() <= 60)))
+          && (!('setPerm' in ch) || (!('setPerm' in data()) || data().setPerm is map))
+          && (!('part' in ch) || (!('part' in data()) || (data().part is int && data().part >= 0 && data().part <= 3)))
+          && (!('ap' in ch) || (!('ap' in data()) || data().ap is bool))
+          && (!('apE' in ch) || (!('apE' in data()) || data().apE is bool))
+          && (!('mode' in ch) || (!('mode' in data()) || data().mode in ['open', 'request', 'invite']))
+          && small();
+      }
+      function updOk(gid, ch) {
+        return guildUpdOk(ch) && (
+          isLead(gid)
+          || (isCo() && !ch.hasAny(leaderOnly()) && (!('co' in ch) || data().get('co', '') == ''))
+          || coTakeover(ch)
+          || (isElder() && !ch.hasAny(leaderOnly()) && !ch.hasAny(officerOnly()))
+          || elderTakeover(ch)
+          || elderSettings(ch)
+          || crEdit(gid, ch));
+      }
       match /guilds/{gid} {
         allow read: if signedIn();
         allow create: if isMe(gid) && guildOk() && data().get('lead', gid) == me();
-        allow update: if signedIn() && guildOk() && (
-          isLead(gid)
-          || (isCo() && !changed().hasAny(leaderOnly()) && coStepDown())
-          || coTakeover()
-          || (isElder() && !changed().hasAny(leaderOnly()) && !changed().hasAny(officerOnly()))
-          || elderTakeover()
-          || elderSettings()
-          || crEdit(gid));
+        allow update: if signedIn() && updOk(gid, request.resource.data.diff(resource.data).affectedKeys());
         allow delete: if signedIn() && isLead(gid);
       }
       match /gchat/{uid} {
