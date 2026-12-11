@@ -1973,6 +1973,23 @@
   const komrk2 = (x, y, s, a = 0, p = KP) => { const g = kBodyTop(p) + kWing(-1, p) + kWing(1, p) + kWingEngine(-1, p) + kWingEngine(1, p) + kHinge(p);
     komrk2.guns = [[39, 19.4], [45.4, 19.4]].map(([gx, gy]) => { const r = a * Math.PI / 180, dx = (gx - 42.2) * s, dy = (gy - 40) * s; return [x + dx * Math.cos(r) - dy * Math.sin(r), y + dx * Math.sin(r) + dy * Math.cos(r)]; });
     return `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s}) translate(-42.2 -40)">${g}</g>`; };
+  // 2.7 proposal: Mandalorian Fighter liveries (the card's base look plus three named-pilot skins). Each is the same
+  // approved Kom'rk-class model in new colours, with the owner's crest on both wings.
+  const KLIV = {
+    mando: { n: 'Mandalorian Fighter', p: { hi: '#e2d6c0', base: '#bfae92', sh: '#8f7e64', dk: '#4f4434', pan: '#9a5a2a', band: '#c4561a', glass: '#2a3442' }, crest: 'mythosaur', cc: '#c4561a' },
+    deathwatch: { n: 'Death Watch', p: KP, crest: 'watch', cc: '#3a5a8a' },
+    bokatan: { n: 'Bo-Katan Kryze', p: { hi: '#eef2f6', base: '#c9d3dc', sh: '#93a2b0', dk: '#4c5866', pan: '#2f8796', band: '#1f6f86', glass: '#1e3442' }, crest: 'owl', cc: '#1f6f86' },
+    deathtrooper: { n: 'Death Trooper Squadron', p: { hi: '#5a6068', base: '#363b43', sh: '#24282e', dk: '#111317', pan: '#2c3038', band: '#8a1c24', glass: '#0c3a2a' }, crest: 'empire', cc: '#c8ccd2' },
+  };
+  const kCrest = (kind, c) => { // drawn in a 10x10 box centred on 0,0
+    if (kind === 'mythosaur') return C(0, 0, 4.4, 'none', `stroke="${c}" stroke-width=".7"`) + P('M-2.2 1.6 Q-2.6 -0.6 -4 -2.6 Q-2.1 -1.6 -1.2 -0.2 L-0.6 -3.6 L0 -1 L0.6 -3.6 L1.2 -0.2 Q2.1 -1.6 4 -2.6 Q2.6 -0.6 2.2 1.6 Q1.2 3.2 0 3.4 Q-1.2 3.2 -2.2 1.6Z', c) + C(-0.9, 0.9, 0.45, '#111') + C(0.9, 0.9, 0.45, '#111');
+    if (kind === 'watch') return C(0, 0, 4.4, 'none', `stroke="${c}" stroke-width=".7"`) + P('M0 -3.4 L1 -0.6 L3 -2.2 L1.6 1 L0 3.6 L-1.6 1 L-3 -2.2 L-1 -0.6Z', c);
+    if (kind === 'owl') return C(0, 0, 4.4, 'none', `stroke="${c}" stroke-width=".7"`) + P('M-3.4 -2.6 L-1.4 -1.2 L0 -2 L1.4 -1.2 L3.4 -2.6 L2.8 1.2 Q1.6 3.6 0 3.8 Q-1.6 3.6 -2.8 1.2Z', c) + C(-1.3, 0.2, 0.85, '#f4f8fb') + C(1.3, 0.2, 0.85, '#f4f8fb') + P('M-0.45 1.2 L0.45 1.2 L0 2.2Z', '#f4f8fb');
+    return C(0, 0, 4.2, 'none', `stroke="${c}" stroke-width="1"`) + C(0, 0, 1.6, 'none', `stroke="${c}" stroke-width=".8"`) + [0, 60, 120, 180, 240, 300].map((d) => `<g transform="rotate(${d})">${R(-0.35, -3.9, 0.7, 2.4, c)}</g>`).join('');
+  };
+  const kDecals = (L) => [[18.5, 58], [65.9, 58]].map(([dx, dy]) => `<g transform="translate(${dx} ${dy}) scale(.62)" opacity=".92">${kCrest(L.crest, L.cc)}</g>`).join('');
+  const komrkLiv = (id, x, y, s, a = 0) => { const L = KLIV[id] || KLIV.mando; const body = komrk2(x, y, s, a, L.p);
+    return body.replace(/<\/g>$/, `${kDecals(L)}</g>`); };
   // side view (flight), nose right: the wing seen edge-on in front of the body, prongs, canopy, engine block.
   const komrk2Side = (x, y, s, p = KP) => { let g = '';
     const [bg2, bd] = LG([[0, p.hi], [0.6, p.base], [1, p.sh]], 0, 0, 0, 1); g += bd;
@@ -2400,5 +2417,5 @@
   if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_b2', CARD.r27_b2);
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
-  root.Raid27Art = { cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a) }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
+  root.Raid27Art = { cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a), liv: (...a) => komrkLiv(...a), LIV: KLIV, crest: kCrest }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
 })(window);

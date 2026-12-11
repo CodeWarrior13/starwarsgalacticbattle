@@ -107,7 +107,7 @@
 
   // ---------- the editor (leader and co-leader, on the Members tab) ----------
   let draft = null; // { gid, reqs }
-  const canEdit = (gid) => { const r = SO.roleOf(Net.me, gid); return r === 'leader' || r === 'co'; };
+  const canEdit = (gid) => { const r = SO.roleOf(Net.me, gid); return r === 'leader' || r === 'co' || !!(HN.permX && HN.permX(Net.me, gid, 'join')); };
   const sel = (k, i, opts, v) => `<select class="pf-in r27-sel" data-r27="${k}" data-i="${i}">${opts.map(([val, n]) => `<option value="${val}" ${String(val) === String(v) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   const fields = (q, i) => {
     if (q.t === 'level') return sel('v', i, Array.from({ length: 31 }, (_, k) => [20 + k, `Level ${20 + k}+`]), q.v);
@@ -392,7 +392,7 @@
       const i = b.querySelector('.g-rk'); if (i) i.remove();
       const name = b.textContent.trim();
       let ti = null; try { const p = HN.prof(uid); ti = p && p.ti && p.ti.n ? p.ti : null; } catch (e) { ti = null; }
-      b.innerHTML = `${RK[r] ? `<span class="rk27">[${RK[r]}]</span> ` : ''}${esc(name)}${ti ? ` <span class="ti27" style="color:${TCOL[ti.t] || '#d6dde8'}">${esc(ti.n)}</span>` : ''}`;
+      const cr = HN.g27tools && HN.g27tools.crOf(gid, uid); b.innerHTML = `${RK[r] ? `<span class="rk27">[${RK[r]}]</span> ` : ''}${cr ? `<span class="rk27 cr" style="color:${esc(cr.c)}">[<i class="sy27">${esc(cr.s)}</i> ${esc(cr.n.toUpperCase())}]</span> ` : ''}${esc(name)}${ti ? ` <span class="ti27" style="color:${TCOL[ti.t] || '#d6dde8'}">${esc(ti.n)}</span>` : ''}`;
     });
     return box.innerHTML;
   }
@@ -691,7 +691,7 @@
       const founded = g.created ? new Date(typeof g.created === 'number' ? g.created : (g.created.seconds || 0) * 1000) : null;
       return `<div class="h27-stats"><div><b>${lv.lv}</b><span>Level</span></div><div><b>${n}/${max}</b><span>Members</span></div><div><b>${fmt(g.xp || 0)}</b><span>Guild XP</span></div><div><b>${esc(SO.MODES[SO.modeOf(g)] || 'Open')}</b><span>Joining</span></div></div>
         <h4 class="h27-h">Requirements</h4><div class="r27s">${p && !mine ? chips(g, p) : R.length ? R.map((q) => `<span class="r27">${esc(TYPES[q.t].text(q))}</span>`).join('') : '<span class="r27 none">No requirements</span>'}</div>
-        ${g.desc ? `<div class="h27-aboutc"><span>About us</span><p>${esc(g.desc)}</p></div>` : mine && officer ? '<div class="h27-aboutc empty"><span>About us</span><p>No description yet. Add one in Members › Guild settings so pilots know what your guild is about.</p></div>' : ''}
+        ${g.desc ? `<div class="h27-aboutc"><span>About us</span><p>${esc(g.desc)}</p></div>` : mine && officer ? '<div class="h27-aboutc empty"><span>About us</span><p>No description yet. Add one in Settings › About us so pilots know what your guild is about.</p></div>' : ''}
         ${PLQ[gid] && PLQ[gid][0] + PLQ[gid][1] + PLQ[gid][2] ? `<h4 class="h27-h">Plaques</h4><div class="h27-plq">${plaqueRow(gid)}</div>` : ''}
         <h4 class="h27-h">Wall of the week</h4><div class="h27-wall">${top.map((x, i) => `<button type="button" class="h27-pic p${i + 1}" data-u="${esc(x.u === Net.me ? 'me' : x.u)}">${SO.avatar(x.p, 'md')}<b>${esc(Net.name(x.u))}</b><small>${['1st', '2nd', '3rd'][i]} · ${fmt(x.w)} pts</small></button>`).join('') || '<p class="muted small">No points yet this week.</p>'}</div>
         ${founded && !isNaN(founded) ? `<p class="muted small" style="margin:8px 0 0">Founded ${founded.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</p>` : ''}`;
@@ -807,7 +807,7 @@
   const myTag = () => { try { const t = S().prof && S().prof.tag; if (t) return String(t); } catch (e) { /* */ } return String(Net.name(Net.me) || '').replace(/\s*\(you\)$/, ''); };
   const PINGS = [['all', 'Everyone'], ['elder', 'Elders, co-leader and leader'], ['co', 'Co-leader and leader'], ['lead', 'Leader only'], ['custom', 'Leader and the people I pick']];
   const canPingAll = (uid, gid) => { const g = SO.gmap.get(gid) || {}; const r = SO.roleOf(uid, gid); if (r === 'leader') return true; const p = g.pingPerm || 'co';
-    return p === 'all' || (p === 'elder' && r !== 'member') || (p === 'co' && r === 'co') || (p === 'custom' && (g.pingWho || []).includes(uid)); };
+    return p === 'all' || (p === 'elder' && r !== 'member') || (p === 'co' && r === 'co') || (p === 'custom' && (g.pingWho || []).includes(uid)) || (HN.permX ? HN.permX(uid, gid, 'ping') : false); };
   HN.canPingAll = canPingAll;
   let picks = []; let acList = []; let acIdx = 0; let acAt = -1;
   const acBox = (f) => { let b = f.querySelector('.mn27-ac'); if (!b) { b = document.createElement('div'); b.className = 'mn27-ac'; b.setAttribute('role', 'listbox'); f.appendChild(b); } return b; };
@@ -914,7 +914,10 @@
   // Everything inside wears the guild's colour.
   const baseGuildH = V.guild;
   V.guild = (...a) => {
-    const html = baseGuildH(...a);
+    let html;
+    { const gid0 = SO.myGuildId(); const t0 = SO.gtabNow ? SO.gtabNow() : '';
+      if (t0 === 'set' && gid0 && !canSet(gid0)) SO.setGtab('home');
+      if (t0 === 'set' && gid0 && canSet(gid0)) { SO.setGtab('members'); try { html = baseGuildH(...a); } finally { SO.setGtab('set'); } } else html = baseGuildH(...a); }
     try {
       const gid = SO.myGuildId(); if (!gid || !Net.ready) return html;
       const g = SO.guildOf(gid) || SO.gmap.get(gid); const HP = hallParts(gid); if (!g || !HP) return html;
@@ -929,9 +932,18 @@
       const mb = btns.find((b) => b.dataset.t === 'members');
       const fb = document.createElement('button'); fb.type = 'button'; fb.setAttribute('role', 'tab'); fb.dataset.hn = 'gtab'; fb.dataset.t = 'feats'; fb.textContent = 'Feats';
       if (mb) mb.after(fb); else tabsEl.appendChild(fb);
+      if (canSet(gid)) { const sb = document.createElement('button'); sb.type = 'button'; sb.setAttribute('role', 'tab'); sb.dataset.hn = 'gtab'; sb.dataset.t = 'set'; sb.textContent = 'Settings'; tabsEl.appendChild(sb); }
       tabsEl.querySelectorAll('[data-t]').forEach((b) => { const on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
       tabsEl.classList.add('h27-tabs');
       if (t === 'feats') { body.dataset.tab = 'feats'; body.innerHTML = HP.feats(); }
+      if (t === 'members') { body.querySelectorAll('.r27-ed, .g-set, .mn27-set').forEach((n) => n.remove());
+        body.querySelectorAll('.g-row .pf-chip[data-uid]').forEach((c) => { const cr = crOf(gid, c.dataset.uid); const nm = c.querySelector('.nm'); if (cr && nm) nm.insertAdjacentHTML('beforeend', `<span class="cr27-mt" style="--rc:${esc(cr.c)}"><i class="sy27">${esc(cr.s)}</i> ${esc(cr.n)}</span>`); }); }
+      if (t === 'set') { body.dataset.tab = 'set'; const keep = [...body.querySelectorAll('.r27-ed, .g-set, .mn27-set')]; body.innerHTML = '';
+        const parts = []; if (canMine('about', gid)) parts.push(aboutSec(gid)); if (!SO.canManage(gid) && canMine('join', gid)) parts.push(modeSec(gid));
+        body.insertAdjacentHTML('beforeend', parts.join('')); keep.forEach((n) => body.appendChild(n));
+        if (SO.canManage(gid)) body.insertAdjacentHTML('beforeend', `${SO.roleOf(Net.me, gid) === 'leader' ? accessSec(gid) : ''}${ranksSec(gid)}${autoSec(gid)}`); }
+      if (t === 'chat') promoView(body, gid);
+      if (t === 'vault') vaultView(body, gid);
       if (t === 'home') {
         // Overview: the hall's own overview first; announcements are posted from the chat tools now, and the weekly
         // points and level rewards live in the Vault
@@ -944,7 +956,7 @@
       if (t === 'vault') body.insertAdjacentHTML('beforeend', `${SO.GP.week(gid)}${SO.GP.levels(gid)}`);
       if (t === 'chat') {
         const f = body.querySelector('form.g-say'); if (f) { const pb = f.querySelector('.g-pollbtn'); if (pb) pb.remove();
-          const tools = (SO.canTools(Net.me, gid) && !/^npc_/.test(gid)) || SO.canAnnounce(Net.me, gid);
+          const tools = /^npc_/.test(gid) ? SO.canAnnounce(Net.me, gid) : ((SO.canTools(Net.me, gid) || HN.permX(Net.me, gid, 'poll')) || SO.canAnnounce(Net.me, gid) || SO.canManage(gid) || canRally(gid));
           if (tools) f.insertAdjacentHTML('beforeend', '<button type="button" class="h27-tools" data-tools27 aria-label="Polls and announcements" aria-expanded="false">＋</button>'); }
       }
       if (t === 'chat') { const c = body.querySelector('.g-chat'); if (c) c.insertAdjacentHTML('afterbegin', ackCard(gid, false)); }
@@ -970,8 +982,10 @@
     if (open) { open.remove(); tb.setAttribute('aria-expanded', 'false'); return; }
     const gid = SO.myGuildId(); if (!gid) return; const f = tb.closest('form');
     const items = [];
-    if (SO.canTools(Net.me, gid) && !/^npc_/.test(gid)) items.push('<button type="button" data-hn="gpoll"><i>📊</i><span><b>Poll</b><small>Ask the guild a question with up to 4 answers</small></span></button>');
+    if ((SO.canTools(Net.me, gid) || HN.permX(Net.me, gid, 'poll')) && !/^npc_/.test(gid)) items.push('<button type="button" data-hn="gpoll"><i>📊</i><span><b>Poll</b><small>Ask the guild a question with up to 4 answers</small></span></button>');
     if (SO.canAnnounce(Net.me, gid)) items.push('<button type="button" data-ann27><i>📣</i><span><b>Announcement</b><small>Pinned at the top of the Overview for everyone</small></span></button>');
+    if (SO.canManage(gid) && !/^npc_/.test(gid)) items.push('<button type="button" data-pm27><i>🎖</i><span><b>Promote</b><small>Give someone a new rank, with a promotion card in chat</small></span></button>');
+    if (canRally(gid) && !/^npc_/.test(gid)) items.push('<button type="button" data-rc27><i>⚔</i><span><b>Raid call</b><small>Ping everyone with a button straight to the raid</small></span></button>');
     f.insertAdjacentHTML('beforeend', `<div class="h27-tray" role="menu">${items.join('')}</div>`); tb.setAttribute('aria-expanded', 'true');
   });
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-ann27]'); if (!b) return; const tr = document.querySelector('.h27-tray'); if (tr) tr.remove();
@@ -1007,6 +1021,196 @@
 @keyframes ack27spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion: reduce){.ack27-av,.ack27-av svg{animation:none}}
 .ack27-nm{display:block;font-family:Oxanium,var(--font-display),sans-serif;font-weight:800;letter-spacing:.14em;background:linear-gradient(90deg,#ffe58a,#ffd23f 40%,#fff3c0);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:15px}.ack27-tag{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:4px;background:#ffd23f;color:#1a1204;font-weight:800;font-size:10px;letter-spacing:.18em}.ack27-pin{margin-left:auto;font-style:normal;font-size:11px;color:#ffd23f}
 .ack27-re{display:grid;gap:4px;margin-top:4px;padding-top:8px;border-top:1px solid rgba(255,210,63,.25)}.ack27-re p{font-size:13px;color:#d8e8f4}.ack27-re b{color:#8fe8ff}`; document.head.appendChild(st); }
+  // ---------- 2.7: custom ranks, the Settings tab, promotions, auto-promote and raid calls ----------
+  // Leaders and co-leaders can make up to 6 custom ranks (their own name, colour and symbol) and give each one only
+  // the powers they pick, e.g. a "Moderator" who can edit the About us and nothing else. A custom rank can never do
+  // more than a co-leader. Settings (About us, join requirements, guild settings, ranks, auto-promote) has its own tab,
+  // shown only to the people allowed to change something there. Promotions post a card in chat.
+  const CPERMS = [['about', 'Edit About us and motto'], ['join', 'Edit join requirements and joining'], ['apps', 'Review join requests'], ['ann', 'Post announcements'], ['poll', 'Start polls'], ['ping', 'Ping @everyone'], ['rally', 'Send raid calls']];
+  const MAXCR = 6; const MAXCRM = 40; const DAY27 = 86400000;
+  const gOf = (gid) => SO.gmap.get(gid) || {};
+  const npcG = (gid) => /^npc_/.test(String(gid));
+  const crOf = (gid, uid, g0) => { const g = g0 || gOf(gid); const rid = (g.crm || {})[uid]; const r = rid && (g.cr || {})[rid]; return r ? { id: rid, n: String(r.n || 'Custom'), c: r.c || '#8fe8ff', s: r.s || '✦', p: Array.isArray(r.p) ? r.p : [] } : null; };
+  HN.permX = (uid, gid, k) => { const id = uid === 'me' ? Net.me : uid; const g = gOf(gid); const r = SO.roleOf(id, gid);
+    if ((k === 'about' || k === 'join') && r === 'elder' && (g.setPerm || {}).elder === true) return true;
+    const c = crOf(gid, id); return !!(c && c.p.includes(k) && (r === 'member' || r === 'elder')); };
+  const canMine = (k, gid) => SO.canManage(gid) || HN.permX(Net.me, gid, k);
+  const canSet = (gid) => !!gid && !npcG(gid) && (SO.canManage(gid) || canMine('about', gid) || canMine('join', gid));
+  HN.canSet27 = canSet;
+  const rankName = (gid, uid) => { const r = SO.roleOf(uid, gid); const c = crOf(gid, uid); return r === 'member' && c ? c.n : (RKN[r] || 'Member'); };
+  // rank power, to spot promotions: member 0, custom rank 1, elder 2, co-leader 3, leader 4
+  const lvlIn = (g, gid, uid) => { const lead = g.lead || gid; if (uid === lead) return 4; if (g.co && g.co === uid) return 3; if ((g.elders || []).includes(uid)) return 2; return crOf(gid, uid, g) ? 1 : 0; };
+  const cardFor = (g, gid, uid) => { const L = lvlIn(g, gid, uid); const R = SO.RANK_DEF || {}; const rk = g.ranks || {};
+    const pick = (k, n) => ({ r: n, c: ((rk[k] || {}).c) || ((R[k] || {}).c) || '#ffd23f' });
+    if (L === 3) return pick('co', 'Co-leader'); if (L === 2) { const c = crOf(gid, uid, g); return c ? { r: `Elder · ${c.n}`, c: c.c } : pick('elder', 'Elder'); }
+    const c = crOf(gid, uid, g); return c ? { r: c.n, c: c.c } : null; };
+  // ---- promotion cards in chat ----
+  let quietPromo = 0;
+  const postPromo = async (gid, uid, card, note, auto) => { if (!card) return;
+    const t = `${auto ? 'auto-promoted' : 'promoted'} ${Net.name(uid)} to ${card.r}${note ? ` · ${note}` : ''}`;
+    return send27(t, { pr: { u: uid, r: String(card.r).slice(0, 30), c: card.c, ...(auto ? { a: 1 } : {}), ...(note ? { n: String(note).slice(0, 60) } : {}) } }, (m) => m.pr && m.pr.u === uid); };
+  // Cards go out one at a time (chat allows one message every couple of seconds), and each is checked before the next.
+  let q27 = Promise.resolve(); let last27 = 0; const nap = (ms) => new Promise((r) => setTimeout(r, ms));
+  const send27 = (t, extra, isIt) => (q27 = q27.then(async () => { for (let i = 0; i < 2; i++) { const w = last27 + 1700 - Date.now(); if (w > 0) await nap(w); const at = Date.now(); last27 = at;
+    await SO.sayLine(t, false, false, null, extra); for (let k = 0; k < 8; k++) { const mine = (SO.G.chat.find((c) => c.uid === Net.me) || {}).msgs || []; if (mine.some((m) => m.ts >= at && isIt(m))) return true; await nap(250); } } return false; }).catch(() => false));
+  const baseWG = SO.writeGuild;
+  SO.writeGuild = async (gid, change) => {
+    const before = { ...gOf(gid) }; const ok = await baseWG(gid, change);
+    try { if (ok && !quietPromo && change && !('lead' in change) && ['elders', 'co', 'crm'].some((k) => k in change)) { const after = gOf(gid);
+      for (const uid of SO.membersOf(gid)) { const id = uid === 'me' ? Net.me : uid; if (lvlIn(after, gid, id) > lvlIn(before, gid, id)) await postPromo(gid, id, cardFor(after, gid, id), '', false); } } } catch (e) { /* */ }
+    return ok; };
+  const promoView = (body, gid) => { try {
+    const lines = SO.chatLines(gid).filter((l) => (l.pr && l.pr.u) || l.rc);
+    lines.forEach((l) => { const btn = body.querySelector(`[data-hn="grx"][data-u="${CSS.escape(String(l.uid))}"][data-ts="${l.ts}"]`); const m = btn && btn.closest('.msg'); if (!m) return; const p = m.querySelector(':scope > p'); if (!p) return;
+      const keep = p.querySelector('.g-rx'); const sm = p.querySelector('small');
+      if (l.pr) { const col = /^#[0-9a-f]{3,8}$/i.test(l.pr.c || '') ? l.pr.c : '#ffd23f'; const note = l.pr.n ? (SO.SAFE.ok(String(l.pr.n)) ? String(l.pr.n) : '') : '';
+        m.classList.add('pr27m'); p.className = 'pr27'; p.style.setProperty('--rc', col);
+        p.innerHTML = `<span class="pr27-ey">🎖 ${l.pr.a ? 'Auto-promotion' : 'Promotion'}</span><b class="pr27-nm">${esc(Net.name(l.pr.u))}</b><span class="pr27-is">is now</span><em class="pr27-rk">${esc(l.pr.r)}</em>${note ? `<span class="pr27-note">“${esc(note)}”</span>` : ''}<span class="pr27-by">${l.pr.a ? 'promoted automatically · ' : `promoted by ${esc(Net.name(l.uid))} · `}${esc(SO.ago(l.ts))}</span>`; }
+      else { m.classList.add('rc27m'); p.className = 'rc27'; const rl = body.ownerDocument && root.HN.g27raidName ? root.HN.g27raidName(gid) : '';
+        p.innerHTML = `<span class="rc27-ey">⚔ Raid call</span><b class="rc27-t">${esc(l.t)}</b>${rl ? `<span class="rc27-r">${esc(rl)}</span>` : ''}<button type="button" class="hn-btn gold" data-hn="gtab" data-t="raid">Join the raid ›</button><span class="pr27-by">${esc(Net.name(l.uid))} · ${esc(SO.ago(l.ts))}</span>`; }
+      if (keep) p.appendChild(keep); void sm; });
+  } catch (e) { /* */ } };
+  // ---- Settings tab sections ----
+  const sw27 = (on, attrs, label) => `<label class="switch s27-sw"><input type="checkbox" ${attrs} ${on ? 'checked' : ''}><i></i> ${label}</label>`;
+  const aboutSec = (gid) => { const g = gOf(gid); return `<div class="hn-sec s27-about" data-noswipe><h3>About us</h3><p class="muted small" style="margin:0 0 8px">Shown at the top of your Overview and to every pilot who looks at your guild.</p>
+    <label class="pf-lbl">Description <small>up to 400 letters</small><textarea class="pf-in" data-s27desc maxlength="400" rows="4" style="width:100%;resize:vertical" placeholder="Who you are, when you play, what you're aiming for…">${esc(g.desc || '')}</textarea></label>
+    <label class="pf-lbl">Motto <small>up to 70 letters, shown on the hall banner</small><input class="pf-in" data-s27motto maxlength="70" value="${esc(g.motto || '')}"></label>
+    <div class="r27-save"><button type="button" class="hn-btn gold" data-s27="about">Save About us</button></div></div>`; };
+  const modeSec = (gid) => { const mode = SO.modeOf(gOf(gid)); const SH = { open: 'Open', request: 'Request', invite: 'Invite only' };
+    return `<div class="hn-sec"><h3>Joining</h3><div class="hn-seg g-seg">${Object.keys(SO.MODES).map((k) => `<button type="button" class="${k === mode ? 'on' : ''}" data-s27mode="${k}">${SH[k] || SO.MODES[k]}</button>`).join('')}</div></div>`; };
+  const accessSec = (gid) => { const g = gOf(gid); return `<div class="hn-sec"><h3>Who sees Settings</h3><p class="muted small" style="margin:0 0 8px">The leader and co-leader always do. Custom ranks see the parts their powers cover.</p>${sw27((g.setPerm || {}).elder === true, 'data-s27="setperm"', 'Elders can edit About us and join requirements')}</div>`; };
+  let crd = null; // draft of the custom ranks: { gid, cr, crm }
+  const crDraft = (gid) => { const g = gOf(gid); if (!crd || crd.gid !== gid) crd = { gid, cr: JSON.parse(JSON.stringify(g.cr || {})), crm: { ...(g.crm || {}) } }; return crd; };
+  const COLS27 = ['#ff5a6a', '#ff9a3c', '#ffd23f', '#5fe08a', '#3ad0ff', '#6f8cff', '#b8a8ff', '#ff9ad8', '#e6f2fa'];
+  const SYMS27 = ['✦', '★', '◆', '⚑', '✚', '⚔', '☄', '♛', '⬢'];
+  const ranksSec = (gid) => { const d = crDraft(gid); const g = gOf(gid); const ids = Object.keys(d.cr).sort();
+    const mem = SO.membersOf(gid).map((u) => (u === 'me' ? Net.me : u)).filter((u) => { const r = SO.roleOf(u, gid); return r === 'member' || r === 'elder'; });
+    const same = JSON.stringify(d.cr) === JSON.stringify(g.cr || {}) && JSON.stringify(d.crm) === JSON.stringify(g.crm || {});
+    const card = (rid) => { const r = d.cr[rid]; const who = Object.keys(d.crm).filter((u) => d.crm[u] === rid); const free = mem.filter((u) => d.crm[u] !== rid);
+      return `<div class="cr27" style="--rc:${esc(r.c)}"><div class="cr27-top"><span class="cr27-tag"><i class="sy27">${esc(r.s)}</i> ${esc(String(r.n || '').toUpperCase())}</span><button type="button" class="hn-btn ghost" data-cr27del="${rid}">Delete rank</button></div>
+        <label class="pf-lbl">Name <small>up to 14 letters</small><input class="pf-in" data-cr27n="${rid}" maxlength="14" value="${esc(r.n || '')}"></label>
+        <div class="cr27-pick">${COLS27.map((c) => `<button type="button" class="g-c sm ${c === r.c ? 'on' : ''}" data-cr27c="${rid}" data-v="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</div>
+        <div class="cr27-pick">${SYMS27.map((x) => `<button type="button" class="cr27-sy sy27 ${x === r.s ? 'on' : ''}" data-cr27s="${rid}" data-v="${x}">${x}</button>`).join('')}</div>
+        <p class="eyebrow" style="margin:6px 0 4px">What they can do</p><div class="cr27-perms">${CPERMS.map(([k, n]) => sw27((r.p || []).includes(k), `data-cr27p="${rid}" data-k="${k}"`, n)).join('')}</div>
+        <p class="eyebrow" style="margin:6px 0 4px">Who has it (${who.length})</p><div class="cr27-who">${who.map((u) => `<span class="hn-chip">${esc(Net.name(u))}<button type="button" class="g-unbl" data-cr27x="${esc(u)}" aria-label="Remove">✕</button></span>`).join('')}
+        ${free.length ? `<select class="pf-in r27-sel" data-cr27a="${rid}"><option value="">+ Give this rank to…</option>${free.map((u) => `<option value="${esc(u)}">${esc(Net.name(u))} · ${esc(rankName(gid, u))}</option>`).join('')}</select>` : ''}</div></div>`; };
+    return `<div class="hn-sec cr27-sec" data-noswipe><h3>Custom ranks</h3><p class="muted small" style="margin:0 0 8px">Make your own ranks with their own name, colour and symbol, and pick exactly what each one can do. A custom rank can never do more than a co-leader. Elders can hold one too.</p>
+      ${ids.map(card).join('') || '<p class="muted small">No custom ranks yet.</p>'}
+      <div class="r27-save">${ids.length < MAXCR ? '<button type="button" class="hn-btn" data-cr27new>+ New rank</button>' : ''}<button type="button" class="hn-btn gold" data-cr27save ${same ? 'disabled' : ''}>Save ranks</button>${same ? '' : '<button type="button" class="hn-btn ghost" data-cr27undo>Undo changes</button>'}</div></div>`; };
+  const AUD = [1, 3, 7, 14, 30]; const AUW = [0, 100, 250, 500, 1000];
+  const autoSec = (gid) => { const g = gOf(gid); const a = g.aup || {}; const crs = Object.keys(g.cr || {}).sort();
+    const opt = (v, cur, n) => `<option value="${esc(String(v))}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(n)}</option>`;
+    return `<div class="hn-sec"><h3>Auto-promote</h3><p class="muted small" style="margin:0 0 8px">Members who stay and play get promoted on their own, with a promotion card in chat. It runs while the leader (or the co-leader, if the leader has been away a day) has the game open.</p>
+      ${sw27(!!a.on, 'data-s27au="on"', 'Auto-promote is on')}
+      <div class="s27-au ${a.on ? '' : 'off'}"><label class="muted small">Promote to <select class="pf-in r27-sel" data-s27au="to">${opt('elder', a.to || 'elder', 'Elder')}${crs.map((rid) => opt(rid, a.to, (g.cr[rid] || {}).n || 'Custom rank')).join('')}</select></label>
+      <label class="muted small">after <select class="pf-in r27-sel" data-s27au="d">${AUD.map((n) => opt(n, a.d || 7, `${n} day${n === 1 ? '' : 's'} in the guild`)).join('')}</select></label>
+      <label class="muted small">with at least <select class="pf-in r27-sel" data-s27au="w">${AUW.map((n) => opt(n, a.w | 0, n ? `${fmt(n)} guild points this week` : 'no points needed')).join('')}</select></label>
+      <p class="muted small" style="margin:4px 0 0">${(a.to || 'elder') === 'elder' ? `Elder spots are limited to ${SO.MAX_ELDERS}.` : 'Custom ranks have no limit.'}</p></div></div>`; };
+  // ---- Settings actions ----
+  const save27 = async (gid, change, msg) => { if (await SO.writeGuild(gid, change)) { toast(msg || 'Saved.'); SO.rerender(); return true; } toast('Could not save. Try again.'); return false; };
+  document.addEventListener('click', async (e) => {
+    const t = e.target.closest && e.target.closest('[data-s27],[data-s27mode],[data-cr27new],[data-cr27del],[data-cr27c],[data-cr27s],[data-cr27x],[data-cr27save],[data-cr27undo]'); if (!t) return;
+    const gid = SO.myGuildId(); if (!gid) return; const ds = t.dataset;
+    if (ds.s27 === 'about') { if (!canMine('about', gid)) return; const box = t.closest('.s27-about'); const de = SO.cleanText(box.querySelector('[data-s27desc]').value, 400); const mo = SO.cleanText(box.querySelector('[data-s27motto]').value, 70);
+      if (!SO.SAFE.ok(de) || !SO.SAFE.ok(mo)) return toast('Keep it friendly: change the wording and try again.'); return save27(gid, { desc: de, motto: mo }, 'About us saved.'); }
+    if (ds.s27mode) { if (!canMine('join', gid) || !SO.MODES[ds.s27mode]) return; return save27(gid, { mode: ds.s27mode }); }
+    if (!SO.canManage(gid)) return; const d = crDraft(gid);
+    if ('cr27new' in ds) { const ids = Object.keys(d.cr); if (ids.length >= MAXCR) return; let i = 1; while (d.cr[`r${i}`]) i++; d.cr[`r${i}`] = { n: 'Moderator', c: COLS27[(i + 3) % COLS27.length], s: SYMS27[i % SYMS27.length], p: ['about'] }; return SO.rerender(); }
+    if (ds.cr27del) { delete d.cr[ds.cr27del]; Object.keys(d.crm).forEach((u) => { if (d.crm[u] === ds.cr27del) delete d.crm[u]; }); return SO.rerender(); }
+    if (ds.cr27c && d.cr[ds.cr27c]) { d.cr[ds.cr27c].c = ds.v; return SO.rerender(); }
+    if (ds.cr27s && d.cr[ds.cr27s]) { d.cr[ds.cr27s].s = ds.v; return SO.rerender(); }
+    if (ds.cr27x) { delete d.crm[ds.cr27x]; return SO.rerender(); }
+    if ('cr27undo' in ds) { crd = null; return SO.rerender(); }
+    if ('cr27save' in ds) { const cr = {};
+      for (const [rid, r] of Object.entries(d.cr)) { const n = SO.cleanText(String(r.n || ''), 14) || 'Custom'; if (!SO.SAFE.ok(n)) return toast(`Keep rank names friendly: change "${n}".`); if (['leader', 'co-leader', 'coleader', 'elder', 'member'].includes(n.toLowerCase())) return toast(`"${n}" is already a rank. Pick another name.`);
+        cr[rid] = { n, c: COLS27.includes(r.c) ? r.c : COLS27[4], s: SYMS27.includes(r.s) ? r.s : SYMS27[0], p: (r.p || []).filter((k) => CPERMS.some(([x]) => x === k)) }; }
+      const crm = {}; Object.entries(d.crm).forEach(([u, rid]) => { if (cr[rid] && Object.keys(crm).length < MAXCRM) crm[u] = rid; });
+      const g = gOf(gid); const aup = g.aup && g.aup.to && g.aup.to !== 'elder' && !cr[g.aup.to] ? { ...g.aup, on: false, to: 'elder' } : null;
+      if (await save27(gid, { cr, crm, ...(aup ? { aup } : {}) }, 'Ranks saved.')) crd = null; }
+  });
+  document.addEventListener('change', async (e) => {
+    const t = e.target.closest && e.target.closest('[data-s27="setperm"],[data-cr27p],[data-cr27a],[data-s27au]'); if (!t) return;
+    const gid = SO.myGuildId(); if (!gid || !SO.canManage(gid)) return; const ds = t.dataset;
+    if (ds.s27 === 'setperm') { if (SO.roleOf(Net.me, gid) !== 'leader') { toast('Only the leader can change this.'); return SO.rerender(); } return save27(gid, { setPerm: { elder: !!t.checked } }); }
+    const d = crDraft(gid);
+    if (ds.cr27p && d.cr[ds.cr27p]) { const p = new Set(d.cr[ds.cr27p].p || []); if (t.checked) p.add(ds.k); else p.delete(ds.k); d.cr[ds.cr27p].p = [...p]; return SO.rerender(); }
+    if (ds.cr27a && t.value) { d.crm[t.value] = ds.cr27a; return SO.rerender(); }
+    if (ds.s27au) { const a = { on: false, to: 'elder', d: 7, w: 0, ...(gOf(gid).aup || {}) }; const k = ds.s27au;
+      if (k === 'on') a.on = !!t.checked; else if (k === 'to') a.to = t.value === 'elder' || (gOf(gid).cr || {})[t.value] ? t.value : 'elder'; else if (k === 'd') a.d = AUD.includes(+t.value) ? +t.value : 7; else if (k === 'w') a.w = AUW.includes(+t.value) ? +t.value : 0;
+      return save27(gid, { aup: a }, k === 'on' ? (a.on ? 'Auto-promote is on.' : 'Auto-promote is off.') : 'Saved.'); }
+  });
+  document.addEventListener('input', (e) => { const t = e.target.closest && e.target.closest('[data-cr27n]'); if (!t || !crd || !crd.cr[t.dataset.cr27n]) return; crd.cr[t.dataset.cr27n].n = t.value;
+    const tag = t.closest('.cr27').querySelector('.cr27-tag'); if (tag) tag.innerHTML = `<i class="sy27">${esc(crd.cr[t.dataset.cr27n].s)}</i> ${esc(t.value.toUpperCase())}`; const sv = document.querySelector('[data-cr27save]'); if (sv) sv.disabled = false; });
+  // ---- auto-promote: runs on the leader's game (or the co-leader's while the leader is away) ----
+  let aupAt = 0;
+  const autoTick = async () => { try {
+    const gid = SO.myGuildId(); if (!gid || !Net.ready || npcG(gid) || Date.now() - aupAt < 55000) return; const g = gOf(gid); const a = g.aup || {}; if (!a.on) return;
+    const role = SO.roleOf(Net.me, gid); if (!(role === 'leader' || (role === 'co' && Date.now() - (g.leadSeen || g.created || 0) > DAY27))) return; aupAt = Date.now();
+    const mem = SO.membersOf(gid).map((u) => (u === 'me' ? Net.me : u)).filter((u) => u && u !== Net.me);
+    const jt = {}; let jtCh = false; mem.forEach((u) => { const v = (g.jt || {})[u]; if (v) jt[u] = v; else { jt[u] = Date.now(); jtCh = true; } }); if (Object.keys(g.jt || {}).length !== Object.keys(jt).length) jtCh = true;
+    const toE = (a.to || 'elder') === 'elder'; const rid = toE ? null : a.to; if (!toE && !(g.cr || {})[rid]) return;
+    const ready = mem.filter((u) => { const r = SO.roleOf(u, gid); if (toE ? r !== 'member' : (r !== 'member' || crOf(gid, u))) return false; return Date.now() - jt[u] >= (a.d || 7) * DAY27 && (SO.weekPoints(u) | 0) >= (a.w | 0); });
+    const change = {}; const ups = [];
+    if (toE) { const el = [...(g.elders || [])]; ready.forEach((u) => { if (el.length < SO.MAX_ELDERS) { el.push(u); ups.push(u); } }); if (ups.length) change.elders = el; }
+    else { const crm = { ...(g.crm || {}) }; ready.forEach((u) => { if (Object.keys(crm).length < MAXCRM) { crm[u] = rid; ups.push(u); } }); if (ups.length) change.crm = crm; }
+    if (jtCh) change.jt = jt; if (!Object.keys(change).length) return;
+    quietPromo++; let ok = false; try { ok = await SO.writeGuild(gid, change); } finally { quietPromo--; }
+    if (ok) { const after = gOf(gid); for (const u of ups) await postPromo(gid, u, cardFor(after, gid, u), '', true); if (ups.length) SO.rerender(); }
+  } catch (e) { /* */ } };
+  setTimeout(autoTick, 8000); setInterval(autoTick, 60000);
+  HN.aup27 = { tick: () => { aupAt = 0; return autoTick(); } };
+  // ---- chat tools: Promote and Raid call ----
+  const promoteModal = (gid) => { const g = gOf(gid); const lead = SO.roleOf(Net.me, gid) === 'leader';
+    const mem = SO.membersOf(gid).map((u) => (u === 'me' ? Net.me : u)).filter((u) => u !== Net.me && SO.roleOf(u, gid) !== 'leader' && (lead || SO.roleOf(u, gid) !== 'co'));
+    if (!mem.length) return toast('No one to promote yet.');
+    let uid = mem[0]; let to = ''; let note = '';
+    const opts = (u) => { const r = SO.roleOf(u, gid); const o = []; const c = crOf(gid, u);
+      if (r === 'member' && (g.elders || []).length < SO.MAX_ELDERS) o.push(['elder', 'Elder', ((g.ranks || {}).elder || {}).c || '#5fe08a']);
+      if (lead && r !== 'co') o.push(['co', g.co ? 'Co-leader (replaces the current one)' : 'Co-leader', ((g.ranks || {}).co || {}).c || '#3ad0ff']);
+      Object.keys(g.cr || {}).sort().forEach((rid) => { if (!c || c.id !== rid) o.push([`cr:${rid}`, g.cr[rid].n, g.cr[rid].c]); }); return o; };
+    const body = () => { const o = opts(uid); if (!o.some(([k]) => k === to)) to = (o[0] || [''])[0];
+      return `<p class="eyebrow" style="margin:0">Promotion</p><h3 style="margin:2px 0 8px">Promote a guildmate</h3>
+      <label class="pf-lbl">Who <select class="pf-in" data-pm27u>${mem.map((u) => `<option value="${esc(u)}" ${u === uid ? 'selected' : ''}>${esc(Net.name(u))} · ${esc(rankName(gid, u))}</option>`).join('')}</select></label>
+      <p class="eyebrow" style="margin:8px 0 4px">New rank</p><div class="pm27-r">${o.map(([k, n, c]) => `<button type="button" class="hn-btn ${k === to ? 'gold' : 'ghost'}" data-pm27r="${esc(k)}" style="--rc:${esc(c)}"><i style="background:${esc(c)}"></i>${esc(n)}</button>`).join('') || '<p class="muted small">No higher rank is free for them right now.</p>'}</div>
+      <label class="pf-lbl">Message <small>optional, up to 60 letters</small><input class="pf-in" data-pm27n maxlength="60" value="${esc(note)}" placeholder="Say something to the guild"></label>
+      <div class="modal-actions"><button type="button" class="btn btn-primary" data-pm27go ${to ? '' : 'disabled'}>Promote</button><button type="button" class="btn" data-close>Cancel</button></div>`; };
+    const m = UI.openModal(`<div class="hn-result pm27" data-noswipe data-pm27b>${body()}</div>`, { small: true }); const redraw = () => { m.root.querySelector('[data-pm27b]').innerHTML = body(); };
+    m.root.addEventListener('change', (e) => { if (e.target.matches('[data-pm27u]')) { uid = e.target.value; redraw(); } });
+    m.root.addEventListener('input', (e) => { if (e.target.matches('[data-pm27n]')) note = e.target.value; });
+    m.root.addEventListener('click', async (e) => { const r = e.target.closest('[data-pm27r]'); if (r) { to = r.dataset.pm27r; return redraw(); }
+      if (!e.target.closest('[data-pm27go]') || !to) return; const nt = SO.cleanText(note, 60); if (nt && !SO.SAFE.ok(nt)) return toast('Keep it friendly: change the message.');
+      const g2 = gOf(gid); const el = (g2.elders || []).filter((x) => x !== uid); const change = {};
+      if (to === 'elder') change.elders = [...el, uid].slice(0, SO.MAX_ELDERS);
+      else if (to === 'co') { if (HN.rg26 && HN.rg26.isPilot && HN.rg26.isPilot(uid)) return toast(`${Net.name(uid)} said they'd rather not, maybe later.`); change.co = uid; change.elders = el; }
+      else if (to.startsWith('cr:')) { const crm = { ...(g2.crm || {}), [uid]: to.slice(3) }; if (Object.keys(crm).length > MAXCRM) return toast('Custom ranks are full (40 people).'); change.crm = crm; }
+      m.close(); quietPromo++; let ok = false; try { ok = await SO.writeGuild(gid, change); } finally { quietPromo--; }
+      if (!ok) return toast('Could not save. Try again.'); await postPromo(gid, uid, cardFor(gOf(gid), gid, uid), nt, false); toast(`${Net.name(uid)} was promoted.`); SO.rerender(); });
+  };
+  const canRally = (gid) => canPingAll(Net.me, gid) || HN.permX(Net.me, gid, 'rally');
+  const RALLY_CD = 15 * 60000;
+  const rallyModal = (gid) => { let last = 0; try { last = +localStorage.getItem('swcg-rc27') || 0; } catch (e) { /* */ }
+    const wait = last + RALLY_CD - Date.now(); if (wait > 0) return toast(`You can send another raid call in ${Math.ceil(wait / 60000)} min.`);
+    const m = UI.openModal(`<div class="hn-result" data-noswipe><p class="eyebrow" style="margin:0">⚔ Raid call</p><h3 style="margin:2px 0 8px">Rally the guild to the raid</h3><input class="pf-in" data-rc27in maxlength="80" value="All hands to the raid!" style="width:100%"><p class="muted small" style="margin:6px 0 0">Everyone in the guild gets a ping with a button straight to the raid. One call every 15 minutes.</p><div class="modal-actions"><button type="button" class="btn btn-primary" data-rc27go>Send raid call</button><button type="button" class="btn" data-close>Cancel</button></div></div>`, { small: true });
+    m.root.querySelector('[data-rc27go]').addEventListener('click', async () => { const t = SO.cleanText(m.root.querySelector('[data-rc27in]').value, 80) || 'All hands to the raid!'; if (!SO.SAFE.ok(t)) return toast('Keep it friendly: change the message.'); m.close();
+      await send27(t, { rc: 1, e: 1 }, (m) => m.rc); try { localStorage.setItem('swcg-rc27', String(Date.now())); } catch (e) { /* */ } toast('Raid call sent.'); setTimeout(() => SO.rerender(), 300); }); };
+  HN.g27tools = { promote: promoteModal, rally: rallyModal, canRally, canSet, crOf };
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-pm27],[data-rc27]'); if (!b) return; const tr = document.querySelector('.h27-tray'); if (tr) tr.remove();
+    const gid = SO.myGuildId(); if (!gid) return; if ('pm27' in b.dataset) { if (SO.canManage(gid)) promoteModal(gid); } else if (canRally(gid)) rallyModal(gid); });
+  // ---- Vault: the level-up goal everyone can see, and coloured donate buttons with a custom amount ----
+  const vaultView = (body, gid) => { try {
+    const L = SO.guildLevel(gid); const bank = SO.bankOf(gid); const box = body.querySelector('.g-lvup');
+    if (box) { const lead = SO.canManage(gid); const cost = L.cost | 0; const pct = cost ? Math.min(100, (bank / cost) * 100) : 100; const ready = cost && bank >= cost;
+      box.outerHTML = `<div class="v27-goal ${ready ? 'ready' : ''} ${cost ? '' : 'max'}"><div class="v27-top"><span class="v27-lv"><small>Level</small><b>${L.lv}</b></span><div class="v27-txt"><p class="eyebrow">${cost ? `Level-up goal · level ${L.lv + 1}` : 'Top level reached'}</p><b class="v27-num">${cost ? `${fmt(bank)} <small>/ ${fmt(cost)} Beskar</small>` : `${fmt(bank)} <small>Beskar in the Vault</small>`}</b></div></div>
+        ${cost ? `<div class="v27-bar"><i style="width:${pct}%"></i><span>${Math.floor(pct)}%</span></div>` : ''}
+        <p class="v27-st">${!cost ? 'Your guild is at the top level. Spend the Vault on upgrades below.' : ready ? (lead ? 'Goal reached! Level the guild up now.' : 'Goal reached! The leader or co-leader can level the guild up now.') : `${fmt(cost - bank)} Beskar to go. Every donation counts.`}</p>
+        ${cost && lead ? `<button type="button" class="hn-btn ${ready ? 'gold v27-go' : 'ghost'}" data-hn="glvl" ${ready ? '' : 'disabled'}>Level up to ${L.lv + 1}</button>` : ''}</div>`; }
+    const don = body.querySelector('.hv-don'); if (don) { const have = S().beskar | 0;
+      don.className = 'v27-don'; don.innerHTML = `${[[100, 'd1'], [500, 'd2'], [1000, 'd3']].map(([n, c]) => `<button type="button" class="v27-d ${c}" data-hn="gdon" data-n="${n}" ${have >= n ? '' : 'disabled'}><small>Donate</small><b>${fmt(n)}</b></button>`).join('')}<button type="button" class="v27-d d4" data-v27c ${have >= 1 ? '' : 'disabled'}><small>Donate</small><b>Custom</b></button>`; }
+  } catch (e) { /* */ } };
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-v27c]'); if (!b) return; const have = S().beskar | 0;
+    const m = UI.openModal(`<div class="hn-result" data-noswipe><p class="eyebrow" style="margin:0">Beskar Vault</p><h3 style="margin:2px 0 8px">Donate a custom amount</h3><input class="pf-in" type="number" min="1" max="${have}" step="1" value="${Math.min(250, have)}" data-v27n style="width:100%"><p class="muted small" style="margin:6px 0 0">You have ${fmt(have)} Beskar. Donations can't be taken back.</p><div class="modal-actions"><button type="button" class="btn btn-primary" data-v27go>Donate</button><button type="button" class="btn" data-close>Cancel</button></div></div>`, { small: true });
+    m.root.querySelector('[data-v27go]').addEventListener('click', () => { const n = Math.floor(+m.root.querySelector('[data-v27n]').value || 0); if (n < 1 || n > (S().beskar | 0)) return toast(`Pick an amount from 1 to ${fmt(S().beskar | 0)}.`); m.close();
+      const fake = document.createElement('button'); fake.dataset.n = String(n); Promise.resolve(CL.gdon(fake, () => SO.rerender())).then(() => SO.rerender()); }); });
   { const st = document.createElement('style'); st.textContent = `.h27-page .h27-tabs{background:rgba(5,10,22,.98);box-shadow:0 10px 18px -10px rgba(0,0,0,.9);backdrop-filter:none}
 .h27-herow{position:relative}.h27-menu{position:absolute;top:8px;right:8px;z-index:6}.h27-menu summary{list-style:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(2,6,14,.72);border:1px solid var(--gc);color:#fff;font-size:22px;line-height:1;cursor:pointer}.h27-menu summary::-webkit-details-marker{display:none}.h27-menu[open] summary{background:var(--gc);color:#05080e}
 .h27-menu-list{position:absolute;right:0;top:46px;display:grid;gap:4px;min-width:180px;padding:6px;border-radius:12px;background:#08121e;border:1px solid var(--gc);box-shadow:0 12px 30px rgba(0,0,0,.6)}.h27-menu-list button{min-height:42px;text-align:left;padding:8px 12px;border:0;border-radius:8px;background:transparent;color:#eef3ff;font:inherit;font-weight:700;cursor:pointer}.h27-menu-list button:hover{background:color-mix(in srgb,var(--gc) 16%,transparent)}.h27-menu-list .danger{color:#ff8a8a}
@@ -1018,8 +1222,33 @@
 .h27-page .h27-stats div{background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 14%,#0c1a2e),#08111e);border-color:color-mix(in srgb,var(--gc) 35%,#22365a);border-radius:12px}.h27-page .h27-stats b{font-size:17px}
 .h27-aboutc{margin:12px 0 4px;padding:12px 14px 12px 16px;border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 20%,#0c1a2e),#08111e);border:1px solid color-mix(in srgb,var(--gc) 45%,transparent);border-left:4px solid var(--gc)}.h27-aboutc span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gc);font-weight:800;margin-bottom:4px}.h27-aboutc p{margin:0;font-size:15.5px;line-height:1.5;color:#f4f8ff}.h27-aboutc.empty p{color:#a9bbd8;font-size:13.5px;font-style:italic}
 .h27-page .h27-pinned{border-color:#ffd23f}.h27-page .h27-pinned>h3::before{background:#ffd23f;box-shadow:0 0 8px #ffd23f}.h27-page .hv-annl{padding:8px 10px;border-radius:10px;background:rgba(255,210,63,.07);margin:0 0 6px}
-.h27-page form.g-say{display:flex!important;flex-wrap:nowrap;gap:8px;align-items:center}.h27-page form.g-say [data-chat]{flex:1 1 auto;min-width:0;width:auto}.h27-page form.g-say button[type=submit]{flex:none;width:auto;min-width:84px}
+.h27-page form.g-say{display:flex!important;flex-wrap:nowrap;gap:8px;align-items:center;padding:6px;border-radius:14px;background:rgba(5,10,22,.96);box-shadow:0 -8px 18px -10px rgba(0,0,0,.9)}.h27-page form.g-say [data-chat]{flex:1 1 auto;min-width:0;width:auto}.h27-page form.g-say button[type=submit]{flex:none;width:auto;min-width:84px}
 .h27-tools{flex:none;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid var(--gc);background:transparent;color:var(--gc);font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s}.h27-tools[aria-expanded=true]{background:var(--gc);color:#05080e}
 .h27-page .g-chat .msg{grid-template-columns:minmax(0,1fr);gap:3px}.h27-page .g-chat .msg>p{justify-self:start;max-width:min(600px,94%)}.h27-page .g-chat .msg.me{justify-items:end}.h27-page .g-chat .msg.me>p{justify-self:end;border-radius:12px 4px 12px 12px}
 .h27-tray{position:absolute;right:0;bottom:calc(100% + 6px);z-index:31;display:grid;gap:4px;width:min(300px,100%);padding:6px;border-radius:12px;background:#08121e;border:1px solid var(--gc);box-shadow:0 10px 28px rgba(0,0,0,.55)}.h27-tray button{display:flex;gap:10px;align-items:center;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px;min-height:44px;color:#eef3ff;font:inherit;cursor:pointer}.h27-tray button:hover{background:color-mix(in srgb,var(--gc) 16%,transparent)}.h27-tray i{font-style:normal;font-size:18px}.h27-tray small{display:block;color:#9fc4d8;font-size:11.5px}`; document.head.appendChild(st); }
+  { const st = document.createElement('style'); st.textContent = `.g-chat .msg.pr27m,.g-chat .msg.rc27m{grid-template-columns:minmax(0,1fr)}.g-chat .msg.pr27m>.pf-chip,.g-chat .msg.rc27m>.pf-chip{display:none}
+.g-chat .msg>p.pr27{justify-self:stretch!important;max-width:none!important;position:relative;overflow:hidden;display:grid;justify-items:center;gap:2px;text-align:center;padding:16px 14px 10px;border-radius:16px!important;background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--rc) 34%,transparent),transparent 70%),linear-gradient(160deg,#101d33,#070d18)!important;border:1px solid var(--rc);box-shadow:0 0 22px -8px var(--rc),inset 0 0 0 1px rgba(255,255,255,.04)}
+.pr27::before{content:'';position:absolute;inset:-40% -10%;background:conic-gradient(from 0deg,transparent 0 20deg,color-mix(in srgb,var(--rc) 22%,transparent) 30deg,transparent 40deg 80deg,color-mix(in srgb,var(--rc) 18%,transparent) 90deg,transparent 100deg 140deg,color-mix(in srgb,var(--rc) 22%,transparent) 150deg,transparent 160deg 200deg,color-mix(in srgb,var(--rc) 18%,transparent) 210deg,transparent 220deg 260deg,color-mix(in srgb,var(--rc) 22%,transparent) 270deg,transparent 280deg 320deg,color-mix(in srgb,var(--rc) 18%,transparent) 330deg,transparent 340deg);animation:pr27spin 14s linear infinite;pointer-events:none}
+.pr27>*{position:relative}.pr27-ey{font:800 11px/1 var(--font-display);letter-spacing:.22em;text-transform:uppercase;color:var(--rc)}.pr27-nm{font-family:var(--font-display);font-size:clamp(19px,5vw,24px);letter-spacing:.04em;color:#fff;margin-top:4px}.pr27-is{font-size:12px;color:#b8c8de}
+.pr27-rk{font-style:normal;font:800 clamp(15px,4.4vw,19px)/1.1 var(--font-display);letter-spacing:.14em;text-transform:uppercase;padding:6px 14px;border-radius:999px;color:#05080e;background:var(--rc);box-shadow:0 0 18px -2px var(--rc);animation:pr27pop .7s cubic-bezier(.2,1.6,.4,1) both}
+.pr27-note{margin-top:4px;color:#f0f5ff;font-style:italic}.pr27-by{margin-top:6px;font-size:11px;color:#9fb3cc}.pr27 .g-rx{justify-self:center;margin-top:4px}
+@keyframes pr27spin{to{transform:rotate(360deg)}}@keyframes pr27pop{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.pr27::before,.pr27-rk{animation:none}}
+.g-chat .msg>p.rc27{justify-self:stretch!important;max-width:none!important;display:grid;justify-items:start;gap:4px;padding:12px 14px;border-radius:14px!important;background:linear-gradient(120deg,rgba(255,90,60,.22),rgba(20,10,14,.9) 60%)!important;border:1px solid #ff6a4a;box-shadow:0 0 18px -8px #ff6a4a}
+.rc27-ey{font:800 11px/1 var(--font-display);letter-spacing:.2em;text-transform:uppercase;color:#ff8a6a}.rc27-t{font-size:16px;color:#fff}.rc27 .hn-btn{margin-top:4px}
+.rk27.cr{font-weight:800}.cr27-mt{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#05080e;background:var(--rc);vertical-align:1px}
+.cr27{margin:0 0 10px;padding:12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--rc) 55%,#1e2c48);background:linear-gradient(160deg,color-mix(in srgb,var(--rc) 10%,#0c1a2e),#08111e);display:grid;gap:6px}
+.cr27-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cr27-tag{font:800 13px/1 var(--font-display);letter-spacing:.14em;padding:6px 12px;border-radius:999px;color:#05080e;background:var(--rc);box-shadow:0 0 14px -4px var(--rc)}
+.cr27-pick{display:flex;flex-wrap:wrap;gap:6px}.sy27{font-style:normal;font-family:'Segoe UI Symbol','Noto Sans Symbols 2','Noto Sans Symbols','Apple Symbols',system-ui,sans-serif}.cr27-sy{width:38px;height:38px;border-radius:10px;border:1px solid #2a3c5e;background:#0a1426;color:#e6f2fa;font-size:18px;cursor:pointer}.cr27-sy.on{border-color:var(--rc);box-shadow:0 0 0 2px color-mix(in srgb,var(--rc) 45%,transparent);color:var(--rc)}.cr27-perms{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 10px}.cr27-who{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cr27-who select{width:auto;max-width:100%}
+.s27-sw{display:flex;align-items:center;gap:8px;min-height:36px}.s27-au{display:grid;gap:6px;margin-top:6px}.s27-au.off{opacity:.55}.s27-au label{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.s27-au select{width:auto;max-width:100%}
+.pm27-r{display:flex;flex-wrap:wrap;gap:6px}.pm27-r .hn-btn{display:inline-flex;align-items:center;gap:6px}.pm27-r i{width:10px;height:10px;border-radius:50%;flex:none}
+.v27-goal{display:grid;gap:8px;margin:10px 0;padding:14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--gc,#5fd8ff) 45%,#1e2c48);background:radial-gradient(100% 120% at 0 0,color-mix(in srgb,var(--gc,#5fd8ff) 16%,transparent),transparent 60%),#0a1424}
+.v27-top{display:flex;align-items:center;gap:12px}.v27-lv{display:grid;place-items:center;flex:none;width:62px;height:62px;border-radius:50%;border:2px solid var(--gc,#5fd8ff);background:#06101c;box-shadow:0 0 16px -4px var(--gc,#5fd8ff)}.v27-lv{display:flex!important;flex-direction:column;align-items:center;justify-content:center}.v27-lv small{font-size:9px;line-height:1;letter-spacing:.14em;text-transform:uppercase;color:#9fc4d8}.v27-lv b{font:800 24px/1 var(--font-display);margin-top:3px}
+.v27-txt{min-width:0}.v27-txt .eyebrow{margin:0;color:var(--gc,#5fd8ff)}.v27-num{font:800 clamp(20px,5.4vw,28px)/1.1 var(--font-display);color:#fff}.v27-num small{font-size:.55em;color:#9fc4d8;font-weight:700}
+.v27-bar{position:relative;height:18px;border-radius:999px;background:#050b14;border:1px solid #22365a;overflow:hidden}.v27-bar i{position:absolute;inset:0 auto 0 0;border-radius:999px;background:linear-gradient(90deg,color-mix(in srgb,var(--gc,#5fd8ff) 60%,#0a2a4a),var(--gc,#5fd8ff));transition:width .8s ease}.v27-bar i::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:v27sh 2.4s linear infinite}.v27-bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
+.v27-st{margin:0;font-size:13px;color:#c8d6ea}.v27-goal.ready{border-color:#ffd23f;box-shadow:0 0 26px -8px #ffd23f}.v27-goal.ready .v27-bar i{background:linear-gradient(90deg,#ffb52e,#ffe27a)}.v27-goal.ready .v27-lv{border-color:#ffd23f;box-shadow:0 0 18px -2px #ffd23f}.v27-goal.ready .v27-st{color:#ffe08a;font-weight:700}.v27-go{animation:v27pulse 1.6s ease-in-out infinite}
+@keyframes v27sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}@keyframes v27pulse{50%{box-shadow:0 0 0 6px rgba(255,210,63,.18)}}@media (prefers-reduced-motion:reduce){.v27-bar i::after,.v27-go{animation:none}}
+.v27-don{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:4px 0 10px}.v27-d{display:grid;gap:1px;justify-items:center;padding:10px 4px;min-height:58px;border-radius:14px;border:1px solid;cursor:pointer;font:inherit;color:#fff;transition:transform .12s,box-shadow .15s}.v27-d small{font-size:10px;letter-spacing:.12em;text-transform:uppercase;opacity:.85}.v27-d b{font:800 17px/1.1 var(--font-display)}
+.v27-d:hover:not(:disabled){transform:translateY(-2px)}.v27-d:disabled{opacity:.4;cursor:not-allowed}.v27-d.d1{background:linear-gradient(160deg,#1a4f8a,#0c2440);border-color:#3a9bff}.v27-d.d2{background:linear-gradient(160deg,#2d6e3e,#0f2a18);border-color:#5fe08a}.v27-d.d3{background:linear-gradient(160deg,#8a5a10,#3a2406);border-color:#ffd23f;color:#ffe9a8}.v27-d.d4{background:linear-gradient(160deg,#4a2f7a,#1a1030);border-color:#b8a8ff}
+@media (max-width:420px){.v27-don{grid-template-columns:repeat(2,minmax(0,1fr))}}`; document.head.appendChild(st); }
 })(window);
