@@ -2454,21 +2454,52 @@
   if (root.Art && root.Art.addArt) root.Art.addArt('char', 'r27_b2', CARD.r27_b2);
   // Reuse the game's own scenes where the place already exists in the game.
   const stage = (k) => () => { const A = root.StageArt24; return A && A.scenes && A.scenes[k] ? A.scenes[k]() : ''; };
-  // 2.7 proposal: Varka with a neck and more armour detail. Built on the current portrait (HNArt.varka): the helmet
-  // lifts and the bodyglove neck seal and a beskar gorget show under it; the chest plate gains panel lines, rivets and
-  // a Mythosaur sigil; the pauldrons get layered plates and trim; a utility belt runs along the bottom.
+  // 2.7 proposal, round 2: Varka redrawn from the shoulders up on the same forge. A real neck (bodyglove with a beskar
+  // collar), a smaller helmet that sits on it, a fitted cuirass with crimson trim, layered pauldrons, the rangefinder
+  // fixed to the helmet's ear cap, a proper forging hammer resting on her shoulder, and no glow around the helmet.
   const varka2 = () => { const base = root.HNArt && root.HNArt.varka ? root.HNArt.varka() : ''; if (!base) return '';
-    const HG = '<g transform="translate(50 44) scale(1.32) translate(-50 -42)">'; if (base.indexOf(HG) < 0) return base;
+    const cut = base.indexOf('d="M4 100 C6 86 14 78 24 75 L16 100Z"'); if (cut < 0) return base; const at = base.lastIndexOf('<path', cut); const end = base.lastIndexOf('</svg>'); const head = base.slice(0, at); const tail = end > 0 ? base.slice(end) : '';
+    const [steel, d1] = LG([[0, '#f4f7fb'], [0.5, '#b7c2cf'], [1, '#6a7686']], 0, 0, 1, 1); const [steelD, d2] = LG([[0, '#c3ccd8'], [1, '#4a5464']], 0, 0, 1, 1);
+    const [red, d3] = LG([[0, '#e04a34'], [1, '#8a1a12']], 0, 0, 1, 1); const [visor, d4] = LG([[0, '#232a36'], [1, '#05070a']], 0, 0, 0, 1);
+    const [suit, d5] = LG([[0, '#2e333c'], [1, '#121418']], 0, 0, 0, 1); const [wood, d6] = LG([[0, '#8a5a32'], [1, '#4a2a14']], 0, 0, 1, 0);
     const st = 'stroke-linecap="round" stroke-linejoin="round"';
-    const neck = P('M40.2 61 L59.8 61 L61.4 77 L38.6 77Z', '#1c2028') + [64.5, 67.5, 70.5, 73.5].map((y) => L(40, y, 60, y, '#2e343e', 0.8)).join('')
-      + P('M40.2 61 L43.4 61 L42.4 77 L38.6 77Z', '#fff', 'opacity=".07"') + P('M56.6 61 L59.8 61 L61.4 77 L57.6 77Z', '#000', 'opacity=".2"')
-      + P('M33 77 C38 72.6 62 72.6 67 77 L65 81 C60 78.4 40 78.4 35 81Z', '#c8d2de') + P('M33 77 C38 72.6 50 72.6 50 72.6 L50 79 C42 79 38 79.6 35 81Z', '#fff', 'opacity=".18"')
-      + P('M35 81 C40 78.4 60 78.4 65 81', 'none', `stroke="#5a6676" stroke-width=".7" ${st}`) + [38, 44, 50, 56, 62].map((x) => C(x, 77.6 + Math.abs(x - 50) * 0.05, 0.45, '#6a7686')).join('');
-    const chest = P('M34 84 L66 84 M36 91 L64 91 M40 98 L60 98', 'none', `stroke="#5a6676" stroke-width=".55" ${st}`) + [[36, 82.5], [64, 82.5], [37, 89.5], [63, 89.5], [41, 96.6], [59, 96.6]].map(([x, y]) => C(x, y, 0.55, '#d8e0ea')).join('')
-      + `<g transform="translate(50 88.6) scale(.42)">${P('M-1.7 -0.4 C-2.4 -1.6 -3.4 -2.4 -3.9 -3.5 C-3.1 -3.1 -2.5 -2.9 -1.9 -2.2 C-1.6 -2.8 -1.4 -3.4 -1.5 -3.9 C-0.9 -3.1 -0.8 -2.1 -0.9 -1.2Z M1.7 -0.4 C2.4 -1.6 3.4 -2.4 3.9 -3.5 C3.1 -3.1 2.5 -2.9 1.9 -2.2 C1.6 -2.8 1.4 -3.4 1.5 -3.9 C0.9 -3.1 0.8 -2.1 0.9 -1.2Z M-0.45 -1.2 L0 -4.1 L0.45 -1.2Z M-2.3 -0.6 Q0 -1.7 2.3 -0.6 L2.1 0.9 Q1.6 1.6 1.2 2.9 L0.5 3.6 L0 3.2 L-0.5 3.6 L-1.2 2.9 Q-1.6 1.6 -2.1 0.9Z', '#8a1a12')}</g>`;
-    const pauld = P('M12 88 C16 80 25 77 32 79', 'none', `stroke="#c8402a" stroke-width="1.1" ${st}`) + P('M88 88 C84 80 75 77 68 79', 'none', `stroke="#c8402a" stroke-width="1.1" ${st}`)
-      + [[14.6, 89.4], [30.6, 90.6], [85.4, 89.4], [69.4, 90.6]].map(([x, y]) => C(x, y, 0.55, '#d8e0ea')).join('') + P('M13.4 91 C18 88.6 24 88.2 30.4 89.4 M86.6 91 C82 88.6 76 88.2 69.6 89.4', 'none', `stroke="#5a6676" stroke-width=".6" ${st}`);
-    const belt = R(31, 96.4, 38, 3.6, '#3a2616') + [34, 41, 55, 62].map((x) => R(x, 95.6, 4.6, 4.4, '#5a3a22', 'rx=".8"') + L(x + 0.6, 97, x + 4, 97, '#7a5638', 0.4)).join('') + R(47.6, 96, 4.8, 4, '#c8d2de', 'rx=".6"') + C(50, 98, 0.9, '#8a1a12');
-    return base.replace(HG, `${neck}${chest}${pauld}${belt}<g transform="translate(50 40.2) scale(1.24) translate(-50 -42)">`); };
+    let o = d1 + d2 + d3 + d4 + d5 + d6;
+    // cape and bodyglove (the body group sits a little higher so the neck stays short and strong)
+    o += '<g transform="translate(0 -2.6)">' + P('M6 100 C8 88 15 80 25 77.5 L21 100Z', red) + P('M94 100 C92 88 85 80 75 77.5 L79 100Z', red, 'opacity=".92"');
+    o += P('M13 100 C15 87 29 79.5 50 78.6 C71 79.5 85 87 87 100Z', suit);
+    // neck: bodyglove with seams, then the beskar collar
+    o += P('M41.2 62 C40.8 67 40 72 38.4 77.6 L61.6 77.6 C60 72 59.2 67 58.8 62Z', suit) + P('M41.2 62 L44.6 62 C44.2 67 43.6 72 42.6 77.6 L38.4 77.6 C40 72 40.8 67 41.2 62Z', '#fff', 'opacity=".07"')
+      + P('M55.6 62 L58.8 62 C59.2 67 60 72 61.6 77.6 L57.8 77.6 C57 72 56.2 67 55.6 62Z', '#000', 'opacity=".25"') + [67, 71.5].map((y) => P(`M${41 - (y - 62) * 0.12} ${y} Q50 ${y + 1.4} ${59 + (y - 62) * 0.12} ${y}`, 'none', `stroke="#3a414c" stroke-width=".6" ${st}`)).join('')
+      + P('M37.6 77.4 C41.6 74.6 58.4 74.6 62.4 77.4 L61.2 80.6 C57 78.4 43 78.4 38.8 80.6Z', steel) + P('M38.8 80.6 C43 78.4 57 78.4 61.2 80.6', 'none', `stroke="#4a5464" stroke-width=".5" ${st}`);
+    // cuirass: two chest plates and an abdomen plate, crimson trim, rivets, a small sigil
+    o += P('M33.6 82.2 C38 80.6 46.4 80.4 49.2 81.2 L48.8 94.6 C44 96.4 37.6 96 34 93.8Z', steel) + P('M66.4 82.2 C62 80.6 53.6 80.4 50.8 81.2 L51.2 94.6 C56 96.4 62.4 96 66 93.8Z', steelD)
+      + P('M33.6 82.2 C38 80.6 46.4 80.4 49.2 81.2', 'none', `stroke="${red}" stroke-width="1.1" ${st}`) + P('M66.4 82.2 C62 80.6 53.6 80.4 50.8 81.2', 'none', `stroke="${red}" stroke-width="1.1" ${st}`)
+      + P('M36 88 L46 87.2 M54 87.2 L64 88', 'none', `stroke="#5a6676" stroke-width=".45" ${st}`) + [[36, 84], [47, 83.4], [53, 83.4], [64, 84], [36.4, 92.4], [63.6, 92.4]].map(([x, y]) => C(x, y, 0.5, '#e8eef4')).join('')
+      + P('M38.6 96.6 L61.4 96.6 L60 100 L40 100Z', steelD) + L(50, 96.8, 50, 100, '#4a5464', 0.5)
+      + `<g transform="translate(41.4 89.6) scale(.42)">${P('M-1.7 -0.4 C-2.4 -1.6 -3.4 -2.4 -3.9 -3.5 C-3.1 -3.1 -2.5 -2.9 -1.9 -2.2 C-1.6 -2.8 -1.4 -3.4 -1.5 -3.9 C-0.9 -3.1 -0.8 -2.1 -0.9 -1.2Z M1.7 -0.4 C2.4 -1.6 3.4 -2.4 3.9 -3.5 C3.1 -3.1 2.5 -2.9 1.9 -2.2 C1.6 -2.8 1.4 -3.4 1.5 -3.9 C0.9 -3.1 0.8 -2.1 0.9 -1.2Z M-0.45 -1.2 L0 -4.1 L0.45 -1.2Z M-2.3 -0.6 Q0 -1.7 2.3 -0.6 L2.1 0.9 Q1.6 1.6 1.2 2.9 L0.5 3.6 L0 3.2 L-0.5 3.6 L-1.2 2.9 Q-1.6 1.6 -2.1 0.9Z', '#9a2216')}</g>`;
+    o += '</g>';
+    // hammer: handle behind the right pauldron, a squared forging head on top
+    { const x0 = 76, y0 = 100, x1 = 88.6, y1 = 60; const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy); const ux = dx / len, uy = dy / len, nx = -uy, ny = ux; const hw = 1.25;
+      const q = (pts) => 'M' + pts.map(([a, b]) => `${a.toFixed(2)} ${b.toFixed(2)}`).join(' L') + 'Z';
+      o += P(q([[x0 + nx * hw, y0 + ny * hw], [x1 + nx * hw, y1 + ny * hw], [x1 - nx * hw, y1 - ny * hw], [x0 - nx * hw, y0 - ny * hw]]), wood) + [0.12, 0.18, 0.24].map((f) => { const cx = x0 + dx * f, cy = y0 + dy * f; return L(cx + nx * 1.4, cy + ny * 1.4, cx - nx * 1.4, cy - ny * 1.4, '#2a160a', 0.7); }).join('');
+      const hx = x1 + ux * 2.2, hy = y1 + uy * 2.2, hl = 8, hh = 3.2; const cnr = (a, b) => [hx + nx * a + ux * b, hy + ny * a + uy * b];
+      o += P(q([cnr(-hl, -hh), cnr(hl, -hh), cnr(hl, hh), cnr(-hl, hh)]), steel) + P(q([cnr(hl - 2.2, -hh), cnr(hl, -hh), cnr(hl, hh), cnr(hl - 2.2, hh)]), steelD) + P(q([cnr(-hl, -hh), cnr(-hl + 2.2, -hh), cnr(-hl + 2.2, hh), cnr(-hl, hh)]), steelD)
+        + P(q([cnr(-hl, -hh), cnr(hl, -hh), cnr(hl, -hh + 0.9), cnr(-hl, -hh + 0.9)]), '#fff', 'opacity=".45"') + P(q([cnr(-1.6, -hh - 0.6), cnr(1.6, -hh - 0.6), cnr(1.6, hh + 0.6), cnr(-1.6, hh + 0.6)]), '#5a6474'); }
+    // pauldrons, layered, with crimson edges
+    o += '<g transform="translate(0 -2.6)">' + P('M11.6 91 C13.4 83 21.4 78.6 31.6 80 L33 87 C25 86.2 18 88.4 13.6 93.4Z', steel) + P('M13.6 93.4 C18 88.4 25 86.2 33 87 L33.2 89.6 C25.6 89 19.2 91 15.2 95.6Z', steelD)
+      + P('M11.6 91 C13.4 83 21.4 78.6 31.6 80', 'none', `stroke="${red}" stroke-width="1.2" ${st}`) + [[16, 86.4], [21.6, 83.6], [27.4, 82.4]].map(([x, y]) => C(x, y, 0.45, '#5a6676')).join('');
+    o += P('M88.4 91 C86.6 83 78.6 78.6 68.4 80 L67 87 C75 86.2 82 88.4 86.4 93.4Z', steelD) + P('M86.4 93.4 C82 88.4 75 86.2 67 87 L66.8 89.6 C74.4 89 80.8 91 84.8 95.6Z', '#4a5464')
+      + P('M88.4 91 C86.6 83 78.6 78.6 68.4 80', 'none', `stroke="${red}" stroke-width="1.2" ${st}`) + '</g>';
+    // helmet, sized to the shoulders and sitting on the neck
+    o += '<g transform="translate(50 40) scale(1.14) translate(-50 -40)">' + P('M34.6 37 C34.6 24.6 41.2 18.6 50 18.6 C58.8 18.6 65.4 24.6 65.4 37 L65.4 57 C65.4 59 64 60.2 62.2 60.2 L37.8 60.2 C36 60.2 34.6 59 34.6 57Z', steel)
+      + P('M57.6 21.6 C62.6 25 65.4 30.4 65.4 37 L65.4 57 C65.4 59 64 60.2 62.2 60.2 L59.4 60.2 L59.4 26Z', '#000', 'opacity=".16"')
+      + P('M38.4 24.2 C41 21.4 44.4 20 47.6 19.8 C44.4 22 42 25.4 40.6 30.4 C39.6 28.6 38.8 26.6 38.4 24.2Z', '#fff', 'opacity=".35"')
+      + P('M47.8 18.8 L52.2 18.8 L51.8 34.8 L48.2 34.8Z', red) + P('M37.4 31.2 L44.4 26.6 L45.4 30.4 L38.4 35Z', red) + P('M62.6 31.2 L55.6 26.6 L54.6 30.4 L61.6 35Z', red)
+      + P('M38.2 35.8 L61.8 35.8 L61.8 41.2 L53.8 41.2 L53.8 55.4 L46.2 55.4 L46.2 41.2 L38.2 41.2Z', visor) + P('M39.4 37.2 L45 37.2', 'none', `stroke="#7a9ac0" stroke-width=".6" opacity=".7" ${st}`)
+      + R(36.6, 56.4, 26.8, 3.8, steelD, 'rx="1"') + L(38.4, 45, 38.4, 53.4, '#4a5464', 1) + L(61.6, 45, 61.6, 53.4, '#4a5464', 1)
+      + R(32.6, 39.6, 3, 10.4, '#9aa6b4', 'rx="1.3"') + R(64.4, 39.6, 3, 10.4, '#7a8696', 'rx="1.3"');
+    // rangefinder: a hinge on the right ear cap, a stalk, and the sensor box (a small red lens, no glow)
+    o += C(66, 41.2, 1.5, '#4a5058') + P('M65.4 41 L67 41.4 L70.6 22.6 L69 22.2Z', '#3a3f46') + P('M67.4 18.4 L72.6 19.6 L71.8 24.2 L66.6 23Z', '#2e3238') + P('M67.4 18.4 L72.6 19.6 L72.4 20.6 L67.2 19.4Z', '#6a7280') + C(69.4, 21.4, 0.75, '#ff4a3a') + '</g>';
+    return head + o + tail; };
   root.Raid27Art = { varka2, cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a), liv: (...a) => komrkLiv(...a), LIV: KLIV, crest: kCrest }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
 })(window);
