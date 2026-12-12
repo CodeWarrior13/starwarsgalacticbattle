@@ -2655,10 +2655,25 @@
 // mouse devices only, off in performance mode and for reduced motion.
 (function (root) {
   if (!(root.Update27 && root.Update27.on())) return;
+  // PC card hover in grids (Collection and the rest): the card leans toward the mouse (up to 8 degrees),
+  // a soft shine follows the mouse, and it gets an underglow in its rarity colour (skins get their own
+  // gold-and-magenta glow). Only transform and opacity change while the mouse moves, so it stays smooth.
   const st = document.createElement('style'); st.id = 'hover27';
-  st.textContent = '@media (hover:hover) and (pointer:fine){body:not(.perf-on) .ucard{transition:transform .18s ease,box-shadow .18s ease}'
-    + 'body:not(.perf-on) .ucard:hover{transform:translateY(-6px) scale(1.035);z-index:2;box-shadow:0 16px 22px -14px color-mix(in srgb,var(--r) 85%,transparent),0 0 18px -6px color-mix(in srgb,var(--r) 70%,transparent),0 10px 24px -12px rgba(0,0,0,.8)}'
-    + 'body:not(.perf-on) .flip-front .ucard:hover{transform:none;box-shadow:none}}'
-    + '@media (prefers-reduced-motion:reduce){.ucard:hover{transform:translateY(-3px)!important}}';
+  st.textContent = '@media (hover:hover) and (pointer:fine){'
+    + 'body .ucard:hover{transform:none}body .ucard:hover::before{animation:none!important}'
+    + 'body .ucard{--rx:0deg;--ry:0deg;--gx:0;--gy:0;transition:transform .35s cubic-bezier(.2,.7,.25,1),box-shadow .25s ease}'
+    + 'body .ucard.t27h{transform:perspective(700px) translateY(-6px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.04);z-index:3;box-shadow:0 18px 24px -14px color-mix(in srgb,var(--r) 90%,transparent),0 0 20px -6px color-mix(in srgb,var(--r) 75%,transparent),0 12px 26px -14px rgba(0,0,0,.85)}'
+    + 'body .ucard.t27h::before{opacity:1;inset:-50%;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.26),rgba(255,255,255,.06) 20%,transparent 38%);background-size:auto;transform:translate(calc(var(--gx) * 25%),calc(var(--gy) * 25%));transition:transform .35s cubic-bezier(.2,.7,.25,1)}'
+    + 'body .ucard.t27h:has(.sk26){box-shadow:0 0 0 1px #ffd86a,0 18px 26px -12px #ff6ad5,0 0 26px -4px #ffd86a,0 12px 26px -14px rgba(0,0,0,.85)}'
+    + 'body.perf-on .ucard.t27h{transform:translateY(-4px);}body.perf-on .ucard.t27h::before{opacity:0}'
+    + 'body .flip-front .ucard.t27h{transform:none;box-shadow:none}}'
+    + '@media (prefers-reduced-motion:reduce){.ucard.t27h{transform:translateY(-3px)!important}}';
   document.head.appendChild(st);
+  (function () { const fine = root.matchMedia && root.matchMedia('(hover: hover) and (pointer: fine)'); if (!fine || !fine.matches) return; const MAX = 8; let cur = null, nx = 0, ny = 0, frame = 0;
+    const paint = () => { frame = 0; if (!cur) return; cur.style.setProperty('--rx', (-ny * MAX).toFixed(2) + 'deg'); cur.style.setProperty('--ry', (nx * MAX).toFixed(2) + 'deg'); cur.style.setProperty('--gx', nx.toFixed(3)); cur.style.setProperty('--gy', ny.toFixed(3)); };
+    const drop = () => { if (!cur) return; const c = cur; cur = null; if (frame) { cancelAnimationFrame(frame); frame = 0; } c.classList.remove('t27h'); ['--rx', '--ry', '--gx', '--gy'].forEach((k) => c.style.removeProperty(k)); };
+    document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const card = e.target && e.target.closest ? e.target.closest('.ucard') : null; if (card !== cur) drop();
+      if (!card || !card.isConnected || card.closest('.flip-front')) return; const r = card.getBoundingClientRect(); if (!r.width) return; cur = card;
+      nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)); ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)); card.classList.add('t27h'); if (!frame) frame = requestAnimationFrame(paint); }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', drop); })();
 })(window);
