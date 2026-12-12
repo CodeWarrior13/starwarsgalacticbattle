@@ -2035,6 +2035,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 .hn-hp2 .hn-hp i { animation: hp2pulse 2.4s ease-in-out infinite; }
 .hn-hp2 small { font-size: 12px; color: #c9d6e8; font-variant-numeric: tabular-nums; }
 .hn-hp2.down { border-color: rgba(95, 224, 138, 0.45); } .hn-hp2.down .hp2-top b { color: #5fe08a; }
+.hn-tile[data-hn="raid"] .bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4, 8, 18, 0.88) 0%, rgba(4, 8, 18, 0.62) 48%, rgba(4, 8, 18, 0.2) 100%), linear-gradient(0deg, rgba(4, 8, 18, 0.7), transparent 60%); pointer-events: none; }
+.hn-tile[data-hn="raid"] b, .hn-tile[data-hn="raid"] em { text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9); }
 .hp2-tile { position: relative; z-index: 1; display: flex !important; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 10px; border-radius: 12px; background: rgba(5, 10, 20, 0.82); border: 1px solid rgba(255, 106, 74, 0.4); max-width: 320px; }
 .hp2-tile .hn-hp { flex: 1; height: 10px; background: #12060a; } .hp2-tile .hn-hp i { animation: hp2pulse 2.4s ease-in-out infinite; }
 .hp2-tile > b { font: 900 16px/1 var(--font-display, system-ui) !important; color: #fff; min-width: 3ch; text-align: right; letter-spacing: .02em; }
