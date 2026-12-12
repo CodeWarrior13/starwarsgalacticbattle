@@ -48,3 +48,13 @@ Saved renders of approved or in-progress art, kept so we can go back to a known-
 - Dec 12: Mythosaur, Death Watch and Imperial crests APPROVED (owner). `mando-fighter-crests-v3.png` / `-liveries-v3.png`: the Kryze owl redrawn as a heraldic owl (swept brows, slit eyes, hooked beak, feather blades) after the round-eyed v2 owl was rejected.
 - `varka-v2-proposal.png`: Varka (Varka's Forge) with a bodyglove neck seal, beskar gorget, riveted chest plate with a Mythosaur sigil, pauldron trim and a utility belt (`Raid27Art.varka2`, built on `HNArt.varka`). Waiting for the owner's OK.
 - `varka-v3-proposal.png`: Varka redrawn (owner: v2 neck, armour, antenna, hammer and the glow around the helmet all needed fixing): short bodyglove neck with collar, helmet sized to the shoulders, fitted cuirass with crimson trim and sigil, layered pauldrons, rangefinder hinged on the ear cap, squared forging hammer, no halo (`Raid27Art.varka2`).
+
+## Round 5 proposals (Dec 12)
+- `varka-v4-proposal.png`: Varka with a shorter neck and cleaner armour (two pectoral plates, split ab plate, one rounded pauldron each side). Hammer unchanged.
+- `r5-paz.png`: Paz Vizsla (Live Duels picture) with a neck and collar, and no glowing spire behind his head. In the 2.7 test build.
+- `r5-b1.png`: the in-game B1 finished: real ribbed B1 neck on a collar ring, backpack with antenna, hands with three fingers and a thumb. The older B1 proposal is dropped.
+- `r5-clone.png`: Clone Trooper with a bodyglove neck between helmet and chest plate, more armour detail.
+- `r5-savage.png`: Savage Opress with the Maul retouch (shaped head, tattoos, crown of horns, armour).
+- `r5-talzin.png`: Mother Talzin rework: headdress fan, long neck, high-collared robe, Nightsister markings, green magick.
+- `r5-awing.png`, `r5-ywing.png`: A-wing and Y-wing with more detail, colour and engine glow.
+- `r5-guild-banners.png`, `r5-guild-pictures.png`: six new guild banners and six new guild pictures.

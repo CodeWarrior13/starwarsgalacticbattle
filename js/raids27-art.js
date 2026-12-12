@@ -2501,5 +2501,88 @@
     // rangefinder: a hinge on the right ear cap, a stalk, and the sensor box (a small red lens, no glow)
     o += C(66, 41.2, 1.5, '#4a5058') + P('M65.4 41 L67 41.4 L70.6 22.6 L69 22.2Z', '#3a3f46') + P('M67.4 18.4 L72.6 19.6 L71.8 24.2 L66.6 23Z', '#2e3238') + P('M67.4 18.4 L72.6 19.6 L72.4 20.6 L67.2 19.4Z', '#6a7280') + C(69.4, 21.4, 0.75, '#ff4a3a') + '</g>';
     return head + o + tail; };
-  root.Raid27Art = { varka2, cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a), liv: (...a) => komrkLiv(...a), LIV: KLIV, crest: kCrest }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
+  const varka4 = () => { const base = root.HNArt && root.HNArt.varka ? root.HNArt.varka() : ''; if (!base) return '';
+    const cut = base.indexOf('d="M4 100 C6 86 14 78 24 75 L16 100Z"'); if (cut < 0) return base; const at = base.lastIndexOf('<path', cut); const end = base.lastIndexOf('</svg>'); const head = base.slice(0, at); const tail = end > 0 ? base.slice(end) : '';
+    const [steel, d1] = LG([[0, '#f4f7fb'], [0.5, '#b7c2cf'], [1, '#6a7686']], 0, 0, 1, 1); const [steelD, d2] = LG([[0, '#c3ccd8'], [1, '#4a5464']], 0, 0, 1, 1);
+    const [red, d3] = LG([[0, '#e04a34'], [1, '#8a1a12']], 0, 0, 1, 1); const [visor, d4] = LG([[0, '#232a36'], [1, '#05070a']], 0, 0, 0, 1);
+    const [suit, d5] = LG([[0, '#2e333c'], [1, '#121418']], 0, 0, 0, 1); const [wood, d6] = LG([[0, '#8a5a32'], [1, '#4a2a14']], 0, 0, 1, 0);
+    const st = 'stroke-linecap="round" stroke-linejoin="round"';
+    let o = d1 + d2 + d3 + d4 + d5 + d6;
+    // cape and bodyglove (the body group sits a little higher so the neck stays short and strong)
+    o += '<g transform="translate(0 -6.4)">' + P('M6 100 C8 88 15 80 25 77.5 L21 100Z', red) + P('M94 100 C92 88 85 80 75 77.5 L79 100Z', red, 'opacity=".92"');
+    o += P('M13 100 C15 87 29 79.5 50 78.6 C71 79.5 85 87 87 100Z', suit); o += P('M6 99 L21 99 L22 108 L4 108Z', red) + P('M94 99 L79 99 L78 108 L96 108Z', red, 'opacity=".92"') + R(13, 99, 74, 9, suit);
+    // neck: bodyglove with seams, then the beskar collar
+    o += P('M41.2 62 C40.8 67 40 72 38.4 77.6 L61.6 77.6 C60 72 59.2 67 58.8 62Z', suit) + P('M41.2 62 L44.6 62 C44.2 67 43.6 72 42.6 77.6 L38.4 77.6 C40 72 40.8 67 41.2 62Z', '#fff', 'opacity=".07"')
+      + P('M55.6 62 L58.8 62 C59.2 67 60 72 61.6 77.6 L57.8 77.6 C57 72 56.2 67 55.6 62Z', '#000', 'opacity=".25"') + [67, 71.5].map((y) => P(`M${41 - (y - 62) * 0.12} ${y} Q50 ${y + 1.4} ${59 + (y - 62) * 0.12} ${y}`, 'none', `stroke="#3a414c" stroke-width=".6" ${st}`)).join('')
+      + P('M37.6 77.4 C41.6 74.6 58.4 74.6 62.4 77.4 L61.2 80.6 C57 78.4 43 78.4 38.8 80.6Z', steel) + P('M38.8 80.6 C43 78.4 57 78.4 61.2 80.6', 'none', `stroke="#4a5464" stroke-width=".5" ${st}`);
+    // cuirass: two clean pectoral plates, a gorget and a split ab plate, crimson piping only on the top edge
+    o += P('M35 82 L48.8 81.4 L48.8 91.4 Q48.8 93.6 46.6 93.8 L37.6 94.4 Q35.4 94.4 35.2 92.4Z', steel) + P('M65 82 L51.2 81.4 L51.2 91.4 Q51.2 93.6 53.4 93.8 L62.4 94.4 Q64.6 94.4 64.8 92.4Z', steelD)
+      + P('M35 82 L48.8 81.4', 'none', `stroke="${red}" stroke-width="1" ${st}`) + P('M65 82 L51.2 81.4', 'none', `stroke="${red}" stroke-width="1" ${st}`)
+      + P('M36.2 83.4 L47.6 83 L47.4 84.6 L36.4 85Z', '#fff', 'opacity=".35"')
+      + P('M39 96 L49.4 95.6 L49.4 101 L38.6 101Z', steelD) + P('M61 96 L50.6 95.6 L50.6 101 L61.4 101Z', '#5a6474') + P('M38.6 102 L49.4 102 L49.4 107 L38.4 107Z', steelD) + P('M61.4 102 L50.6 102 L50.6 107 L61.6 107Z', '#5a6474');
+    o += '</g>';
+    // hammer: handle behind the right pauldron, a squared forging head on top
+    { const x0 = 76, y0 = 100, x1 = 88.6, y1 = 60; const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy); const ux = dx / len, uy = dy / len, nx = -uy, ny = ux; const hw = 1.25;
+      const q = (pts) => 'M' + pts.map(([a, b]) => `${a.toFixed(2)} ${b.toFixed(2)}`).join(' L') + 'Z';
+      o += P(q([[x0 + nx * hw, y0 + ny * hw], [x1 + nx * hw, y1 + ny * hw], [x1 - nx * hw, y1 - ny * hw], [x0 - nx * hw, y0 - ny * hw]]), wood) + [0.12, 0.18, 0.24].map((f) => { const cx = x0 + dx * f, cy = y0 + dy * f; return L(cx + nx * 1.4, cy + ny * 1.4, cx - nx * 1.4, cy - ny * 1.4, '#2a160a', 0.7); }).join('');
+      const hx = x1 + ux * 2.2, hy = y1 + uy * 2.2, hl = 8, hh = 3.2; const cnr = (a, b) => [hx + nx * a + ux * b, hy + ny * a + uy * b];
+      o += P(q([cnr(-hl, -hh), cnr(hl, -hh), cnr(hl, hh), cnr(-hl, hh)]), steel) + P(q([cnr(hl - 2.2, -hh), cnr(hl, -hh), cnr(hl, hh), cnr(hl - 2.2, hh)]), steelD) + P(q([cnr(-hl, -hh), cnr(-hl + 2.2, -hh), cnr(-hl + 2.2, hh), cnr(-hl, hh)]), steelD)
+        + P(q([cnr(-hl, -hh), cnr(hl, -hh), cnr(hl, -hh + 0.9), cnr(-hl, -hh + 0.9)]), '#fff', 'opacity=".45"') + P(q([cnr(-1.6, -hh - 0.6), cnr(1.6, -hh - 0.6), cnr(1.6, hh + 0.6), cnr(-1.6, hh + 0.6)]), '#5a6474'); }
+    // pauldrons: one rounded plate each side, crimson edge, a single rivet
+    o += '<g transform="translate(0 -6.4)">' + P('M12.6 92 C12.6 84 20 79.4 31 79.6 C33.4 82.6 34 86.6 33 90 C26 89 18.6 90 12.6 92Z', steel) + P('M12.6 92 C18.6 90 26 89 33 90 L32.6 91.6 C26 90.8 19 91.8 13.4 94Z', steelD)
+      + P('M12.6 92 C12.6 84 20 79.4 31 79.6', 'none', `stroke="${red}" stroke-width="1.3" ${st}`) + C(22, 84.4, 0.6, '#5a6676') + P('M15.4 87 C17 83.4 21.4 81.2 27 80.8 L27 82 C22 82.6 18.4 84.4 16.6 87.6Z', '#fff', 'opacity=".45"')
+      + P('M87.4 92 C87.4 84 80 79.4 69 79.6 C66.6 82.6 66 86.6 67 90 C74 89 81.4 90 87.4 92Z', steelD) + P('M87.4 92 C81.4 90 74 89 67 90 L67.4 91.6 C74 90.8 81 91.8 86.6 94Z', '#4a5464')
+      + P('M87.4 92 C87.4 84 80 79.4 69 79.6', 'none', `stroke="${red}" stroke-width="1.3" ${st}`) + C(78, 84.4, 0.6, '#2e3640') + '</g>';
+    // helmet, sized to the shoulders and sitting on the neck
+    o += '<g transform="translate(50 40) scale(1.14) translate(-50 -40)">' + P('M34.6 37 C34.6 24.6 41.2 18.6 50 18.6 C58.8 18.6 65.4 24.6 65.4 37 L65.4 57 C65.4 59 64 60.2 62.2 60.2 L37.8 60.2 C36 60.2 34.6 59 34.6 57Z', steel)
+      + P('M57.6 21.6 C62.6 25 65.4 30.4 65.4 37 L65.4 57 C65.4 59 64 60.2 62.2 60.2 L59.4 60.2 L59.4 26Z', '#000', 'opacity=".16"')
+      + P('M38.4 24.2 C41 21.4 44.4 20 47.6 19.8 C44.4 22 42 25.4 40.6 30.4 C39.6 28.6 38.8 26.6 38.4 24.2Z', '#fff', 'opacity=".35"')
+      + P('M47.8 18.8 L52.2 18.8 L51.8 34.8 L48.2 34.8Z', red) + P('M37.4 31.2 L44.4 26.6 L45.4 30.4 L38.4 35Z', red) + P('M62.6 31.2 L55.6 26.6 L54.6 30.4 L61.6 35Z', red)
+      + P('M38.2 35.8 L61.8 35.8 L61.8 41.2 L53.8 41.2 L53.8 55.4 L46.2 55.4 L46.2 41.2 L38.2 41.2Z', visor) + P('M39.4 37.2 L45 37.2', 'none', `stroke="#7a9ac0" stroke-width=".6" opacity=".7" ${st}`)
+      + R(36.6, 56.4, 26.8, 3.8, steelD, 'rx="1"') + L(38.4, 45, 38.4, 53.4, '#4a5464', 1) + L(61.6, 45, 61.6, 53.4, '#4a5464', 1)
+      + R(32.6, 39.6, 3, 10.4, '#9aa6b4', 'rx="1.3"') + R(64.4, 39.6, 3, 10.4, '#7a8696', 'rx="1.3"');
+    // rangefinder: a hinge on the right ear cap, a stalk, and the sensor box (a small red lens, no glow)
+    o += C(66, 41.2, 1.5, '#4a5058') + P('M65.4 41 L67 41.4 L70.6 22.6 L69 22.2Z', '#3a3f46') + P('M67.4 18.4 L72.6 19.6 L71.8 24.2 L66.6 23Z', '#2e3238') + P('M67.4 18.4 L72.6 19.6 L72.4 20.6 L67.2 19.4Z', '#6a7280') + C(69.4, 21.4, 0.75, '#ff4a3a') + '</g>';
+    return head + o + tail; };
+  root.Raid27Art = { varka2, varka4, cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a), liv: (...a) => komrkLiv(...a), LIV: KLIV, crest: kCrest }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
+})(window);
+
+// 2.7: Paz Vizsla (the Live Duels picture) gets a neck and loses the glowing spire behind his head.
+(function (root) {
+  if (!root.Art || !root.Art.kit) return;
+  const Art = root.Art; const { P, E, C, R, L, shade, SCENES } = Art.kit;
+  let gid = 0; const pre = 'a5' + Math.floor(Math.random() * 1e4).toString(36);
+  const LG = (stops, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => { const id = pre + (++gid); return [`url(#${id})`, `<defs><linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</linearGradient></defs>`]; };
+  const RG = (stops, cx = .5, cy = .5, r = .5) => { const id = pre + (++gid); return [`url(#${id})`, `<defs><radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</radialGradient></defs>`]; };
+  const hl = (d, o = 0.2) => P(d, '#fff', `opacity="${o}"`);
+  const st = 'stroke-linecap="round" stroke-linejoin="round"';
+  const line = (d, c, w, extra = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" ${st} ${extra}/>`;
+  const saber = (x1, y1, x2, y2, col) => `<g style="filter:drop-shadow(0 0 1.6px ${col}) drop-shadow(0 0 4px ${col})">${L(x1, y1, x2, y2, col, 4.4, 'opacity=".8"')}${L(x1, y1, x2, y2, '#fff4f0', 2)}</g>`;
+  const A = {};
+  const paz = () => {
+    const [arm, d1] = LG([[0, '#6a9ad6'], [0.55, '#3f72b4'], [1, '#22457a']], 0, 0, 1, 1);
+    const [helm, d2] = LG([[0, '#7aaae0'], [0.55, '#3f72b4'], [1, '#1e3a64']], 0, 0, 1, .7);
+    let s = R(0, 0, 100, 100, '#060c16') + R(0, 0, 100, 100, '#1a3a5a', 'opacity=".35"') + [10, 34, 74].map((x, i) => P(`M${x} 0 L${x + 10} 0 L${x + 26 - i * 4} 100 L${x - 6} 100Z`, '#5ab4ff', 'opacity=".07"')).join('') + d1 + d2;
+    // jetpack tanks behind the shoulders
+    s += R(26, 52, 9, 22, '#2a3648', 'rx="4"') + R(65, 52, 9, 22, '#2a3648', 'rx="4"') + C(30.5, 52, 4.5, '#3a4a60') + C(69.5, 52, 4.5, '#3a4a60');
+    // big frame: flight suit, chest plates, pauldrons
+    s += P('M2 100 C4 82 20 72 38 70 L62 70 C80 72 96 82 98 100Z', '#1a2638') + shade('M50 70 L62 70 C80 72 96 82 98 100 L56 100Z', .25);
+    s += P('M4 92 C6 80 16 73.6 30 72.6 L33 84 C22 84.4 13 88 8 95Z', arm) + P('M96 92 C94 80 84 73.6 70 72.6 L67 84 C78 84.4 87 88 92 95Z', arm) + hl('M7 86 C10 79 17 75.4 26 74.6 L26.4 76.4 C18 77.2 12.4 80.6 9.4 86.6Z', .25);
+    s += P('M35 76 L49 75.4 L49 88 Q49 90 47 90.2 L37 90.8 Q35.2 90.8 35 89Z', arm) + P('M65 76 L51 75.4 L51 88 Q51 90 53 90.2 L63 90.8 Q64.8 90.8 65 89Z', '#2e5a96')
+      + R(38, 92.6, 24, 7.4, '#16294a', 'rx="1"') + L(50, 92.6, 50, 100, '#0c1a30', .6);
+    // neck: dark bodyglove, then a beskar collar ring
+    s += P('M42.6 58 L57.4 58 L58.6 72.6 L41.4 72.6Z', '#111824') + shade('M50 58 H57.4 L58.6 72.6 H50Z', .25) + [63, 66.6, 70].map((y) => line(`M42.4 ${y} Q50 ${y + 1} 57.6 ${y}`, '#26324a', .7)).join('')
+      + P('M39 72.6 C43 70.6 57 70.6 61 72.6 L60 75.6 C56 74 44 74 40 75.6Z', '#5a86c0');
+    // helmet, on the neck
+    const h = 'M34 42 C34 25.5 41 19.5 50 19.5 C59 19.5 66 25.5 66 42 L66 57 C66 59 64.6 60.4 62.6 60.4 L37.4 60.4 C35.4 60.4 34 59 34 57Z';
+    s += P(h, helm) + shade('M50 19.5 C59 19.5 66 25.5 66 42 L66 57 C66 59 64.6 60.4 62.6 60.4 L50 60.4Z', .14)
+      + P('M37.5 35 L62.5 35 L62.5 40.5 L54 40.5 L54 55 L46 55 L46 40.5 L37.5 40.5Z', '#0e0f10') + line('M38.8 36.4 L44 36.4', '#7a9ac0', .5, 'opacity=".7"')
+      + hl('M38 27 C40.6 22.6 45 20.6 49 20.4 C45.6 22.8 43 26 41.6 31Z', .4) + P('M38 28 L44 22 L45 29Z', '#22457a') + R(35.4, 54, 29.2, 4.4, '#22457a', 'rx="1"')
+      + L(37.6, 45, 37.6, 52.6, '#22457a', 1.2) + L(62.4, 45, 62.4, 52.6, '#22457a', 1.2) + R(31.8, 38, 3, 10, '#2e5a96', 'rx="1.2"') + R(65.2, 38, 3, 10, '#22457a', 'rx="1.2"');
+    // his heavy repeating blaster
+    s += `<g transform="translate(66 86) rotate(-8)">${R(-4, -5, 36, 10, '#4a505c', 'rx="3"')}${[0, 1, 2].map((k) => R(31, -3.6 + k * 3.4, 6, 2.4, '#262a32')).join('')}${R(2, 4, 10, 8, '#3a3e48', 'rx="2"')}${R(6, -8, 14, 3.4, '#2a2e36', 'rx="1"')}</g>`;
+    return s;
+  };
+  const fix = () => { if (!(root.Update27 && root.Update27.on())) return; if (!root.GameData || !root.GameData.UNIT_MAP || !root.GameData.UNIT_MAP.hn_paz) return setTimeout(fix, 1500); root.Art.addArt('char', 'hn_paz', paz); };
+  setTimeout(fix, 500);
 })(window);

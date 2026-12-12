@@ -2027,6 +2027,16 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 .hn-hp { position: relative; height: 18px; border-radius: 999px; background: #1a0a0e; border: 1px solid rgba(255, 255, 255, 0.15); overflow: hidden; }
 .hn-hp i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #ff3a3a, #ff9a3a); box-shadow: 0 0 14px #ff5a3a; transition: width .8s; }
 .hn-hp span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; font-weight: 800; letter-spacing: .06em; color: #fff; text-shadow: 0 1px 2px #000; }
+.hn-hp2 { display: grid; gap: 6px; margin: 2px 0 10px; padding: 10px 12px; border-radius: 14px; background: rgba(5, 10, 20, 0.85); border: 1px solid rgba(255, 106, 74, 0.35); }
+.hn-hp2 .hp2-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.hn-hp2 .hp2-top b { font: 800 11px/1 var(--font-display, system-ui); letter-spacing: .18em; text-transform: uppercase; color: #ffb49a; }
+.hn-hp2 .hp2-top em { font-style: normal; font: 900 22px/1 var(--font-display, system-ui); color: #fff; letter-spacing: .02em; }
+.hn-hp2 .hn-hp { height: 14px; background: #12060a; }
+.hn-hp2 .hn-hp i { animation: hp2pulse 2.4s ease-in-out infinite; }
+.hn-hp2 small { font-size: 12px; color: #c9d6e8; font-variant-numeric: tabular-nums; }
+.hn-hp2.down { border-color: rgba(95, 224, 138, 0.45); } .hn-hp2.down .hp2-top b { color: #5fe08a; }
+@keyframes hp2pulse { 0%, 100% { filter: brightness(1); box-shadow: 0 0 10px #ff5a3a; } 50% { filter: brightness(1.25); box-shadow: 0 0 20px #ff7a4a; } }
+@media (prefers-reduced-motion: reduce) { .hn-hp2 .hn-hp i { animation: none; } }
 .hn-board { display: grid; gap: 4px; }
 .hn-board div { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 8px; background: rgba(8, 20, 32, 0.8); font-size: 13px; }
 .hn-board div.me { border: 1px solid rgba(95, 216, 255, 0.5); }
@@ -3056,6 +3066,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     }
     return out;
   }
+  // Boss health: a big readable percentage, the bar, and the exact numbers underneath.
+  HN.hp2 = (left, pool, down, doneTxt, doneSub) => { const pc = pool ? Math.max(0, Math.min(100, (left / pool) * 100)) : 0; const shown = down ? 0 : Math.max(1, Math.ceil(pc));
+    return `<div class="hn-hp2 ${down ? 'down' : ''}"><div class="hp2-top"><b>${down ? doneTxt : 'Boss health'}</b><em>${shown}%</em></div><div class="hn-hp"><i style="width:${pc}%"></i></div><small>${down ? doneSub : `${fmt(left)} of ${fmt(pool)} left`}</small></div>`; };
   VIEWS.raid = () => {
     const r = HN.raidNow();
     const t = HN.raidTotals();
@@ -3069,7 +3082,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       <div class="hn-raid-hero" style="--rc:${r.color}">
         <div class="art">${root.Art.unitArt(D.UNIT_MAP[r.id])}</div>
         <div><h2>${esc(r.name)}</h2><p class="muted" style="margin:2px 0 8px">${esc(r.sub)} · ${kind === 'ship' ? 'fleet raid · 10 ships against it' : '10 cards against him'}</p>
-          <div class="hn-hp"><i style="width:${(t.left / t.pool) * 100}%"></i><span>${t.fallen ? 'DEFEATED' : `${fmt(t.left)} / ${fmt(t.pool)}`}</span></div>
+          ${HN.hp2(t.left, t.pool, t.fallen, 'Defeated', 'The whole HoloNet brought it down.')}
           <ul>${r.mech.map(([n, d]) => `<li><b>${esc(n)}</b>${esc(d)}</li>`).join('')}</ul></div>
       </div>
       ${t.fallen ? `<div class="hn-free"><span class="grow"><b>${esc(r.name)} has fallen!</b> ${rec && rec.dmg ? (rec.claimed ? 'Rewards claimed. A new boss arrives next week.' : 'You helped: claim your rewards.') : 'You didn\'t land a hit this week.'}</span>${rec && rec.dmg && !rec.claimed ? '<button type="button" class="hn-btn gold" data-hn="claim">Claim</button>' : ''}</div>` : ''}
@@ -7063,10 +7076,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   let crewMemo = { t: 0, n: -1, m: new Map() };
   const npcCrew = (gid) => {
     const now = Date.now();
-    if (now - crewMemo.t > 1000 || crewMemo.n !== NPC_ROWS.size) { const m = new Map(); for (const r of NPC_ROWS.values()) { if (!m.has(r.guild)) m.set(r.guild, []); m.get(r.guild).push(r.uid); } crewMemo = { t: now, n: NPC_ROWS.size, m }; }
+    if (now - crewMemo.t > 1000 || crewMemo.n !== NPC_ROWS.size) { const m = new Map(); for (const r of NPC_ROWS.values()) { if (r.join && r.join > now) continue; if (!m.has(r.guild)) m.set(r.guild, []); m.get(r.guild).push(r.uid); } crewMemo = { t: now, n: NPC_ROWS.size, m }; }
     return (crewMemo.m.get(gid) || []).slice();
   };
-  let npcK = 0;
+  let npcK = 0; let npcX = 0;
   const npcCrewFor = (list, gi0) => {
     const names = HN.BOT_NAMES_X || [];
     const avs = HN.BOT_AVS || ['luke'];
@@ -7080,6 +7093,19 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
         const rating = Math.round((g.min || 900) + r() * 900);
         NPC_ROWS.set(uid, { uid, tag: name, av: avs[Math.floor(r() * avs.length)], frame: frames[Math.floor(r() * frames.length)], rating, off: Math.round(((g.min || 900) - 1100) * 0.6 + (r() - 0.45) * 700), loff: Math.round((r() - 0.5) * 16), guild: g.id, gpl: Math.round(r() * 4000), gp: Math.round(r() * 900), nb: 2 + Math.floor(r() * 12), bot: true });
         Net.names[uid] = name;
+      }
+      // 2.7: guilds keep growing after release. Higher-level guilds pull in more pilots; each one joins on a fixed
+      // date, so every player sees the same roster.
+      if (root.Update27 && root.Update27.on()) {
+        const extra = Math.max(0, Math.min(50 - g.size, Math.round(g.size * (0.08 + 0.035 * (g.lvl || 3)))));
+        const base = Math.min(root.Update27.at || Date.now(), Date.UTC(2026, 11, 11, 12));
+        for (let j = 0; j < extra; j++) {
+          const i = g.size + j; const uid = `npc:${g.id}:${i}`; if (NPC_ROWS.has(uid)) continue;
+          const name = names[(names.length - 1 - (npcX++ % names.length) + names.length) % names.length];
+          const rating = Math.round((g.min || 900) + r() * 900);
+          NPC_ROWS.set(uid, { uid, tag: name, av: avs[Math.floor(r() * avs.length)], frame: frames[Math.floor(r() * frames.length)], rating, off: Math.round(((g.min || 900) - 1100) * 0.6 + (r() - 0.45) * 700), loff: Math.round((r() - 0.5) * 16), guild: g.id, gpl: Math.round(r() * 1500), gp: Math.round(r() * 600), nb: 1 + Math.floor(r() * 8), bot: true, join: base + Math.round(((j + 1 + r() * 0.8) / extra) * 8 * 7 * 86400000) });
+          Net.names[uid] = name;
+        }
       }
       g.lead = `npc:${g.id}:0`; g.co = `npc:${g.id}:1`; g.elders = [`npc:${g.id}:2`, `npc:${g.id}:3`];
       g.created = g.created || Date.UTC(2026, 9, 14) + gi * 3 * 86400000;
@@ -7292,6 +7318,17 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     return uid;
   };
   HN.isBotUid = (uid) => typeof uid === 'string' && (uid.startsWith('bot:') || uid.startsWith('npc:'));
+  // 2.7: Find a pilot searches every callsign on the boards (guild pilots and arena regulars too), name-first.
+  HN.pilotSearch = (q, n = 8) => {
+    const key = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, ''); const k = key(q); if (!k) return [];
+    const hit = new Map(); const add = (uid, name, rating) => { const nk = key(name); if (!nk.includes(k) || hit.has(name)) return; hit.set(name, { uid, name, s: nk.startsWith(k) ? 0 : 1, r: rating || 0 }); };
+    const tnow = Date.now(); for (const row of NPC_ROWS.values()) if (!row.join || row.join <= tnow) add(row.uid, row.tag, row.rating);
+    for (const row of BOT_ROWS.values()) add(row.uid, row.tag, row.rating);
+    for (const nm of (HN.BOT_NAMES || []).concat(HN.BOT_NAMES_2 || [], HN.BOT_NAMES_X || [])) add('', nm, 0);
+    return [...hit.values()].sort((a, b) => a.s - b.s || b.r - a.r || a.name.localeCompare(b.name)).slice(0, n).map((x) => {
+      if (x.uid) return x.uid; const h = hashS(x.name);
+      const avs = HN.BOT_AVS || ['luke']; return HN.botUid({ name: x.name, av: avs[h % avs.length], best: 700 + (h % 1500) }); }).filter(Boolean);
+  };
   const NPC_FULL = new Map();
   // Bots can only hold badges a real pilot could have earned by now: a calendar badge
   // (May the 4th, Revenge of the Fifth) needs that day to have happened since the game opened.
@@ -8295,7 +8332,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       return `<div class="g-front" style="--rc:${g.color}">
         <div class="art">${root.Art.unitArt(def)}</div>
         <div><p class="eyebrow">${f === 'fleet' ? 'Fleet front · ships' : 'Ground front · characters'}</p><h3 style="margin:0">${esc(def.name)}</h3>
-          <div class="hn-hp"><i style="width:${(T.left / T.pool) * 100}%"></i><span>${T.down ? 'CLEARED' : `${fmt(T.left)} / ${fmt(T.pool)}`}</span></div>
+          ${HN.hp2(T.left, T.pool, T.down, 'Cleared', 'Your guild cleared this front.')}
           <ul>${F.mech.map(([n, d]) => `<li><b>${esc(n)}</b>${esc(d)}</li>`).join('')}</ul>
           <div class="minis">${ids.map((id) => HN.ui.mini(id)).join('')}${ally ? `<span class="muted small" style="align-self:center">+ ${esc(ally.name)}'s squad</span>` : ''}</div>
           ${(() => { const left = G23() ? raidRunsLeft(f) : 1; const out = G23() && !left; return `<button type="button" class="hn-btn ${T.down || out ? 'ghost' : 'gold'}" data-hn="graidgo" data-front="${f}" ${T.down || out || !ids.length ? 'disabled' : ''}>${T.down ? 'Cleared' : out ? 'No runs left today' : ids.length ? 'Attack this front' : (kind === 'ship' ? 'No ships yet' : 'Pick a squad')}</button>${G23() && !T.down ? `<small class="muted" style="display:block;margin-top:4px">${left} of ${RAID_RUNS} runs left today · 5 minutes each</small>` : ''}`; })()}
@@ -9367,7 +9404,8 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
   }
   const val = (b, sm, badge = '') => `${badge}<span class="v"><b>${b}</b><small>${sm}</small></span>`;
   const whoOf = (x, fl = '') => {
-    if (x.guild) { const g = x.guild; return `<span class="hv-bot">${SO.emblem(g, 34)}<span class="nm"><b style="color:${g.color}">[${esc(g.tag)}] ${esc(g.name)}</b><small>${fmt(g.n || 1)} member${(g.n || 1) === 1 ? '' : 's'}${g.lvl ? ` · level ${g.lvl}` : ''}</small></span></span>`; }
+    const lbN = (g) => { let n = 0; try { n = SO.membersOf(g.id).length; } catch (e) { n = 0; } return Math.max(n, g.n | 0, 1); };
+    if (x.guild) { const g = x.guild; return `<span class="hv-bot">${SO.emblem(g, 34)}<span class="nm"><b style="color:${g.color}">[${esc(g.tag)}] ${esc(g.name)}</b><small>${fmt(lbN(g))} member${lbN(g) === 1 ? '' : 's'}${g.lvl ? ` · level ${g.lvl}` : ''}</small></span></span>`; }
     if (x.bot) { const uid = HN.botUid(x); const bp = HN.botProfile ? HN.botProfile(uid) : null; const nb = bp ? bp.nb : 0; return `<button type="button" class="hv-bot" data-hn="prof" data-uid="${esc(uid)}">${SO.avatar({ av: x.av, frame: x.frame }, 'sm')}<span class="nm"><b>${esc(x.name)}${fl ? ` ${fl}` : ''}</b><small>${nb} badge${nb === 1 ? '' : 's'}</small></span></button>`; }
     return SO.chip(isMe(x) ? 'me' : x.uid).replace('</b>', `${fl ? ` ${fl}` : ''}</b>`);
   };
