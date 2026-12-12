@@ -2457,7 +2457,7 @@
   // 2.7 proposal, round 2: Varka redrawn from the shoulders up on the same forge. A real neck (bodyglove with a beskar
   // collar), a smaller helmet that sits on it, a fitted cuirass with crimson trim, layered pauldrons, the rangefinder
   // fixed to the helmet's ear cap, a proper forging hammer resting on her shoulder, and no glow around the helmet.
-  const varka2 = () => { const base = root.HNArt && root.HNArt.varka ? root.HNArt.varka() : ''; if (!base) return '';
+  const varka2 = () => { const base = root.HNArt && (root.HNArt.varka0 || root.HNArt.varka) ? (root.HNArt.varka0 || root.HNArt.varka)() : ''; if (!base) return '';
     const cut = base.indexOf('d="M4 100 C6 86 14 78 24 75 L16 100Z"'); if (cut < 0) return base; const at = base.lastIndexOf('<path', cut); const end = base.lastIndexOf('</svg>'); const head = base.slice(0, at); const tail = end > 0 ? base.slice(end) : '';
     const [steel, d1] = LG([[0, '#f4f7fb'], [0.5, '#b7c2cf'], [1, '#6a7686']], 0, 0, 1, 1); const [steelD, d2] = LG([[0, '#c3ccd8'], [1, '#4a5464']], 0, 0, 1, 1);
     const [red, d3] = LG([[0, '#e04a34'], [1, '#8a1a12']], 0, 0, 1, 1); const [visor, d4] = LG([[0, '#232a36'], [1, '#05070a']], 0, 0, 0, 1);
@@ -2501,7 +2501,7 @@
     // rangefinder: a hinge on the right ear cap, a stalk, and the sensor box (a small red lens, no glow)
     o += C(66, 41.2, 1.5, '#4a5058') + P('M65.4 41 L67 41.4 L70.6 22.6 L69 22.2Z', '#3a3f46') + P('M67.4 18.4 L72.6 19.6 L71.8 24.2 L66.6 23Z', '#2e3238') + P('M67.4 18.4 L72.6 19.6 L72.4 20.6 L67.2 19.4Z', '#6a7280') + C(69.4, 21.4, 0.75, '#ff4a3a') + '</g>';
     return head + o + tail; };
-  const varka4 = () => { const base = root.HNArt && root.HNArt.varka ? root.HNArt.varka() : ''; if (!base) return '';
+  const varka4 = () => { const base = root.HNArt && (root.HNArt.varka0 || root.HNArt.varka) ? (root.HNArt.varka0 || root.HNArt.varka)() : ''; if (!base) return '';
     const cut = base.indexOf('d="M4 100 C6 86 14 78 24 75 L16 100Z"'); if (cut < 0) return base; const at = base.lastIndexOf('<path', cut); const end = base.lastIndexOf('</svg>'); const head = base.slice(0, at); const tail = end > 0 ? base.slice(end) : '';
     const [steel, d1] = LG([[0, '#f4f7fb'], [0.5, '#b7c2cf'], [1, '#6a7686']], 0, 0, 1, 1); const [steelD, d2] = LG([[0, '#c3ccd8'], [1, '#4a5464']], 0, 0, 1, 1);
     const [red, d3] = LG([[0, '#e04a34'], [1, '#8a1a12']], 0, 0, 1, 1); const [visor, d4] = LG([[0, '#232a36'], [1, '#05070a']], 0, 0, 0, 1);
@@ -2585,4 +2585,49 @@
   };
   const fix = () => { if (!(root.Update27 && root.Update27.on())) return; if (!root.GameData || !root.GameData.UNIT_MAP || !root.GameData.UNIT_MAP.hn_paz) return setTimeout(fix, 1500); root.Art.addArt('char', 'hn_paz', paz); };
   setTimeout(fix, 500);
+})(window);
+// 2.7: Varka v4 (approved Dec 12) replaces the old forge portrait.
+(function (root) {
+  const fix = () => { if (!(root.Update27 && root.Update27.on())) return; const A = root.HNArt; if (!A || !A.varka || !root.Raid27Art) return setTimeout(fix, 1500); if (A.varka0) return; A.varka0 = A.varka; A.varka = () => root.Raid27Art.varka4(); };
+  setTimeout(fix, 500);
+})(window);
+
+// 2.7: Clone Trooper with a neck (approved Dec 12).
+(function (root) {
+  if (!root.Art || !root.Art.kit) return;
+  const Art = root.Art; const { P, E, C, R, L, shade, SCENES } = Art.kit;
+  let gid = 0; const pre = 'a5' + Math.floor(Math.random() * 1e4).toString(36);
+  const LG = (stops, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => { const id = pre + (++gid); return [`url(#${id})`, `<defs><linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</linearGradient></defs>`]; };
+  const RG = (stops, cx = .5, cy = .5, r = .5) => { const id = pre + (++gid); return [`url(#${id})`, `<defs><radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</radialGradient></defs>`]; };
+  const hl = (d, o = 0.2) => P(d, '#fff', `opacity="${o}"`);
+  const st = 'stroke-linecap="round" stroke-linejoin="round"';
+  const line = (d, c, w, extra = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" ${st} ${extra}/>`;
+  const saber = (x1, y1, x2, y2, col) => `<g style="filter:drop-shadow(0 0 1.6px ${col}) drop-shadow(0 0 4px ${col})">${L(x1, y1, x2, y2, col, 4.4, 'opacity=".8"')}${L(x1, y1, x2, y2, '#fff4f0', 2)}</g>`;
+  const clone = () => {
+    const [arm, d1] = LG([[0, '#ffffff'], [0.6, '#e8ebef'], [1, '#b8bfc8']], 0, 0, 1, 1);
+    const [helm, d2] = LG([[0, '#ffffff'], [0.55, '#edf0f3'], [1, '#b4bcc6']], 0, 0, 1, .7);
+    const blue = '#3d6fd6';
+    let s = SCENES.city() + d1 + d2;
+    // body glove and armour: shoulders, chest plate, collar
+    s += P('M8 100 C10 84 22 74 36 71 L64 71 C78 74 90 84 92 100Z', '#1c1e23');
+    s += P('M10 92 C12 82 20 75.6 31 74.6 L34 84 C26 85 19 88.6 15 95Z', arm) + P('M90 92 C88 82 80 75.6 69 74.6 L66 84 C74 85 81 88.6 85 95Z', arm)
+      + P('M11.6 88 C14 81.6 20 77.6 28 76.4 L29.4 80 C22.6 81 17.6 84.4 14.6 90Z', blue) + P('M88.4 88 C86 81.6 80 77.6 72 76.4 L70.6 80 C77.4 81 82.4 84.4 85.4 90Z', blue);
+    s += P('M34 74 C40 72.6 60 72.6 66 74 L65 92 C60 95 40 95 35 92Z', arm) + shade('M50 72.6 C56 72.6 62 73 66 74 L65 92 C60 95 50 95.4 50 95.4Z', .1)
+      + line('M50 76 V93', '#9aa3ad', .6) + line('M37 83 Q43 85 49 83.4 M51 83.4 Q57 85 63 83', '#9aa3ad', .6) + R(40, 95, 20, 5, '#d4d9df') + line('M44 95 V100 M56 95 V100', '#9aa3ad', .6);
+    s += P('M40 72.4 C44 70.6 56 70.6 60 72.4 L59 75 C55 73.8 45 73.8 41 75Z', '#c8ced6');
+    // neck: dark bodyglove with a ribbed seal under the helmet
+    s += P('M43.4 60 L56.6 60 L57.6 72.6 L42.4 72.6Z', '#16181c') + shade('M50 60 H56.6 L57.6 72.6 H50Z', .2)
+      + [63.6, 66.6, 69.6].map((y) => line(`M43.2 ${y} Q50 ${y + 1} 56.8 ${y}`, '#2e3239', .7)).join('');
+    // helmet (Phase II), lifted onto the neck
+    const h = 'M33.8 41 C33.8 24.6 41.2 17.6 50 17.6 C58.8 17.6 66.2 24.6 66.2 41 L66 53 C65.6 57 63 59.6 59.4 61.2 L56 62.4 L44 62.4 L40.6 61.2 C37 59.6 34.4 57 34 53Z';
+    s += P(h, helm) + shade('M50 17.6 C58.8 17.6 66.2 24.6 66.2 41 L66 53 C65.6 57 63 59.6 59.4 61.2 L56 62.4 L50 62.4Z', .1)
+      + hl('M37.6 30 C39.6 23.6 44 20 48.6 19.4 C44.6 22.6 41.8 27 40.6 32.4Z', .55)
+      + R(47.6, 17.8, 4.8, 18, blue) + P('M36 35.6 Q50 33 64 35.6', 'none', 'stroke="#c8ced6" stroke-width=".7"')
+      + P('M37.6 37.6 L62.4 37.6 L62.4 42.8 L54.4 42.8 L54.4 54.4 L45.6 54.4 L45.6 42.8 L37.6 42.8Z', '#0e0f12') + line('M38.8 39 L44.6 39', '#5a7aa8', .5, 'opacity=".8"')
+      // cheek vents, chin "mouth" grille, ear pieces
+      + line('M40.4 47 L42.4 56.6 M59.6 47 L57.6 56.6', '#7a838e', .9) + R(45.2, 56, 9.6, 3.2, '#aeb6bf', 'rx=".8"') + [47, 49, 51, 53].map((x) => L(x, 56.6, x, 58.6, '#5a626c', .5)).join('')
+      + R(31.8, 41, 3.2, 9, '#d4d9df', 'rx="1.2"') + R(65, 41, 3.2, 9, '#b4bcc6', 'rx="1.2"') + C(33.4, 45.4, .7, '#7a838e') + C(66.6, 45.4, .7, '#7a838e');
+    return s;
+  };
+  if (root.Update27 && root.Update27.on()) root.Art.addArt('char', 'clone_trooper', clone);
 })(window);

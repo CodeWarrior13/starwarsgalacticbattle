@@ -58,3 +58,18 @@ Saved renders of approved or in-progress art, kept so we can go back to a known-
 - `r5-talzin.png`: Mother Talzin rework: headdress fan, long neck, high-collared robe, Nightsister markings, green magick.
 - `r5-awing.png`, `r5-ywing.png`: A-wing and Y-wing with more detail, colour and engine glow.
 - `r5-guild-banners.png`, `r5-guild-pictures.png`: six new guild banners and six new guild pictures.
+
+## Round 6 (Dec 12)
+Approved and in the 2.7 test build: `varka-v4-proposal.png` (Varka v4) and `r5-clone.png` (Clone Trooper with a neck).
+Approved guild pictures: Wampa Claw, Loth-wolf, Purrgil, Porg, Kyber Crystal (`r5-guild-pictures.png`).
+New proposals:
+- `r6-paz.png`: Paz with a proper jetpack (two rockets with domed tops) and a Mythosaur crest on his left pauldron.
+- `r6-kel.png`: Kelleran Beq without the shine over his head.
+- `r6-b1.png`: calmer B1, built on the game's B1: solid body, thin ribbed neck on a collar, backpack antenna, a hand on the blaster.
+- `r6-savage.png`: softer Savage: no fangs, glowing orb eyes, simple tattoo bands, clean tunic.
+- `r6-awing.png`: A-wing redrawn from scratch over a ringed planet, big rear engine pods, classic red stripes.
+- `r6-ywing.png`: Y-wing without the loose pipes or the prongs over the cockpit.
+- `r6-fang.png`: the Fleet Arena ship is the Fang Fighter (Mandalorian Fang fighter from Rebels, The Mandalorian and Ahsoka), redrawn in white with Clan orange.
+- `r6-krayt.png`: Krayt dragon skull guild picture, redone.
+- `r6-guild-banners.png`: the six banners with more detail; they animate (snow, speeders, lava, flickering crystals and fireflies, laser fire, traffic).
+- `r6-rotation-*.png`: arena tile line-ups. Ground: Pre Vizsla, Dark Trooper, Hallway Vader, Fennec, Darth Maul, Grievous. Fleet: Fang Fighter, Mandalorian Fighter (Bo-Katan and base), Millennium Falcon, Outrider, X-wing. Live Duels: Paz, Kelleran Beq, Bossk, Cara Dune, Ahsoka, Yoda.
