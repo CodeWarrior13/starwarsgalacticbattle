@@ -835,6 +835,12 @@
             break;
           case 'tm':
             this.updateCard(u);
+            // Show Turn Meter pushes and drains, so a card pushed back on the
+            // meter doesn't look like it lost its turn for no reason.
+            if (u.alive && ev.amount && (ev.moved == null || Math.abs(ev.moved) >= 1)) {
+              this.float(u, `${ev.amount > 0 ? '+' : '−'}${Math.abs(Math.round(ev.amount))}% Turn Meter`, ev.amount > 0 ? 'info' : 'bad', 36);
+              this.updateTurnOrder();
+            }
             break;
           case 'revive':
             this.updateCard(u);
@@ -944,7 +950,7 @@
         const color = actor.def.faction === 'light' ? '#5ab4ff' : '#ff3a3a';
         this.env.charge(color);
         await this.cutscene(actor, ab);
-        const anim = D.ULT_ANIM[actor.id] || this.defaultAnim(actor);
+        const anim = D.ULT_ANIM[actor.id] || this.defaultAnim(actor, ev);
         await this.superMove(anim, actor, targets, ev);
         this.env.release();
         this.shake();
@@ -1021,10 +1027,12 @@
       await this.wait(220);
     },
 
-    defaultAnim(actor) {
+    defaultAnim(actor, ev) {
+      // A tank whose ultimate hits the enemy attacks; the shield is for ally ultimates.
+      const attack = !!(ev && ev.offensive !== false);
       if (actor.def.kind === 'ship') return actor.def.role === 'tank' ? 'shield' : 'strafe';
       if (actor.def.role === 'healer') return 'heal';
-      if (actor.def.role === 'tank') return 'bulwark';
+      if (actor.def.role === 'tank' && !attack) return 'bulwark';
       if (actor.def.role === 'support') return 'rally';
       return D.attackStyle(actor.def) === 'fighter' ? 'dash' : 'barrage';
     },

@@ -90,6 +90,8 @@
     // badge (every main and optional boss beaten).
     { id: 'bendu', name: 'The Bendu', kind: 'character', faction: 'light', rarity: 'secret', role: 'tank', spd: 96, traits: ['jedi', 'native'], exclusive: true,
       store: { cap: 2, ally: 0.25 },
+      // His ultimate is an attack: a Force shockwave, not the tank shield fallback.
+      sig: { move: 'shockwave', prop: 'force', impact: 'knock', color: '#c8b8e8' },
       abilities: [A('Ancient Strike', 0, 'enemy', [dmg(1.15)], 'Deal damage to one enemy.'), A('Absorb', 3, 'self', [buff('absorb', 2), buff('taunt', 2)], 'For 2 turns he draws every attack (Taunt) and takes 50% less damage, but stores the full amount. Each hit also charges his ultimate.'), A('Feed the Storm', 4, 'self', [{ type: 'store', pct: 0.2 }, heal(0.12)], 'Add 20% of his max health to his Stored Power and heal 12%.')],
       ultimate: U('The One in the Middle', 'allEnemies', [{ type: 'release', mult: 1.4 }], 'Unleash everything he has stored (plus 40%, and never less than 50% of his max health), split across every enemy, and Stun the strongest. His store empties.', 'I am the one in the middle.') },
   ];

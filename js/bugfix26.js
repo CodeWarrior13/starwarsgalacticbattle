@@ -12,5 +12,7 @@ window.BugFix = {
     '5ADECJPP': ['f', 'Card backs squashed on PC', 1, 'Fixed: card back tiles in Cosmetics keep their full size on PC, so names and progress bars are no longer cut off.'],
     QJTA778D: ['f', 'Wrapping paper backs show no design', 1, 'Fixed: Snow Day card backs now always get their wrapping paper art, even when the game loads them in a different order.'],
     '256CQR94': ['f', 'Poll button where Send should be', 1, 'Fixed: in guild chat the poll button sits left of the message box and Send stays on the right.'],
+    GNGCHK3L: ['f', 'Ultimates showing the wrong animation', 1, 'Fixed: the Bendu and Gamorrean Guard ultimates now play an attack on the enemy instead of a shield on their own team.'],
+    LNV3U27K: ['f', 'Cards seem to lose turns without a stun', 1, 'Fixed: cards only lose a turn when stunned, but Turn Meter drains (like Snowtroopers and sandstorms) pushed cards back with no message. Now a pop shows every Turn Meter push and drain.'],
   },
 };

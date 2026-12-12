@@ -162,8 +162,9 @@
           u.hp += amount;
           events.push({ type: 'heal', uid: u.uid, amount, hp: u.hp });
         } else if (e.type === 'tm') {
+          const tm0 = u.tm;
           u.tm = Math.max(0, Math.min(99, u.tm + e.amount));
-          events.push({ type: 'tm', uid: u.uid, amount: e.amount });
+          events.push({ type: 'tm', uid: u.uid, amount: e.amount, moved: u.tm - tm0 });
         } else if (e.type === 'stun') {
           if (u.boss) {
             events.push({ type: 'resist', uid: u.uid, immune: true });
@@ -470,8 +471,9 @@
           break;
         }
         case 'tm':
+          const tm0 = target.tm;
           target.tm = Math.max(0, Math.min(200, target.tm + eff.amount));
-          events.push({ type: 'tm', uid: target.uid, amount: eff.amount });
+          events.push({ type: 'tm', uid: target.uid, amount: eff.amount, moved: target.tm - tm0 });
           break;
         default:
           break;
