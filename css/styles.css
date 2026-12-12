@@ -294,7 +294,8 @@ body.in-battle .main-nav, body.in-battle .brand { pointer-events: none; opacity:
 }
 .ucard-body { padding: 10px 12px 12px; display: grid; gap: 4px; align-content: start; }
 .ucard-name { font-family: var(--font-display); font-weight: 700; font-size: 14px; line-height: 1.15; }
-.ucard-meta { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--muted); }
+.ucard-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; font-size: 12px; color: var(--muted); min-width: 0; }
+.ucard-meta > span { min-width: 0; overflow-wrap: break-word; }
 .ucard-meta .rar { color: var(--r); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 11px; }
 .stars { color: var(--crawl); letter-spacing: 1px; font-size: 12px; }
 .stars .off { color: #2e3a52; }
