@@ -73,3 +73,13 @@ New proposals:
 - `r6-krayt.png`: Krayt dragon skull guild picture, redone.
 - `r6-guild-banners.png`: the six banners with more detail; they animate (snow, speeders, lava, flickering crystals and fireflies, laser fire, traffic).
 - `r6-rotation-*.png`: arena tile line-ups. Ground: Pre Vizsla, Dark Trooper, Hallway Vader, Fennec, Darth Maul, Grievous. Fleet: Fang Fighter, Mandalorian Fighter (Bo-Katan and base), Millennium Falcon, Outrider, X-wing. Live Duels: Paz, Kelleran Beq, Bossk, Cara Dune, Ahsoka, Yoda.
+
+## Round 7 (Dec 12)
+Approved and in the 2.7 test build: Paz Vizsla v2 (`r6-paz.png`) and Kelleran Beq without the head shine (`r6-kel.png`).
+Approved: A-wing (`r6-awing.png`), Y-wing (`r6-ywing.png`), the Live Duels line-up, the Coruscant Traffic banner, the Krayt Skull and all guild pictures. The B1 proposals are dropped (the owner is drawing it).
+New proposals:
+- `r7-necks.png`: necks for Ewok Warrior, Jango Fett, Death Trooper, Boba Fett, Purge Trooper, Scout Trooper, Clone Force 66 Trooper and Fennec Shand (ribbed bodyglove neck plus a collar in the armour colour; furry neck and leather collar for the Ewok).
+- `r7-savage.png`: Savage's new eyes. `r7-talzin.png`: Talzin's crown, hands, magick and robe. `r7-fang.png`: Fang Fighter with no moon, a detailed planet and engines fixed to the hull.
+- `r7-rotation-fleet.png`: no moons; the Empire (Death Trooper) and base Mandalorian Fighters centred; the Falcon in hyperspace and the Outrider banking over an orange nebula. `r7-rotation-ground.png`: Fennec with her neck.
+- `r7-guild-banners.png`: Hoth with peaks, the hangar and ion cannon; Mustafar with lava pouring from caves; stronger Kyber flicker; the Trench Run built on the raid trench art, flying forward; the Endor Ewok village.
+- `r7-baylan.png`: Hallway Vader becomes a Darth Vader skin, and Baylan Skoll (new Mythic) becomes the Season 1st-place card.

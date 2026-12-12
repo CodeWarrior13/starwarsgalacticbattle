@@ -2547,43 +2547,63 @@
   root.Raid27Art = { varka2, varka4, cards: CARD, scenes: S, komrk: { v1: (...a) => komrkTop(...a), top: (...a) => komrk2(...a), side: (...a) => komrk2Side(...a), landed: (...a) => komrk2Landed(...a), liv: (...a) => komrkLiv(...a), LIV: KLIV, crest: kCrest }, svg: (k) => `<svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S[k]()}</svg>` };
 })(window);
 
-// 2.7: Paz Vizsla (the Live Duels picture) gets a neck and loses the glowing spire behind his head.
+// 2.7: Paz Vizsla (the Live Duels picture, approved Dec 12): a neck, a real jetpack, his crest, no glow behind his head.
+// Kelleran Beq (approved Dec 12): no shine across his head.
 (function (root) {
   if (!root.Art || !root.Art.kit) return;
   const Art = root.Art; const { P, E, C, R, L, shade, SCENES } = Art.kit;
-  let gid = 0; const pre = 'a5' + Math.floor(Math.random() * 1e4).toString(36);
+  let gid = 0; const pre = 'a6' + Math.floor(Math.random() * 1e4).toString(36);
   const LG = (stops, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => { const id = pre + (++gid); return [`url(#${id})`, `<defs><linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</linearGradient></defs>`]; };
   const RG = (stops, cx = .5, cy = .5, r = .5) => { const id = pre + (++gid); return [`url(#${id})`, `<defs><radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</radialGradient></defs>`]; };
   const hl = (d, o = 0.2) => P(d, '#fff', `opacity="${o}"`);
   const st = 'stroke-linecap="round" stroke-linejoin="round"';
   const line = (d, c, w, extra = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" ${st} ${extra}/>`;
   const saber = (x1, y1, x2, y2, col) => `<g style="filter:drop-shadow(0 0 1.6px ${col}) drop-shadow(0 0 4px ${col})">${L(x1, y1, x2, y2, col, 4.4, 'opacity=".8"')}${L(x1, y1, x2, y2, '#fff4f0', 2)}</g>`;
+  const rnd = (seed) => { let x = seed; return () => ((x = (x * 9301 + 49297) % 233280) / 233280); };
+  const flick = (dur, lo = 0.35, begin = 0) => `<animate attributeName="opacity" values="1;${lo};1;${(lo + 1) / 2};1" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`;
+  const space = (seed = 11, planet = true) => { const r = rnd(seed); let o = R(0, 0, 100, 100, '#04060e'); const [neb, nd] = RG([[0, '#3a2a6a', .55], [1, '#04060e', 0]], .25, .2, .6); o += nd + R(0, 0, 100, 100, neb);
+    for (let i = 0; i < 46; i++) o += C((r() * 100).toFixed(1), (r() * 100).toFixed(1), (0.2 + r() * 0.6).toFixed(2), '#fff', `opacity="${(0.35 + r() * 0.6).toFixed(2)}"`);
+    if (planet) { const [pg, pd] = RG([[0, '#f0c890'], [0.55, '#c4703a'], [1, '#3a1a0c']], .35, .3, .75); o += pd + C(84, 84, 26, pg) + `<path d="M58 80 Q84 70 110 82" stroke="#ffd8a8" stroke-width=".8" fill="none" opacity=".45"/>` + `<path d="M60 90 Q86 80 110 92" stroke="#7a3a18" stroke-width="1.2" fill="none" opacity=".5"/>` + C(84, 84, 26, 'none', 'stroke="#ffe0b8" stroke-width=".7" opacity=".5"'); }
+    return o; };
+  const myth = (s = 1, col = '#9a2216') => `<g transform="scale(${s})">${P('M-1.7 -0.4 C-2.4 -1.6 -3.4 -2.4 -3.9 -3.5 C-3.1 -3.1 -2.5 -2.9 -1.9 -2.2 C-1.6 -2.8 -1.4 -3.4 -1.5 -3.9 C-0.9 -3.1 -0.8 -2.1 -0.9 -1.2Z M1.7 -0.4 C2.4 -1.6 3.4 -2.4 3.9 -3.5 C3.1 -3.1 2.5 -2.9 1.9 -2.2 C1.6 -2.8 1.4 -3.4 1.5 -3.9 C0.9 -3.1 0.8 -2.1 0.9 -1.2Z M-0.45 -1.2 L0 -4.1 L0.45 -1.2Z M-2.3 -0.6 Q0 -1.7 2.3 -0.6 L2.1 0.9 Q1.6 1.6 1.2 2.9 L0.5 3.6 L0 3.2 L-0.5 3.6 L-1.2 2.9 Q-1.6 1.6 -2.1 0.9Z', col)}</g>`;
+  // the game's space scene, plus a nebula, a far Star Destroyer and a big lit planet
+  const shipBg = (seed, pc = ['#9ad0ff', '#3a6ab0', '#0a1830'], side = 1) => { let o = space(seed, false);
+    const [nb, nd] = RG([[0, '#6a3a9a', .5], [0.5, '#2a3a8a', .25], [1, '#04060e', 0]], side > 0 ? .8 : .2, .25, .6); o += nd + R(0, 0, 100, 100, nb);
+    const [pg, pd] = RG([[0, pc[0]], [0.5, pc[1]], [1, pc[2]]], .3, .3, .8); const px = side > 0 ? 12 : 88; o += pd + C(px, 92, 34, pc[1], 'opacity=".25" style="filter:blur(3px)"') + C(px, 92, 30, pg) + `<g opacity=".35">${[78, 84, 90, 97].map((yy, i) => `<path d="M${px - 30} ${yy} Q${px} ${yy - 5 + i} ${px + 30} ${yy + 1}" stroke="${i % 2 ? pc[2] : pc[0]}" stroke-width="${1.2 + i * .4}" fill="none"/>`).join('')}</g>` + [[-12, 76, 2.2], [8, 82, 1.6], [-4, 90, 2.8], [14, 94, 1.4]].map(([dx, yy, r]) => C(px + dx, yy, r, pc[2], 'opacity=".35"') + C(px + dx - .4, yy - .4, r * .6, pc[0], 'opacity=".2"')).join('') + `<path d="M${px + 30 * side} 70 A30 30 0 0 ${side > 0 ? 1 : 0} ${px + 6 * side} 122 A26 30 0 0 ${side > 0 ? 0 : 1} ${px + 30 * side} 70Z" fill="#000" opacity=".35"/>` + C(px, 92, 30, 'none', `stroke="${pc[0]}" stroke-width=".8" opacity=".6"`)
+      + `<path d="M${px - 30} 84 Q${px} 74 ${px + 30} 86" stroke="#fff" stroke-width=".5" fill="none" opacity=".25"/><path d="M${px - 28} 98 Q${px} 90 ${px + 28} 100" stroke="#000" stroke-width="1.6" fill="none" opacity=".2"/>`;
+    const sx = side > 0 ? 80 : 20; o += `<g transform="translate(${sx} 16) rotate(${side > 0 ? 18 : -18})" opacity=".55">${P('M0 -9 L5 7 L-5 7Z', '#5a6474')}${R(-1.2, 3, 2.4, 2, '#3a4048')}${C(0, 7.4, .8, '#9ad0ff')}</g>`;
+    return o; };
   const A = {};
   const paz = () => {
     const [arm, d1] = LG([[0, '#6a9ad6'], [0.55, '#3f72b4'], [1, '#22457a']], 0, 0, 1, 1);
     const [helm, d2] = LG([[0, '#7aaae0'], [0.55, '#3f72b4'], [1, '#1e3a64']], 0, 0, 1, .7);
-    let s = R(0, 0, 100, 100, '#060c16') + R(0, 0, 100, 100, '#1a3a5a', 'opacity=".35"') + [10, 34, 74].map((x, i) => P(`M${x} 0 L${x + 10} 0 L${x + 26 - i * 4} 100 L${x - 6} 100Z`, '#5ab4ff', 'opacity=".07"')).join('') + d1 + d2;
-    // jetpack tanks behind the shoulders
-    s += R(26, 52, 9, 22, '#2a3648', 'rx="4"') + R(65, 52, 9, 22, '#2a3648', 'rx="4"') + C(30.5, 52, 4.5, '#3a4a60') + C(69.5, 52, 4.5, '#3a4a60');
+    const [tank, d3] = LG([[0, '#9aa6b6'], [0.5, '#5a6676'], [1, '#2a323e']], 0, 0, 1, 0);
+    let s = R(0, 0, 100, 100, '#060c16') + R(0, 0, 100, 100, '#1a3a5a', 'opacity=".35"') + [10, 34, 74].map((x, i) => P(`M${x} 0 L${x + 10} 0 L${x + 26 - i * 4} 100 L${x - 6} 100Z`, '#5ab4ff', 'opacity=".07"')).join('') + d1 + d2 + d3;
+    // jetpack: two rocket cylinders with domed tops and nozzles, a body between them, the missile tip on top
+    const jet = (x) => R(x - 5, 50, 10, 24, tank, 'rx="3"') + P(`M${x - 5} 52 Q${x} 44.6 ${x + 5} 52Z`, '#c8d2dc') + R(x - 5, 58, 10, 2.2, '#2e5a96') + R(x - 5, 66, 10, 1.4, '#1e2632') + hl(`M${x - 4} 53 L${x - 2.6} 53 L${x - 2.6} 72 L${x - 4} 72Z`, .3);
+    s += R(30, 56, 40, 18, '#1e2632', 'rx="2"') + jet(28) + jet(72) + P('M70 47 L74 42 L78 47Z', '#c8402a') + R(71, 47, 6, 4, '#8a949e');
     // big frame: flight suit, chest plates, pauldrons
     s += P('M2 100 C4 82 20 72 38 70 L62 70 C80 72 96 82 98 100Z', '#1a2638') + shade('M50 70 L62 70 C80 72 96 82 98 100 L56 100Z', .25);
     s += P('M4 92 C6 80 16 73.6 30 72.6 L33 84 C22 84.4 13 88 8 95Z', arm) + P('M96 92 C94 80 84 73.6 70 72.6 L67 84 C78 84.4 87 88 92 95Z', arm) + hl('M7 86 C10 79 17 75.4 26 74.6 L26.4 76.4 C18 77.2 12.4 80.6 9.4 86.6Z', .25);
+    // his crest on the left pauldron
+    s += `<g transform="translate(19 81)">${C(0, 0, 4.6, '#16294a')}${C(0, 0, 4.6, 'none', 'stroke="#c8d6e8" stroke-width=".6"')}${myth(1.05, '#c8d6e8')}</g>`;
     s += P('M35 76 L49 75.4 L49 88 Q49 90 47 90.2 L37 90.8 Q35.2 90.8 35 89Z', arm) + P('M65 76 L51 75.4 L51 88 Q51 90 53 90.2 L63 90.8 Q64.8 90.8 65 89Z', '#2e5a96')
       + R(38, 92.6, 24, 7.4, '#16294a', 'rx="1"') + L(50, 92.6, 50, 100, '#0c1a30', .6);
-    // neck: dark bodyglove, then a beskar collar ring
+    // neck and collar
     s += P('M42.6 58 L57.4 58 L58.6 72.6 L41.4 72.6Z', '#111824') + shade('M50 58 H57.4 L58.6 72.6 H50Z', .25) + [63, 66.6, 70].map((y) => line(`M42.4 ${y} Q50 ${y + 1} 57.6 ${y}`, '#26324a', .7)).join('')
       + P('M39 72.6 C43 70.6 57 70.6 61 72.6 L60 75.6 C56 74 44 74 40 75.6Z', '#5a86c0');
-    // helmet, on the neck
+    // helmet
     const h = 'M34 42 C34 25.5 41 19.5 50 19.5 C59 19.5 66 25.5 66 42 L66 57 C66 59 64.6 60.4 62.6 60.4 L37.4 60.4 C35.4 60.4 34 59 34 57Z';
     s += P(h, helm) + shade('M50 19.5 C59 19.5 66 25.5 66 42 L66 57 C66 59 64.6 60.4 62.6 60.4 L50 60.4Z', .14)
       + P('M37.5 35 L62.5 35 L62.5 40.5 L54 40.5 L54 55 L46 55 L46 40.5 L37.5 40.5Z', '#0e0f10') + line('M38.8 36.4 L44 36.4', '#7a9ac0', .5, 'opacity=".7"')
-      + hl('M38 27 C40.6 22.6 45 20.6 49 20.4 C45.6 22.8 43 26 41.6 31Z', .4) + P('M38 28 L44 22 L45 29Z', '#22457a') + R(35.4, 54, 29.2, 4.4, '#22457a', 'rx="1"')
+      + hl('M38 27 C40.6 22.6 45 20.6 49 20.4 C45.6 22.8 43 26 41.6 31Z', .3) + P('M38 28 L44 22 L45 29Z', '#22457a') + R(35.4, 54, 29.2, 4.4, '#22457a', 'rx="1"')
       + L(37.6, 45, 37.6, 52.6, '#22457a', 1.2) + L(62.4, 45, 62.4, 52.6, '#22457a', 1.2) + R(31.8, 38, 3, 10, '#2e5a96', 'rx="1.2"') + R(65.2, 38, 3, 10, '#22457a', 'rx="1.2"');
-    // his heavy repeating blaster
     s += `<g transform="translate(66 86) rotate(-8)">${R(-4, -5, 36, 10, '#4a505c', 'rx="3"')}${[0, 1, 2].map((k) => R(31, -3.6 + k * 3.4, 6, 2.4, '#262a32')).join('')}${R(2, 4, 10, 8, '#3a3e48', 'rx="2"')}${R(6, -8, 14, 3.4, '#2a2e36', 'rx="1"')}</g>`;
     return s;
   };
-  const fix = () => { if (!(root.Update27 && root.Update27.on())) return; if (!root.GameData || !root.GameData.UNIT_MAP || !root.GameData.UNIT_MAP.hn_paz) return setTimeout(fix, 1500); root.Art.addArt('char', 'hn_paz', paz); };
+  const fix = () => { if (!(root.Update27 && root.Update27.on())) return; const U = root.GameData && root.GameData.UNIT_MAP; if (!U || !U.hn_paz || !U.hn_kelleran) return setTimeout(fix, 1500);
+    root.Art.addArt('char', 'hn_paz', paz);
+    try { const k = root.Art.unitArt(U.hn_kelleran).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/<path d="M39\.5 31 C44 28 56 28 60\.5 31"[^>]*\/>/, ''); root.Art.addArt('char', 'hn_kelleran', () => k); } catch (e) { /* keep */ } };
   setTimeout(fix, 500);
 })(window);
 // 2.7: Varka v4 (approved Dec 12) replaces the old forge portrait.
@@ -2630,4 +2650,15 @@
     return s;
   };
   if (root.Update27 && root.Update27.on()) root.Art.addArt('char', 'clone_trooper', clone);
+})(window);
+// 2.7: card hover on PC: a small pop and a rarity-coloured glow underneath. CSS only (one hovered card at a time),
+// mouse devices only, off in performance mode and for reduced motion.
+(function (root) {
+  if (!(root.Update27 && root.Update27.on())) return;
+  const st = document.createElement('style'); st.id = 'hover27';
+  st.textContent = '@media (hover:hover) and (pointer:fine){body:not(.perf-on) .ucard{transition:transform .18s ease,box-shadow .18s ease}'
+    + 'body:not(.perf-on) .ucard:hover{transform:translateY(-6px) scale(1.035);z-index:2;box-shadow:0 16px 22px -14px color-mix(in srgb,var(--r) 85%,transparent),0 0 18px -6px color-mix(in srgb,var(--r) 70%,transparent),0 10px 24px -12px rgba(0,0,0,.8)}'
+    + 'body:not(.perf-on) .flip-front .ucard:hover{transform:none;box-shadow:none}}'
+    + '@media (prefers-reduced-motion:reduce){.ucard:hover{transform:translateY(-3px)!important}}';
+  document.head.appendChild(st);
 })(window);
