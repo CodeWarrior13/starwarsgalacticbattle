@@ -2035,8 +2035,12 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 .hn-hp2 .hn-hp i { animation: hp2pulse 2.4s ease-in-out infinite; }
 .hn-hp2 small { font-size: 12px; color: #c9d6e8; font-variant-numeric: tabular-nums; }
 .hn-hp2.down { border-color: rgba(95, 224, 138, 0.45); } .hn-hp2.down .hp2-top b { color: #5fe08a; }
+.hp2-tile { position: relative; z-index: 1; display: flex !important; align-items: center; gap: 8px; margin-top: 6px; padding: 6px 10px; border-radius: 12px; background: rgba(5, 10, 20, 0.82); border: 1px solid rgba(255, 106, 74, 0.4); max-width: 320px; }
+.hp2-tile .hn-hp { flex: 1; height: 10px; background: #12060a; } .hp2-tile .hn-hp i { animation: hp2pulse 2.4s ease-in-out infinite; }
+.hp2-tile > b { font: 900 16px/1 var(--font-display, system-ui) !important; color: #fff; min-width: 3ch; text-align: right; letter-spacing: .02em; }
+.hp2-tile.down { border-color: rgba(95, 224, 138, 0.5); } .hp2-tile.down > b { color: #5fe08a; font-size: 13px !important; }
 @keyframes hp2pulse { 0%, 100% { filter: brightness(1); box-shadow: 0 0 10px #ff5a3a; } 50% { filter: brightness(1.25); box-shadow: 0 0 20px #ff7a4a; } }
-@media (prefers-reduced-motion: reduce) { .hn-hp2 .hn-hp i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hn-hp2 .hn-hp i, .hp2-tile .hn-hp i { animation: none; } }
 .hn-board { display: grid; gap: 4px; }
 .hn-board div { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 8px; background: rgba(8, 20, 32, 0.8); font-size: 13px; }
 .hn-board div.me { border: 1px solid rgba(95, 216, 255, 0.5); }
@@ -9373,7 +9377,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
       </div>
       <h3 class="hv-h">Together</h3>
       <div class="hn-tiles">
-        <button type="button" class="hn-tile" data-hn="raid" style="border-color:${r.color}"><div class="bg">${art(r.id)}</div><em>Community raid · ${t.fallen ? 'DEFEATED' : `${Math.round((t.left / t.pool) * 100)}% health left`}</em><b>${esc(r.name)}</b><span>Everyone in the HoloNet chips away at this week's boss.</span></button>
+        <button type="button" class="hn-tile" data-hn="raid" style="border-color:${r.color}"><div class="bg">${art(r.id)}</div><em>Community raid</em><b>${esc(r.name)}</b>${(() => { const pc = t.pool ? Math.max(0, Math.min(100, (t.left / t.pool) * 100)) : 0; return `<span class="hp2-tile ${t.fallen ? 'down' : ''}"><span class="hn-hp"><i style="width:${pc}%"></i></span><b>${t.fallen ? 'Defeated' : `${Math.max(1, Math.ceil(pc))}%`}</b></span>`; })()}</button>
         <button type="button" class="hn-tile hv-guild ${g && gt.fallen && !SO.P2().soc.gr.claimed ? 'dot' : ''}" data-hn="guild" style="--gc:${g ? g.color : '#5fd8ff'}"><div class="bg${g && SO.gban(g) ? ' gb-host' : ''}">${g ? `${SO.gban(g, 'tile')}<div class="hv-gemb">${SO.emblem(g, 120)}</div>` : art('bo_katan')}</div><em>${g ? `Guild · level ${SO.guildLevel(gid).lv} · ${SO.membersOf(gid).length} members` : 'Guilds'}</em><b>${g ? esc(g.name) : 'Join a Guild'}</b><span>${g ? (gt.fallen ? 'Guild raid beaten!' : `Guild raid: ${esc(SO.graidNow().name)}`) : 'Guild chat, guild raids and weekly rewards.'}</span></button>
       </div>
       <h3 class="hv-h">More</h3>
