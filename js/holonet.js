@@ -8032,6 +8032,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   }
   HN.startRaidClock = startRaidClock;
   function bankGuildRaid(front, dealt) {
+    // 2.7: the guild's Comms Array upgrade adds raid damage (no-op when the upgrade doesn't exist).
+    try { if (PERKS.comms) dealt = Math.round(dealt * (1 + perkVal('comms') / 100)); } catch (e) { /* */ }
     const h = P2();
     h.soc.gr.b = graidNow().id;
     if (front === 'fleet') h.soc.gr.f += dealt; else h.soc.gr.d += dealt;
