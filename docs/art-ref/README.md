@@ -92,3 +92,12 @@ New proposals:
 - `r8-rotation-fleet.png`: Fang Fighter, Mandalorian Fighter (Empire), X-wing, Millennium Falcon, Outrider, Bo-Katan Kryze fighter. `r8-rotation-ground.png`: with the Fennec redraw.
 - `r8-guild-banners.png`: Mustafar with castle-like buildings hovering over moving lava; Kyber with a slow ambient glow; the Trench Run rebuilt (dark detailed walls, panels rushing past, three weaving TIEs, green lasers, wall-top cannons); Endor with many more huts.
 - `r8-baylan-battle.png`: Baylan Skoll playable in the 2.7 test build.
+
+## Round 9 (Dec 12)
+Approved and in the 2.7 test build (`js/art27b.js`): Fennec Shand, Savage Opress, Mother Talzin and the Ewok Warrior (`r8-redraws.png`, `r8-savage-talzin.png`). Also approved: the Ground Arena line-up, the Kyber Caves glow and the Endor village banner.
+New proposals:
+- `r9-redraws.png`: Jango with arms and vambraces; Death Trooper back to the original helmet with a slimmer body in real Death Trooper armour; Boba back to round 7 with the neck going into his body and a real cape over his left shoulder.
+- `r9-rotation-fleet.png`: Bo-Katan's fighter nose-up.
+- `r9-guild-banners.png`: Mustafar without the grey building, keeps on rock spires; the Trench Run rebuilt with dense walls and floor, rim turrets, X-wings chased by TIEs.
+- `r9-baylan-ultimate.png`: Baylan's new ultimate, Call of the Old Gods. `r9-comms-array.png`: the Comms Array guild upgrade picture.
+Skin designs are kept in `docs/skins`.
