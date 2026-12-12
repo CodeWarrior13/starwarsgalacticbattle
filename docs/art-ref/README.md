@@ -83,3 +83,12 @@ New proposals:
 - `r7-rotation-fleet.png`: no moons; the Empire (Death Trooper) and base Mandalorian Fighters centred; the Falcon in hyperspace and the Outrider banking over an orange nebula. `r7-rotation-ground.png`: Fennec with her neck.
 - `r7-guild-banners.png`: Hoth with peaks, the hangar and ion cannon; Mustafar with lava pouring from caves; stronger Kyber flicker; the Trench Run built on the raid trench art, flying forward; the Endor Ewok village.
 - `r7-baylan.png`: Hallway Vader becomes a Darth Vader skin, and Baylan Skoll (new Mythic) becomes the Season 1st-place card.
+
+## Round 8 (Dec 12)
+Approved: Purge Trooper, Scout Trooper and Clone Force 66 necks (`r7-necks.png`), the Fang Fighter (`r7-fang.png`) and the Hoth Blizzard banner (`r7-guild-banners.png`).
+New proposals:
+- `r8-redraws.png`: Ewok Warrior, Jango Fett, Death Trooper, Boba Fett and Fennec Shand redrawn in the slim Han Solo build (body, then neck, then collar, then head, so the neck always grows out of the body). Ewok: round furry body, hide hood, a real spear (stone blade, cord, feather). Jango: no helmet glint, more armour. Boba: his little cape and the braid chain. Fennec: more helmet, rifle and armour detail.
+- `r8-savage-talzin.png`: Savage more masculine (square jaw, heavy brow, thick neck). Talzin's headdress sits on her head (skullcap, straps, side panels) and has much more magick.
+- `r8-rotation-fleet.png`: Fang Fighter, Mandalorian Fighter (Empire), X-wing, Millennium Falcon, Outrider, Bo-Katan Kryze fighter. `r8-rotation-ground.png`: with the Fennec redraw.
+- `r8-guild-banners.png`: Mustafar with castle-like buildings hovering over moving lava; Kyber with a slow ambient glow; the Trench Run rebuilt (dark detailed walls, panels rushing past, three weaving TIEs, green lasers, wall-top cannons); Endor with many more huts.
+- `r8-baylan-battle.png`: Baylan Skoll playable in the 2.7 test build.
