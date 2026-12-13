@@ -47,3 +47,29 @@ outfit or hull and adds the pieces that make the look. The code that draws them 
 - `r10/sk_22.png`: **Lando’s Falcon** (falcon). Fresh off the lot: gleaming white hull with blue trim, like when Lando owned her.
 - `r10/sk_23.png`: **Phoenix Squadron A-wing** (a_wing). The Rebels-era orange and green paint of Phoenix Squadron.
 - `r10/sk_24.png`: **Jango’s Slave I** (slave_one). The original blue-grey livery Jango flew at Kamino.
+
+## Round 11 (Dec 13)
+Approved: Senator Palpatine, Black Squadron X-wing, Mustafar Anakin (background detail added). Dropped: Geonosis Mace, Jango’s Slave I. Source: `r11/skins-source.js` (`Skins11`). Every portrait skin has a connected neck; ship skins each have their own planet instead of the blue one.
+- `r11/s_00.png`: **Hoth Pilot Luke** (luke). Orange flight suit with quilted seams, the white chest box with its hose and dials, harness straps, a Rebel patch, his helmet under his arm, and Echo Base behind him.
+- `r11/s_01.png`: **Bespin Luke** (luke). Tan fatigues with a high collar, button tab and pockets, a utility belt with his holster, above Cloud City at sunset with cloud cars on patrol.
+- `r11/s_02.png`: **Endor Leia** (leia). Her braided hair wrapped round her head, a mottled camouflage poncho over a green fatigue shirt, and her blaster held in front of it, deep in the Endor redwoods.
+- `r11/s_03.png`: **Old Ben Kenobi** (obi_wan). The desert hermit at sunset under the twin suns: grey hair and beard, a heavy hooded brown cloak with deep folds and a rope belt, the moisture vaporators and the Lars homestead behind.
+- `r11/s_04.png`: **Dagobah Yoda** (yoda). In his swamp with his gimer stick, mist on the water and fireflies.
+- `r11/s_05.png`: **Hoth Chewbacca** (chewbacca). Snow caked into his fur and on his bandolier, frost on his brow, a thick furry neck into his shoulders, Echo Base and the shield generator behind.
+- `r11/s_06.png`: **Supreme Leader Kylo** (kylo_ren). His helmet forged back together with glowing red seams, a real neck under the cowl, layered quilted robes with padded shoulders and a belt, on Mustafar.
+- `r11/s_07.png`: **Jakku Scavenger Rey** (rey). A giant Star Destroyer wreck rising out of the dunes behind her, her layered scavenger wraps and arm bindings, and detailed salvage goggles on her forehead.
+- `r11/s_08.png`: **Daimyo Boba Fett** (boba_fett). His black robe over the armour, a proper neck under the helmet, in Jabba’s old throne room: arches, hanging lamps, the Hutt tapestry and the trapdoor grate.
+- `r11/s_09.png`: **Ahsoka the White** (ahsoka). White robes and grey leathers, white blades, under the split red and blue sky of Mortis with the Daughter’s and Son’s moons and ancient glyphs glowing in the air.
+- `r11/s_10.png`: **Maul, Shadow Collective** (darth_maul). Mandalore at night behind him, a soft light so his face stands out, his neck joined to his body, and a black cape fastened with gold clasps.
+- `r11/s_11.png`: **Sandtrooper** (stormtrooper). Sun-bleached armour joined from helmet to chest, the orange pauldron of a squad leader, a survival pack, his rifle held across the front, desert dust on everything, Mos Eisley behind.
+- `r11/s_12.png`: **501st Legion Trooper** (clone_trooper). Blue 501st markings on helmet and armour, over Coruscant’s night towers with the Jedi Temple far off.
+- `r11/s_13.png`: **212th Attack Battalion** (clone_trooper). Cody’s orange markings in clean shapes (no stray line across the visor), with Coruscant at dusk.
+- `r11/s_14.png`: **Beskar Grogu** (grogu). Rebuilt: a fitted beskar chainmail shirt with a rolled collar and a hem of plates, a little beskar pendant, in the Armorer’s forge with sparks and her anvil.
+- `r11/s_15.png`: **Senator Palpatine** (palpatine). Deep red senatorial robes, in the Galactic Senate.
+- `r11/s_16.png`: **Mustafar Anakin** (anakin). Scorched robes and burning eyes, with Mustafar in full: lava falls, the river, the mining complex and floating embers.
+- `r11/s_17.png`: **Full Beskar Mando** (din_djarin). Every piece in polished beskar, with bright star glints on the helmet and pauldron.
+- `r11/s_18.png`: **Black Squadron X-wing** (x_wing). Poe’s black and gold, over a ringed gas giant.
+- `r11/s_19.png`: **Blue Squadron X-wing** (x_wing). Bold blue bands on wings and nose, scorched and weathered panels, over Scarif with its shield gate.
+- `r11/s_20.png`: **Inquisitor TIE** (tie_fighter). Black hull and blood-red wing panels, against a red nebula and a ringed world.
+- `r11/s_21.png`: **Lando’s Falcon** (falcon). The Falcon as Lando kept her: polished white hull, clean panels, blue trim and racing stripes, over Bespin.
+- `r11/s_22.png`: **Phoenix Squadron A-wing** (a_wing). The new approved A-wing design in Phoenix Squadron orange, with the phoenix mark, over Lothal.
