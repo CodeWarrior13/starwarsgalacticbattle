@@ -77,3 +77,30 @@ Approved: Senator Palpatine, Black Squadron X-wing, Mustafar Anakin (background 
 ## Round 12 (Dec 13)
 Approved: Hoth Pilot Luke, Bespin Luke, Hoth Chewbacca, Ahsoka the White, 501st Legion Trooper (stays a skin), 212th Attack Battalion, Full Beskar Mando, Blue Squadron X-wing, Phoenix Squadron A-wing. Kylo: the seam marks stay where they are; the skin waits for the new Kylo card. Beskar Grogu is replaced by two Grogu skins. Source: `r12/skins-source.js` (`Skins12`, needs `Art11` and `Art12`).
 - `r12/s_15.png`: **Hover Pram Grogu** (grogu). In his floating pram with the lid swung open: the weathered white shell, three front buttons, side hinges, hover glow underneath, little hands on the rim, out on the desert.
+
+## Round 13 (Dec 13)
+Approved: Endor Leia, Old Ben Kenobi, Dagobah Yoda, Maul Shadow Collective. Hover Pram Grogu is approved once its background has more detail (done this round). Supreme Leader Kylo stays on hold. Source: `r13/skins-source.js` (`Skins13`, needs `Art11`, `Art12` and `Art13`).
+- `r13/s_00.png`: **Hoth Pilot Luke** (luke). Orange flight suit with quilted seams, the white chest box with its hose and dials, harness straps, a Rebel patch, his helmet under his arm, and Echo Base behind him.
+- `r13/s_01.png`: **Bespin Luke** (luke). Tan fatigues with a high collar, button tab and pockets, a utility belt with his holster, above Cloud City at sunset with cloud cars on patrol.
+- `r13/s_02.png`: **Endor Leia** (leia). Her famous buns kept, a mottled camouflage poncho over a green fatigue collar with the blaster held in front of it, in the Ewok village redwoods: platforms, huts, a rope bridge and lanterns.
+- `r13/s_03.png`: **Old Ben Kenobi** (obi_wan). The desert hermit at sunset under the twin suns: grey hair and beard, his hood down and bunched round his shoulders, a heavy brown cloak over the layered cream tunic, a short neck under a wrapped collar, the Lars homestead and a vaporator behind.
+- `r13/s_04.png`: **Dagobah Yoda** (yoda). In his swamp at dusk: mist on the water and fireflies, no hut and no stick in the way.
+- `r13/s_05.png`: **Hoth Chewbacca** (chewbacca). Snow caked into his fur and on his bandolier, frost on his brow, a thick furry neck into his shoulders, Echo Base and the shield generator behind.
+- `r13/s_06.png`: **Supreme Leader Kylo** (kylo_ren). Built on the new Kylo card: hood down, padded quilted tunic and cape, the helmet forged back together with glowing red seams in the same places as before, on Mustafar.
+- `r13/s_07.png`: **Jakku Scavenger Rey** (rey). No lightsaber yet: her quarterstaff held across the front with wrapped grips, layered scavenger wraps, arm bindings and salvage goggles, and a complete Star Destroyer wreck half-buried in the dunes behind her.
+- `r13/s_08.png`: **Daimyo Boba Fett** (boba_fett). Built on the new Boba card: the same helmet and neck, his armour under a black robe with a high collar and sash, in Jabba’s old throne room with arches, lamps, the Hutt tapestry and the trapdoor grate.
+- `r13/s_09.png`: **Ahsoka the White** (ahsoka). White robes and grey leathers, white blades, under the split red and blue sky of Mortis with the Daughter’s and Son’s moons and ancient glyphs glowing in the air.
+- `r13/s_10.png`: **Maul, Shadow Collective** (darth_maul). His neck widened to meet the jaw and wrapped in a high black collar that joins it to the robes, a black cape with gold clasps, and Sundari at night: domed districts, the palace spire, bridges, banners and patrolling ships.
+- `r13/s_11.png`: **Sandtrooper** (stormtrooper). Sun-bleached armour joined from helmet to chest, the orange pauldron of a squad leader, a survival pack, his rifle held across the front, desert dust blowing across him and grime on his helmet, Mos Eisley behind.
+- `r13/s_12.png`: **501st Legion Trooper** (clone_trooper). Blue 501st markings on helmet and armour, over Coruscant’s night towers with the Jedi Temple far off.
+- `r13/s_13.png`: **212th Attack Battalion** (clone_trooper). Cody’s orange markings in clean shapes (no stray line across the visor), with Coruscant at dusk.
+- `r13/s_14.png`: **Grogu and the Blue Cookie** (grogu). At the school desk on Nevarro with a bitten blue macaron in his hand, crumbs on the desk, the quilted blue chair and the droid teacher’s lesson screen behind him.
+- `r13/s_15.png`: **Hover Pram Grogu** (grogu). In his floating pram with the lid swung open: the weathered white shell, three front buttons, side hinges, hover glow underneath, little hands on the rim, out on the desert.
+- `r13/s_16.png`: **Senator Palpatine** (palpatine). Deep red senatorial robes, in the Galactic Senate.
+- `r13/s_17.png`: **Mustafar Anakin** (anakin). Burning eyes, a fitted Jedi tunic in scorched layers with a tabard, belt and a high inner collar, his blue blade held in his black-gloved hand at his side, and lava pouring from the tops of the rock peaks behind him into the river, the mining collector standing in the lava on its legs.
+- `r13/s_18.png`: **Full Beskar Mando** (din_djarin). Every piece in polished beskar, with bright star glints on the helmet and pauldron.
+- `r13/s_19.png`: **Black Squadron X-wing** (x_wing). Poe’s black and gold, over a ringed gas giant.
+- `r13/s_20.png`: **Blue Squadron X-wing** (x_wing). Bold blue bands on wings and nose, scorched and weathered panels, over Scarif with its shield gate.
+- `r13/s_21.png`: **Inquisitor TIE** (tie_fighter). Black hull and blood-red wing panels, high in a planet’s atmosphere at dusk above the clouds, an Inquisitor ship and TIEs far off, with a soft rim light so the ship stands out.
+- `r13/s_22.png`: **Lando’s Falcon** (falcon). The Falcon as Lando kept her: polished white hull, a royal-blue ring round the saucer with gold pinstripe, blue panels, blue and gold mandible stripes, over Bespin.
+- `r13/s_23.png`: **Phoenix Squadron A-wing** (a_wing). The new approved A-wing design in Phoenix Squadron orange, with the phoenix mark, over Lothal.
