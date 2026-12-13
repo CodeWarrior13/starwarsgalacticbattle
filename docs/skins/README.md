@@ -108,3 +108,6 @@ Approved: Endor Leia, Old Ben Kenobi, Dagobah Yoda, Maul Shadow Collective. Hove
 ## Round 14 (Dec 13)
 Approved: Jakku Scavenger Rey, Daimyo Boba Fett, Sandtrooper, Mustafar Anakin, Inquisitor TIE, Lando's Falcon (all `r13/`). Hover Pram Grogu is approved with a more detailed Razor Crest overhead (`r14-grogu-pram.png`).
 - `r14-grogu-cookie.png`: Grogu and the Blue Cookie, third pass: a sleeve joins the hand to his robe, a bite-sized macaron at his mouth, hair sitting on his head, a warm adobe classroom with arches, the lesson screen and the droid teacher. Source: `../art-ref/r14-art-source.js` (`Art14.groguCookie3`, `Art14.groguPram3`).
+
+## In the 2.7 test build (Dec 13)
+`js/skins27.js` holds the approved skins (Kylo's Supreme Leader skin stays out while it's on hold). `js/luthen27.js` sells them on a new Card skins shelf in Luthen's Gallery: 3,000 Beskar for a character skin, 2,500 for a ship, 350 Kyber for the five premium ones (Grogu and the Blue Cookie, Hover Pram Grogu, Daimyo Boba Fett, Ahsoka the White, Maul Shadow Collective).
