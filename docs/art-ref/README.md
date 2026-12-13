@@ -133,3 +133,7 @@ Source: `r13-art-source.js` (`Art13`).
 - `r14-chewbacca.png`: Chewbacca's normal card with the round 12 neck, on Kashyyyk instead of space.
 - `r14-grogu.png`: Grogu's normal card, slim, no hands, in the Razor Crest's hold (riveted walls, hyperspace viewport, cargo, the silver lever ball).
 Source: `r14-art-source.js` (`Art14`).
+
+## Round 15 (Dec 13)
+Approved: Chewbacca (`r14-chewbacca.png`), Grogu (`r14-grogu.png`), and the Grogu skins (`../skins/r14-grogu-cookie.png`, `../skins/r14-grogu-pram.png`).
+In the 2.7 test build (`js/art27b.js`): Boba Fett (Art11.boba4), Death Trooper (Art8.deathTrooper3), Chewbacca and Grogu (Art14).

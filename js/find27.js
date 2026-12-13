@@ -142,7 +142,7 @@
       if (e.target.closest('[data-f27x]')) { setQ(''); inp.focus(); return; }
       const skb = e.target.closest('[data-f27skin]');
       if (skb) { s.skin = skb.dataset.f27skin; sync(ctx, v); o.render(); return; }
-      if (e.target.closest('[data-f27adv]')) { s.adv = !s.adv; sync(ctx, v); return; }
+      if (e.target.closest('[data-f27adv]')) { s.adv = !s.adv; sync(ctx, v); const pn = box.querySelector('[data-f27panel]'); if (s.adv) { pn.classList.add('f27-anim'); clearTimeout(pn.__t); pn.__t = setTimeout(() => pn.classList.remove('f27-anim'), 600); } return; }
       if (e.target.closest('[data-f27reset]')) { Object.assign(s, { skin: 'off', rar: 'all', role: 'all', own: 'all', cls: 'all', side: 'all' }); if (ctx === 'col') Object.assign(ui(), { collectionKind: ui().mtPick || 'all', collectionFaction: 'all', collectionClass: 'all', collectionHolo: 'all', collectionSort: 'strong' }); setQ(''); o.render(); return; }
       const ch = e.target.closest('[data-f27drop]');
       if (ch) { drop(ctx, ch.dataset.f27drop); o.render(); return; }
@@ -223,6 +223,21 @@
 .f27-foot{display:flex;justify-content:space-between;gap:8px}.f27-reset,.f27-done{border-radius:999px;padding:8px 16px;font:700 13px var(--font-body,inherit);cursor:pointer}.f27-reset{background:transparent;border:1px solid #3a4c6e;color:#cfe4ff}.f27-done{background:#ffd23f;border:0;color:#1a1000}
 .g27w{position:relative;display:block;width:100%}.g27w>input{position:relative;z-index:1;background-color:transparent!important;width:100%}.g27{position:absolute;inset:0;display:flex;align-items:center;white-space:pre;overflow:hidden;pointer-events:none;border:0 solid transparent;z-index:2}.g27 i{font-style:normal;color:transparent}.g27 em{font-style:normal;color:#6a7f9e}
 .g27th{flex:none;width:36px;height:36px;border-radius:9px;overflow:hidden;background:#000;border:2px solid var(--rc,#3a4c6e)}.g27th svg{display:block;width:100%;height:100%}.g27th.r-common{--rc:#8a96a8}.g27th.r-rare{--rc:#4aa8ff}.g27th.r-epic{--rc:#b06aff}.g27th.r-legendary{--rc:#ffb42a}.g27th.r-mythic{--rc:#ff5a6a}.g27th.r-secret{--rc:#5affd0}
+.f27-g{--ac:#5fd8ff;padding:8px 10px;border-radius:12px;border-left:3px solid var(--ac);background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 12%,transparent),transparent 75%)}
+.f27-g small{color:var(--ac)!important}.f27-g small::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-right:6px;vertical-align:1px;box-shadow:0 0 6px var(--ac)}
+.f27-seg button{--bc:var(--ac)}.f27-seg button:hover{border-color:color-mix(in srgb,var(--bc) 60%,#22324f)}
+.f27-seg button.on{background:color-mix(in srgb,var(--bc) 34%,#0f1c33)!important;border-color:var(--bc)!important;color:#fff;box-shadow:0 0 10px -2px var(--bc)}
+.f27-g:has([data-f27k="skin"]){--ac:#c86aff}.f27-g:has([data-f27k="kind"]){--ac:#5fd8ff}.f27-g:has([data-f27k="faction"]),.f27-g:has([data-f27k="side"]){--ac:#b8c4d8}
+.f27-g:has([data-f27k="rar"]){--ac:#ffd23f}.f27-g:has([data-f27k="role"]){--ac:#ff8a5a}.f27-g:has([data-f27k="cls"]){--ac:#3ee0b0}.f27-g:has([data-f27k="own"]){--ac:#7af07a}.f27-g:has([data-f27k="holo"]){--ac:#ff7ad8}.f27-g:has([data-f27k="sort"]){--ac:#ffb84a}
+:is([data-f27k="faction"],[data-f27k="side"]) [data-v="light"]{--bc:#4aa8ff;color:#9fd0ff}:is([data-f27k="faction"],[data-f27k="side"]) [data-v="dark"]{--bc:#ff4a4a;color:#ff9a9a}
+[data-f27k="rar"] [data-v="common"]{--bc:#a8b4c6;color:#c8d2e0}[data-f27k="rar"] [data-v="rare"]{--bc:#4aa8ff;color:#9fd0ff}[data-f27k="rar"] [data-v="epic"]{--bc:#b06aff;color:#d0a8ff}[data-f27k="rar"] [data-v="legendary"]{--bc:#ffb42a;color:#ffd890}[data-f27k="rar"] [data-v="mythic"]{--bc:#ff5a6a;color:#ffa8b0}[data-f27k="rar"] [data-v="secret"]{--bc:#5affd0;color:#a8ffe8}
+[data-f27k="role"] [data-v="attacker"]{--bc:#ff6a4a}[data-f27k="role"] [data-v="tank"]{--bc:#6a9aff}[data-f27k="role"] [data-v="healer"]{--bc:#5ae08a}[data-f27k="role"] [data-v="support"]{--bc:#ffd23f}
+[data-f27k="holo"] [data-v="holo"].on{background:linear-gradient(120deg,#ff7ad8,#7ad8ff,#c8ff7a)!important;color:#1a1020;border-color:#fff!important}
+.f27-adv.f27-anim{animation:f27o .26s cubic-bezier(.2,.9,.3,1.1);transform-origin:top center}.f27-adv.f27-anim>*{animation:f27g .32s ease both}
+.f27-adv>:nth-child(2){animation-delay:.03s}.f27-adv>:nth-child(3){animation-delay:.06s}.f27-adv>:nth-child(4){animation-delay:.09s}.f27-adv>:nth-child(5){animation-delay:.12s}.f27-adv>:nth-child(6){animation-delay:.15s}.f27-adv>:nth-child(7){animation-delay:.18s}.f27-adv>:nth-child(n+8){animation-delay:.21s}
+@keyframes f27o{from{opacity:0;transform:translateY(-8px) scaleY(.94)}to{opacity:1;transform:none}}@keyframes f27g{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.f27-adv.f27-anim,.f27-adv.f27-anim>*{animation:none}}
+@media(min-width:900px){.f27{max-width:980px;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}.f27-bar{grid-column:1}.f27-row{grid-column:2;justify-content:flex-end;flex-wrap:nowrap}.f27-chips,.f27-adv{grid-column:1/-1}.f27-advbtn{height:48px;padding:0 20px;font-size:14px}.f27-adv{grid-template-columns:repeat(3,minmax(0,1fr))}.f27-count{white-space:nowrap}}
 @media(max-width:600px){.f27-adv{grid-template-columns:minmax(0,1fr)}.f27-search{height:46px}}`;
   document.head.appendChild(css);
   root.Find27 = { on, keep, mount, sync, ownSkin, hasSkin, ghostify, thumbHtml };
