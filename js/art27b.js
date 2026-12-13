@@ -1,6 +1,8 @@
-// Update 2.7 (test build only, not loaded by index.html yet): approved card portraits.
-// Approved Dec 12, 2026: Fennec Shand, Savage Opress (more masculine), Mother Talzin (headdress on her head,
-// more magick) and the Ewok Warrior. Saved renders and notes in docs/art-ref (r8-*, r9-*).
+// Update 2.7 (test build only, not loaded by index.html yet): approved card portraits and guild banners.
+// Approved Dec 12, 2026: Fennec Shand, Savage Opress, Mother Talzin, the Ewok Warrior. Approved Dec 13: the six
+// animated guild banners (Hoth, Coruscant, Mustafar, Kyber Caves, Trench Run, Endor). Renders and notes in docs/art-ref.
+// Round 6 art proposals (not in the game): Paz v2, B1 v2, Savage v2, A-wing v2, Y-wing v2, Fang Fighter v2,
+// Krayt skull v2, and six animated guild banners.
 (function (root) {
   const Art = root.Art; const { P, E, C, R, L, shade, SCENES } = Art.kit;
   let gid = 0; const pre = 'a6' + Math.floor(Math.random() * 1e4).toString(36);
@@ -26,6 +28,59 @@
     return o; };
   const A = {};
 
+  // ===================== PAZ VIZSLA v2: a real jetpack, and his crest =====================
+  A.paz = () => {
+    const [arm, d1] = LG([[0, '#6a9ad6'], [0.55, '#3f72b4'], [1, '#22457a']], 0, 0, 1, 1);
+    const [helm, d2] = LG([[0, '#7aaae0'], [0.55, '#3f72b4'], [1, '#1e3a64']], 0, 0, 1, .7);
+    const [tank, d3] = LG([[0, '#9aa6b6'], [0.5, '#5a6676'], [1, '#2a323e']], 0, 0, 1, 0);
+    let s = R(0, 0, 100, 100, '#060c16') + R(0, 0, 100, 100, '#1a3a5a', 'opacity=".35"') + [10, 34, 74].map((x, i) => P(`M${x} 0 L${x + 10} 0 L${x + 26 - i * 4} 100 L${x - 6} 100Z`, '#5ab4ff', 'opacity=".07"')).join('') + d1 + d2 + d3;
+    // jetpack: two rocket cylinders with domed tops and nozzles, a body between them, the missile tip on top
+    const jet = (x) => R(x - 5, 50, 10, 24, tank, 'rx="3"') + P(`M${x - 5} 52 Q${x} 44.6 ${x + 5} 52Z`, '#c8d2dc') + R(x - 5, 58, 10, 2.2, '#2e5a96') + R(x - 5, 66, 10, 1.4, '#1e2632') + hl(`M${x - 4} 53 L${x - 2.6} 53 L${x - 2.6} 72 L${x - 4} 72Z`, .3);
+    s += R(30, 56, 40, 18, '#1e2632', 'rx="2"') + jet(28) + jet(72) + P('M70 47 L74 42 L78 47Z', '#c8402a') + R(71, 47, 6, 4, '#8a949e');
+    // big frame: flight suit, chest plates, pauldrons
+    s += P('M2 100 C4 82 20 72 38 70 L62 70 C80 72 96 82 98 100Z', '#1a2638') + shade('M50 70 L62 70 C80 72 96 82 98 100 L56 100Z', .25);
+    s += P('M4 92 C6 80 16 73.6 30 72.6 L33 84 C22 84.4 13 88 8 95Z', arm) + P('M96 92 C94 80 84 73.6 70 72.6 L67 84 C78 84.4 87 88 92 95Z', arm) + hl('M7 86 C10 79 17 75.4 26 74.6 L26.4 76.4 C18 77.2 12.4 80.6 9.4 86.6Z', .25);
+    // his crest on the left pauldron
+    s += `<g transform="translate(19 81)">${C(0, 0, 4.6, '#16294a')}${C(0, 0, 4.6, 'none', 'stroke="#c8d6e8" stroke-width=".6"')}${myth(1.05, '#c8d6e8')}</g>`;
+    s += P('M35 76 L49 75.4 L49 88 Q49 90 47 90.2 L37 90.8 Q35.2 90.8 35 89Z', arm) + P('M65 76 L51 75.4 L51 88 Q51 90 53 90.2 L63 90.8 Q64.8 90.8 65 89Z', '#2e5a96')
+      + R(38, 92.6, 24, 7.4, '#16294a', 'rx="1"') + L(50, 92.6, 50, 100, '#0c1a30', .6);
+    // neck and collar
+    s += P('M42.6 58 L57.4 58 L58.6 72.6 L41.4 72.6Z', '#111824') + shade('M50 58 H57.4 L58.6 72.6 H50Z', .25) + [63, 66.6, 70].map((y) => line(`M42.4 ${y} Q50 ${y + 1} 57.6 ${y}`, '#26324a', .7)).join('')
+      + P('M39 72.6 C43 70.6 57 70.6 61 72.6 L60 75.6 C56 74 44 74 40 75.6Z', '#5a86c0');
+    // helmet
+    const h = 'M34 42 C34 25.5 41 19.5 50 19.5 C59 19.5 66 25.5 66 42 L66 57 C66 59 64.6 60.4 62.6 60.4 L37.4 60.4 C35.4 60.4 34 59 34 57Z';
+    s += P(h, helm) + shade('M50 19.5 C59 19.5 66 25.5 66 42 L66 57 C66 59 64.6 60.4 62.6 60.4 L50 60.4Z', .14)
+      + P('M37.5 35 L62.5 35 L62.5 40.5 L54 40.5 L54 55 L46 55 L46 40.5 L37.5 40.5Z', '#0e0f10') + line('M38.8 36.4 L44 36.4', '#7a9ac0', .5, 'opacity=".7"')
+      + hl('M38 27 C40.6 22.6 45 20.6 49 20.4 C45.6 22.8 43 26 41.6 31Z', .3) + P('M38 28 L44 22 L45 29Z', '#22457a') + R(35.4, 54, 29.2, 4.4, '#22457a', 'rx="1"')
+      + L(37.6, 45, 37.6, 52.6, '#22457a', 1.2) + L(62.4, 45, 62.4, 52.6, '#22457a', 1.2) + R(31.8, 38, 3, 10, '#2e5a96', 'rx="1.2"') + R(65.2, 38, 3, 10, '#22457a', 'rx="1.2"');
+    s += `<g transform="translate(66 86) rotate(-8)">${R(-4, -5, 36, 10, '#4a505c', 'rx="3"')}${[0, 1, 2].map((k) => R(31, -3.6 + k * 3.4, 6, 2.4, '#262a32')).join('')}${R(2, 4, 10, 8, '#3a3e48', 'rx="2"')}${R(6, -8, 14, 3.4, '#2a2e36', 'rx="1"')}</g>`;
+    return s;
+  };
+
+  // ===================== B1 v2: the game's B1, calmer: solid body, proper neck, hands =====================
+  A.b1 = () => {
+    const tan = '#d6bf92'; const tanD = '#b59e6c'; const tanDD = '#8a7348';
+    let s = SCENES.city();
+    // backpack and antenna (behind)
+    s += R(37, 64, 26, 14, tanDD, 'rx="2"') + line('M60 66 L68 24', '#6e5a36', 1) + C(68, 24, 1, '#4a3a20');
+    // torso: the game's chest block, with its plate lines
+    s += P('M32 100 L36 78 L64 78 L68 100Z', '#cdb68a') + shade('M50 78 L64 78 L68 100 L50 100Z', .14) + R(36, 80, 28, 6, tanD) + line('M40 92 H60 M42 96 H58', tanDD, .7) + line('M50 78 V86', tanDD, .6);
+    // shoulders, arms and a hand on the blaster
+    s += C(34, 80, 3.4, tanD) + C(66, 80, 3.4, tanD) + line('M33 82 L27 98', '#c4ad7e', 3) + line('M67 82 L72 92 L62 95', '#c4ad7e', 3);
+    s += `<g transform="translate(46 94) rotate(-16)">${R(-16, -2, 32, 4, '#3a3226', 'rx="1"')}${R(14, -1.1, 8, 2.2, '#3a3226')}${R(-3, -4.2, 11, 2.4, '#4a4134', 'rx="1"')}${R(-1, 2, 3, 5, '#3a3226')}</g>`;
+    s += `<g transform="translate(61.6 95) rotate(-12)">${R(-2.8, -2, 5.6, 4.2, tan, 'rx="1.2"')}${[-2.2, -0.6, 1].map((x) => R(x, 1.8, 1.2, 2.8, tanD, 'rx=".6"')).join('')}${R(-3.8, -1.4, 1.2, 3, tanD, 'rx=".6"')}</g>`;
+    // neck: the B1's thin neck, slightly forward, ribbed, on a collar ring
+    s += E(50, 78.6, 5.6, 1.8, tanDD) + P('M47.8 60 L52.2 60 L51.6 78 L48.4 78Z', '#a8915f') + [64, 68, 72, 76].map((y) => line(`M48 ${y} H52`, '#8a7348', .7)).join('');
+    // head: the game's long head, a little larger and rounder, with soft details
+    const head = 'M43.6 24 C43.6 17.6 46.6 15.4 50 15.4 C53.4 15.4 56.4 17.6 56.4 24 L56.4 32 C55.6 36 54.6 40 54.2 46 L53.6 58 C53.4 60.6 46.6 60.6 46.4 58 L45.8 46 C45.4 40 44.4 36 43.6 32Z';
+    s += P(head, '#dcc596') + shade('M50 15.4 C53.4 15.4 56.4 17.6 56.4 24 L56.4 32 C55.6 36 54.6 40 54.2 46 L53.6 58 C53.4 60.6 50 60.8 50 60.8Z', .14)
+      + hl('M45.4 22 C45.8 18.6 47.6 16.8 49.4 16.6 C47.8 18.8 47.2 21.4 47 24.6Z', .35)
+      + C(46.9, 27.4, 2.3, '#3a2a14') + C(53.1, 27.4, 2.3, '#3a2a14') + C(46.9, 27.4, 0.9, '#6a5a3a') + C(53.1, 27.4, 0.9, '#6a5a3a')
+      + line('M50 34 V56', '#b09a6c', .7) + R(47.6, 46, 4.8, 1.8, '#a38c5c') + P('M46.4 55.4 L53.6 55.4 L53.6 58 C53.4 60.6 46.6 60.6 46.4 58Z', '#b59e6c');
+    return s;
+  };
+
+  // ===================== SAVAGE OPRESS v2: softer face, glowing eyes, clean tunic =====================
   A.savage = () => {
     const [sk, skd] = RG([[0, '#f2c662'], [0.6, '#d8a038'], [1, '#9a6a1e']], .42, .35, .72);
     const [plate, pd] = LG([[0, '#6a6470'], [0.5, '#45404c'], [1, '#221e26']], 0, 0, 1, 1);
@@ -56,7 +111,196 @@
     s += saber(18, 92, 8, 30, '#ff2a2a') + R(16, 90, 4, 13, '#2a2a2e', 'rx="1" transform="rotate(-9 18 96)"');
     return s;
   };
-  root.Art6 = Object.assign(root.Art6 || {}, { savage: A.savage });
+
+  // ===================== A-WING v2: from scratch, flying up toward you over a planet =====================
+  A.awing = () => {
+    const [white, d1] = LG([[0, '#f6f2ea'], [0.6, '#ddd6ca'], [1, '#a8a196']], 0, 0, 1, 1);
+    const [red, d2] = LG([[0, '#d8442e'], [0.6, '#b0301e'], [1, '#7a1c10']], 0, 0, 1, 1);
+    const [eng, d3] = LG([[0, '#e8e4dc'], [1, '#8a847a']], 0, 0, 1, 0);
+    let s = shipBg(23, ['#bfe6ff', '#3a7ab8', '#08182e'], -1) + d1 + d2 + d3;
+    // engine glow (behind)
+    s += `<g style="filter:drop-shadow(0 0 3px #ffd27a) drop-shadow(0 0 9px #ffb84a)">${C(33, 90, 4.6, '#fff2c8')}${C(67, 90, 4.6, '#fff2c8')}${P('M28 90 L31 100 L35 100 L38 90Z', '#ffd27a', 'opacity=".45"')}${P('M62 90 L65 100 L69 100 L72 90Z', '#ffd27a', 'opacity=".45"')}</g>`;
+    // the two big engines under the rear, and the tall tail fins at the outer corners
+    s += R(27, 70, 12, 20, eng, 'rx="4"') + R(61, 70, 12, 20, eng, 'rx="4"') + E(33, 89, 5, 2, '#5a544c') + E(67, 89, 5, 2, '#5a544c');
+    s += P('M13 70 L19 70 L20 90 L14 92Z', white) + P('M87 70 L81 70 L80 90 L86 92Z', white) + P('M13 70 L19 70 L19.3 75 L13.3 75Z', red) + P('M87 70 L81 70 L80.7 75 L86.7 75Z', red);
+    // the wedge: nose up top, flat back, red along the leading edges and down the sides
+    s += P('M50 10 L86 74 L80 80 L50 80 L20 80 L14 74Z', white) + P('M50 10 L86 74 L80 80 L50 80Z', '#000', 'opacity=".08"')
+      + P('M50 10 L58 24 L42 24Z', red) + P('M42 24 L58 24 L50 30Z', red, 'opacity=".85"')
+      + P('M50 10 L14 74 L20 80 L30 80 L22 72 L44 30Z', red) + P('M50 10 L86 74 L80 80 L70 80 L78 72 L56 30Z', red)
+      + P('M30 80 L38 64 L62 64 L70 80Z', red, 'opacity=".9"')
+      // panel lines and weathering
+      + line('M50 30 V62 M36 52 L64 52 M30 64 L70 64', '#a8a196', .45) + [[38, 44], [60, 40], [32, 60], [68, 58]].map(([x, y]) => E(x, y, 1.6, .7, '#6a3020', 'opacity=".1"')).join('')
+      // cockpit: the canopy with its frame, offset forward on the centre line
+      + P('M50 36 C54.6 36 57 40 57 46 L55.6 56 L44.4 56 L43 46 C43 40 45.4 36 50 36Z', '#22303e') + P('M50 36 C54.6 36 57 40 57 46 L55.6 56 L50 56Z', '#000', 'opacity=".25"')
+      + line('M50 36 V56 M43.4 46 H56.6 M44 51 H56', '#cfc8bc', .7) + P('M46.4 39 C47.8 37.8 52.2 37.8 53.6 39 L52.8 42 L47.2 42Z', '#bfe6ff', 'opacity=".55"');
+    // swivel laser cannons on the sides
+    s += `<g transform="translate(27 52) rotate(-14)">${R(-1.2, -12, 2.4, 14, '#3a3e46', 'rx=".8"')}${R(-2, 0, 4, 4, '#5a5e66', 'rx="1"')}${C(0, -12, .8, '#ff6a5a')}</g><g transform="translate(73 52) rotate(14)">${R(-1.2, -12, 2.4, 14, '#3a3e46', 'rx=".8"')}${R(-2, 0, 4, 4, '#5a5e66', 'rx="1"')}${C(0, -12, .8, '#ff6a5a')}</g>`;
+    // detail: lit leading edges, panel grid, vents, hull markings, nav lights, engine rings
+    s += line('M50 10.6 L14.6 73.6', '#fff', .6, 'opacity=".7"') + line('M50 10.6 L85.4 73.6', '#fff', .4, 'opacity=".35"')
+      + line('M40 36 L46 36 M54 36 L60 36 M35 46 L42 46 M58 46 L65 46', '#8a5048', .4) + line('M24 70 L44 70 M56 70 L76 70', '#cfc8bc', .4)
+      + [44.6, 47.2, 49.8, 52.4, 55].map((x) => R(x - .4, 58, .8, 3.4, '#5a544c')).join('') + R(46, 66, 8, 2.4, '#3a3632', 'rx=".6"')
+      + `<text x="63" y="70" font-size="3.2" font-family="monospace" fill="#5a2a1c" opacity=".7">RZ-1</text>`
+      + C(14.6, 73.4, .8, '#ff5a4a', 'style="filter:drop-shadow(0 0 2px #ff5a4a)"') + C(85.4, 73.4, .8, '#5aff8a', 'style="filter:drop-shadow(0 0 2px #5aff8a)"')
+      + [33, 67].map((x) => `${E(x, 89, 5, 2, 'none', 'stroke="#2a2622" stroke-width=".6"')}${E(x, 89, 3.4, 1.3, '#fff8e0')}`).join('')
+      + line('M16 71 L19 71 M84 71 L81 71', '#fff', .6, 'opacity=".6"');
+    return s;
+  };
+
+  // ===================== Y-WING v2: cleaner (no loose pipes, no prongs over the cockpit) =====================
+  A.ywing = () => {
+    const [hull, d1] = LG([[0, '#eef0f2'], [0.55, '#c4cad0'], [1, '#868e98']], 0, 0, 1, 1);
+    const gold = '#f0b62a';
+    let s = space(41, false) + d1;
+    const nac = (x) => P(`M${x - 6} 50 L${x + 6} 50 L${x + 6} 88 Q${x} 92 ${x - 6} 88Z`, hull) + shade(`M${x} 50 L${x + 6} 50 L${x + 6} 88 Q${x + 3} 91 ${x} 91Z`, .22)
+      + R(x - 6, 54, 12, 3.4, gold) + R(x - 6, 80, 12, 2.4, gold) + [64, 72].map((y) => line(`M${x - 5} ${y} H${x + 5}`, '#6a737e', .5)).join('')
+      + P(`M${x - 6} 50 Q${x} 44 ${x + 6} 50Z`, '#9aa3ad') + C(x, 47.6, 1.6, '#3a4048');
+    s += nac(20) + nac(80) + `<g style="filter:drop-shadow(0 0 3px #ff8a4a) drop-shadow(0 0 7px #ff6a2a)">${E(20, 90, 5, 2, '#ffd2a8')}${E(80, 90, 5, 2, '#ffd2a8')}</g>`;
+    s += R(24, 58, 52, 7, hull) + shade('M24 61.5 H76 V65 H24Z', .2) + line('M26 61.5 H74', '#6a737e', .5);
+    // spine: a solid frame with plating panels instead of loose pipes
+    s += P('M44 34 L56 34 L57 82 L43 82Z', '#5a626c') + P('M45.6 36 L54.4 36 L55 80 L45 80Z', '#7a828c') + [42, 50, 68, 74].map((y) => R(46.4, y, 7.2, 4.6, '#9aa3ad', 'rx=".6"')).join('') + R(48, 58, 4, 6, gold);
+    // cockpit section, gold stripes, a small turret (no prongs)
+    s += P('M41 34 L59 34 L58 14 Q50 6 42 14Z', hull) + shade('M50 8 Q55 10 58 14 L59 34 L50 34Z', .18)
+      + R(41.4, 26, 17.2, 2.6, gold) + R(41.6, 30, 16.8, 1.8, gold)
+      + P('M45 12.6 Q50 9 55 12.6 L54 18 L46 18Z', '#1a2638') + P('M46.6 12.6 Q50 10.4 53.4 12.6 L52.8 14.6 L47.2 14.6Z', '#9ad0ff', 'opacity=".5"')
+      + C(50, 22, 2.4, '#5a6470') + C(50, 22, 1, '#3a4048');
+    return s;
+  };
+
+  // ===================== FANG FIGHTER v2 (Mandalorian Fang fighter from Rebels / The Mandalorian / Ahsoka) =====================
+  A.fang = () => {
+    const [hull, d1] = LG([[0, '#f4f6f8'], [0.6, '#d2d7dd'], [1, '#9aa2ac']], 0, 0, 1, 1);
+    const [slate, d2] = LG([[0, '#6d82a0'], [1, '#3e4f68']], 0, 0, 1, 1);
+    const [dark, d3] = LG([[0, '#4a5462'], [1, '#262c36']], 0, 0, 0, 1);
+    const org = '#e8742a';
+    let s = shipBg(57, ['#ffd8a8', '#c4703a', '#3a1a0c'], 1) + d1 + d2 + d3;
+    // engine glow behind
+    
+    // one side: the tall forward blade, the wide lower wing ("foot"), and the strut to the body
+    const side = (k) => { const x = (v) => (50 + (v - 50) * k).toFixed(2); const M = (pts) => 'M' + pts.map(([a, b]) => `${x(a)} ${b}`).join(' L') + 'Z';
+      let o = P(M([[17, 6], [27, 13], [31, 60], [24, 64], [16, 60]]), hull) + P(M([[19.6, 16], [26, 20], [28.6, 54], [21, 56]]), slate)
+        + P(M([[17, 6], [22.6, 9.4], [21.4, 11]]), org) + P(M([[27, 13], [31, 60], [29, 61], [25.4, 14]]), '#000', 'opacity=".12"');
+      o += P(M([[31, 56], [41, 60], [41, 86], [30, 93], [7, 86], [5, 66], [17, 58]]), hull) + P(M([[8, 69], [17, 63], [18, 84], [9, 82]]), slate) + P(M([[21, 63], [29, 61], [30, 88], [21, 89]]), slate)
+        + P(M([[31.6, 64], [38.6, 66], [38.6, 84], [32, 88]]), dark) + line(`M${x(8)} 86 L${x(30)} 93`, '#8a939d', .5) + P(M([[5, 66], [10, 63], [10.8, 65.6], [6, 68.4]]), org);
+      return o; };
+    s += side(1) + side(-1);
+    // central body: nose, the long framed canopy, and the rounded engine block at the back
+    s += P('M50 14 C54 14 56.4 18 56.6 24 L58.6 62 L41.4 62 L43.4 24 C43.6 18 46 14 50 14Z', hull) + shade('M50 14 C54 14 56.4 18 56.6 24 L58.6 62 L50 62Z', .14)
+      + P('M50 18 C52.8 18 54.4 21 54.6 25 L55.6 46 L44.4 46 L45.4 25 C45.6 21 47.2 18 50 18Z', '#1a2230') + line('M50 18 V46 M45.2 28 H54.8 M44.8 36 H55.2 M47 20 L45 46 M53 20 L55 46', '#a8b0ba', .7)
+      + P('M47.6 21 C48.4 19.8 51.6 19.8 52.4 21 L52 25 L48 25Z', '#9ad0ff', 'opacity=".45"')
+      + P('M41 60 L59 60 L61 82 C61 90 56 94 50 94 C44 94 39 90 39 82Z', hull) + shade('M50 60 L59 60 L61 82 C61 90 56 94 50 94Z', .16)
+      + [68, 75, 82, 88].map((y) => line(`M${y < 80 ? 40.4 : 39.6} ${y} Q50 ${y + 2} ${y < 80 ? 59.6 : 60.4} ${y}`, '#8a939d', .6)).join('')
+      + R(46, 50, 8, 8, dark, 'rx="1.4"') + `<g transform="translate(50 54)">${myth(.55, '#e8742a')}</g>` + R(43.6, 46.6, 12.8, 1.6, org);
+    // engine nozzles fixed to the back of the engine block and the wing roots, with the glow coming out of them
+    s += [[44, 91], [50, 92.4], [56, 91]].map(([x, y]) => R(x - 2.6, y - 1, 5.2, 4, '#4a5462', 'rx="1.2"') + E(x, y + 3, 2.4, 1.1, '#2a2e36')).join('') + [[33, 88], [67, 88]].map(([x, y]) => R(x - 2.4, y - 1, 4.8, 4.4, '#4a5462', 'rx="1.2"') + E(x, y + 3.4, 2.2, 1, '#2a2e36')).join('')
+      + `<g style="filter:drop-shadow(0 0 3px #ff9a4a) drop-shadow(0 0 8px #ff7a2a)">${[[44, 94.2], [50, 95.6], [56, 94.2], [33, 91.6], [67, 91.6]].map(([x, y]) => E(x, y, 2, 1, '#ffe8c8') + P(`M${x - 1.8} ${y} L${x} ${y + 6} L${x + 1.8} ${y}Z`, '#ffb070', 'opacity=".6"')).join('')}</g>`;
+    // detail: lit edges, panel seams, greebles, nav lights, cockpit shine
+    for (const k of [1, -1]) { const x = (v) => (50 + (v - 50) * k).toFixed(2);
+      s += line(`M${x(17.4)} 7 L${x(16.4)} 58`, '#fff', .6, 'opacity=".7"') + line(`M${x(20)} 30 L${x(27.6)} 28 M${x(20.6)} 42 L${x(28.2)} 40`, '#8a939d', .4)
+        + [[10, 76], [13, 79], [24, 80], [27, 84]].map(([a, b]) => R(Math.min(+x(a), +x(a + 2)), b, 2, 1.4, '#7a838e')).join('')
+        + line(`M${x(5.4)} 67 L${x(7.4)} 85`, '#fff', .5, 'opacity=".55"') + C(+x(17.6), 8.6, .8, k > 0 ? '#ff5a4a' : '#5aff8a', `style="filter:drop-shadow(0 0 2px ${k > 0 ? '#ff5a4a' : '#5aff8a'})"`)
+        + line(`M${x(33)} 58 L${x(41)} 61`, '#5a636e', .6) + R(Math.min(+x(31), +x(35)), 70, 4, 1.2, '#e8742a'); }
+    s += line('M45 17 Q50 14 55 17', '#fff', .7, 'opacity=".7"') + line('M44 60 H56', '#8a939d', .5) + [52, 55].map((y) => R(44, y, 1.4, 1.4, '#7a838e') + R(54.6, y, 1.4, 1.4, '#7a838e')).join('')
+      + E(48, 22, 1.2, 3, '#fff', 'opacity=".35"') + C(50, 62.4, .8, '#ffd27a');
+    return s;
+  };
+
+  // ===================== KRAYT SKULL v2 =====================
+  const crestBg = (c) => P('M50 4 L90 18 L86 62 Q80 84 50 96 Q20 84 14 62 L10 18Z', '#0c1424', `stroke="${c}" stroke-width="3"`);
+  A.krayt = () => { const bone = '#ece0c2'; const boneD = '#bfae86';
+    return crestBg('#e0c890')
+      // long dragon skull seen from the front-top: horned crown, deep sockets, long snout with teeth
+      + P('M30 30 L22 16 L34 26Z M70 30 L78 16 L66 26Z', boneD) + P('M36 24 L33 12 L41 22Z M64 24 L67 12 L59 22Z', bone)
+      + P('M28 34 Q50 18 72 34 L66 52 Q60 62 58 78 Q50 84 42 78 Q40 62 34 52Z', bone) + P('M50 22 Q62 24 72 34 L66 52 Q60 62 58 78 Q54 81 50 82Z', '#000', 'opacity=".1"')
+      + P('M34 38 Q40 34 46 40 Q42 48 36 46Z', '#0c1424') + P('M66 38 Q60 34 54 40 Q58 48 64 46Z', '#0c1424') + C(39.6, 41.6, 1.2, '#ffd23f', 'opacity=".75"') + C(60.4, 41.6, 1.2, '#ffd23f', 'opacity=".75"')
+      + line('M50 30 V60', boneD, 1) + E(47, 70, 1.4, 2.4, '#0c1424') + E(53, 70, 1.4, 2.4, '#0c1424')
+      + [42.6, 45.6, 54.4, 57.4].map((x) => P(`M${x - 1} 76 L${x} 81 L${x + 1} 76Z`, '#fffaf0')).join('') + line('M36 50 Q42 56 44 64 M64 50 Q58 56 56 64', boneD, .9); };
+
+  // ===================== ANIMATED GUILD BANNERS v2 (400 x 100) =====================
+  A.BAN = {
+    blizzard: ['Hoth Blizzard', () => { const r = rnd(3); const [g, gd] = LG([[0, '#c6dcee'], [1, '#7a98b6']]); let o = gd + R(0, 0, 400, 100, g);
+      o += P('M0 58 L40 40 L80 52 L120 30 L170 50 L220 36 L270 52 L320 34 L360 48 L400 40 L400 100 L0 100Z', '#dfeaf4') + P('M0 70 L60 56 L130 66 L200 54 L280 66 L340 56 L400 64 L400 100 L0 100Z', '#f2f8fc');
+      // shield generator and trenches
+      o += `<g transform="translate(60 62)">${R(-3, -26, 6, 26, '#8a96a2')}${E(0, -27, 10, 3, '#9aa6b2')}${E(0, -27, 6, 1.6, '#6a7682')}</g>` + P('M0 80 L400 76 L400 82 L0 86Z', '#c4d4e2') + [40, 110, 180].map((x) => R(x, 74, 14, 5, '#8a96a2', 'rx="1"')).join('');
+      // an AT-AT: head, body, four jointed legs
+      const atat = (x, y, sc) => `<g transform="translate(${x} ${y}) scale(${sc})">${R(-26, -30, 52, 18, '#8e98a2', 'rx="4"')}${R(-24, -30, 48, 5, '#a8b2bc', 'rx="3"')}${line('M-26 -22 H26', '#6a7480', .8)}${R(26, -27, 6, 6, '#7a8490')}${P('M31 -30 L46 -28 L48 -18 L44 -14 L31 -16Z', '#8e98a2')}${R(43, -22, 6, 2, '#3a4048')}${C(46, -17, 1, '#ff5a3a')}${[-20, -9, 9, 20].map((lx) => `${line(`M${lx} -12 L${lx - 2} 6 L${lx} 24`, '#7a848e', 4.2)}${C(lx - 2, 6, 2.4, '#9aa4ae')}${R(lx - 4, 23, 8, 3, '#6a7480', 'rx="1"')}`).join('')}</g>`;
+      o += atat(300, 64, 1) + atat(196, 60, .55);
+      // snowspeeder streaking past
+      o += `<g><animateTransform attributeName="transform" type="translate" values="-60 0;460 -10" dur="7s" repeatCount="indefinite"/><g transform="translate(0 34)">${P('M0 0 L22 -2 L26 1 L22 4 L0 3Z', '#e8ecf0')}${R(2, -1, 6, 4, '#ff7a3a')}${E(18, 0.6, 3, 1.4, '#2a3a52')}${line('M-14 1 H0', '#ffffff', .8, 'opacity=".5"')}</g></g>`;
+      // falling snow
+      o += `<g>${Array.from({ length: 70 }, () => C((r() * 400).toFixed(1), (r() * 100).toFixed(1), (0.6 + r() * 1.4).toFixed(1), '#fff', `opacity="${(0.5 + r() * 0.5).toFixed(2)}"`)).join('')}<animateTransform attributeName="transform" type="translate" values="0 -20;-14 20" dur="3s" repeatCount="indefinite"/></g>`; return o; }],
+    lava: ['Mustafar Lava', () => { const [g, gd] = LG([[0, '#1a0604'], [0.55, '#4a1008'], [1, '#8a2a0c']]); let o = gd + R(0, 0, 400, 100, g);
+      // volcano with a lava stream pouring from the crater, and the mining collector on stilts
+      o += P('M150 100 L210 22 L230 22 L290 100Z', '#140604') + E(220, 22, 12, 3, '#ff7a1a') + `<g style="filter:drop-shadow(0 0 6px #ff6a1a)">${P('M216 22 Q212 46 222 62 Q228 78 220 100 L232 100 Q238 78 230 60 Q222 44 226 22Z', '#ff7a1a')}${P('M219 24 Q217 46 225 62 Q230 78 225 100 L228 100 Q233 78 227 60 Q221 44 223 24Z', '#ffd23f')}</g>`;
+      o += P('M0 100 L0 52 L40 40 L70 56 L110 46 L140 100Z', '#1e0a06') + P('M300 100 L330 44 L370 54 L400 38 L400 100Z', '#1e0a06');
+      // lava falls off the cliffs into the river
+      o += [[60, 50], [356, 50]].map(([x, y]) => `<g style="filter:drop-shadow(0 0 5px #ff6a1a)">${P(`M${x - 3} ${y} Q${x - 4} ${y + 18} ${x - 2} 86 L${x + 4} 86 Q${x + 4} ${y + 18} ${x + 3} ${y}Z`, '#ff8a2a')}<animate attributeName="opacity" values="1;.75;1" dur="1.6s" repeatCount="indefinite"/></g>`).join('');
+      o += `<g transform="translate(110 70)">${R(-2, -10, 3, 18, '#2a2a30')}${R(16, -10, 3, 18, '#2a2a30')}${R(-6, -22, 30, 12, '#3a3a42', 'rx="2"')}${R(-2, -19, 6, 3, '#ffb84a')}${R(8, -19, 6, 3, '#ffb84a')}</g>`;
+      o += P('M0 84 Q60 76 120 86 T240 82 T400 84 L400 100 L0 100Z', '#ff7a1a') + P('M0 90 Q70 84 140 92 T280 88 T400 90 L400 100 L0 100Z', '#ffd23f', 'opacity=".85"');
+      o += `<g>${[40, 140, 260, 330].map((x, i) => C(x, 88, 1.4, '#fff4c8')).join('')}<animate attributeName="opacity" values="1;.2;1" dur="1.2s" repeatCount="indefinite"/></g>`;
+      o += `<g>${Array.from({ length: 16 }, (_, i) => C(20 + i * 24, 70 - (i % 4) * 9, 0.9, '#ffb84a', 'opacity=".8"')).join('')}<animateTransform attributeName="transform" type="translate" values="0 10;6 -40" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="4s" repeatCount="indefinite"/></g>`; return o; }],
+    kyber: ['Kyber Caves', () => { const [g, gd] = LG([[0, '#060814'], [1, '#141a36']]); let o = gd + R(0, 0, 400, 100, g); const r = rnd(9);
+      for (let i = 0; i < 16; i++) { const x = 10 + i * 25 + r() * 8, h = 20 + r() * 40, c = ['#5fd8ff', '#b8a8ff', '#4ade80', '#ff5a6a'][i % 4]; o += `<g style="filter:drop-shadow(0 0 4px ${c})">${P(`M${x - 5} 100 L${x - 2} ${100 - h} L${x + 1} ${100 - h - 6} L${x + 5} 100Z`, c, 'opacity=".85"')}${P(`M${x - 1} ${100 - h} L${x + 1} ${100 - h - 6} L${x + 2} 100 L${x} 100Z`, '#fff', 'opacity=".45"')}${flick((1.6 + r() * 2.4).toFixed(2), 0.45, (r() * 2).toFixed(2))}</g>`; }
+      return o + P('M0 0 L400 0 L400 14 Q300 26 200 12 T0 16Z', '#03040a'); }],
+    trench: ['Trench Run', () => { let o = R(0, 0, 400, 100, '#05060c');
+      o += P('M0 0 L400 0 L250 48 L150 48Z', '#1a1d24') + P('M0 100 L400 100 L250 52 L150 52Z', '#2a2e36') + P('M0 0 L150 48 L150 52 L0 100Z', '#22262e') + P('M400 0 L250 48 L250 52 L400 100Z', '#1c2028') + R(150, 48, 100, 4, '#0a0c10');
+      // greebles, battlements and turrets along the walls
+      for (let i = 1; i < 8; i++) { const t = i / 8; const t2 = t * t; const xl = 150 - 150 * t2, xr = 250 + 150 * t2, yt = 48 - 48 * t2, yb = 52 + 48 * t2; o += line(`M${xl} ${yt} V${yb}`, '#3a3e48', .8) + line(`M${xr} ${yt} V${yb}`, '#3a3e48', .8); const w = 6 * t2 + 1; o += R(xl - w, (yt + yb) / 2 - w, w * 1.4, w * 2, '#3a3f4a') + R(xr - w * 0.4, (yt + yb) / 2 - w, w * 1.4, w * 2, '#3a3f4a'); }
+      o += [[22, 30, 9], [378, 30, 9], [80, 22, 5], [320, 22, 5]].map(([x, y, s2]) => `<g transform="translate(${x} ${y})">${R(-s2, -s2 / 2, s2 * 2, s2, '#4a505c')}${C(0, -s2 / 2, s2 * .6, '#5a606c')}${line(`M0 ${-s2 / 2} L${x < 200 ? s2 * 1.6 : -s2 * 1.6} ${-s2 * 1.2}`, '#2a2e36', s2 * .3)}</g>`).join('');
+      o += `<g style="filter:drop-shadow(0 0 3px #ff5a3a)">${line('M40 26 L110 44', '#ff6a4a', 1.4)}<animate attributeName="opacity" values="0;1;0;0" dur="1.4s" repeatCount="indefinite"/></g><g style="filter:drop-shadow(0 0 3px #4ade80)">${line('M186 66 L196 56', '#7aff9a', 1.6)}${line('M214 66 L204 56', '#7aff9a', 1.6)}<animate attributeName="opacity" values="1;0;1" dur=".9s" repeatCount="indefinite"/></g>`;
+      // an X-wing flying the trench, seen from behind: fuselage, four wings in attack position, engine glow
+      o += `<g transform="translate(200 72)">${P('M-3 -6 L3 -6 L4 4 L-4 4Z', '#c9d0d8')}${R(-2, -8, 4, 3, '#2a3a52')}${[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => `${line(`M${sx * 3} ${sy * 1.5} L${sx * 24} ${sy * 9}`, '#d8dee4', 2.2)}${line(`M${sx * 8} ${sy * 3.4} L${sx * 22} ${sy * 8.4}`, '#c84a3a', .8)}${R(sx * 24 - 1, sy * 9 - 1, 2, 2, '#6a737e')}${C(sx * 4, sy * 2.6, 1.6, '#ff8a6a', 'style="filter:drop-shadow(0 0 2px #ff6a4a)"')}`).join('')}</g>`; return o; }],
+    endor: ['Endor Night', () => { const [g, gd] = LG([[0, '#081422'], [1, '#10281c']]); let o = gd + R(0, 0, 400, 100, g) + C(340, 22, 10, '#e8f0ff', 'opacity=".8"') + C(300, 14, 3, '#cfd8e8', 'opacity=".5"'); const r = rnd(5);
+      // far tree line, then big trunks with bark, a few ferns, an Ewok hut on a platform
+      for (let i = 0; i < 30; i++) { const x = i * 14 + r() * 6; o += R(x, 20 + r() * 20, 5 + r() * 3, 100, '#0e1e16', 'opacity=".9"'); }
+      for (let i = 0; i < 12; i++) { const x = i * 36 + r() * 10, w = 12 + r() * 8; o += R(x, 0, w, 100, '#24180e') + line(`M${x + w * .3} 6 V96 M${x + w * .7} 14 V90`, '#3a2816', .8) + R(x, 0, 2, 100, '#3a2a18', 'opacity=".6"'); }
+      o += `<g transform="translate(250 44)">${R(-22, 6, 44, 3, '#4a3420')}${P('M-12 6 L-12 -6 L0 -14 L12 -6 L12 6Z', '#5a3e22')}${R(-3, -2, 6, 8, '#ffb84a', 'opacity=".75"')}${line('M-22 9 L-30 40 M22 9 L30 40', '#4a3420', 1.4)}</g>`;
+      o += P('M0 86 Q100 78 200 88 T400 84 L400 100 L0 100Z', '#0a1a0e') + [30, 120, 210, 330].map((x) => P(`M${x} 90 Q${x - 6} 80 ${x - 12} 78 M${x} 90 Q${x + 6} 80 ${x + 12} 78 M${x} 90 Q${x} 80 ${x + 2} 74`, 'none', 'stroke="#1e4a26" stroke-width="2"')).join('');
+      for (let i = 0; i < 18; i++) { const x = 15 + r() * 370, y = 30 + r() * 52; o += `<g style="filter:drop-shadow(0 0 4px #ffd27a)">${C(x, y, 1.6, '#ffe6a0')}${flick((1 + r() * 2).toFixed(2), 0.1, (r() * 2).toFixed(2))}<animateTransform attributeName="transform" type="translate" values="0 0;${(r() * 8 - 4).toFixed(1)} ${(r() * 6 - 3).toFixed(1)};0 0" dur="${(3 + r() * 3).toFixed(1)}s" repeatCount="indefinite"/></g>`; }
+      return o; }],
+    coruscant: ['Coruscant Traffic', () => { const [g, gd] = LG([[0, '#160c34'], [0.6, '#5a2a6a'], [1, '#ff8a5a']]); let o = gd + R(0, 0, 400, 100, g); const r = rnd(7);
+      // far skyline, then near towers with lit windows, spires and landing pads
+      for (let i = 0; i < 40; i++) { const x = i * 10, h = 30 + r() * 40; o += R(x, 100 - h, 9, h, '#2a1640', 'opacity=".8"'); }
+      for (let i = 0; i < 22; i++) { const x = i * 18 + r() * 4, h = 40 + r() * 54, w = 12 + r() * 6; o += R(x, 100 - h, w, h, '#120a22') + R(x + w / 2 - 0.6, 100 - h - 8, 1.2, 8, '#120a22');
+        for (let wy = 100 - h + 4; wy < 98; wy += 5) for (let wx = x + 2; wx < x + w - 2; wx += 3.4) if (r() < 0.35) o += R(wx, wy, 1.6, 1.6, r() < 0.5 ? '#ffd27a' : '#9ad0ff', `opacity="${(0.5 + r() * 0.5).toFixed(2)}"`);
+        if (r() < .25) o += R(x - 4, 100 - h * .6, w + 8, 2, '#3a2a5a'); }
+      // traffic lanes: streams of speeders gliding in both directions
+      for (let k = 0; k < 4; k++) { const y = 22 + k * 13; const dir = k % 2 ? -1 : 1; let lane = ''; for (let i = 0; i < 9; i++) { const x = i * 48 + (k * 17) % 48; lane += `<g transform="translate(${x} ${y})">${R(0, 0, 7, 2.2, '#c8ccd4', 'rx="1"')}${R(dir > 0 ? 7 : -3, 0.4, 3, 1.4, dir > 0 ? '#fff2c8' : '#ff5a6a')}</g>`; }
+        o += `<g>${lane}<animateTransform attributeName="transform" type="translate" values="${dir > 0 ? '-48 0;0 0' : '0 0;-48 0'}" dur="${2 + k * 0.6}s" repeatCount="indefinite"/></g>`; }
+      return o; }],
+  };
+  root.Art6 = A;
+})(window);
+
+// Round 7: neck fixes for existing cards. Finds the head (the first drawn shape that sits high and
+// central), and slots a neck in just before it, so it sits behind the head and in front of the body.
+(function (root) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const STYLE = {
+    glove: { c: '#15171c', rib: '#2c3038', w: 15 },
+    ewok: { c: '#7b5433', rib: '#6a4426', w: 22 },
+    red: { c: '#16181c', rib: '#3a1a1c', w: 15 },
+  };
+  root.Neck7 = (svgStr, opt = {}) => {
+    const S = STYLE[opt.style || 'glove']; const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:100px;height:100px';
+    host.innerHTML = svgStr; document.body.appendChild(host); const svg = host.querySelector('svg'); svg.setAttribute('width', '100'); svg.setAttribute('height', '100');
+    const kids = [...svg.children].filter((n) => n.tagName !== 'defs' && n.tagName !== 'style');
+    let head = null; let hb = null;
+    for (const n of kids) { let b; try { b = n.getBBox(); } catch (e) { continue; } const cx = b.x + b.width / 2;
+      if (b.width > 8 && b.width < 46 && b.height > 10 && b.y < 40 && b.y + b.height < 72 && cx > 36 && cx < 64) { head = n; hb = b; break; } }
+    if (!head) { host.remove(); return svgStr; }
+    const cx = opt.cx != null ? opt.cx : hb.x + hb.width / 2; const top = (opt.top != null ? opt.top : hb.y + hb.height - 6); const bot = opt.bot != null ? opt.bot : Math.min(100, top + (opt.len || 16)); const w = opt.w || S.w;
+    const g = document.createElementNS(NS, 'g'); let h = `<path d="M${cx - w / 2} ${top} L${cx + w / 2} ${top} L${cx + w / 2 + 1.6} ${bot} L${cx - w / 2 - 1.6} ${bot}Z" fill="${S.c}"/>`
+      + `<path d="M${cx} ${top} L${cx + w / 2} ${top} L${cx + w / 2 + 1.6} ${bot} L${cx} ${bot}Z" fill="#000" opacity=".22"/>`;
+    if (S.fur) h += [0, 1, 2, 3, 4, 5].map((i) => `<path d="M${cx - w / 2 - 2 + i * (w + 4) / 5} ${bot - 1} l1.6 -5 l1.6 5z" fill="${S.rib}"/>`).join('');
+    else for (let y = top + 4; y < bot - 1; y += 3.4) h += `<path d="M${cx - w / 2 + .4} ${y} Q${cx} ${y + 1} ${cx + w / 2 - .4} ${y}" stroke="${S.rib}" stroke-width=".7" fill="none"/>`;
+    if (opt.collar) h += `<path d="M${cx - w / 2 - 5} ${bot - 1} Q${cx} ${bot - 4} ${cx + w / 2 + 5} ${bot - 1} L${cx + w / 2 + 4} ${bot + 2.4} Q${cx} ${bot - 0.6} ${cx - w / 2 - 4} ${bot + 2.4}Z" fill="${opt.collar}"/>`;
+    g.innerHTML = h; svg.insertBefore(g, head);
+    if (opt.lift) { // raise the head a little so the neck shows
+      let n = head; const t = `translate(0 ${-opt.lift})`; const grp = document.createElementNS(NS, 'g'); grp.setAttribute('transform', t); const rest = []; while (n) { rest.push(n); n = n.nextElementSibling; }
+      rest.filter((x) => !(opt.keepLast && rest.indexOf(x) >= rest.length - opt.keepLast)).forEach((x) => grp.appendChild(x)); svg.insertBefore(grp, opt.keepLast ? rest[rest.length - opt.keepLast] : null);
+    }
+    const out = svg.outerHTML; host.remove(); return out;
+  };
 })(window);
 (function (root) {
   const Art = root.Art; const { P, E, C, R, L, shade, SCENES } = Art.kit;
@@ -110,8 +354,98 @@
     s += orb(18) + orb(82);
     return s;
   };
-  root.Art7 = Object.assign(root.Art7 || {}, A);
+  root.Art7 = A;
 })(window);
+(function (root) {
+  const Art = root.Art; const { P, E, C, R, L } = Art.kit;
+  let gid = 0; const pre = 'b7' + Math.floor(Math.random() * 1e4).toString(36);
+  const LG = (stops, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => { const id = pre + (++gid); return [`url(#${id})`, `<defs><linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</linearGradient></defs>`]; };
+  const line = (d, c, w, extra = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  const rnd = (seed) => { let x = seed; return () => ((x = (x * 9301 + 49297) % 233280) / 233280); };
+  const flick = (dur, lo, begin) => `<animate attributeName="opacity" values="1;${lo};.9;${lo + .2};1" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`;
+  const B6 = root.Art6.BAN;
+  const B = {};
+  // Trench Run: the approved trench raid scene, flying forward down the trench
+  B.trench = ['Trench Run', () => { const sc = root.Raid27Art.scenes.trench_f();
+    return `<g><animateTransform attributeName="transform" type="scale" values="1;1.22" dur="3.2s" repeatCount="indefinite" additive="sum"/><svg x="-40" y="-60" width="480" height="270" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">${sc}</svg></g>`
+      .replace('<g><animateTransform', '<g transform="translate(200 50)"><g><animateTransform').replace('<svg x="-40" y="-60"', '<svg x="-240" y="-110"') + '</g>'
+      + `<g style="filter:drop-shadow(0 0 3px #4ade80)" opacity="0">${line('M60 10 L170 48', '#7aff9a', 1.4)}${line('M340 12 L232 50', '#7aff9a', 1.4)}<animate attributeName="opacity" values="0;1;0;0;0" dur="1.6s" repeatCount="indefinite"/></g>`
+      + `<g style="filter:drop-shadow(0 0 3px #ff5a3a)" opacity="0">${line('M200 96 L200 62', '#ff8a6a', 1.6)}<animate attributeName="opacity" values="0;0;1;0" dur="1.1s" repeatCount="indefinite"/></g>`; }];
+  // Hoth: layered mountains, Echo Base's hangar mouth, ion cannon, trenches, two walkers, two speeders, snow
+  B.blizzard = ['Hoth Blizzard', () => { const base = B6.blizzard[1](); const [sky, sd] = LG([[0, '#9fbfda'], [1, '#d8e8f4']]); const r = rnd(17);
+    let back = sd + R(0, 0, 400, 100, sky) + P('M0 50 L30 30 L60 44 L100 20 L140 40 L180 24 L230 42 L280 18 L330 38 L370 26 L400 34 L400 70 L0 70Z', '#b8cee0') + P('M0 56 L50 40 L90 50 L150 34 L210 52 L260 38 L320 54 L380 40 L400 46 L400 74 L0 74Z', '#cddcea')
+      + `<g transform="translate(30 58)">${P('M0 14 Q20 -6 40 14Z', '#8e9aa6')}${P('M8 14 Q20 2 32 14Z', '#2a3440')}${R(12, 10, 16, 4, '#ffd27a', 'opacity=".55"')}</g>`
+      // the v-150 ion cannon: a stepped base dug into the snow, the big armoured ball with panel seams and vents, the barrel aimed skyward, its muzzle charging
+      + `<g transform="translate(120 58)">${P('M-13 10 L-10 2 L10 2 L13 10Z', '#7a8692')}${P('M-10 2 L-8 -1 L8 -1 L10 2Z', '#8e9aa6')}${R(-14, 9, 28, 2.4, '#e8f0f8')}`
+      + `${C(0, -6, 8, '#a8b4c0')}${P('M0 -14 A8 8 0 0 1 8 -6 L0 -6Z', '#8a96a2')}${P('M-8 -6 A8 8 0 0 0 0 2 L0 -6Z', '#8a96a2', 'opacity=".7"')}${C(0, -6, 8, 'none', 'stroke="#5a6470" stroke-width=".5"')}`
+      + `${line('M-8 -6 H8 M0 -14 V2', '#6a7682', .45)}${line('M-5.6 -11.6 Q0 -13 5.6 -11.6 M-5.6 -0.4 Q0 1 5.6 -0.4', '#6a7682', .4)}${[-4, -2, 0, 2].map((x) => R(x - .4, -3.4, .8, 2.4, '#4a5460')).join('')}${C(-3, -9.4, 1.6, '#fff', 'opacity=".35"')}`
+      + `<g transform="rotate(-28 0 -8)">${R(-1.6, -30, 3.2, 20, '#6a7682', 'rx=".8"')}${R(-2.2, -14, 4.4, 3, '#5a6470', 'rx=".6"')}${R(-2, -24, 4, 2, '#5a6470', 'rx=".6"')}${R(-2.6, -32, 5.2, 3.4, '#4a5460', 'rx="1"')}<g style="filter:drop-shadow(0 0 3px #7ad8ff)">${C(0, -32.6, 1.6, '#cfefff')}<animate attributeName="opacity" values=".3;1;.3" dur="2.4s" repeatCount="indefinite"/></g></g>`
+      + `${R(10, 4, 5, 6, '#5a6470', 'rx=".6"')}${R(11, 5.2, 3, 1.2, '#ffd27a', 'opacity=".7"')}</g>`;
+    for (let i = 0; i < 6; i++) back += E(150 + r() * 240, 64 + r() * 6, 10 + r() * 14, 2, '#e8f0f8', 'opacity=".7"');
+    const peaks = P('M0 34 L24 16 L44 28 L70 8 L96 26 L120 14 L150 30 L180 30 L180 40 L0 40Z', '#e4eef6', 'opacity=".85"') + P('M230 32 L262 12 L290 26 L320 6 L352 24 L380 14 L400 22 L400 38 L230 38Z', '#e4eef6', 'opacity=".85"') + P('M62 14 L70 8 L78 14Z M312 10 L320 6 L328 10Z', '#ffffff');
+    const front = back.replace(/^<defs>[\s\S]*?<\/defs><rect[^>]*\/>/, '').replace(/<path d="M0 50 L30 30[^>]*\/>/, '').replace(/<path d="M0 56 L50 40[^>]*\/>/, '');
+    const at = base.indexOf('<g transform="translate(300 64)'); let s = at > 0 ? base.slice(0, at) + peaks + front + base.slice(at) : base + front;
+    s += `<g><animateTransform attributeName="transform" type="translate" values="-80 0;480 8" dur="9s" begin="2s" repeatCount="indefinite"/><g transform="translate(0 46) scale(.8)">${P('M0 0 L22 -2 L26 1 L22 4 L0 3Z', '#e8ecf0')}${R(2, -1, 6, 4, '#ff7a3a')}${E(18, .6, 3, 1.4, '#2a3a52')}${line('M-14 1 H0', '#fff', .8, 'opacity=".5"')}</g></g>`;
+    s += `<g style="filter:drop-shadow(0 0 2px #ff5a3a)" opacity="0">${line('M318 50 L360 46', '#ff7a5a', 1)}<animate attributeName="opacity" values="0;1;0;0;0;0" dur="2.2s" repeatCount="indefinite"/></g>`;
+    return s; }];
+  // Mustafar: lava falls pour from glowing caves in the cliffs and from the volcano into one river
+  B.lava = ['Mustafar Lava', () => { const [g, gd] = LG([[0, '#1a0604'], [0.55, '#4a1008'], [1, '#8a2a0c']]); let o = gd + R(0, 0, 400, 100, g);
+    o += P('M150 100 L206 22 L234 22 L290 100Z', '#140604') + E(220, 22, 14, 3.4, '#ff7a1a');
+    const flow = (d, w) => `<g style="filter:drop-shadow(0 0 5px #ff6a1a)"><path d="${d}" stroke="#ff7a1a" stroke-width="${w}" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#ffd23f" stroke-width="${w * .4}" fill="none" stroke-linecap="round" stroke-dasharray="6 9"><animate attributeName="stroke-dashoffset" values="0;-30" dur="1.6s" repeatCount="indefinite"/></path></g>`;
+    o += flow('M220 24 Q214 44 222 60 Q230 76 222 92', 5);
+    o += P('M0 100 L0 46 L30 36 L56 40 L74 58 L96 52 L120 100Z', '#1e0a06') + P('M300 100 L324 52 L350 40 L380 44 L400 34 L400 100Z', '#1e0a06');
+    o += [[60, 46], [352, 46]].map(([x, y]) => `<g><ellipse cx="${x}" cy="${y}" rx="7" ry="4.6" fill="#2a0c04"/><ellipse cx="${x}" cy="${y + 1}" rx="5" ry="3" fill="#ff8a2a"><animate attributeName="opacity" values="1;.6;1" dur="1.4s" repeatCount="indefinite"/></ellipse></g>` + flow(`M${x} ${y + 3} Q${x + (x < 200 ? 6 : -6)} ${y + 18} ${x + (x < 200 ? 4 : -4)} 88`, 4.2)).join('');
+    o += `<g transform="translate(110 70)">${R(-2, -10, 3, 18, '#2a2a30')}${R(16, -10, 3, 18, '#2a2a30')}${R(-6, -22, 30, 12, '#3a3a42', 'rx="2"')}${R(-2, -19, 6, 3, '#ffb84a')}${R(8, -19, 6, 3, '#ffb84a')}</g>`;
+    o += P('M0 84 Q60 78 120 86 T240 82 T400 84 L400 100 L0 100Z', '#ff7a1a') + P('M0 90 Q70 84 140 92 T280 88 T400 90 L400 100 L0 100Z', '#ffd23f', 'opacity=".85"');
+    o += `<g>${Array.from({ length: 16 }, (_, i) => C(20 + i * 24, 70 - (i % 4) * 9, 0.9, '#ffb84a', 'opacity=".8"')).join('')}<animateTransform attributeName="transform" type="translate" values="0 10;6 -40" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="4s" repeatCount="indefinite"/></g>`; return o; }];
+  // Kyber Caves: stronger, faster flicker and sparkles
+  B.kyber = ['Kyber Caves', () => { const r = rnd(9); let o = B6.kyber[1]().replace(/values="1;0\.45;1;0\.725;1"/g, 'values="1;.15;.95;.4;1"');
+    for (let i = 0; i < 14; i++) o += `<g>${C(20 + r() * 360, 40 + r() * 55, .9, '#ffffff')}${flick((0.6 + r()).toFixed(2), 0, (r() * 2).toFixed(2))}</g>`; return o; }];
+  // Endor: an Ewok village: platforms and huts at several heights, rope bridges, ladders, lanterns, lots of fireflies
+  B.endor = ['Endor Night', () => { const r = rnd(5); let o = B6.endor[1]();
+    const hut = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">${R(-16, 6, 32, 2.6, '#4a3420')}${P('M-10 6 L-10 -4 L0 -12 L10 -4 L10 6Z', '#5a3e22')}${P('M-12 -3 L0 -14 L12 -3Z', '#3a2814')}${R(-2.6, -1, 5.2, 7, '#ffb84a', 'opacity=".8"')}${line('M-16 8.6 L-20 30 M16 8.6 L20 30', '#3a2814', 1.2)}</g>`;
+    o += hut(80, 38, .8) + hut(170, 26, .7) + hut(330, 34, .75) + hut(380, 52, .6) + hut(30, 56, .55);
+    o += [[96, 44, 160, 32], [184, 32, 236, 50], [266, 50, 316, 40]].map(([x1, y1, x2, y2]) => line(`M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.max(y1, y2) + 8} ${x2} ${y2}`, '#5a4028', 1.2) + line(`M${x1} ${y1 - 3} Q${(x1 + x2) / 2} ${Math.max(y1, y2) + 5} ${x2} ${y2 - 3}`, '#5a4028', .6)).join('');
+    o += [[70, 50], [160, 36], [320, 44]].map(([x, y]) => line(`M${x} ${y} V${y + 30}`, '#4a3018', .9) + Array.from({ length: 6 }, (_, i) => line(`M${x - 2} ${y + 4 + i * 5} H${x + 2}`, '#4a3018', .6)).join('')).join('');
+    o += [[110, 46], [200, 40], [290, 46], [350, 40]].map(([x, y]) => `<g style="filter:drop-shadow(0 0 4px #ffb84a)">${line(`M${x} ${y - 6} V${y}`, '#3a2814', .5)}${C(x, y + 1.4, 1.6, '#ffcf7a')}${flick((1.8 + r()).toFixed(2), .55, (r()).toFixed(2))}</g>`).join('');
+    for (let i = 0; i < 30; i++) { const x = 10 + r() * 380, y = 20 + r() * 70; o += `<g style="filter:drop-shadow(0 0 4px #ffd27a)">${C(x, y, 1.3, '#ffe6a0')}${flick((0.8 + r() * 1.6).toFixed(2), 0, (r() * 2).toFixed(2))}<animateTransform attributeName="transform" type="translate" values="0 0;${(r() * 10 - 5).toFixed(1)} ${(r() * 8 - 4).toFixed(1)};0 0" dur="${(2.5 + r() * 3).toFixed(1)}s" repeatCount="indefinite"/></g>`; }
+    return o; }];
+  root.Art7.BAN = B;
+})(window);
+(function (root) {
+  const Art = root.Art; const { P, E, C, R, L, shade } = Art.kit;
+  let gid = 0; const pre = 'c7' + Math.floor(Math.random() * 1e4).toString(36);
+  const LG = (stops, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => { const id = pre + (++gid); return [`url(#${id})`, `<defs><linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</linearGradient></defs>`]; };
+  const RG = (stops, cx = .5, cy = .5, r = .5) => { const id = pre + (++gid); return [`url(#${id})`, `<defs><radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</radialGradient></defs>`]; };
+  const hl = (d, o = .2) => P(d, '#fff', `opacity="${o}"`);
+  const line = (d, c, w, extra = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+  // Baylan Skoll on Peridea: grey-bearded dark Jedi in a long coat, his red-orange blade low and ready
+  root.Art7.baylan = () => {
+    const [sky, sd] = LG([[0, '#2a1a2e'], [0.55, '#7a3a2a'], [1, '#d8803a']]); const [sk, skd] = RG([[0, '#e8c0a0'], [0.65, '#c89070'], [1, '#8a5a40']], .42, .35, .72);
+    const [coat, cd] = LG([[0, '#4a4a52'], [0.6, '#2a2a30'], [1, '#141418']], 0, 0, 1, 1);
+    let s = sd + skd + cd + R(0, 0, 100, 100, sky) + C(78, 30, 9, '#ffd8a8', 'opacity=".75"') + C(66, 22, 3.4, '#ffe8c8', 'opacity=".6"')
+      // Peridea: giant stone statues and ruins on the horizon
+      + P('M0 70 L12 62 L24 66 L40 58 L58 64 L76 56 L100 62 L100 100 L0 100Z', '#3a1e1a') + `<g fill="#2a1414">${R(8, 40, 8, 26)}${C(12, 38, 4.4)}${R(84, 36, 9, 30)}${C(88.5, 33, 5)}${P('M80 44 L84 36 L84 50Z')}</g>`;
+    // long coat with high collar and shoulder mantle
+    s += P('M4 100 C8 80 22 70 38 67 L62 67 C78 70 92 80 96 100Z', coat) + shade('M50 67 L62 67 C78 70 92 80 96 100 L56 100Z', .28)
+      + P('M26 74 C34 68 44 66 50 66 C56 66 66 68 74 74 L70 80 C62 75 56 74 50 74 C44 74 38 75 30 80Z', '#5a5a62') + line('M38 70 L44 98 M62 70 L56 98', '#1a1a1e', 1)
+      + P('M44 74 L50 96 L56 74 L53 74 L50 84 L47 74Z', '#1a1a1e') + R(40, 88, 20, 3, '#3a2a20') + R(48, 87.4, 4, 4.2, '#8a7a5a', 'rx=".6"');
+    // neck and head: broad, grey hair swept back, close grey beard
+    s += P('M44 54 L56 54 L57.6 68 L42.4 68Z', '#b88060') + shade('M50 54 H56 L57.6 68 H50Z', .25);
+    const head = 'M38.6 38 C38.6 28.6 43.6 23.6 50 23.6 C56.4 23.6 61.4 28.6 61.4 38 L61 46 C60.4 52 57 56.6 52 58.4 L48 58.4 C43 56.6 39.6 52 39 46Z';
+    s += P(head, sk) + shade('M50 23.6 C56.4 23.6 61.4 28.6 61.4 38 L61 46 C60.4 52 57 56.6 52 58.4 L50 58.4Z', .14)
+      + P('M38 36 C37 26 43 20.6 50 20.6 C57 20.6 63 26 62 36 C60 30 56 27.4 50 27.4 C44 27.4 40 30 38 36Z', '#8a8a8e') + line('M42 26 Q50 22.6 58 26 M41 30 Q50 26.6 59 30', '#a8a8ae', .6)
+      + P('M39.6 45 C40 52 44 58.6 50 59.6 C56 58.6 60 52 60.4 45 C58 49 55 51 50 51 C45 51 42 49 39.6 45Z', '#7a7a80') + line('M44 50.6 Q50 53 56 50.6', '#5a5a60', .7)
+      + E(44.6, 39.4, 2, 1.1, '#fff') + E(55.4, 39.4, 2, 1.1, '#fff') + C(44.8, 39.4, .8, '#3a2a1a') + C(55.2, 39.4, .8, '#3a2a1a') + line('M41.6 36.6 Q44.6 35.2 47.6 36.6 M52.4 36.6 Q55.4 35.2 58.4 36.6', '#5a5a60', 1)
+      + P('M48.8 41 L51.2 41 L51.8 46 Q50 46.8 48.2 46Z', '#b88060') + line('M47 48.8 Q50 49.6 53 48.8', '#6a3a2a', .7) + hl('M41.6 32 C43.6 29 46.6 28 50 28 L50 29.6 C47 29.8 44.6 31 43.2 33Z', .25);
+    // red-orange blade held low across the body, long hilt
+    s += `<g style="filter:drop-shadow(0 0 2px #ff5a1a) drop-shadow(0 0 6px #ff6a2a)">${L(70, 96, 92, 34, '#ff6a2a', 4.6, 'opacity=".8"')}${L(70, 96, 92, 34, '#fff0e0', 2)}</g>` + L(66.6, 105, 70.6, 94, '#7a7470', 4) + L(67.4, 102, 69.6, 96, '#2a2622', 4.4, 'opacity=".6"');
+    return s;
+  };
+})(window);
+
+// Round 8: five portraits redrawn so the neck grows out of the body (body, neck, collar, head in
+// that order), with slimmer, proportionate shoulders in the approved Han Solo build.
 (function (root) {
   const Art = root.Art; const { P, E, C, R, L, shade, SCENES } = Art.kit;
   let gid = 0; const pre = 'e8' + Math.floor(Math.random() * 1e4).toString(36);
@@ -306,6 +640,97 @@
       + P('M58 24 L62 27 L60 30Z', '#2f3f2c') + L(66, 40, 70, 18, '#3a3d42', 1.4) + R(68, 16, 4, 6, '#3a3d42') + R(35, 56, 30, 5, '#43583f');
     return s; };
 })(window);
+// Round 8 banners (400x100): Mustafar castles and moving lava, calmer Kyber light, a rebuilt Trench Run, a bigger Endor village.
+(function (root) {
+  const { P, E, C, R, L } = root.Art.kit;
+  let gid = 0; const pre = 'f8' + Math.floor(Math.random() * 1e4).toString(36);
+  const LG = (stops, x1 = 0, y1 = 0, x2 = 0, y2 = 1) => { const id = pre + (++gid); return [`url(#${id})`, `<defs><linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a != null ? ` stop-opacity="${a}"` : ''}/>`).join('')}</linearGradient></defs>`]; };
+  const line = (d, c, w, x = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+  const rnd = (seed) => { let x = seed; return () => ((x = (x * 9301 + 49297) % 233280) / 233280); };
+  const B7 = root.Art7.BAN; const B = {};
+
+  // ---------- Mustafar: castle-like buildings hovering over a moving lava river ----------
+  B.lava = ['Mustafar Lava', () => { let s = B7.lava[1]().replace(/<g transform="translate\(110 70\)">[\s\S]*?<\/g>/, ''); const r = rnd(31);
+    const bob = (dy, dur, b) => `<animateTransform attributeName="transform" type="translate" additive="sum" values="0 0;0 ${dy};0 0" dur="${dur}s" begin="${b}s" repeatCount="indefinite"/>`;
+    const glowWin = (x, y, w = 1.6, h = 2.4) => R(x, y, w, h, '#ffb84a', 'style="filter:drop-shadow(0 0 1.5px #ff8a2a)"');
+    // the dark lord's castle: a tall tower split into two prongs, a lit slit, on a rock spur
+    const castle = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">${P('M-14 40 L-8 20 L8 20 L14 40Z', '#120504')}${P('M-7 20 L-6 -30 L-1 -40 L0 -26 L1 -40 L6 -30 L7 20Z', '#1a0806')}${P('M0 -26 L1 -40 L6 -30 L7 20 L0 20Z', '#000', 'opacity=".3"')}${R(-1, -18, 2, 26, '#ff9a3a', 'opacity=".75" style="filter:drop-shadow(0 0 2px #ff6a1a)"')}${R(-9, 6, 18, 3, '#260c08')}${glowWin(-5, 10)}${glowWin(3.4, 10)}</g>`;
+    // a floating mining collector: dome, decks, antennas, a hover glow under it
+    const collector = (x, y, k, dy, dur, b) => `<g transform="translate(${x} ${y}) scale(${k})"><g>${bob(dy, dur, b)}${E(0, 14, 16, 3, '#ff7a1a', 'opacity=".35" style="filter:blur(2px)"')}${P('M-18 6 L18 6 L12 12 L-12 12Z', '#2a1410')}${R(-20, 3, 40, 3.4, '#3a1c14')}${P('M-12 3 Q-12 -10 0 -12 Q12 -10 12 3Z', '#2e1612')}${line('M-9 -2 Q0 -6 9 -2', '#4a2a1e', .6)}`
+      + `${[-14, -8, -2, 4, 10].map((wx) => glowWin(wx, 7, 2, 1.6)).join('')}${line('M-4 -12 V-22 M4 -11 V-18', '#2a1410', .8)}${C(-4, -22, 1, '#ff5a3a')}${R(14, -6, 8, 9, '#24100c')}${P('M14 -6 L18 -11 L22 -6Z', '#1a0806')}${glowWin(16.4, -3)}</g></g>`;
+    // tiered spires: a stepped fortress on legs over the lava
+    const keep = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><g>${P('M-18 16 L-22 60 L22 60 L18 16Z', '#1e0a06')}${P('M-18 16 L18 16 L16 22 L-16 22Z', '#2a0e08')}${line('M-12 30 L-14 50 M8 28 L10 52', '#ff6a1a', .8, 'opacity=".5"')}${R(-14, 6, 28, 10, '#2a1410')}${R(-10, -6, 20, 12, '#24100c')}${R(-6, -18, 12, 12, '#1e0c08')}${P('M-6 -18 L0 -28 L6 -18Z', '#140604')}`
+      + `${P('M-14 6 L-17 0 L-14 0Z M14 6 L17 0 L14 0Z', '#1a0806')}${[[-8, 9], [-2, 9], [4, 9], [-6, -2], [2, -2], [-2, -14]].map(([wx, wy]) => glowWin(wx, wy)).join('')}</g></g>`;
+    const spire = (x, y, w) => P(`M${x - w} 100 L${x - w * .7} ${y} L${x + w * .7} ${y} L${x + w} 100Z`, '#1a0806') + line(`M${x - w * .4} ${y + 6} L${x - w * .5} 92`, '#ff6a1a', .6, 'opacity=".45"');
+    const blds = castle(268, 46, .9) + collector(92, 46, .9, -3, 5, 0) + spire(150, 70, 14) + keep(150, 52, .8) + collector(318, 40, .7, -2.6, 4.6, .8) + spire(372, 66, 10) + keep(372, 52, .6) + collector(34, 34, .55, -2, 6.4, 1.1) + spire(196, 72, 9) + castle(196, 50, .55);
+    const at = s.indexOf('<path d="M0 84 Q60 78'); s = at > 0 ? s.slice(0, at) + blds + s.slice(at) : s + blds;
+    // the river itself moves: two drifting wave layers, crust plates and bubbles that pop
+    const wave = (y, c, o, dur, amp) => { let d = `M0 ${y}`; for (let x = 0; x <= 800; x += 40) d += ` Q${x + 20} ${y - amp} ${x + 40} ${y}`; d += ' L800 100 L0 100Z'; return `<g opacity="${o}"><path d="${d}" fill="${c}"/><animateTransform attributeName="transform" type="translate" values="0 0;-400 0" dur="${dur}s" repeatCount="indefinite"/></g>`; };
+    s += wave(86, '#ff6a14', .85, 14, 2.4) + wave(90, '#ffb43a', .8, 9, 1.8) + wave(94, '#ffe27a', .6, 6, 1.2);
+    s += `<g>${Array.from({ length: 14 }, (_, i) => { const x = 10 + r() * 380; return P(`M${x} 92 l6 -1 l4 1.6 l-7 1.2Z`, '#7a1a08', 'opacity=".7"'); }).join('')}<animateTransform attributeName="transform" type="translate" values="0 0;-60 0" dur="10s" repeatCount="indefinite"/></g>`;
+    for (let i = 0; i < 9; i++) { const x = 20 + r() * 360, y = 88 + r() * 8, d = (1.6 + r() * 1.8).toFixed(2), b = (r() * 3).toFixed(2); s += `<circle cx="${x}" cy="${y}" r="0" fill="#ffe27a" style="filter:drop-shadow(0 0 2px #ff8a2a)"><animate attributeName="r" values="0;2.2;0" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></circle>`; }
+    s += `<rect x="0" y="70" width="400" height="30" fill="#ff8a2a" opacity="0"><animate attributeName="opacity" values="0;.12;0" dur="3.4s" repeatCount="indefinite"/></rect>`;
+    return s; }];
+
+  // ---------- Kyber Caves: slow ambient breathing light instead of fast flicker ----------
+  B.kyber = ['Kyber Caves', () => B7.kyber[1]().replace(/dur="([\d.]+)s"/g, (m, d) => `dur="${(Math.max(3.2, +d * 3.6)).toFixed(1)}s"`).replace(/values="1;\.15;\.95;\.4;1"/g, 'values="1;.55;.9;.7;1"').replace(/values="1;0;\.9;0\.2;1"/g, 'values="1;.25;.8;.45;1"')];
+
+  // ---------- Trench Run (round 9): dense walls and floor, turrets on the rim, X-wings chased by TIEs ----------
+  B.trench = ['Trench Run', () => { const r = rnd(77); const VX = 200, VY = 44, HW = 26, TOP = VY - 12, BOT = VY + 14; const [sp, spd] = LG([[0, '#02040a'], [1, '#0a1020']]); const [wl, wld] = LG([[0, '#2c313a'], [1, '#0c0f15']], 0, 0, 1, 0); const [wr, wrd] = LG([[0, '#0c0f15'], [1, '#282d36']], 0, 0, 1, 0); const [fl, fld] = LG([[0, '#0e1116'], [1, '#22262e']]);
+    let s = spd + wld + wrd + fld + R(0, 0, 400, 100, sp) + Array.from({ length: 34 }, () => C(r() * 400, r() * 24, .4 + r() * .6, '#fff', `opacity="${(.35 + r() * .5).toFixed(2)}"`)).join('');
+    // a point on the left/right wall: t = depth (0 far .. 1 near), v = 0 top .. 1 bottom
+    const W = (side, t, v) => { const x = VX + side * (HW + (200 - HW) * t); const yT = TOP - TOP * t, yB = BOT + (100 - BOT) * t; return [x, yT + (yB - yT) * v]; };
+    const F = (t, u) => { const y = BOT + (100 - BOT) * t; const half = HW + (200 - HW) * t; return [VX - half + 2 * half * u, y]; };
+    s += P(`M0 0 L${VX - HW} ${TOP} L${VX - HW} ${BOT} L0 100Z`, wl) + P(`M400 0 L${VX + HW} ${TOP} L${VX + HW} ${BOT} L400 100Z`, wr) + P(`M0 100 L${VX - HW} ${BOT} L${VX + HW} ${BOT} L400 100Z`, fl);
+    s += `<rect x="${VX - HW}" y="${TOP}" width="${HW * 2}" height="${BOT - TOP}" fill="#05080f"/>`;
+    // wall courses (along) and seams (across, at depths)
+    for (let k = 1; k < 9; k++) { const v = k / 9; s += line(`M${W(-1, 1.4, v).join(' ')} L${W(-1, 0, v).join(' ')}`, '#3a404a', .45) + line(`M${W(1, 1.4, v).join(' ')} L${W(1, 0, v).join(' ')}`, '#3a404a', .45); }
+    for (const t of [.06, .13, .22, .33, .47, .64, .85]) { s += line(`M${W(-1, t, 0).join(' ')} L${W(-1, t, 1).join(' ')}`, '#1a1e26', .6) + line(`M${W(1, t, 0).join(' ')} L${W(1, t, 1).join(' ')}`, '#1a1e26', .6); }
+    // floor: converging lanes, cross plates and a centre channel
+    for (let k = 1; k < 8; k++) s += line(`M${F(1.2, k / 8).join(' ')} L${F(0, k / 8).join(' ')}`, '#2a2f38', .5);
+    for (const t of [.05, .12, .21, .33, .5, .74]) s += line(`M${F(t, 0).join(' ')} L${F(t, 1).join(' ')}`, '#2a2f38', .5);
+    s += P(`M${F(1.2, .47).join(' ')} L${F(0, .47).join(' ')} L${F(0, .53).join(' ')} L${F(1.2, .53).join(' ')}Z`, '#090b10');
+    // greebles: boxes with a lit top edge, vents, little lights and pipes, sized by depth
+    for (let i = 0; i < 90; i++) { const side = i % 2 ? 1 : -1, t = Math.pow(r(), .7), v = .06 + r() * .86; const [x, y] = W(side, t, v); const w = 1.2 + t * 12 * (.5 + r()), h = .8 + t * 7 * (.4 + r() * .8); const bx = side > 0 ? x - w * .2 : x - w * .8;
+      s += R(bx, y, w, h, r() > .5 ? '#363c48' : '#1e222a') + R(bx, y, w, Math.max(.3, h * .14), '#5a6272', 'opacity=".7"');
+      if (r() < .18) s += R(bx + w * .3, y + h * .4, Math.max(.6, w * .18), Math.max(.5, h * .2), r() < .5 ? '#ffb46b' : '#cfe6ff', 'opacity=".85"'); }
+    for (const [side, v] of [[-1, .28], [1, .62], [-1, .78], [1, .2]]) s += line(`M${W(side, 1.3, v).join(' ')} L${W(side, .02, v).join(' ')}`, '#4a5262', .9, 'opacity=".8"');
+    for (let i = 0; i < 26; i++) { const t = Math.pow(r(), .8), u = .05 + r() * .9; const [x, y] = F(t, u); const w = 1 + t * 9 * (.5 + r()), h = .5 + t * 3; s += R(x - w / 2, y - h / 2, w, h, '#2c313b') + R(x - w / 2, y - h / 2, w, Math.max(.3, h * .2), '#4a5262', 'opacity=".7"'); }
+    s += line(`M0 0 L${VX - HW} ${TOP} M400 0 L${VX + HW} ${TOP}`, '#9aa4b4', .7);
+    // turrets standing on the rim (the top edge of each wall), barrels over the trench
+    const tur = (side, t) => { const [x, y] = W(side, t, 0); const k = .35 + t * 1.5; return `<g transform="translate(${x} ${y}) scale(${k})">${R(-4, -6, 8, 6, '#4a5262')}${R(-5.5, -1, 11, 1.6, '#2a2f38')}${C(0, -7, 3.4, '#5a6272')}${line(`M0 -7 L${side * 8} -9.4`, '#2a2f38', 1.5)}${C(0, -7, 1.2, '#1a1e26')}</g>`; };
+    s += [.12, .3, .55, .85].map((t) => tur(-1, t) + tur(1, t * .9 + .05)).join('');
+    // rib frames rushing past (outlines stay thin at any size)
+    const frame = (b) => `<g opacity="0"><g transform="translate(${VX} ${VY})"><g><animateTransform attributeName="transform" type="scale" values=".22;5" dur="3s" begin="${b}s" repeatCount="indefinite"/><g transform="translate(${-VX} ${-VY})"><path d="M${VX - HW} ${TOP} V${BOT} H${VX + HW} V${TOP}" stroke="#565e6c" stroke-width=".9" fill="none" vector-effect="non-scaling-stroke"/>${R(VX - HW - 1, VY - 3, 2, 5, '#3a404c')}${R(VX + HW - 1, VY + 2, 2, 5, '#3a404c')}</g></g></g><animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.12;.8;1" dur="3s" begin="${b}s" repeatCount="indefinite"/></g>`;
+    s += [0, .5, 1, 1.5, 2, 2.5].map(frame).join('');
+    // green bolts: many far down the trench and some near, each on its own timing
+    const bolt = (x1, y1, x2, y2, w, dur, b) => `<g opacity="0" style="filter:drop-shadow(0 0 2px #4ade80)">${line(`M${x1} ${y1} L${x2} ${y2}`, '#7aff9a', w)}${line(`M${x1} ${y1} L${x2} ${y2}`, '#eaffef', w * .35)}<animate attributeName="opacity" values="0;1;0" keyTimes="0;.15;1" dur="${dur}s" begin="${b}s" repeatCount="indefinite"/></g>`;
+    for (let i = 0; i < 14; i++) { const x = VX - 20 + r() * 40, y = VY - 7 + r() * 15, dx = (r() - .5) * 12; s += bolt(x, y, x + dx, y + (r() - .5) * 3, .7, (1.4 + r() * 2.6).toFixed(2), (r() * 3).toFixed(2)); }
+    s += bolt(150, 22, 182, 38, 1.3, 2.8, .4) + bolt(256, 20, 222, 40, 1.3, 3.4, 1.7) + bolt(132, 66, 176, 52, 1.1, 4.1, 2.6);
+    // two X-wings fleeing down the trench (seen from behind, engines lit) ...
+    const xw = (x, y, k, a, dur, b) => `<g transform="translate(${x} ${y}) scale(${k})"><g><animateTransform attributeName="transform" type="translate" values="0 0;${a} 1;${-a} -1;0 0" dur="${dur}s" begin="${b}s" repeatCount="indefinite"/>${line('M-7 -5 L7 5 M-7 5 L7 -5', '#c8ccd4', 1.4)}${C(0, 0, 2.2, '#d8dce4')}${C(0, 0, 1, '#8a929e')}<g style="filter:drop-shadow(0 0 2px #ff8a4a)">${[[-5, -3.6], [5, 3.6], [-5, 3.6], [5, -3.6]].map(([ex, ey]) => C(ex, ey, .9, '#ffb46b')).join('')}</g>${R(-7.6, -5.6, 1.2, 1.2, '#c43b2e')}${R(6.4, 4.4, 1.2, 1.2, '#c43b2e')}</g></g>`;
+    s += xw(VX - 6, VY - 3, .5, 3, 2.4, 0) + xw(VX + 7, VY + 1, .42, 4, 2.9, .9);
+    // ... and three TIEs on their tails, weaving and firing
+    const tie = (x, y, k, a, dur, b) => `<g transform="translate(${x} ${y}) scale(${k})"><g><animateTransform attributeName="transform" type="translate" values="0 0;${a} -1;0 1;${-a} 0;0 0" dur="${dur}s" begin="${b}s" repeatCount="indefinite"/>${R(-6, -5, 1.6, 10, '#3a404c')}${R(4.4, -5, 1.6, 10, '#3a404c')}${R(-4.4, -.5, 8.8, 1, '#5a6270')}${C(0, 0, 2.2, '#5a6270')}${C(0, 0, 1.1, '#1a1e26')}</g></g>`;
+    s += tie(VX - 22, VY + 4, 1.1, 5, 2.2, 0) + tie(VX + 20, VY - 2, 1, 4, 2.6, .7) + tie(VX + 2, VY + 10, .9, 6, 1.9, 1.3);
+    s += bolt(VX - 20, VY + 4, VX - 8, VY - 2, .8, 1.3, .2) + bolt(VX + 18, VY - 2, VX + 8, VY, .8, 1.6, .9) + bolt(VX + 2, VY + 9, VX - 4, VY - 2, .7, 1.8, 1.4);
+    return s; }];
+
+  // ---------- Endor: the village in mass: many more huts at three depths, ring walkways, lanterns ----------
+  B.endor = ['Endor Night', () => { let s = B7.endor[1](); const r = rnd(41);
+    const hut = (x, y, k, lit, dark) => `<g transform="translate(${x} ${y}) scale(${k})" opacity="${dark ? .75 : 1}">${R(-18, 7, 36, 2.6, dark ? '#2a1e14' : '#4a3420')}${line('M-18 7 V2 M-9 7 V2 M0 7 V2 M9 7 V2 M18 7 V2 M-18 3 H18', dark ? '#2a1e14' : '#5a4028', .7)}`
+      + `${P('M-10 7 L-10 -3 Q0 -6 10 -3 L10 7Z', dark ? '#3a2816' : '#5a3e22')}${P('M-13 -2 Q0 -18 13 -2 Q0 -6 -13 -2Z', dark ? '#24180c' : '#3a2814')}${line('M-8 -6 L-6 -2 M-3 -9 L-2 -4 M2 -9 L2 -4 M7 -6 L6 -2', '#5a4028', .5)}`
+      + `${lit ? R(-2.4, -.4, 4.8, 7.4, '#ffb84a', 'opacity=".85" style="filter:drop-shadow(0 0 2px #ffb84a)"') : R(-2.4, -.4, 4.8, 7.4, '#1a120a')}${R(5, 0, 3, 3, lit ? '#ffcf7a' : '#1a120a', 'opacity=".8"')}</g>`;
+    const ring = (x, y, w) => E(x, y, w, w * .18, 'none', 'stroke="#5a4028" stroke-width="1.6"') + E(x, y - 2, w, w * .18, 'none', 'stroke="#4a3420" stroke-width=".6"');
+    let back = ''; for (let i = 0; i < 12; i++) back += hut(10 + i * 34 + r() * 10, 18 + r() * 14, .4 + r() * .12, r() > .4, true);
+    let mid = ring(124, 60, 14) + ring(250, 54, 12) + ring(60, 74, 12) + ring(350, 70, 13); for (let i = 0; i < 9; i++) mid += hut(24 + i * 44 + r() * 8, 46 + r() * 24, .55 + r() * .15, r() > .3, false);
+    const front = hut(140, 80, .9, true) + hut(262, 76, .85, true) + line('M152 84 Q206 98 252 80', '#5a4028', 1.4) + line('M152 81 Q206 95 252 77', '#4a3420', .6) + Array.from({ length: 9 }, (_, i) => line(`M${158 + i * 10} ${86 + Math.sin(i / 8 * Math.PI) * 9} v3`, '#4a3420', .5)).join('');
+    const at = s.search(/<g style="filter:drop-shadow\(0 0 4px #ffd27a\)">/); s = at > 0 ? s.slice(0, at) + back + mid + front + s.slice(at) : s + back + mid + front;
+    for (let i = 0; i < 8; i++) { const x = 20 + r() * 360, y = 40 + r() * 40; s += `<g style="filter:drop-shadow(0 0 4px #ffb84a)">${line(`M${x} ${y - 5} V${y}`, '#3a2814', .5)}${C(x, y + 1.2, 1.3, '#ffcf7a')}<animate attributeName="opacity" values="1;.6;1" dur="${(2.4 + r() * 2).toFixed(1)}s" repeatCount="indefinite"/></g>`; }
+    return s; }];
+  root.Art8.BAN = B;
+})(window);
+
 (function (root) {
   if (!(root.Update27 && root.Update27.on && root.Update27.on())) return;
   const A = root.Art, X = root.Art8; if (!A || !A.addArt || !X) return;
@@ -314,4 +739,11 @@
   put();
   // The HoloNet registers its own cards (Fennec among them) when it loads, so put ours back after it.
   let n = 0; const wait = () => { if (root.HN && root.HN.HN_IDS) { put(); return; } if (++n < 120) setTimeout(wait, 500); }; wait();
+})(window);
+(function (root) {
+  if (!(root.Update27 && root.Update27.on && root.Update27.on())) return;
+  const B6 = (root.Art6 || {}).BAN || {}, B7 = (root.Art7 || {}).BAN || {}, B8 = (root.Art8 || {}).BAN || {};
+  const pick = (x) => (x && x[1]) || null;
+  // The banner pictures (400 x 100), drawn once and reused; js/guild27.js puts them on screen.
+  root.Ban27 = { b27_hoth: pick(B7.blizzard), b27_coruscant: pick(B6.coruscant), b27_lava: pick(B8.lava), b27_kyber: pick(B8.kyber), b27_trench: pick(B8.trench), b27_endor: pick(B8.endor) };
 })(window);
