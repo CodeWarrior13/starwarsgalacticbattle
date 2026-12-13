@@ -1,0 +1,213 @@
+// 2.7: search and filters for the Collection and the squad picker.
+//
+// One search bar in the middle: as you type, the rest of the best matching
+// card name shows faintly behind your text (Tab, → or Enter takes it), and up
+// to five matches drop down with their pictures (tap one to open it in the
+// Collection, or to show just that card in the squad picker). Under it: a Skins
+// filter (cards you own a skin for, or every card that has a skin) and an
+// Advanced panel with type, side, rarity, role, class, owned and sort.
+// Nothing here runs until 2.7 is on; pictures are only drawn for the five
+// suggestions on screen and cached, and the grid redraws once you pause typing.
+(function (root) {
+  const on = () => !!(root.Update27 && root.Update27.on && root.Update27.on());
+  const D = () => root.GameData;
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const UI = () => root.UI;
+  const ui = () => UI().App.ui;
+  const st = (ctx) => { const u = ui(); u.f27 = u.f27 || {}; return (u.f27[ctx] = u.f27[ctx] || { q: '', skin: 'off', rar: 'all', role: 'all', own: 'all', cls: 'all', side: 'all', adv: false }); };
+  const SK = () => (root.Skins26 && root.Skins26.SKINS) || {};
+  const hasSkin = (id) => !!SK()[id];
+  const ownSkin = (id) => hasSkin(id) && !!(root.Skins26.owned && root.Skins26.owned(id));
+  const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ');
+  const owns = (id) => !!(root.Player && root.Player.owns && root.Player.owns(id));
+  const traitWords = (def) => (D().TRAITS[def.id] || []).map((t) => norm((D().TRAIT_INFO[t] || {}).label || t));
+  const match = (def, q) => { q = norm(q).trim(); if (!q) return true; const n = norm(def.name); return n.includes(q) || traitWords(def).some((w) => w.startsWith(q)); };
+  const RAR = ['common', 'rare', 'epic', 'legendary', 'mythic', 'secret'];
+  const ROLES = [['attacker', 'Attacker'], ['tank', 'Tank'], ['healer', 'Healer'], ['support', 'Support']];
+
+  function keep(ctx, def) {
+    if (!on()) return true; const s = st(ctx);
+    if (!match(def, s.q)) return false;
+    if (s.skin === 'mine' && !ownSkin(def.id)) return false;
+    if (s.skin === 'all' && !hasSkin(def.id)) return false;
+    if (s.rar !== 'all' && def.rarity !== s.rar) return false;
+    if (ctx === 'col') {
+      if (s.role !== 'all' && def.role !== s.role) return false;
+      if (s.own === 'owned' && !owns(def.id)) return false;
+      if (s.own === 'missing' && owns(def.id)) return false;
+    } else {
+      if (s.cls !== 'all' && !D().classesOf(def).includes(s.cls)) return false;
+      if (s.side !== 'all' && def.faction !== s.side) return false;
+    }
+    return true;
+  }
+
+  // The pool the search looks through: what this screen can show.
+  const poolOf = (ctx) => { const d = D(); if (ctx === 'sq') { const k = st('sq').kind; return d.UNITS.filter((u) => (!k || u.kind === k) && owns(u.id)); } return d.UNITS; };
+  const ranked = (ctx, q) => { const nq = norm(q).trim(); if (!nq) return []; const pool = poolOf(ctx);
+    const score = (u) => { const n = norm(u.name); if (n.startsWith(nq)) return 0; if (n.split(' ').some((w) => w.startsWith(nq))) return 1; if (n.includes(nq)) return 2; if (traitWords(u).some((w) => w.startsWith(nq))) return 3; return 9; };
+    return pool.map((u) => [score(u), u]).filter(([sc]) => sc < 9).sort((a, b) => a[0] - b[0] || (owns(b[1].id) - owns(a[1].id)) || a[1].name.localeCompare(b[1].name)).map(([, u]) => u); };
+  // The faint rest-of-the-name behind what you typed.
+  const ghostFor = (ctx, q) => { if (!q) return ''; const best = ranked(ctx, q)[0]; if (!best) return ''; return best.name.toLowerCase().startsWith(q.toLowerCase()) ? best.name.slice(q.length) : ''; };
+  const thumbs = new Map();
+  const thumb = (def) => { if (!thumbs.has(def.id)) { let a = ''; try { a = root.Art.unitArt(def); } catch (e) { a = ''; } thumbs.set(def.id, a); } return thumbs.get(def.id); };
+
+  const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+  const seg = (key, cur, opts) => `<div class="f27-seg" data-f27k="${key}">${opts.map(([v, l]) => `<button type="button" class="${cur === v ? 'on' : ''}" data-v="${v}">${l}</button>`).join('')}</div>`;
+
+  function advHtml(ctx) {
+    const s = st(ctx); const d = D(); const u = ui();
+    const rar = seg('rar', s.rar, [['all', 'All'], ...RAR.map((r) => [r, d.RARITIES[r].label])]);
+    if (ctx === 'col') {
+      const kinds = [['all', 'All'], ['character', 'Heroes'], ['ship', 'Ships']];
+      if (u.collectionKind === 'holonet' || (root.HN && root.HN.card)) kinds.push(['holonet', 'HoloNet']);
+      const inKind = d.UNITS.filter((x) => u.collectionKind === 'all' || u.collectionKind === 'holonet' || x.kind === u.collectionKind);
+      const classes = Object.entries(d.CLASS_INFO).filter(([k]) => inKind.some((x) => d.classesOf(x).includes(k)));
+      const sorts = (UI().SORTS27 || []);
+      return `<div class="f27-g"><small>Type</small>${seg('kind', u.collectionKind, kinds)}</div>
+        <div class="f27-g"><small>Side</small>${seg('faction', u.collectionFaction, [['all', 'Both'], ['light', 'Light'], ['dark', 'Dark']])}</div>
+        <div class="f27-g"><small>Rarity</small>${rar}</div>
+        <div class="f27-g"><small>Role</small>${seg('role', s.role, [['all', 'All'], ...ROLES])}</div>
+        <div class="f27-g wide"><small>Class</small>${seg('cls', u.collectionClass, [['all', 'All'], ...classes.map(([k, i]) => [k, `${i.icon} ${i.label}`])])}</div>
+        <div class="f27-g"><small>Owned</small>${seg('own', s.own, [['all', 'All'], ['owned', 'Owned'], ['missing', 'Not yet']])}</div>
+        ${root.HoloCard ? `<div class="f27-g"><small>Finish</small>${seg('holo', u.collectionHolo || 'all', [['all', 'Any'], ['holo', '✦ Holo']])}</div>` : ''}
+        ${sorts.length ? `<div class="f27-g wide"><small>Sort</small>${seg('sort', u.collectionSort, sorts)}</div>` : ''}
+        <div class="f27-foot"><button type="button" class="f27-reset" data-f27reset>Reset all</button><button type="button" class="f27-done" data-f27adv>Done</button></div>`;
+    }
+    const k = st('sq').kind; const pool = d.UNITS.filter((x) => x.kind === k && owns(x.id));
+    const classes = Object.entries(d.CLASS_INFO).filter(([c]) => pool.some((x) => d.classesOf(x).includes(c)));
+    return `<div class="f27-g"><small>Side</small>${seg('side', s.side, [['all', 'Both'], ['light', 'Light'], ['dark', 'Dark']])}</div>
+      <div class="f27-g"><small>Rarity</small>${rar}</div>
+      <div class="f27-g wide"><small>Class</small>${seg('cls', s.cls, [['all', 'All'], ...classes.map(([c, i]) => [c, `${i.icon} ${i.label}`])])}</div>
+      <div class="f27-foot"><button type="button" class="f27-reset" data-f27reset>Reset all</button><button type="button" class="f27-done" data-f27adv>Done</button></div>`;
+  }
+
+  // Short chips for what is filtered, each with an × to drop it.
+  function chips(ctx) {
+    const s = st(ctx); const d = D(); const u = ui(); const out = [];
+    if (s.skin === 'mine') out.push(['skin', '✦ My skins']); if (s.skin === 'all') out.push(['skin', '✦ All skins']);
+    if (s.rar !== 'all') out.push(['rar', d.RARITIES[s.rar].label]);
+    if (ctx === 'col') {
+      if (u.collectionKind !== 'all') out.push(['kind', u.collectionKind === 'ship' ? 'Ships' : u.collectionKind === 'holonet' ? 'HoloNet' : 'Heroes']);
+      if (u.collectionFaction !== 'all') out.push(['faction', u.collectionFaction === 'light' ? 'Light' : 'Dark']);
+      if (s.role !== 'all') out.push(['role', ROLES.find(([r]) => r === s.role)[1]]);
+      if (u.collectionClass !== 'all' && d.CLASS_INFO[u.collectionClass]) out.push(['cls', d.CLASS_INFO[u.collectionClass].label]);
+      if (s.own !== 'all') out.push(['own', s.own === 'owned' ? 'Owned' : 'Not yet']);
+      if (u.collectionHolo === 'holo') out.push(['holo', '✦ Holo']);
+    } else {
+      if (s.side !== 'all') out.push(['side', s.side === 'light' ? 'Light' : 'Dark']);
+      if (s.cls !== 'all' && d.CLASS_INFO[s.cls]) out.push(['cls', d.CLASS_INFO[s.cls].label]);
+    }
+    return out;
+  }
+
+  function mount(ctx, v, o) {
+    if (!on() || !v) return null; const s = st(ctx); if (o.kind) s.kind = o.kind;
+    v.classList.add('f27-on');
+    const box = document.createElement('div'); box.className = 'f27'; box.dataset.f27 = ctx;
+    box.innerHTML = `<div class="f27-bar"><label class="f27-search">${ICON}<span class="f27-field"><span class="f27-ghost" aria-hidden="true"><i></i><em></em></span><input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search cards or traits…" aria-label="Search cards" value="${esc(s.q)}"></span><button type="button" class="f27-x" data-f27x aria-label="Clear search" ${s.q ? '' : 'hidden'}>×</button></label>
+      <div class="f27-sugg" role="listbox" hidden></div></div>
+      <div class="f27-row"><div class="f27-skins" role="group" aria-label="Skins"><span>✦ Skins</span>${[['off', 'Off'], ['mine', 'Mine'], ['all', 'All']].map(([k, l]) => `<button type="button" data-f27skin="${k}" class="${s.skin === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <button type="button" class="f27-advbtn ${s.adv ? 'open' : ''}" data-f27adv aria-expanded="${!!s.adv}">Advanced<b data-f27n></b><i>▾</i></button><span class="f27-count" data-f27count></span></div>
+      <div class="f27-chips" data-f27chips></div>
+      <div class="f27-adv" data-f27panel ${s.adv ? '' : 'hidden'}></div>`;
+    const at = o.at ? v.querySelector(o.at) : null;
+    if (at) at.parentNode.insertBefore(box, at); else v.appendChild(box);
+    const inp = box.querySelector('input'); const gh = box.querySelector('.f27-ghost'); const sg = box.querySelector('.f27-sugg');
+    let t = 0; let pick = -1;
+    const redraw = () => { clearTimeout(t); t = setTimeout(() => o.render(), 140); };
+    const drawGhost = () => { const q = inp.value; gh.querySelector('i').textContent = q; gh.querySelector('em').textContent = ghostFor(ctx, q); };
+    const drawSugg = () => { const q = inp.value.trim(); const list = q ? ranked(ctx, q).slice(0, 5) : []; pick = -1;
+      if (!list.length || document.activeElement !== inp) { sg.hidden = true; sg.innerHTML = ''; return; }
+      sg.innerHTML = list.map((d) => { const c = (D().CLASS_INFO[D().classesOf(d)[0]] || {}).label || ''; return `<button type="button" role="option" class="r-${d.rarity}" data-f27s="${d.id}"><span class="f27-th">${thumb(d)}</span><span class="f27-tx"><b>${esc(d.name)}</b><small>${esc(D().RARITIES[d.rarity].label)}${c ? ` · ${esc(c)}` : ''}${owns(d.id) ? '' : ' · not owned'}${hasSkin(d.id) ? ' · ✦ skin' : ''}</small></span></button>`; }).join('');
+      sg.hidden = false; };
+    const setQ = (q) => { inp.value = q; s.q = q; box.querySelector('[data-f27x]').hidden = !q; drawGhost(); drawSugg(); redraw(); };
+    const accept = () => { const g = gh.querySelector('em').textContent; if (!g) return false; const best = ranked(ctx, inp.value)[0]; setQ(best ? best.name : inp.value + g); return true; };
+    inp.addEventListener('input', () => setQ(inp.value));
+    inp.addEventListener('focus', () => { drawGhost(); drawSugg(); });
+    inp.addEventListener('blur', () => setTimeout(() => { if (!box.contains(document.activeElement)) sg.hidden = true; }, 150));
+    inp.addEventListener('keydown', (e) => {
+      const opts = [...sg.querySelectorAll('[data-f27s]')];
+      if (e.key === 'ArrowDown' && opts.length) { e.preventDefault(); pick = (pick + 1) % opts.length; opts.forEach((b, i) => b.classList.toggle('hi', i === pick)); return; }
+      if (e.key === 'ArrowUp' && opts.length) { e.preventDefault(); pick = (pick - 1 + opts.length) % opts.length; opts.forEach((b, i) => b.classList.toggle('hi', i === pick)); return; }
+      if (e.key === 'Enter' && pick >= 0 && opts[pick]) { e.preventDefault(); opts[pick].click(); return; }
+      if ((e.key === 'Tab' || e.key === 'Enter' || (e.key === 'ArrowRight' && inp.selectionStart === inp.value.length)) && accept()) { e.preventDefault(); return; }
+      if (e.key === 'Enter') { inp.blur(); sg.hidden = true; }
+      if (e.key === 'Escape') { if (inp.value) setQ(''); else inp.blur(); }
+    });
+    box.addEventListener('mousedown', (e) => { if (e.target.closest('[data-f27s]')) e.preventDefault(); });
+    box.addEventListener('click', (e) => {
+      const sgb = e.target.closest('[data-f27s]');
+      if (sgb) { const def = D().UNIT_MAP[sgb.dataset.f27s]; sg.hidden = true; setQ(def.name); inp.blur(); if (ctx === 'col' && UI().inspect && (owns(def.id) || ui().collectionKind !== 'holonet')) setTimeout(() => UI().inspect(def.id, () => o.render(true)), 160); return; }
+      if (e.target.closest('[data-f27x]')) { setQ(''); inp.focus(); return; }
+      const skb = e.target.closest('[data-f27skin]');
+      if (skb) { s.skin = skb.dataset.f27skin; sync(ctx, v); o.render(); return; }
+      if (e.target.closest('[data-f27adv]')) { s.adv = !s.adv; sync(ctx, v); return; }
+      if (e.target.closest('[data-f27reset]')) { Object.assign(s, { skin: 'off', rar: 'all', role: 'all', own: 'all', cls: 'all', side: 'all' }); if (ctx === 'col') Object.assign(ui(), { collectionKind: ui().mtPick || 'all', collectionFaction: 'all', collectionClass: 'all', collectionHolo: 'all', collectionSort: 'strong' }); setQ(''); o.render(); return; }
+      const ch = e.target.closest('[data-f27drop]');
+      if (ch) { drop(ctx, ch.dataset.f27drop); o.render(); return; }
+      const b = e.target.closest('[data-f27k] button');
+      if (b) { const k = b.parentElement.dataset.f27k; const val = b.dataset.v; const u = ui();
+        if (ctx === 'col' && k === 'kind') { if (u.mtPick && val !== u.mtPick) { UI().toast('Picking a main team: save or cancel first.'); return; } u.collectionKind = val; u.collectionClass = 'all'; }
+        else if (ctx === 'col' && k === 'faction') u.collectionFaction = val;
+        else if (ctx === 'col' && k === 'cls') u.collectionClass = val;
+        else if (ctx === 'col' && k === 'holo') u.collectionHolo = val;
+        else if (ctx === 'col' && k === 'sort') u.collectionSort = val;
+        else s[k] = val;
+        o.render(); }
+    });
+    drawGhost(); sync(ctx, v);
+    return box;
+  }
+  function drop(ctx, k) { const s = st(ctx); const u = ui();
+    if (k === 'skin') s.skin = 'off'; else if (ctx === 'col' && k === 'kind') { if (!u.mtPick) u.collectionKind = 'all'; } else if (ctx === 'col' && k === 'faction') u.collectionFaction = 'all';
+    else if (ctx === 'col' && k === 'cls') u.collectionClass = 'all'; else if (ctx === 'col' && k === 'holo') u.collectionHolo = 'all'; else s[k] = 'all'; }
+  // Called after each redraw: counts, chips, the open/closed Advanced panel.
+  function sync(ctx, v, n) {
+    const box = v && v.querySelector(`.f27[data-f27="${ctx}"]`); if (!box) return; const s = st(ctx);
+    const c = chips(ctx);
+    box.querySelector('[data-f27chips]').innerHTML = c.map(([k, l]) => `<button type="button" data-f27drop="${k}">${esc(l)}<i>×</i></button>`).join('');
+    box.querySelector('[data-f27n]').textContent = c.filter(([k]) => k !== 'skin').length || '';
+    box.querySelectorAll('[data-f27skin]').forEach((b) => b.classList.toggle('on', b.dataset.f27skin === s.skin));
+    const ab = box.querySelector('.f27-advbtn'); ab.classList.toggle('open', !!s.adv); ab.setAttribute('aria-expanded', !!s.adv);
+    const p = box.querySelector('[data-f27panel]'); p.hidden = !s.adv; if (s.adv) p.innerHTML = advHtml(ctx);
+    if (typeof n === 'number') box.querySelector('[data-f27count]').textContent = `${n} card${n === 1 ? '' : 's'}`;
+  }
+
+  const css = document.createElement('style');
+  css.textContent = `.f27 [hidden]{display:none!important}
+.f27-on .filter-toggle,.f27-on .ft-summary,.f27-on .filter-drawer{display:none!important}
+.f27{position:relative;display:grid;gap:8px;margin:4px 0 12px;max-width:760px;width:100%;justify-self:center;margin-inline:auto}
+.f27-bar{position:relative}.f27-search{display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;height:48px;border-radius:999px;background:linear-gradient(#0b1528,#08101e);border:1px solid #2a3c5e;box-shadow:0 6px 18px -10px #000,inset 0 1px 0 rgba(255,255,255,.05);cursor:text}
+.f27-search:focus-within{border-color:#5fd8ff;box-shadow:0 0 0 3px rgba(95,216,255,.18),0 6px 18px -10px #000}
+.f27-search svg{width:20px;height:20px;flex:none;fill:none;stroke:#8fd8ff;stroke-width:2.2;stroke-linecap:round}
+.f27-field{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:center}
+.f27-field input,.f27-ghost{font:600 16px/1 var(--font-body,inherit);letter-spacing:.01em}
+.f27-field input{position:relative;z-index:1;width:100%;height:100%;border:0;outline:0;background:transparent;color:#eef6ff;padding:0}
+.f27-field input::placeholder{color:#6b809f}
+.f27-ghost{position:absolute;inset:0;display:flex;align-items:center;white-space:pre;overflow:hidden;pointer-events:none}.f27-ghost i{font-style:normal;color:transparent}.f27-ghost em{font-style:normal;color:#5d7394}
+.f27-x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#1a2a44;color:#cfe4ff;font-size:18px;line-height:1;cursor:pointer}
+.f27-sugg{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);display:grid;gap:2px;padding:6px;border-radius:16px;background:#0a1324;border:1px solid #2a3c5e;box-shadow:0 18px 40px -12px #000}
+.f27-sugg button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:12px;background:transparent;color:#eef6ff;text-align:left;cursor:pointer}
+.f27-sugg button:hover,.f27-sugg button.hi{background:#13223c}
+.f27-th{flex:none;width:44px;height:44px;border-radius:10px;overflow:hidden;background:#000;border:2px solid var(--rc,#3a4c6e)}.f27-th svg{display:block;width:100%;height:100%}
+.f27-sugg .r-common{--rc:#8a96a8}.f27-sugg .r-rare{--rc:#4aa8ff}.f27-sugg .r-epic{--rc:#b06aff}.f27-sugg .r-legendary{--rc:#ffb42a}.f27-sugg .r-mythic{--rc:#ff5a6a}.f27-sugg .r-secret{--rc:#5affd0}
+.f27-tx{display:grid;min-width:0}.f27-tx b{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f27-tx small{font-size:12px;color:#8fa2bd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.f27-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.f27-skins{display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:#0a1426;border:1px solid #3a2a5e}.f27-skins span{font:800 12px var(--font-display,inherit);letter-spacing:.06em;color:#d8b4ff;padding:0 8px 0 10px}
+.f27-skins button,.f27-seg button{border:0;border-radius:999px;background:transparent;color:#a8b8d0;font:700 12.5px var(--font-body,inherit);padding:7px 12px;cursor:pointer;white-space:nowrap}
+.f27-skins button.on{background:linear-gradient(135deg,#7a3aff,#c86aff);color:#fff;box-shadow:0 0 12px -2px #b06aff}
+.f27-advbtn{display:flex;align-items:center;gap:6px;border-radius:999px;border:1px solid #2a3c5e;background:#0a1426;color:#cfe4ff;font:700 13px var(--font-body,inherit);padding:8px 14px;cursor:pointer}
+.f27-advbtn b{min-width:18px;height:18px;border-radius:9px;background:#ffd23f;color:#1a1000;font-size:11px;display:grid;place-items:center;padding:0 5px}.f27-advbtn b:empty{display:none}
+.f27-advbtn i{font-style:normal;transition:transform .2s}.f27-advbtn.open i{transform:rotate(180deg)}.f27-advbtn.open{border-color:#5fd8ff}
+.f27-count{font-size:12.5px;color:#8fa2bd}
+.f27-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.f27-chips:empty{display:none}
+.f27-chips button{display:flex;align-items:center;gap:6px;border-radius:999px;border:1px solid #2f4a6e;background:#10203a;color:#dff0ff;font:600 12.5px var(--font-body,inherit);padding:5px 8px 5px 12px;cursor:pointer}.f27-chips i{font-style:normal;color:#8fa2bd}
+.f27-adv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px;border-radius:18px;background:#09121f;border:1px solid #24345a}
+.f27-g{display:grid;gap:5px;min-width:0}.f27-g.wide,.f27-foot{grid-column:1/-1}.f27-g small{font:800 10.5px var(--font-display,inherit);letter-spacing:.12em;text-transform:uppercase;color:#7f93b2}
+.f27-seg{display:flex;flex-wrap:wrap;gap:4px}.f27-seg button{background:#0f1c33;border:1px solid #22324f;padding:6px 11px}.f27-seg button.on{background:#1b3b62;border-color:#5fd8ff;color:#fff}
+.f27-foot{display:flex;justify-content:space-between;gap:8px}.f27-reset,.f27-done{border-radius:999px;padding:8px 16px;font:700 13px var(--font-body,inherit);cursor:pointer}.f27-reset{background:transparent;border:1px solid #3a4c6e;color:#cfe4ff}.f27-done{background:#ffd23f;border:0;color:#1a1000}
+@media(max-width:600px){.f27-adv{grid-template-columns:minmax(0,1fr)}.f27-search{height:46px}}`;
+  document.head.appendChild(css);
+  root.Find27 = { on, keep, mount, sync, ownSkin, hasSkin };
+})(window);

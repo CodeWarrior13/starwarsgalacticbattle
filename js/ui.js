@@ -857,6 +857,8 @@
       </div>
     </section>`);
 
+    // 2.7: search bar, skins filter and advanced filters above the roster (js/find27.js).
+    if (root.Find27) root.Find27.mount('sq', v, { at: '[data-roster-filters]', kind, render: () => render() });
     // Synergies and planet rules fold away so your roster is quicker to reach (remembered).
     const BONUS_KEY = 'swcg-hide-bonus';
     const setBonus = (hide) => {
@@ -932,7 +934,8 @@
           <i class="rf-div"></i>
           <div class="rf-traits" aria-label="Filter by trait"><button type="button" class="rf-chip ${tf === 'all' ? 'on' : ''}" data-tf="all">All</button>${traits.map((t) => `<button type="button" class="rf-chip ${tf === t ? 'on' : ''} ${inSquad[t] ? 'in-squad' : ''}" data-tf="${t}" title="${D.TRAIT_INFO[t].label}: ${inSquad[t] ? `${inSquad[t]} in your squad, ` : ''}${traitCount[t]} owned">${D.TRAIT_INFO[t].icon} ${D.TRAIT_INFO[t].label}<em>${inSquad[t] ? `${inSquad[t]}/` : ''}${traitCount[t]}</em></button>`).join('')}</div>
         </div>`;
-      const roster = owned.filter((u) => (rf === 'all' || u.role === rf) && (tf === 'all' || (D.TRAITS[u.id] || []).includes(tf)));
+      const roster = owned.filter((u) => (rf === 'all' || u.role === rf) && (tf === 'all' || (D.TRAITS[u.id] || []).includes(tf)) && (!root.Find27 || root.Find27.keep('sq', u)));
+      if (root.Find27) root.Find27.sync('sq', v, roster.length);
       // Picking or dropping a card only flips its highlight and number; the
       // roster is rebuilt only when the filters change what's in it.
       const host = $('[data-roster]', v);
@@ -1472,6 +1475,8 @@
       <div class="card-grid" data-grid></div>
     </section>`);
 
+    // 2.7: search bar, skins filter and advanced filters (js/find27.js).
+    if (root.Find27) root.Find27.mount('col', v, { at: '[data-ft-summary]', render: (keep) => render(keep) });
     // Class buttons with a Light/Dark breakdown of how many you own.
     function renderClasses() {
       const inKind = ui.collectionKind === 'holonet' ? hnDefs() : D.UNITS.filter((u) => ui.collectionKind === 'all' || u.kind === ui.collectionKind);
@@ -1585,12 +1590,14 @@
         .filter((u) => ui.collectionFaction === 'all' || u.faction === ui.collectionFaction)
         .filter((u) => ui.collectionHolo !== 'holo' || !!(Player.state.units[u.id] && Player.state.units[u.id].holo))
         .filter((u) => ui.collectionClass === 'all' || D.classesOf(u).includes(ui.collectionClass))
+        .filter((u) => !root.Find27 || root.Find27.keep('col', u))
         .sort((a, b) => {
           const oa = (hn ? hnOwns(a) : Player.owns(a.id)) ? 0 : 1;
           const ob = (hn ? hnOwns(b) : Player.owns(b.id)) ? 0 : 1;
           return oa - ob || SORTS[ui.collectionSort].fn(a, b);
         });
       lastList = list;
+      if (root.Find27) root.Find27.sync('col', v, list.length);
       // Cards are built a batch at a time as you scroll, not all ~140 at once:
       // each one is a detailed drawing, and building them all made the screen
       // slow to open and heavy to scroll on phones.
@@ -3746,5 +3753,5 @@
     next.click();
   });
 
-  root.UI = { codeEntry: () => codeEntry(), hooks: HOOKS, achievements, featBadge, secretPeek, badgePeek, stillSvg, packReveal, motionOK, walkout, settings, profile, playFeat, celebrateFeat, markFeatSeen, soundSettings: settings, homeworldOf, $, $$, el, esc, fmt, cur, portrait, stars, unitCard, toast, openModal, confirmBox, updateWallet, inspect, synergyBanner, App, Screens };
+  root.UI = { SORTS27: Object.entries(SORTS).map(([k, so]) => [k, so.label]), codeEntry: () => codeEntry(), hooks: HOOKS, achievements, featBadge, secretPeek, badgePeek, stillSvg, packReveal, motionOK, walkout, settings, profile, playFeat, celebrateFeat, markFeatSeen, soundSettings: settings, homeworldOf, $, $$, el, esc, fmt, cur, portrait, stars, unitCard, toast, openModal, confirmBox, updateWallet, inspect, synergyBanner, App, Screens };
 })(window);

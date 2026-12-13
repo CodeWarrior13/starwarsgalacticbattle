@@ -120,3 +120,11 @@ New proposals:
 - `r12-chewbacca-neck.png`: the normal Chewbacca card with the fur neck from the Hoth skin.
 - `r12-grogu-cookie.png` and `r12-grogu-pram.png`: the two new Grogu skins.
 Source: `r12-art-source.js` (`Art12`). Skin round 12 is in `docs/skins/r12`.
+
+## Round 13 (Dec 13)
+Dropped: the Kylo Ren redraw (`r12-kylo.png`); Kylo keeps his current card for now.
+New proposals:
+- `r13-chewbacca.png`: Chewbacca's normal card with a broad fur neck blending into his shoulders, on Kashyyyk (wroshyr trees, treehouses, rope bridges), no moon.
+- `r13-grogu.png`: Grogu's normal card, slimmer, with a small robed body and a little neck.
+- `r13-grogu-cookie.png`, `r13-grogu-pram.png`: the two Grogu skins reworked.
+Source: `r13-art-source.js` (`Art13`).
