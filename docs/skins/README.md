@@ -73,3 +73,7 @@ Approved: Senator Palpatine, Black Squadron X-wing, Mustafar Anakin (background 
 - `r11/s_20.png`: **Inquisitor TIE** (tie_fighter). Black hull and blood-red wing panels, against a red nebula and a ringed world.
 - `r11/s_21.png`: **Lando’s Falcon** (falcon). The Falcon as Lando kept her: polished white hull, clean panels, blue trim and racing stripes, over Bespin.
 - `r11/s_22.png`: **Phoenix Squadron A-wing** (a_wing). The new approved A-wing design in Phoenix Squadron orange, with the phoenix mark, over Lothal.
+
+## Round 12 (Dec 13)
+Approved: Hoth Pilot Luke, Bespin Luke, Hoth Chewbacca, Ahsoka the White, 501st Legion Trooper (stays a skin), 212th Attack Battalion, Full Beskar Mando, Blue Squadron X-wing, Phoenix Squadron A-wing. Kylo: the seam marks stay where they are; the skin waits for the new Kylo card. Beskar Grogu is replaced by two Grogu skins. Source: `r12/skins-source.js` (`Skins12`, needs `Art11` and `Art12`).
+- `r12/s_15.png`: **Hover Pram Grogu** (grogu). In his floating pram with the lid swung open: the weathered white shell, three front buttons, side hinges, hover glow underneath, little hands on the rim, out on the desert.

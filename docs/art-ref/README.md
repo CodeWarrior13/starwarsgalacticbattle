@@ -112,3 +112,11 @@ New proposals:
 - `r11-boba.png`: round 9's body and cape, round 10's rangefinder and cheek plates, side crevices, battle marks (dinks, dents, scrapes, scorch) and a wider ribbed neck. No braid chain.
 - `r11-kylo-neck.png`: Kylo's real card with a neck and quilted cowl so the helmet no longer floats.
 Source for both: `r11-art-source.js`. Skin round 11 is in `docs/skins/r11`.
+
+## Round 12 (Dec 13)
+Approved: Boba Fett (`r11-boba.png`).
+New proposals:
+- `r12-kylo.png`: Kylo Ren redrawn from scratch: deep hood, chrome brow band and visor, layered cowl, ribbed sleeves, the crossguard saber held two-handed, a painted red backdrop.
+- `r12-chewbacca-neck.png`: the normal Chewbacca card with the fur neck from the Hoth skin.
+- `r12-grogu-cookie.png` and `r12-grogu-pram.png`: the two new Grogu skins.
+Source: `r12-art-source.js` (`Art12`). Skin round 12 is in `docs/skins/r12`.
