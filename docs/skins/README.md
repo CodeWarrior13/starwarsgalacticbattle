@@ -104,3 +104,7 @@ Approved: Endor Leia, Old Ben Kenobi, Dagobah Yoda, Maul Shadow Collective. Hove
 - `r13/s_21.png`: **Inquisitor TIE** (tie_fighter). Black hull and blood-red wing panels, high in a planet’s atmosphere at dusk above the clouds, an Inquisitor ship and TIEs far off, with a soft rim light so the ship stands out.
 - `r13/s_22.png`: **Lando’s Falcon** (falcon). The Falcon as Lando kept her: polished white hull, a royal-blue ring round the saucer with gold pinstripe, blue panels, blue and gold mandible stripes, over Bespin.
 - `r13/s_23.png`: **Phoenix Squadron A-wing** (a_wing). The new approved A-wing design in Phoenix Squadron orange, with the phoenix mark, over Lothal.
+
+## Round 14 (Dec 13)
+Approved: Jakku Scavenger Rey, Daimyo Boba Fett, Sandtrooper, Mustafar Anakin, Inquisitor TIE, Lando's Falcon (all `r13/`). Hover Pram Grogu is approved with a more detailed Razor Crest overhead (`r14-grogu-pram.png`).
+- `r14-grogu-cookie.png`: Grogu and the Blue Cookie, third pass: a sleeve joins the hand to his robe, a bite-sized macaron at his mouth, hair sitting on his head, a warm adobe classroom with arches, the lesson screen and the droid teacher. Source: `../art-ref/r14-art-source.js` (`Art14.groguCookie3`, `Art14.groguPram3`).
