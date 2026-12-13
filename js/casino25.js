@@ -339,7 +339,7 @@ st.querySelectorAll('.sb-card').forEach((c)=>{c.style.cursor='pointer';c.onclick
       if (!built[id]) {
         built[id] = true;
         if (id === 'casino') { pc.querySelector('.s25-games').innerHTML = GAMES; runGames(); board.mount(pc.querySelector('.wp25-host')); board.wall(pc); }
-        if (id === 'luthen') { if (panes.luthen) panes.luthen(pl); else pl.innerHTML = '<p class="muted">Luthen is setting up shop.</p>'; }
+        if (id === 'luthen') { if (panes.luthen) { panes.luthen(pl); if (root.Lu27) root.Lu27.enhance(pl); } else pl.innerHTML = '<p class="muted">Luthen is setting up shop.</p>'; }
       }
     };
     bar.addEventListener('click', (e) => { const b = e.target.closest('[data-s25]'); if (b) show(b.dataset.s25); });

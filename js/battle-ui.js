@@ -740,7 +740,8 @@
         if (e.target.closest('[data-preview-exit], [data-retreat]')) return this.exitPreview(false);
       }
       if (e.target.closest('[data-retreat]')) {
-        if (await confirmBox('Retreat from battle?', 'This counts as a defeat. You keep everything you already own.', 'Retreat')) {
+        const M27 = root.Update27 && root.Update27.on && root.Update27.on() && this.battle && this.battle.duel; const wg27 = M27 && (M27.wager | 0);
+        if (await confirmBox('Retreat from battle?', wg27 ? `This counts as a defeat, and you lose your ${wg27.toLocaleString()} credit stake to your opponent.` : M27 ? 'This counts as a defeat in this duel.' : 'This counts as a defeat. You keep everything you already own.', 'Retreat')) {
           this.ended = true;
           this.resolvePending(null);
           Player.completeEncounter(this.params, false);

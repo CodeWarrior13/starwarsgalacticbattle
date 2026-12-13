@@ -25,7 +25,65 @@
   const LAUNCH_25 = (() => { try { if (localStorage.getItem('swcg-v25-test') === '1') return 0; } catch (e) { /* storage blocked */ } return root.__v25Test != null ? root.__v25Test : Date.UTC(2026, 10, 22, 12, 0, 0); })();
   // Update 2.6 "Squadron Commander": hidden until its date is set in js/update26.js (testers see it now).
   const LAUNCH_26 = (() => { try { if (localStorage.getItem('swcg-v26-test') === '1') return 0; } catch (e) { /* storage blocked */ } return root.Update26 && root.Update26.at != null ? root.Update26.at : Infinity; })();
+  // Update 2.7 "Rise of the Clans": hidden until its date is set in js/update27.js (testers see it now).
+  const LAUNCH_27 = (() => { try { if (localStorage.getItem('swcg-v27-test') === '1') return 0; } catch (e) { /* storage blocked */ } return root.Update27 && root.Update27.at != null ? root.Update27.at : Infinity; })();
   const ALL_UPDATES = [
+    {
+      v: '2.7', date: 'December 2026', title: 'Rise of the Clans', from: LAUNCH_27,
+      // Guild banners across the top, the numbers, then the notes in sections, each with pictures.
+      theme: 'clans',
+      stats: [['7', 'join requirement types'], ['6', 'guild banners'], ['23', 'card skins'], ['1', 'new card'], ['8', 'new card art'], ['500K', 'top wager']],
+      decos: ['ranked', 'squad', 'cards', 'wear', 'holonet', 'secret', 'credits'],
+      pics: {
+        'Guilds 2.0': [['banner', 'b27_hoth', 'Hoth Blizzard'], ['banner', 'b27_lava', 'Mustafar Lava'], ['banner', 'b27_trench', 'Trench Run']],
+        'Live Duels': [['card', 'boba_fett', 'Boba Fett'], ['card', 'death_trooper', 'Death Trooper']],
+        'Cards & Art': [['card', 'baylan_skoll', 'Baylan Skoll'], ['card', 'chewbacca', 'Chewbacca'], ['card', 'grogu', 'Grogu'], ['card', 'savage_opress', 'Savage Opress'], ['card', 'talzin', 'Mother Talzin']],
+        "Luthen's Gallery & Skins": [['skin', 'hoth_pilot_luke', 'Hoth Pilot Luke'], ['skin', 'grogu_and_the_blue_cookie', 'Grogu and the Blue Cookie'], ['skin', 'daimyo_boba_fett', 'Daimyo Boba Fett'], ['skin', 'ahsoka_the_white', 'Ahsoka the White']],
+      },
+      groups: [
+        ['Guilds 2.0', '⚑', 'Join requirements|guild finder|Guild mailbox|Custom ranks|Remove a member|Guild events|Polls|Guild levels|Guild upgrades|picture banners|Minimum rating|@mention'],
+        ['Live Duels', '⚔', 'Live Duels|Duel bans|wager|Leaving a duel|squad picker|Challenge'],
+        ['HoloNet', '⌬', 'Battle results|profile|Bounties|Bounty pucks|Arena|Find a pilot'],
+        ['Cards & Art', '✦', 'Baylan|New card art'],
+        ["Luthen's Gallery & Skins", '◈', "Luthen|Card skins"],
+        ['Search & Collection', '⌕', 'Search|Advanced|Skins filter'],
+        ['Smoother & Fixed', '▲', ''],
+      ],
+      items: [
+        'NEW|Join requirements: Leaders and Co-Leaders can set up to 3 requirements from 7 types (account level, ranked league, full team, rarity owned, fully promoted cards, battles won and ranked win rate), starting from a preset. Invites skip them, and members keep their place when the bar changes.',
+        'NEW|The guild finder shows a tick or a cross for each requirement, the guilds you already qualify for first, and a Based on your stats tab.',
+        'NEW|Guild mailbox: invitations from guilds land in one place, with who sent them and why they picked you.',
+        'NEW|Custom ranks: name and colour your guild\'s ranks and choose what each one can do.',
+        'NEW|Remove a member for an hour, a day, three days, a week or a time you choose, with a reason they can read.',
+        'NEW|Guild events: Leaders host events with a prize pot of their own Kyber, credits, Beskar or Aurodium. Level-ups, feats and podium finishes get their own cards in guild chat.',
+        'NEW|Polls with more than one answer, and big announcement cards for the news that matters.',
+        'NEW|Guild levels: fill the Vault goal to level your guild up and unlock new upgrades and banners.',
+        'NEW|Guild upgrades include the Comms Array, which adds damage in guild raids.',
+        'NEW|Six picture banners in the Vault, bought with guild Beskar: Coruscant Traffic and Endor Night (5,000), Kyber Caves and Hoth Blizzard (6,000), Mustafar Lava (7,500) and Trench Run (8,000).',
+        'NEW|Minimum rating: a guild can ask for a minimum arena rating to join.',
+        'NEW|Get a notification on this device when someone @mentions you in guild chat.',
+        'IMPROVED|Live Duels: a new lobby with your rank, the rules at a glance and everyone online now. Challenge, invite and match screens show both pilots, a GROUND or FLEET badge and a WAGER tag, and everything behind them pauses so they get your full attention.',
+        'IMPROVED|Duel bans: search with autofill and pictures, a BANNED stamp on every banned card, and a big BANNED moment for each ban, yours and theirs.',
+        'IMPROVED|Wager duels go up to 500,000 credits each side, with new 250K and 500K quick picks.',
+        'NEW|Leaving a duel or wager asks first. Retreating from a wager duel tells you the stake you\'ll lose.',
+        'IMPROVED|The duel squad picker matches the ban screen: Ground or Fleet badge and a search with pictures.',
+        'NEW|Battle results for every HoloNet battle: both squads, turns, damage, knockouts, units lost, your MVP, rating, guild points, your record, and Add friend.',
+        'IMPROVED|The profile pop-up shows a pilot\'s banner, stat cards and their recent results.',
+        'IMPROVED|Bounties: new bounty cards that flip over to tell you about each target and where they were last seen.',
+        'IMPROVED|Bounty pucks open one at a time, on the target the Forge showed you.',
+        'NEW|The Ground and Fleet Arena each have a daily line-up.',
+        'IMPROVED|Find a pilot fills in names as you type and shows each pilot\'s picture, frame and banner.',
+        'NEW|Baylan Skoll joins the galaxy: Patient Blade, Peridean Cut, Force Repel, and his ultimate, Call of the Old Gods, where stone giants rise behind him.',
+        'IMPROVED|New card art for Boba Fett, the Death Trooper, Chewbacca, Grogu, Fennec Shand, Savage Opress, Mother Talzin and the Ewok Warrior: real necks, more detail and new scenes.',
+        'NEW|Search your Collection and squads: start typing and the rest of the name fills in behind your text, with pictures of the closest cards underneath. It finds traits too.',
+        'NEW|Advanced filters: type, side, rarity, role, class, owned, holo finish and sort, each in its own colour, with chips to clear them one by one.',
+        'NEW|Skins filter: show the cards you own a skin for, or every card that has one.',
+        "IMPROVED|Luthen's Gallery, rearranged: a bar with a tab for every shelf, a search box, price and owned filters, and a wishlist (tap the heart on anything).",
+        'NEW|Card skins: 23 new looks in Luthen\'s Gallery, from Hoth Pilot Luke to Grogu and the Blue Cookie. Try one on next to the normal card, buy it with Beskar or Kyber, and equip it. A skin never changes a card\'s stats.',
+        'IMPROVED|Search boxes stay above the on-screen keyboard on phones and tablets.',
+        'IMPROVED|Cards in your Collection lean toward your mouse on PC, with a soft glow underneath.',
+      ],
+    },
     {
       v: '2.6', date: 'December 4, 2026', title: 'Squadron Commander', from: LAUNCH_26,
       // A winter log: lights over Echo Base, the numbers, then the notes in sections.
@@ -597,13 +655,34 @@
         ? `<div class="lbl-hero cos">${bulbs(22)}
           <div class="cos-signs"><span class="cs vk">VEKKO<small>THE FENCE</small></span><span class="cs lu"><i></i>LUTHEN'S GALLERY<i></i></span><span class="cs wa">WATTO'S<small>WAGERS</small></span></div>
           <p class="lbl-kick">Update ${esc(u.v)} · Grand Opening</p><h2 class="lbl-title cos-t">${esc(u.title).toUpperCase()}</h2>${bulbs(22)}</div>`
+        : u.theme === 'clans'
+        ? `<div class="lbl-hero clans"><div class="lbl-stars"></div><div class="cl27-flags" aria-hidden="true">${['#ff9a3c', '#5fd8ff', '#c86aff', '#3ee0b0', '#ffd23f', '#ff5a6a'].map((c, i) => `<i style="--c:${c};--i:${i}"></i>`).join('')}</div>
+          <p class="lbl-kick">Update ${esc(u.v)} · Guilds 2.0</p><h2 class="lbl-title">${esc(u.title).toUpperCase()}</h2><p class="lbl-date">${esc(u.date)}</p></div>`
         : `<div class="lbl-hero"><div class="lbl-stars"></div><div class="lbl-worlds">${worlds}</div>
           <p class="lbl-kick">Update ${esc(u.v)}</p><h2 class="lbl-title">${esc(u.title).toUpperCase()}</h2><p class="lbl-date">${esc(u.date)} · The biggest update yet</p></div>`;
       return `<div class="lbl ${compact ? 'compact' : ''} ${u.theme === 'cosmetic' ? 'cosm' : ''} ${u.theme === 'snow' ? 'snowl' : ''}">
         ${hero}
         <div class="lbl-stats ${(u.stats || []).length > 6 ? 'many' : ''}">${(u.stats || []).map(([n, l], i) => `<div style="--i:${i}"><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>
-        ${secs.filter((x) => x[2].length).map(([title, icon, items], k, arr) => `<section class="lbl-sec deco-${decos[u.groups.findIndex((g) => g[0] === title)] || 'galaxy'} ${k === arr.length - 1 ? 'last' : ''}" style="--i:${k}"><h3><i>${icon}</i><span>${esc(title)}</span><em class="lbl-deco" aria-hidden="true"><b></b><b></b><b></b></em></h3>${this.itemsHtml(items, true)}</section>`).join('')}
+        ${secs.filter((x) => x[2].length).map(([title, icon, items], k, arr) => `<section class="lbl-sec deco-${decos[u.groups.findIndex((g) => g[0] === title)] || 'galaxy'} ${k === arr.length - 1 ? 'last' : ''}" style="--i:${k}"><h3><i>${icon}</i><span>${esc(title)}</span><em class="lbl-deco" aria-hidden="true"><b></b><b></b><b></b></em></h3>${this.picsHtml(u, title)}${this.itemsHtml(items, true)}</section>`).join('')}
       </div>`;
+    },
+
+    // A row of pictures under a section heading (cards, banners, skins). Skin pictures fill in
+    // once the skins file has loaded; anything that can't be drawn is left out.
+    picsHtml(u, title) {
+      const L = u.pics && u.pics[title]; if (!L || !L.length) return '';
+      const esc = root.UI.esc; const D = root.GameData; let skins = false;
+      const out = L.map(([k, id, cap]) => {
+        let art = '';
+        try {
+          if (k === 'card' && D && D.UNIT_MAP[id]) art = root.Art.unitArt(D.UNIT_MAP[id]);
+          else if (k === 'banner' && root.Ban27 && root.Ban27[id]) { const b = root.Ban27[id]; art = typeof b === 'function' ? b() : b; if (art && !/^<svg/.test(art)) art = `<svg viewBox="0 0 400 100" preserveAspectRatio="xMidYMid slice">${art}</svg>`; }
+          else if (k === 'skin' && root.Lu27) { skins = true; return `<figure class="lbl-pic sk"><span data-lblsk="${esc(id)}"></span><figcaption>${esc(cap)}</figcaption></figure>`; }
+        } catch (e) { art = ''; }
+        return art ? `<figure class="lbl-pic ${k}"><span>${art}</span><figcaption>${esc(cap)}</figcaption></figure>` : '';
+      }).join('');
+      if (skins) setTimeout(() => { root.Lu27.load().then(() => document.querySelectorAll('[data-lblsk]:empty').forEach((el) => { el.innerHTML = root.Lu27.art(el.dataset.lblsk) || ''; if (!el.innerHTML) el.closest('.lbl-pic').remove(); })); }, 60);
+      return out ? `<div class="lbl-pics">${out}</div>` : '';
     },
 
     // Light up the banner's worlds (canvas spheres), one after another.

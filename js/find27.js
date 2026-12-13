@@ -16,8 +16,9 @@
   const ui = () => UI().App.ui;
   const st = (ctx) => { const u = ui(); u.f27 = u.f27 || {}; return (u.f27[ctx] = u.f27[ctx] || { q: '', skin: 'off', rar: 'all', role: 'all', own: 'all', cls: 'all', side: 'all', adv: false }); };
   const SK = () => (root.Skins26 && root.Skins26.SKINS) || {};
-  const hasSkin = (id) => !!SK()[id];
-  const ownSkin = (id) => hasSkin(id) && !!(root.Skins26.owned && root.Skins26.owned(id));
+  const L27 = () => root.Lu27;
+  const hasSkin = (id) => !!SK()[id] || !!(L27() && L27().has(id));
+  const ownSkin = (id) => (!!SK()[id] && !!(root.Skins26.owned && root.Skins26.owned(id))) || !!(L27() && L27().owns(id));
   const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ');
   const owns = (id) => !!(root.Player && root.Player.owns && root.Player.owns(id));
   const traitWords = (def) => (D().TRAITS[def.id] || []).map((t) => norm((D().TRAIT_INFO[t] || {}).label || t));
@@ -25,9 +26,9 @@
   const RAR = ['common', 'rare', 'epic', 'legendary', 'mythic', 'secret'];
   const ROLES = [['attacker', 'Attacker'], ['tank', 'Tank'], ['healer', 'Healer'], ['support', 'Support']];
 
-  function keep(ctx, def) {
+  function keep(ctx, def, noQ) {
     if (!on()) return true; const s = st(ctx);
-    if (!match(def, s.q)) return false;
+    if (!noQ && !match(def, s.q)) return false;
     if (s.skin === 'mine' && !ownSkin(def.id)) return false;
     if (s.skin === 'all' && !hasSkin(def.id)) return false;
     if (s.rar !== 'all' && def.rarity !== s.rar) return false;
@@ -43,7 +44,9 @@
   }
 
   // The pool the search looks through: what this screen can show.
-  const poolOf = (ctx) => { const d = D(); if (ctx === 'sq') { const k = st('sq').kind; return d.UNITS.filter((u) => (!k || u.kind === k) && owns(u.id)); } return d.UNITS; };
+  // Suggestions only come from cards the Advanced filters allow, so the two narrow down together.
+  const colOk = (u) => { const x = ui(); if (x.collectionKind === 'holonet') return !!(root.HN && root.HN.card) && (root.HN.HN_IDS ? root.HN.HN_IDS.includes(u.id) : true); return (x.collectionKind === 'all' || u.kind === x.collectionKind) && (x.collectionFaction === 'all' || u.faction === x.collectionFaction) && (x.collectionClass === 'all' || D().classesOf(u).includes(x.collectionClass)) && (x.collectionHolo !== 'holo' || !!(root.Player.state.units[u.id] && root.Player.state.units[u.id].holo)); };
+  const poolOf = (ctx) => { const d = D(); if (ctx === 'sq') { const k = st('sq').kind; return d.UNITS.filter((u) => (!k || u.kind === k) && owns(u.id) && keep('sq', u, true)); } return d.UNITS.filter((u) => keep('col', u, true) && colOk(u)); };
   const ranked = (ctx, q) => { const nq = norm(q).trim(); if (!nq) return []; const pool = poolOf(ctx);
     const score = (u) => { const n = norm(u.name); if (n.startsWith(nq)) return 0; if (n.split(' ').some((w) => w.startsWith(nq))) return 1; if (n.includes(nq)) return 2; if (traitWords(u).some((w) => w.startsWith(nq))) return 3; return 9; };
     return pool.map((u) => [score(u), u]).filter(([sc]) => sc < 9).sort((a, b) => a[0] - b[0] || (owns(b[1].id) - owns(a[1].id)) || a[1].name.localeCompare(b[1].name)).map(([, u]) => u); };
@@ -112,7 +115,7 @@
       <div class="f27-adv" data-f27panel ${s.adv ? '' : 'hidden'}></div>`;
     const at = o.at ? v.querySelector(o.at) : null;
     if (at) at.parentNode.insertBefore(box, at); else v.appendChild(box);
-    const inp = box.querySelector('input'); const gh = box.querySelector('.f27-ghost'); const sg = box.querySelector('.f27-sugg');
+    const inp = box.querySelector('input'); const gh = box.querySelector('.f27-ghost'); const sg = box.querySelector('.f27-sugg'); keyboardSafe(inp, sg);
     let t = 0; let pick = -1;
     const redraw = () => { clearTimeout(t); t = setTimeout(() => o.render(), 140); };
     const drawGhost = () => { const q = inp.value; gh.querySelector('i').textContent = q; gh.querySelector('em').textContent = ghostFor(ctx, q); };
@@ -177,7 +180,7 @@
   // The faint autofill for any search box: wraps the input, shows the rest of the
   // best name match behind the text; Tab, → (at the end) or Enter takes it.
   function ghostify(inp, names, opts = {}) {
-    if (!inp || inp.__g27) return; inp.__g27 = true;
+    if (!inp || inp.__g27) return; inp.__g27 = true; keyboardSafe(inp, opts.list || (() => { const w = inp.closest('.bs27'); return w && w.querySelector('.bs27-ac'); }));
     const wrap = document.createElement('span'); wrap.className = 'g27w'; inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
     const gh = document.createElement('span'); gh.className = 'g27'; gh.setAttribute('aria-hidden', 'true'); gh.innerHTML = '<i></i><em></em>'; wrap.appendChild(gh);
     const cs = getComputedStyle(inp); ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom', 'borderLeftWidth', 'textIndent'].forEach((k) => { gh.style[k] = cs[k]; });
@@ -186,6 +189,18 @@
     const draw = () => { const q = inp.value; best = ''; if (q.trim()) { const lq = q.toLowerCase(); best = (names() || []).find((n) => n && n.toLowerCase().startsWith(lq) && n.length > q.length) || ''; } gh.querySelector('i').textContent = q; gh.querySelector('em').textContent = best ? best.slice(q.length) : ''; };
     inp.addEventListener('input', draw); inp.addEventListener('focus', draw); inp.addEventListener('blur', () => { gh.querySelector('em').textContent = ''; });
     inp.addEventListener('keydown', (e) => { if (!best) return; if (e.key === 'Tab' || (e.key === 'ArrowRight' && inp.selectionStart === inp.value.length) || (e.key === 'Enter' && opts.enterTakes)) { e.preventDefault(); e.stopPropagation(); inp.value = best; inp.dispatchEvent(new Event('input', { bubbles: true })); } }, true);
+  }
+
+  // On phones and tablets the on-screen keyboard covers the bottom of the screen. While a search box
+  // has focus, keep it near the top of what's visible and stop its drop-down at the keyboard.
+  function keyboardSafe(inp, list) {
+    if (!inp || inp.__kb27) return; inp.__kb27 = true; const vv = root.visualViewport; if (!vv) return;
+    const fit = () => { if (document.activeElement !== inp) return; const kb = root.innerHeight - vv.height > 120; const r = inp.getBoundingClientRect();
+      if (kb && (r.top > vv.height * 0.35 || r.top < 0)) inp.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      const l = typeof list === 'function' ? list() : list; if (l) l.style.maxHeight = kb ? Math.max(120, vv.height - Math.max(0, inp.getBoundingClientRect().bottom) - 12) + 'px' : ''; };
+    inp.addEventListener('focus', () => { setTimeout(fit, 320); vv.addEventListener('resize', fit); });
+    inp.addEventListener('input', fit);
+    inp.addEventListener('blur', () => { vv.removeEventListener('resize', fit); });
   }
   const thumbHtml = (id) => { const d = D().UNIT_MAP[id]; return d ? `<span class="g27th r-${d.rarity}">${thumb(d)}</span>` : ''; };
   const css = document.createElement('style');
@@ -229,10 +244,10 @@
 .f27-seg button.on{background:color-mix(in srgb,var(--bc) 34%,#0f1c33)!important;border-color:var(--bc)!important;color:#fff;box-shadow:0 0 10px -2px var(--bc)}
 .f27-g:has([data-f27k="skin"]){--ac:#c86aff}.f27-g:has([data-f27k="kind"]){--ac:#5fd8ff}.f27-g:has([data-f27k="faction"]),.f27-g:has([data-f27k="side"]){--ac:#b8c4d8}
 .f27-g:has([data-f27k="rar"]){--ac:#ffd23f}.f27-g:has([data-f27k="role"]){--ac:#ff8a5a}.f27-g:has([data-f27k="cls"]){--ac:#3ee0b0}.f27-g:has([data-f27k="own"]){--ac:#7af07a}.f27-g:has([data-f27k="holo"]){--ac:#ff7ad8}.f27-g:has([data-f27k="sort"]){--ac:#ffb84a}
-:is([data-f27k="faction"],[data-f27k="side"]) [data-v="light"]{--bc:#4aa8ff;color:#9fd0ff}:is([data-f27k="faction"],[data-f27k="side"]) [data-v="dark"]{--bc:#ff4a4a;color:#ff9a9a}
+:is([data-f27k="faction"],[data-f27k="side"]) [data-v="light"]{--bc:#2a74c8;color:#7ab4ec}:is([data-f27k="faction"],[data-f27k="side"]) [data-v="dark"]{--bc:#ff4a4a;color:#ff9a9a}
 [data-f27k="rar"] [data-v="common"]{--bc:#a8b4c6;color:#c8d2e0}[data-f27k="rar"] [data-v="rare"]{--bc:#4aa8ff;color:#9fd0ff}[data-f27k="rar"] [data-v="epic"]{--bc:#b06aff;color:#d0a8ff}[data-f27k="rar"] [data-v="legendary"]{--bc:#ffb42a;color:#ffd890}[data-f27k="rar"] [data-v="mythic"]{--bc:#ff5a6a;color:#ffa8b0}[data-f27k="rar"] [data-v="secret"]{--bc:#5affd0;color:#a8ffe8}
 [data-f27k="role"] [data-v="attacker"]{--bc:#ff6a4a}[data-f27k="role"] [data-v="tank"]{--bc:#6a9aff}[data-f27k="role"] [data-v="healer"]{--bc:#5ae08a}[data-f27k="role"] [data-v="support"]{--bc:#ffd23f}
-[data-f27k="holo"] [data-v="holo"].on{background:linear-gradient(120deg,#ff7ad8,#7ad8ff,#c8ff7a)!important;color:#1a1020;border-color:#fff!important}
+.f27-seg [data-v="all"],.f27-seg [data-v="off"]{--bc:#b8c4d8}[data-f27k="own"] [data-v="owned"]{--bc:#3ed878;color:#8af0b0}[data-f27k="own"] [data-v="missing"]{--bc:#ff9a3a;color:#ffc08a;border-style:dashed!important}[data-f27k="holo"] [data-v="holo"].on{background:linear-gradient(120deg,#ff7ad8,#7ad8ff,#c8ff7a)!important;color:#1a1020;border-color:#fff!important}
 .f27-adv.f27-anim{animation:f27o .26s cubic-bezier(.2,.9,.3,1.1);transform-origin:top center}.f27-adv.f27-anim>*{animation:f27g .32s ease both}
 .f27-adv>:nth-child(2){animation-delay:.03s}.f27-adv>:nth-child(3){animation-delay:.06s}.f27-adv>:nth-child(4){animation-delay:.09s}.f27-adv>:nth-child(5){animation-delay:.12s}.f27-adv>:nth-child(6){animation-delay:.15s}.f27-adv>:nth-child(7){animation-delay:.18s}.f27-adv>:nth-child(n+8){animation-delay:.21s}
 @keyframes f27o{from{opacity:0;transform:translateY(-8px) scaleY(.94)}to{opacity:1;transform:none}}@keyframes f27g{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
@@ -240,5 +255,5 @@
 @media(min-width:900px){.f27{max-width:980px;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}.f27-bar{grid-column:1}.f27-row{grid-column:2;justify-content:flex-end;flex-wrap:nowrap}.f27-chips,.f27-adv{grid-column:1/-1}.f27-advbtn{height:48px;padding:0 20px;font-size:14px}.f27-adv{grid-template-columns:repeat(3,minmax(0,1fr))}.f27-count{white-space:nowrap}}
 @media(max-width:600px){.f27-adv{grid-template-columns:minmax(0,1fr)}.f27-search{height:46px}}`;
   document.head.appendChild(css);
-  root.Find27 = { on, keep, mount, sync, ownSkin, hasSkin, ghostify, thumbHtml };
+  root.Find27 = { on, keep, mount, sync, ownSkin, hasSkin, ghostify, thumbHtml, keyboardSafe };
 })(window);
