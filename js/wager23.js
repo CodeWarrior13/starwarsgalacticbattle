@@ -2,7 +2,7 @@
 //
 // Unlocks for the rest of a season once you reach Silver III in it (a new
 // season locks it again). After both bans, the two players get 45 seconds to
-// agree a stake (1,000 to 100,000 credits, never more than either of them
+// agree a stake (1,000 to 100,000 credits, 500,000 from 2.7, never more than either of them
 // has): offer, counter, accept, and chat with no slow-down. Both wagers come
 // out the moment the deal is struck, so leaving can't save them. The winner
 // takes both, minus a 10% house tax that leaves the game; a draw hands each
@@ -18,7 +18,8 @@
   const { esc, fmt, openModal, toast } = UI;
   const P = () => root.Player;
   const MIN = 1000;
-  const MAX = 100000;
+  // 2.7 raises the top stake to 500K; before it, 100K.
+  const MAXV = () => (root.Update27 && root.Update27.on && root.Update27.on() ? 500000 : 100000);
   const TAX = 0.1;
   const DEAL_MS = 45000;
   const DAILY = 5;
@@ -111,7 +112,7 @@
   const short = (n) => (n >= 1000 ? `${n % 1000 ? (n / 1000).toFixed(1) : n / 1000}K` : String(n));
   function table(Pp, api) {
     api.closeWait(Pp);
-    const W = Pp.wgs = { cap: 0, mine: Math.min(credits(), MAX), theirs: 0, offer: null, myLock: 0, theirLock: 0, chat: [], end: Date.now() + DEAL_MS, dealt: false, pick: 0 };
+    const W = Pp.wgs = { cap: 0, mine: Math.min(credits(), MAXV()), theirs: 0, offer: null, myLock: 0, theirLock: 0, chat: [], end: Date.now() + DEAL_MS, dealt: false, pick: 0 };
     api.say(Pp, { act: 'hi', bal: W.mine });
     const m = openModal(`<div class="wg"><div class="wg-top"><div class="p"><b>You</b><small>${fmt(credits())} credits</small></div><span class="wg-timer" data-wg="ring"><b data-wg="secs">45</b></span><div class="p"><b>${esc(Pp.who)}</b><small data-wg="their">connecting…</small></div></div>
       <div data-wg="body"></div>
@@ -120,7 +121,7 @@
       <div class="wg-foot"><button type="button" class="btn" data-wgx="leave">Leave duel</button></div></div>`, { small: true, dismissable: false, cls: 'wg-modal' });
     Pp.ui = m;
     const $ = (k) => m.root.querySelector(`[data-wg="${k}"]`);
-    const cap = () => Math.max(0, Math.floor(Math.min(W.mine, W.theirs || 0, MAX) / 1000) * 1000);
+    const cap = () => Math.max(0, Math.floor(Math.min(W.mine, W.theirs || 0, MAXV()) / 1000) * 1000);
     const drawBody = () => {
       const c = cap();
       if (!W.theirs) { $('body').innerHTML = '<p class="wg-wait"><span class="ho-spin"></span> Waiting for their balance…</p>'; return; }
@@ -129,7 +130,7 @@
       W.pick = Math.min(W.pick, c);
       const o = W.offer;
       const theirsOpen = o && o.by === 'them';
-      const quick = [5000, 10000, 50000, 100000].filter((n) => n <= c);
+      const quick = [5000, 10000, 50000, 100000, 250000, 500000].filter((n) => n <= c);
       $('body').innerHTML = `<div class="wg-offer ${o ? '' : 'none'}"><small>${o ? (o.by === 'me' ? 'Your offer' : `${esc(Pp.who)} offers`) : 'No offer yet'}</small><b>${o ? fmt(o.amt) : '—'}</b><small>Max this match: ${fmt(c)} · winner takes both, minus 10%</small></div>
         <div class="wg-pick"><input type="range" min="${MIN}" max="${c}" step="1000" value="${W.pick}" data-wg="range" aria-label="Wager amount"><b data-wg="pickv">${fmt(W.pick)}</b></div>
         <div class="wg-quick">${quick.map((n) => `<button type="button" class="${W.pick === n ? 'on' : ''}" data-wgq="${n}">${short(n)}</button>`).join('')}${quick.includes(c) ? '' : `<button type="button" class="${W.pick === c ? 'on' : ''}" data-wgq="${c}">Max</button>`}</div>
@@ -191,7 +192,7 @@
       if (W.dealt) return;
       const a = d.act;
       if (a === 'hi') {
-        W.theirs = Math.max(0, Math.min(MAX, d.bal | 0));
+        W.theirs = Math.max(0, Math.min(MAXV(), d.bal | 0));
         const t = $('their');
         if (t) t.textContent = `can wager ${fmt(W.theirs)}`;
         return drawBody();
@@ -281,7 +282,7 @@
       return `<div class="wg-lock"><b>Reach ${esc(need.name)} this season</b><p>Wager duels open for the rest of the season once you get there. A new season locks them again.</p><i><b style="width:${pct}%"></b></i><span>${esc(HN.divOf(h.rating).name)} · ${fmt(h.rating)} / ${fmt(need.min)} rating</span></div>
         <p class="muted small" style="text-align:center">Wager 1,000 to 100,000 credits on a ranked duel. Winner takes both, minus a 10% house tax.</p>`;
     }
-    const rules = `<p class="muted" style="margin:0">Challenge a player who's online now. After bans you both have 45 seconds to agree a stake: ${fmt(MIN)} to ${fmt(MAX)} credits, never more than either of you has. The winner takes both wagers minus a 10% house tax. Rating counts like any ranked duel, and leaving counts as a loss. Up to ${DAILY} wager duels a day with the same pilot.</p>`;
+    const rules = `<p class="muted" style="margin:0">Challenge a player who's online now. After bans you both have 45 seconds to agree a stake: ${fmt(MIN)} to ${fmt(MAXV())} credits, never more than either of you has. The winner takes both wagers minus a 10% house tax. Rating counts like any ranked duel, and leaving counts as a loss. Up to ${DAILY} wager duels a day with the same pilot.</p>`;
     if (credits() < MIN) return `${rules}<div class="hn-free"><span class="grow"><b>You need ${fmt(MIN)} credits to wager.</b> You have ${fmt(credits())}.</span></div>`;
     const body = off ? '<div class="hn-free"><span class="grow"><b>You\'re offline.</b> Wager duels need an internet connection.</span></div>'
       : !connected ? `<div class="hn-free"><span class="grow">${tried ? '<b>Live Duels can\'t connect.</b> Check your internet connection.' : 'Connecting…'}</span></div>`
@@ -301,7 +302,7 @@
   function init() {
     if (HN || !root.HN || !root.HN.Duel) return;
     HN = root.HN;
-    HN.Wager = { on, unlocked, ready, canStart, canAccept, table: tableAndFlush, msg, settle, rows, prepEnded, lobby, MIN, MAX, TAX, DAILY };
+    HN.Wager = { on, unlocked, ready, canStart, canAccept, table: tableAndFlush, msg, settle, rows, prepEnded, lobby, MIN, get MAX() { return MAXV(); }, TAX, DAILY };
     // A wager left hanging by a closed tab or crash is a loss; clear the note.
     try { const e = JSON.parse(localStorage.getItem(ESCROW) || 'null'); if (e && Date.now() - e.at > 30 * 60000) release(); } catch (e) { /* ignore */ }
   }
