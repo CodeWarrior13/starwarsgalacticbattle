@@ -101,3 +101,7 @@ New proposals:
 - `r9-guild-banners.png`: Mustafar without the grey building, keeps on rock spires; the Trench Run rebuilt with dense walls and floor, rim turrets, X-wings chased by TIEs.
 - `r9-baylan-ultimate.png`: Baylan's new ultimate, Call of the Old Gods. `r9-comms-array.png`: the Comms Array guild upgrade picture.
 Skin designs are kept in `docs/skins`.
+
+## Round 10 (Dec 13)
+Approved: Jango Fett (`r9-redraws.png`), the Fleet Arena line-up with Bo-Katan upright (`r9-rotation-fleet.png`), the Mustafar Lava and Trench Run banners (`r9-guild-banners.png`). All six picture banners and both arena line-ups are now in the 2.7 test build.
+New proposals: `r10-death-trooper.png` (broader, Stormtrooper-pattern armour in black), `r10-boba.png` (no braid chain, far more helmet detail), `r10-luthen-mock.png` (Luthen's Gallery redesign with a skins shelf). Skin drafts are in `docs/skins/r10`.

@@ -18,3 +18,32 @@ they can go straight into the weekly suggestions, ready to look at. Add each new
 
 ## Mandalorian Fighter liveries (2.7, see docs/art-ref/README.md)
 - Death Watch (blue), Bo-Katan Kryze (white hull, teal bands, owl crest), Death Trooper Squadron (black hull, crimson bands).
+
+## Round 10 skin drafts (Dec 13, 2026; for approval, aimed at Luthen's rotation)
+25 drafts for well-known cards and ships. Each starts from the card's real portrait, swaps the scene, recolours the
+outfit or hull and adds the pieces that make the look. The code that draws them is `r10/skins-source.js`.
+- `r10/sk_00.png`: **Hoth Pilot Luke** (luke). Orange flight suit, white chest box and harness, on the snow at Echo Base.
+- `r10/sk_01.png`: **Bespin Luke** (luke). Tan fatigues and a utility belt, high above Cloud City.
+- `r10/sk_02.png`: **Endor Leia** (leia). Camouflage poncho and braids, in the forest moon’s redwoods.
+- `r10/sk_03.png`: **Old Ben Kenobi** (obi_wan). The desert hermit: a heavy brown hood and cloak over sand-coloured robes.
+- `r10/sk_04.png`: **Dagobah Yoda** (yoda). In his swamp, with his gimer stick and a lamp-lit hut behind.
+- `r10/sk_05.png`: **Hoth Chewbacca** (chewbacca). Snow caught in his fur and on his bandolier, in the Echo Base hangar cold.
+- `r10/sk_06.png`: **Jakku Scavenger Rey** (rey). Light wraps, arm bindings and her salvage goggles, on the dunes of Jakku.
+- `r10/sk_07.png`: **Supreme Leader Kylo** (kylo_ren). His repaired helmet with glowing red seams, on Mustafar’s ash.
+- `r10/sk_08.png`: **Daimyo Boba Fett** (boba_fett). A black robe over his armour, on the throne room floor of Jabba’s old palace.
+- `r10/sk_09.png`: **Ahsoka the White** (ahsoka). White robes and grey leathers, under the light of a Mortis sky.
+- `r10/sk_10.png`: **Geonosis Mace** (mace_windu). In the execution arena, purple blade lit, dust in the air.
+- `r10/sk_11.png`: **Maul, Shadow Collective** (darth_maul). A dark cape and a Mandalorian night behind him.
+- `r10/sk_12.png`: **Sandtrooper** (stormtrooper). Dusty white armour, the orange pauldron of a squad leader, on Tatooine.
+- `r10/sk_13.png`: **501st Legion Trooper** (clone_trooper). Blue 501st markings on the helmet and armour.
+- `r10/sk_14.png`: **212th Attack Battalion** (clone_trooper). Cody’s orange markings and a visor on the helmet.
+- `r10/sk_15.png`: **Beskar Grogu** (grogu). The little chainmail shirt the Armorer made him, gleaming silver.
+- `r10/sk_16.png`: **Senator Palpatine** (palpatine). Deep red senatorial robes with gold trim, in the Galactic Senate.
+- `r10/sk_17.png`: **Mustafar Anakin** (anakin). Scorched robes, burning eyes, the lava river behind him.
+- `r10/sk_18.png`: **Full Beskar Mando** (din_djarin). Every piece of armour in polished beskar, with a bright glint.
+- `r10/sk_19.png`: **Black Squadron X-wing** (x_wing). Poe Dameron’s black and gold T-70 colours.
+- `r10/sk_20.png`: **Blue Squadron X-wing** (x_wing). The Scarif strike colours: blue bands on a weathered hull.
+- `r10/sk_21.png`: **Inquisitor TIE** (tie_fighter). Black hull with blood-red wing panels.
+- `r10/sk_22.png`: **Lando’s Falcon** (falcon). Fresh off the lot: gleaming white hull with blue trim, like when Lando owned her.
+- `r10/sk_23.png`: **Phoenix Squadron A-wing** (a_wing). The Rebels-era orange and green paint of Phoenix Squadron.
+- `r10/sk_24.png`: **Jango’s Slave I** (slave_one). The original blue-grey livery Jango flew at Kamino.

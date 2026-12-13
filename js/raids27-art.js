@@ -2661,19 +2661,25 @@
   const st = document.createElement('style'); st.id = 'hover27';
   st.textContent = '@media (hover:hover) and (pointer:fine){'
     + 'body .ucard:hover{transform:none}body .ucard:hover::before{animation:none!important}'
-    + 'body .ucard{--rx:0deg;--ry:0deg;--gx:0;--gy:0;transition:transform .35s cubic-bezier(.2,.7,.25,1),box-shadow .25s ease}'
-    + 'body .ucard.t27h{transform:perspective(700px) translateY(-6px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.04);z-index:3;box-shadow:0 18px 24px -14px color-mix(in srgb,var(--r) 90%,transparent),0 0 20px -6px color-mix(in srgb,var(--r) 75%,transparent),0 12px 26px -14px rgba(0,0,0,.85)}'
-    + 'body .ucard.t27h::before{opacity:1;inset:-50%;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.26),rgba(255,255,255,.06) 20%,transparent 38%);background-size:auto;transform:translate(calc(var(--gx) * 25%),calc(var(--gy) * 25%));transition:transform .35s cubic-bezier(.2,.7,.25,1)}'
+    + 'body .ucard{transition:transform .35s cubic-bezier(.2,.7,.25,1),box-shadow .25s ease}'
+    + 'body .ucard.t27h{z-index:3;will-change:transform;transition:box-shadow .25s ease;box-shadow:0 18px 24px -14px color-mix(in srgb,var(--r) 90%,transparent),0 0 20px -6px color-mix(in srgb,var(--r) 75%,transparent),0 12px 26px -14px rgba(0,0,0,.85)}'
     + 'body .ucard.t27h:has(.sk26){box-shadow:0 0 0 1px #ffd86a,0 18px 26px -12px #ff6ad5,0 0 26px -4px #ffd86a,0 12px 26px -14px rgba(0,0,0,.85)}'
-    + 'body.perf-on .ucard.t27h{transform:translateY(-4px);}body.perf-on .ucard.t27h::before{opacity:0}'
-    + 'body .flip-front .ucard.t27h{transform:none;box-shadow:none}}'
-    + '@media (prefers-reduced-motion:reduce){.ucard.t27h{transform:translateY(-3px)!important}}';
+    + '.t27s{position:absolute;left:-50%;top:-50%;width:200%;height:200%;z-index:4;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.24),rgba(255,255,255,.05) 20%,transparent 36%);transition:opacity .25s;will-change:transform}'
+    + 'body .ucard.t27h .t27s{opacity:1}body.perf-on .t27s{display:none}'
+    + 'body .flip-front .ucard.t27h{box-shadow:none}}'
+    + '@media (prefers-reduced-motion:reduce){.t27s{display:none}}';
   document.head.appendChild(st);
-  (function () { const fine = root.matchMedia && root.matchMedia('(hover: hover) and (pointer: fine)'); if (!fine || !fine.matches) return; const MAX = 8; let cur = null, nx = 0, ny = 0, frame = 0;
-    const paint = () => { frame = 0; if (!cur) return; cur.style.setProperty('--rx', (-ny * MAX).toFixed(2) + 'deg'); cur.style.setProperty('--ry', (nx * MAX).toFixed(2) + 'deg'); cur.style.setProperty('--gx', nx.toFixed(3)); cur.style.setProperty('--gy', ny.toFixed(3)); };
-    const drop = () => { if (!cur) return; const c = cur; cur = null; if (frame) { cancelAnimationFrame(frame); frame = 0; } c.classList.remove('t27h'); ['--rx', '--ry', '--gx', '--gy'].forEach((k) => c.style.removeProperty(k)); };
-    document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const card = e.target && e.target.closest ? e.target.closest('.ucard') : null; if (card !== cur) drop();
-      if (!card || !card.isConnected || card.closest('.flip-front')) return; const r = card.getBoundingClientRect(); if (!r.width) return; cur = card;
-      nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)); ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1)); card.classList.add('t27h'); if (!frame) frame = requestAnimationFrame(paint); }, { passive: true });
-    document.documentElement.addEventListener('pointerleave', drop); })();
+  // One card at a time; its size is measured once when the mouse arrives, and each frame writes a
+  // single transform on the card and one on its shine (no style variables, so nothing else restyles).
+  (function () { const fine = root.matchMedia && root.matchMedia('(hover: hover) and (pointer: fine)'); if (!fine || !fine.matches) return; const MAX = 8; let cur = null, box = null, sh = null, nx = 0, ny = 0, frame = 0;
+    const reduce = root.matchMedia('(prefers-reduced-motion: reduce)');
+    let lx = 9, ly = 9, lt = 0;
+    const paint = (ts) => { frame = 0; if (!cur) return; if (ts - lt < 32 || (Math.abs(nx - lx) < 0.05 && Math.abs(ny - ly) < 0.05)) { if (Math.abs(nx - lx) >= 0.05 || Math.abs(ny - ly) >= 0.05) frame = requestAnimationFrame(paint); return; } lt = ts; lx = nx; ly = ny; const still = document.body.classList.contains('perf-on') || reduce.matches || cur.closest('.flip-front');
+      cur.style.transform = still ? 'translateY(-4px)' : `perspective(700px) translateY(-6px) rotateX(${(-ny * MAX).toFixed(2)}deg) rotateY(${(nx * MAX).toFixed(2)}deg) scale(1.04)`;
+      if (sh && !still) sh.style.transform = `translate(${(nx * 25).toFixed(1)}%,${(ny * 25).toFixed(1)}%)`; };
+    const drop = () => { if (!cur) return; const c = cur; cur = null; lx = 9; ly = 9; box = null; if (frame) { cancelAnimationFrame(frame); frame = 0; } c.classList.remove('t27h'); c.style.transform = ''; if (sh) sh.style.transform = ''; sh = null; };
+    document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const t = e.target; const card = t && t.closest ? t.closest('.ucard') : null; if (card !== cur) { drop(); if (!card || !card.isConnected) return;
+        cur = card; box = card.getBoundingClientRect(); sh = card.querySelector(':scope > .t27s'); if (!sh) { sh = document.createElement('span'); sh.className = 't27s'; card.appendChild(sh); } card.classList.add('t27h'); }
+      if (!box || !box.width) return; nx = Math.max(-1, Math.min(1, ((e.clientX - box.left) / box.width) * 2 - 1)); ny = Math.max(-1, Math.min(1, ((e.clientY - box.top) / box.height) * 2 - 1)); if (!frame) frame = requestAnimationFrame(paint); }, { passive: true });
+    addEventListener('scroll', drop, { passive: true }); document.documentElement.addEventListener('pointerleave', drop); })();
 })(window);
