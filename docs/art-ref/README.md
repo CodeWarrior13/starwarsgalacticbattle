@@ -128,3 +128,8 @@ New proposals:
 - `r13-grogu.png`: Grogu's normal card, slimmer, with a small robed body and a little neck.
 - `r13-grogu-cookie.png`, `r13-grogu-pram.png`: the two Grogu skins reworked.
 Source: `r13-art-source.js` (`Art13`).
+
+## Round 14 (Dec 13)
+- `r14-chewbacca.png`: Chewbacca's normal card with the round 12 neck, on Kashyyyk instead of space.
+- `r14-grogu.png`: Grogu's normal card, slim, no hands, in the Razor Crest's hold (riveted walls, hyperspace viewport, cargo, the silver lever ball).
+Source: `r14-art-source.js` (`Art14`).

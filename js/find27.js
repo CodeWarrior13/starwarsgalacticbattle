@@ -64,7 +64,7 @@
       const inKind = d.UNITS.filter((x) => u.collectionKind === 'all' || u.collectionKind === 'holonet' || x.kind === u.collectionKind);
       const classes = Object.entries(d.CLASS_INFO).filter(([k]) => inKind.some((x) => d.classesOf(x).includes(k)));
       const sorts = (UI().SORTS27 || []);
-      return `<div class="f27-g"><small>Type</small>${seg('kind', u.collectionKind, kinds)}</div>
+      return `<div class="f27-g wide f27-sk"><small>✦ Skins</small>${seg('skin', s.skin, [['off', 'Any card'], ['mine', 'Skins I own'], ['all', 'Every card with a skin']])}</div>` + `<div class="f27-g"><small>Type</small>${seg('kind', u.collectionKind, kinds)}</div>
         <div class="f27-g"><small>Side</small>${seg('faction', u.collectionFaction, [['all', 'Both'], ['light', 'Light'], ['dark', 'Dark']])}</div>
         <div class="f27-g"><small>Rarity</small>${rar}</div>
         <div class="f27-g"><small>Role</small>${seg('role', s.role, [['all', 'All'], ...ROLES])}</div>
@@ -76,7 +76,7 @@
     }
     const k = st('sq').kind; const pool = d.UNITS.filter((x) => x.kind === k && owns(x.id));
     const classes = Object.entries(d.CLASS_INFO).filter(([c]) => pool.some((x) => d.classesOf(x).includes(c)));
-    return `<div class="f27-g"><small>Side</small>${seg('side', s.side, [['all', 'Both'], ['light', 'Light'], ['dark', 'Dark']])}</div>
+    return `<div class="f27-g wide f27-sk"><small>✦ Skins</small>${seg('skin', s.skin, [['off', 'Any card'], ['mine', 'Skins I own'], ['all', 'Every card with a skin']])}</div>` + `<div class="f27-g"><small>Side</small>${seg('side', s.side, [['all', 'Both'], ['light', 'Light'], ['dark', 'Dark']])}</div>
       <div class="f27-g"><small>Rarity</small>${rar}</div>
       <div class="f27-g wide"><small>Class</small>${seg('cls', s.cls, [['all', 'All'], ...classes.map(([c, i]) => [c, `${i.icon} ${i.label}`])])}</div>
       <div class="f27-foot"><button type="button" class="f27-reset" data-f27reset>Reset all</button><button type="button" class="f27-done" data-f27adv>Done</button></div>`;
@@ -107,8 +107,7 @@
     const box = document.createElement('div'); box.className = 'f27'; box.dataset.f27 = ctx;
     box.innerHTML = `<div class="f27-bar"><label class="f27-search">${ICON}<span class="f27-field"><span class="f27-ghost" aria-hidden="true"><i></i><em></em></span><input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Search cards or traits…" aria-label="Search cards" value="${esc(s.q)}"></span><button type="button" class="f27-x" data-f27x aria-label="Clear search" ${s.q ? '' : 'hidden'}>×</button></label>
       <div class="f27-sugg" role="listbox" hidden></div></div>
-      <div class="f27-row"><div class="f27-skins" role="group" aria-label="Skins"><span>✦ Skins</span>${[['off', 'Off'], ['mine', 'Mine'], ['all', 'All']].map(([k, l]) => `<button type="button" data-f27skin="${k}" class="${s.skin === k ? 'on' : ''}">${l}</button>`).join('')}</div>
-        <button type="button" class="f27-advbtn ${s.adv ? 'open' : ''}" data-f27adv aria-expanded="${!!s.adv}">Advanced<b data-f27n></b><i>▾</i></button><span class="f27-count" data-f27count></span></div>
+      <div class="f27-row"><button type="button" class="f27-advbtn ${s.adv ? 'open' : ''}" data-f27adv aria-expanded="${!!s.adv}">Advanced<b data-f27n></b><i>▾</i></button><span class="f27-count" data-f27count></span></div>
       <div class="f27-chips" data-f27chips></div>
       <div class="f27-adv" data-f27panel ${s.adv ? '' : 'hidden'}></div>`;
     const at = o.at ? v.querySelector(o.at) : null;
@@ -124,7 +123,8 @@
     const setQ = (q) => { inp.value = q; s.q = q; box.querySelector('[data-f27x]').hidden = !q; drawGhost(); drawSugg(); redraw(); };
     const accept = () => { const g = gh.querySelector('em').textContent; if (!g) return false; const best = ranked(ctx, inp.value)[0]; setQ(best ? best.name : inp.value + g); return true; };
     inp.addEventListener('input', () => setQ(inp.value));
-    inp.addEventListener('focus', () => { drawGhost(); drawSugg(); });
+    // On short screens (phones sideways) bring the bar near the top so the pictures fit under it.
+    inp.addEventListener('focus', () => { drawGhost(); drawSugg(); if (window.innerHeight < 560) { const hd = document.querySelector('.topbar'); const hb = hd && getComputedStyle(hd).position !== 'static' ? hd.getBoundingClientRect().bottom : 0; const top = box.getBoundingClientRect().top - hb - 8; if (Math.abs(top) > 12) window.scrollBy({ top, behavior: 'smooth' }); } });
     inp.addEventListener('blur', () => setTimeout(() => { if (!box.contains(document.activeElement)) sg.hidden = true; }, 150));
     inp.addEventListener('keydown', (e) => {
       const opts = [...sg.querySelectorAll('[data-f27s]')];
@@ -167,17 +167,31 @@
     const box = v && v.querySelector(`.f27[data-f27="${ctx}"]`); if (!box) return; const s = st(ctx);
     const c = chips(ctx);
     box.querySelector('[data-f27chips]').innerHTML = c.map(([k, l]) => `<button type="button" data-f27drop="${k}">${esc(l)}<i>×</i></button>`).join('');
-    box.querySelector('[data-f27n]').textContent = c.filter(([k]) => k !== 'skin').length || '';
-    box.querySelectorAll('[data-f27skin]').forEach((b) => b.classList.toggle('on', b.dataset.f27skin === s.skin));
-    const ab = box.querySelector('.f27-advbtn'); ab.classList.toggle('open', !!s.adv); ab.setAttribute('aria-expanded', !!s.adv);
+    box.querySelector('[data-f27n]').textContent = c.length || '';
+        const ab = box.querySelector('.f27-advbtn'); ab.classList.toggle('open', !!s.adv); ab.setAttribute('aria-expanded', !!s.adv);
     const p = box.querySelector('[data-f27panel]'); p.hidden = !s.adv; if (s.adv) p.innerHTML = advHtml(ctx);
     if (typeof n === 'number') box.querySelector('[data-f27count]').textContent = `${n} card${n === 1 ? '' : 's'}`;
   }
 
+
+  // The faint autofill for any search box: wraps the input, shows the rest of the
+  // best name match behind the text; Tab, → (at the end) or Enter takes it.
+  function ghostify(inp, names, opts = {}) {
+    if (!inp || inp.__g27) return; inp.__g27 = true;
+    const wrap = document.createElement('span'); wrap.className = 'g27w'; inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+    const gh = document.createElement('span'); gh.className = 'g27'; gh.setAttribute('aria-hidden', 'true'); gh.innerHTML = '<i></i><em></em>'; wrap.appendChild(gh);
+    const cs = getComputedStyle(inp); ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom', 'borderLeftWidth', 'textIndent'].forEach((k) => { gh.style[k] = cs[k]; });
+    wrap.style.backgroundColor = cs.backgroundColor; wrap.style.borderRadius = cs.borderRadius; gh.style.borderLeftStyle = 'solid'; gh.style.borderLeftColor = 'transparent';
+    let best = '';
+    const draw = () => { const q = inp.value; best = ''; if (q.trim()) { const lq = q.toLowerCase(); best = (names() || []).find((n) => n && n.toLowerCase().startsWith(lq) && n.length > q.length) || ''; } gh.querySelector('i').textContent = q; gh.querySelector('em').textContent = best ? best.slice(q.length) : ''; };
+    inp.addEventListener('input', draw); inp.addEventListener('focus', draw); inp.addEventListener('blur', () => { gh.querySelector('em').textContent = ''; });
+    inp.addEventListener('keydown', (e) => { if (!best) return; if (e.key === 'Tab' || (e.key === 'ArrowRight' && inp.selectionStart === inp.value.length) || (e.key === 'Enter' && opts.enterTakes)) { e.preventDefault(); e.stopPropagation(); inp.value = best; inp.dispatchEvent(new Event('input', { bubbles: true })); } }, true);
+  }
+  const thumbHtml = (id) => { const d = D().UNIT_MAP[id]; return d ? `<span class="g27th r-${d.rarity}">${thumb(d)}</span>` : ''; };
   const css = document.createElement('style');
   css.textContent = `.f27 [hidden]{display:none!important}
 .f27-on .filter-toggle,.f27-on .ft-summary,.f27-on .filter-drawer{display:none!important}
-.f27{position:relative;display:grid;gap:8px;margin:4px 0 12px;max-width:760px;width:100%;justify-self:center;margin-inline:auto}
+.f27{position:relative;z-index:90;display:grid;gap:8px;margin:4px 0 12px;max-width:760px;width:100%;justify-self:center;margin-inline:auto}
 .f27-bar{position:relative}.f27-search{display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;height:48px;border-radius:999px;background:linear-gradient(#0b1528,#08101e);border:1px solid #2a3c5e;box-shadow:0 6px 18px -10px #000,inset 0 1px 0 rgba(255,255,255,.05);cursor:text}
 .f27-search:focus-within{border-color:#5fd8ff;box-shadow:0 0 0 3px rgba(95,216,255,.18),0 6px 18px -10px #000}
 .f27-search svg{width:20px;height:20px;flex:none;fill:none;stroke:#8fd8ff;stroke-width:2.2;stroke-linecap:round}
@@ -187,7 +201,7 @@
 .f27-field input::placeholder{color:#6b809f}
 .f27-ghost{position:absolute;inset:0;display:flex;align-items:center;white-space:pre;overflow:hidden;pointer-events:none}.f27-ghost i{font-style:normal;color:transparent}.f27-ghost em{font-style:normal;color:#5d7394}
 .f27-x{flex:none;width:30px;height:30px;border-radius:50%;border:0;background:#1a2a44;color:#cfe4ff;font-size:18px;line-height:1;cursor:pointer}
-.f27-sugg{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);display:grid;gap:2px;padding:6px;border-radius:16px;background:#0a1324;border:1px solid #2a3c5e;box-shadow:0 18px 40px -12px #000}
+.f27-sugg{position:absolute;z-index:91;max-height:min(62vh,340px);overflow:auto;left:0;right:0;top:calc(100% + 6px);display:grid;gap:2px;padding:6px;border-radius:16px;background:#0a1324;border:1px solid #2a3c5e;box-shadow:0 18px 40px -12px #000}
 .f27-sugg button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:12px;background:transparent;color:#eef6ff;text-align:left;cursor:pointer}
 .f27-sugg button:hover,.f27-sugg button.hi{background:#13223c}
 .f27-th{flex:none;width:44px;height:44px;border-radius:10px;overflow:hidden;background:#000;border:2px solid var(--rc,#3a4c6e)}.f27-th svg{display:block;width:100%;height:100%}
@@ -205,9 +219,11 @@
 .f27-chips button{display:flex;align-items:center;gap:6px;border-radius:999px;border:1px solid #2f4a6e;background:#10203a;color:#dff0ff;font:600 12.5px var(--font-body,inherit);padding:5px 8px 5px 12px;cursor:pointer}.f27-chips i{font-style:normal;color:#8fa2bd}
 .f27-adv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:14px;border-radius:18px;background:#09121f;border:1px solid #24345a}
 .f27-g{display:grid;gap:5px;min-width:0}.f27-g.wide,.f27-foot{grid-column:1/-1}.f27-g small{font:800 10.5px var(--font-display,inherit);letter-spacing:.12em;text-transform:uppercase;color:#7f93b2}
-.f27-seg{display:flex;flex-wrap:wrap;gap:4px}.f27-seg button{background:#0f1c33;border:1px solid #22324f;padding:6px 11px}.f27-seg button.on{background:#1b3b62;border-color:#5fd8ff;color:#fff}
+.f27-seg{display:flex;flex-wrap:wrap;gap:4px}.f27-sk .f27-seg button.on{background:linear-gradient(135deg,#7a3aff,#c86aff);border-color:#c86aff}.f27-sk small{color:#d8b4ff}.f27-seg button{background:#0f1c33;border:1px solid #22324f;padding:6px 11px}.f27-seg button.on{background:#1b3b62;border-color:#5fd8ff;color:#fff}
 .f27-foot{display:flex;justify-content:space-between;gap:8px}.f27-reset,.f27-done{border-radius:999px;padding:8px 16px;font:700 13px var(--font-body,inherit);cursor:pointer}.f27-reset{background:transparent;border:1px solid #3a4c6e;color:#cfe4ff}.f27-done{background:#ffd23f;border:0;color:#1a1000}
+.g27w{position:relative;display:block;width:100%}.g27w>input{position:relative;z-index:1;background-color:transparent!important;width:100%}.g27{position:absolute;inset:0;display:flex;align-items:center;white-space:pre;overflow:hidden;pointer-events:none;border:0 solid transparent;z-index:2}.g27 i{font-style:normal;color:transparent}.g27 em{font-style:normal;color:#6a7f9e}
+.g27th{flex:none;width:36px;height:36px;border-radius:9px;overflow:hidden;background:#000;border:2px solid var(--rc,#3a4c6e)}.g27th svg{display:block;width:100%;height:100%}.g27th.r-common{--rc:#8a96a8}.g27th.r-rare{--rc:#4aa8ff}.g27th.r-epic{--rc:#b06aff}.g27th.r-legendary{--rc:#ffb42a}.g27th.r-mythic{--rc:#ff5a6a}.g27th.r-secret{--rc:#5affd0}
 @media(max-width:600px){.f27-adv{grid-template-columns:minmax(0,1fr)}.f27-search{height:46px}}`;
   document.head.appendChild(css);
-  root.Find27 = { on, keep, mount, sync, ownSkin, hasSkin };
+  root.Find27 = { on, keep, mount, sync, ownSkin, hasSkin, ghostify, thumbHtml };
 })(window);
