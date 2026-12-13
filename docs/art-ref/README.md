@@ -105,3 +105,10 @@ Skin designs are kept in `docs/skins`.
 ## Round 10 (Dec 13)
 Approved: Jango Fett (`r9-redraws.png`), the Fleet Arena line-up with Bo-Katan upright (`r9-rotation-fleet.png`), the Mustafar Lava and Trench Run banners (`r9-guild-banners.png`). All six picture banners and both arena line-ups are now in the 2.7 test build.
 New proposals: `r10-death-trooper.png` (broader, Stormtrooper-pattern armour in black), `r10-boba.png` (no braid chain, far more helmet detail), `r10-luthen-mock.png` (Luthen's Gallery redesign with a skins shelf). Skin drafts are in `docs/skins/r10`.
+
+## Round 11 (Dec 13)
+Approved: Death Trooper, the round 10 version (`r10-death-trooper.png`).
+New proposals:
+- `r11-boba.png`: round 9's body and cape, round 10's rangefinder and cheek plates, side crevices, battle marks (dinks, dents, scrapes, scorch) and a wider ribbed neck. No braid chain.
+- `r11-kylo-neck.png`: Kylo's real card with a neck and quilted cowl so the helmet no longer floats.
+Source for both: `r11-art-source.js`. Skin round 11 is in `docs/skins/r11`.
