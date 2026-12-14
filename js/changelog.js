@@ -32,7 +32,7 @@
       v: '2.7', date: 'December 2026', title: 'Rise of the Clans', from: LAUNCH_27,
       // Guild banners across the top, the numbers, then the notes in sections, each with pictures.
       theme: 'clans',
-      stats: [['7', 'join requirement types'], ['6', 'guild banners'], ['23', 'card skins'], ['1', 'new card'], ['8', 'new card art'], ['500K', 'top wager']],
+      stats: [['7', 'join rule types'], ['6', 'guild banners'], ['23', 'card skins'], ['1', 'new card'], ['8', 'new card art'], ['500K', 'top wager']],
       decos: ['ranked', 'squad', 'cards', 'wear', 'holonet', 'secret', 'credits'],
       pics: {
         'Guilds 2.0': [['banner', 'b27_hoth', 'Hoth Blizzard'], ['banner', 'b27_lava', 'Mustafar Lava'], ['banner', 'b27_trench', 'Trench Run']],

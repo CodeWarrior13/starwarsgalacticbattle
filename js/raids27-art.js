@@ -1,4 +1,4 @@
-// Update 2.7 (proposal, not loaded by index.html yet): guild raid artwork.
+// Update 2.7: guild raid artwork.
 // 14 new card portraits (100x100, like every card) and a Ground and a Fleet
 // battle background for each of the 8 guild raids (160x90, like the stage scenes).
 (function (root) {
