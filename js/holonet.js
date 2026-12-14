@@ -6004,8 +6004,16 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   const seasonNo = () => {
     const w = week();
     const B = switchWeek();
-    return !short22() || w < B ? Math.floor(w / SEASON_WEEKS) : B / SEASON_WEEKS + Math.floor((w - B) / 3);
+    const n = !short22() || w < B ? Math.floor(w / SEASON_WEEKS) : B / SEASON_WEEKS + Math.floor((w - B) / 3);
+    // One-off: this season ends a day early (see seasonStartMs).
+    return seasonStartWeek(n + 1) * WEEK_MS === EARLY_FROM && Date.now() + (S().weekShift || 0) * WEEK_MS >= EARLY_TO ? n + 1 : n;
   };
+  // One-off for December 2026: the season that would end Wed Dec 23 at 6 PM Central ends a day
+  // early (Tue Dec 22, 6 PM), so the two-day break ends and the next season starts on Christmas Eve
+  // instead of Christmas Day. The season after it is one day longer; nothing else moves.
+  const EARLY_FROM = Date.UTC(2026, 11, 24, 0);
+  const EARLY_TO = Date.UTC(2026, 11, 23, 0);
+  const seasonStartMs = (n) => { const t = seasonStartWeek(n) * WEEK_MS; return t === EARLY_FROM ? EARLY_TO : t; };
   const seasonStartWeek = (n) => {
     const B = switchWeek();
     return !short22() || n < B / SEASON_WEEKS ? n * SEASON_WEEKS : B + (n - B / SEASON_WEEKS) * 3;
@@ -8161,8 +8169,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     legend: { beskar: 4000, puck: 'legend', card: 'hn_kelleran', frame: 'victor' },
   };
   function trackSeasonBest() { const h = P2(); h.soc.sBest = Math.max(h.soc.sBest || 0, h.rating); }
-  function seasonEnds() { const next = seasonStartWeek(seasonNo() + 1); return (next * WEEK_MS) - ((S().weekShift || 0) * WEEK_MS) - Date.now(); }
-  const seasonLength = () => (seasonStartWeek(seasonNo() + 1) - seasonStartWeek(seasonNo())) * WEEK_MS;
+  function seasonEnds() { return seasonStartMs(seasonNo() + 1) - ((S().weekShift || 0) * WEEK_MS) - Date.now(); }
+  const seasonLength = () => seasonStartMs(seasonNo() + 1) - seasonStartMs(seasonNo());
   // Between seasons: a two-day break (from Season 3 on) after each season
   // ends. The recap, rewards and the Champion's Card happen as usual; ranked
   // arena battles and ranked or wager duels open again when the new season
@@ -8171,7 +8179,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   function seasonBreak() {
     const sn = seasonNo();
     if (HN.seasonLabel && HN.seasonLabel(sn) < 3) return 0;
-    const start = seasonStartWeek(sn) * WEEK_MS - ((S().weekShift || 0) * WEEK_MS);
+    const start = seasonStartMs(sn) - ((S().weekShift || 0) * WEEK_MS);
     const left = start + BREAK_MS - Date.now();
     return left > 0 ? left : 0;
   }
@@ -8200,7 +8208,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (h.soc.season === seasonNo() || h.soc.pendingSeason) return;
     // A season that started before the 2.4 ladder went live pays on the old ladder.
     const at = root.Update24 && root.Update24.at;
-    const oldLadder = at != null && HN.divOf23 && seasonStartWeek(h.soc.season) * WEEK_MS < at - 36e5;
+    const oldLadder = at != null && HN.divOf23 && seasonStartMs(h.soc.season) < at - 36e5;
     const best = (oldLadder ? HN.divOf23 : HN.divOf)(Math.max(h.soc.sBest || 0, h.rating));
     h.soc.pendingSeason = { no: h.soc.season, league: best.league, div: best.div, name: best.name };
     h.soc.season = seasonNo();

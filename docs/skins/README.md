@@ -126,3 +126,6 @@ Nine new proposals, drawn on the current card art (`r17/bases.png` shows the car
 - `r17/s_06.png`: **Red-Arm C-3PO** (c3po). Goldenrod with one red arm, back at the Resistance base on D'Qar.
 - `r17/s_07.png`: **Sail Barge R2-D2** (r2d2). Serving drinks on Jabba's sail barge, tray on his dome, ready to launch Luke's saber.
 - `r17/s_08.png`: **Gold Leader Y-wing** (y_wing). Gold Squadron colours on the run at the Death Star, with Yavin glowing below.
+
+## Release (Dec 14, 9:15 AM Central)
+2.7 goes live with the skins shelf. Launch week opens with Hoth Pilot Luke, Grogu's Snack, Daimyo Boba Fett, Ahsoka the White, 501st Legion Trooper and Black Squadron X-wing (the skins in the update log); later weeks mix one or two ships in with the characters. Skins for Secret cards are premium (350 Kyber). New skins join the rotation as they're approved.

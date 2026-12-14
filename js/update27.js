@@ -1,8 +1,9 @@
-// Update 2.7: release switch. Off for players until a release date is set below.
+// Update 2.7: release switch. Off for players until the date below.
 // Testers switch it on with localStorage 'swcg-v27-test' = '1'.
 (function (root) {
   'use strict';
-  const RELEASE27 = root.__v27Test != null ? root.__v27Test : null;
+  // Release: Monday, Dec 14, 2026 at 9:15 AM Central (15:15 UTC).
+  const RELEASE27 = root.__v27Test != null ? root.__v27Test : Date.UTC(2026, 11, 14, 15, 15);
   const KEY = 'swcg-v27-test';
   const test = (v) => {
     try {
