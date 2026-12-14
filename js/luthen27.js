@@ -15,12 +15,14 @@
   // Cards with a skin on this shelf (kept here so the Collection filter works before the skins file loads).
   const HAS = new Set(['luke', 'leia', 'obi_wan', 'yoda', 'chewbacca', 'rey', 'boba_fett', 'ahsoka', 'darth_maul', 'stormtrooper', 'clone_trooper', 'grogu', 'palpatine', 'anakin', 'din_djarin', 'x_wing', 'tie_fighter', 'falcon', 'a_wing']);
   const PREM = new Set(["Grogu's Snack", 'Hover Pram Grogu', 'Daimyo Boba Fett', 'Ahsoka the White', 'Maul, Shadow Collective']);
+  // Skins for Secret cards are premium too (Kyber).
+  const isPrem = (x) => PREM.has(x.n) || (x.def && x.def.rarity === 'secret');
   const RC = { common: '#a8b4c6', rare: '#4aa8ff', epic: '#b06aff', legendary: '#ffb42a', mythic: '#ff5a6a', secret: '#5affd0' };
   const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   let ld = null;
   const loadSkins = () => ld || (ld = new Promise((res) => { if (root.Skins27) { res(); return; } const sc = document.createElement('script'); sc.src = root.__ver ? root.__ver('js/skins27.js') : 'js/skins27.js'; sc.async = true; sc.onload = () => res(); sc.onerror = () => { ld = null; res(); }; document.head.appendChild(sc); }));
   let LIST = null;
-  const list = () => { if (!root.Skins27) return []; if (!LIST) LIST = root.Skins27.SK.filter((x) => D.UNIT_MAP[x.id]).map((x) => { const def = D.UNIT_MAP[x.id]; return { ...x, sid: slug(x.n), def, cost: PREM.has(x.n) ? { kyber: 350 } : def.kind === 'ship' ? { beskar: 2500 } : { beskar: 3000 } }; }); return LIST; };
+  const list = () => { if (!root.Skins27) return []; if (!LIST) LIST = root.Skins27.SK.filter((x) => D.UNIT_MAP[x.id]).map((x) => { const def = D.UNIT_MAP[x.id]; return { ...x, sid: slug(x.n), def, cost: (isPrem(x) || def.rarity === 'secret') ? { kyber: 350 } : def.kind === 'ship' ? { beskar: 2500 } : { beskar: 3000 } }; }); return LIST; };
   const bySid = (sid) => list().find((x) => x.sid === sid);
   const ownsSid = (sid) => !!st().own['sk27:' + sid];
   const has = (unit) => HAS.has(unit);
@@ -69,10 +71,10 @@
 
   function skinItem(x) {
     const own = ownsSid(x.sid); const eq = st().sk27[x.id] === x.sid; const w = wish().has('sk:' + x.sid);
-    return `<div class="lu25-it lu27-ski ${PREM.has(x.n) ? 'prem' : ''}" style="--c:${RC[x.def.rarity] || '#d8b46a'}" data-lu27n="${esc(x.n)}" data-lu27t="${esc((x.def.name + ' skin card skin').toLowerCase())}" data-lu27p="${x.cost.kyber ? 'kyber' : 'beskar'}" data-lu27o="${own ? 1 : 0}" data-lu27k="sk:${x.sid}">
-      ${PREM.has(x.n) ? '<span class="lu25-rib">PREMIUM</span>' : ''}<button type="button" class="lu27-hrt ${w ? 'on' : ''}" data-lu27w="sk:${x.sid}" aria-label="Wishlist">${HEART}</button>
-      <div class="lu25-sw haspic"><span class="lu27-art" data-sk27a="${x.sid}"></span></div><b>${esc(x.n)}</b><small>${esc(x.def.name)} skin${PREM.has(x.n) ? ' · premium' : ''}</small>
-      <div class="lu25-btns"><button type="button" class="lu25-try" data-sk27t="${x.sid}">Try it on</button>${own ? `<button type="button" class="lu25-buy lu27-eq ${eq ? 'on' : ''}" data-sk27e="${x.sid}">${eq ? 'Equipped ✓' : 'Equip'}</button>` : `<button type="button" class="lu25-buy ${PREM.has(x.n) ? 'gold' : ''}" data-sk27b="${x.sid}">Buy · ${priceHtml(x.cost)}</button>`}</div></div>`;
+    return `<div class="lu25-it lu27-ski ${isPrem(x) ? 'prem' : ''}" style="--c:${RC[x.def.rarity] || '#d8b46a'}" data-lu27n="${esc(x.n)}" data-lu27t="${esc((x.def.name + ' skin card skin').toLowerCase())}" data-lu27p="${x.cost.kyber ? 'kyber' : 'beskar'}" data-lu27o="${own ? 1 : 0}" data-lu27k="sk:${x.sid}">
+      ${isPrem(x) ? '<span class="lu25-rib">PREMIUM</span>' : ''}<button type="button" class="lu27-hrt ${w ? 'on' : ''}" data-lu27w="sk:${x.sid}" aria-label="Wishlist">${HEART}</button>
+      <div class="lu25-sw haspic"><span class="lu27-art" data-sk27a="${x.sid}"></span></div><b>${esc(x.n)}</b><small>${esc(x.def.name)} skin${isPrem(x) ? ' · premium' : ''}</small>
+      <div class="lu25-btns"><button type="button" class="lu25-try" data-sk27t="${x.sid}">Try it on</button>${own ? `<button type="button" class="lu25-buy lu27-eq ${eq ? 'on' : ''}" data-sk27e="${x.sid}">${eq ? 'Equipped ✓' : 'Equip'}</button>` : `<button type="button" class="lu25-buy ${isPrem(x) ? 'gold' : ''}" data-sk27b="${x.sid}">Buy · ${priceHtml(x.cost)}</button>`}</div></div>`;
   }
   let artIO = null;
   const drawArt = (root2) => { const pend = root2.querySelectorAll('[data-sk27a]:not([data-done])'); if (!pend.length) return; if (!artIO) artIO = 'IntersectionObserver' in root ? new IntersectionObserver((es) => { for (const e of es) { if (!e.isIntersecting) continue; const el = e.target; artIO.unobserve(el); const x = bySid(el.dataset.sk27a); if (x) el.innerHTML = artOf(x); } }, { rootMargin: '300px 0px' }) : null;
@@ -81,7 +83,13 @@
   // Skins you own always stay on the shelf so you can equip them.
   const PER = 6;
   const weekNo = () => (root.Lib25 && root.Lib25.weekNo ? root.Lib25.weekNo() : Math.floor((Date.now() - Date.UTC(2026, 0, 5, 6)) / 6048e5));
-  const weekOf = (off = 0) => { const L = list(); if (L.length <= PER) return L.slice(); const w = weekNo() + off; const st0 = ((w * PER) % L.length + L.length) % L.length; return Array.from({ length: PER }, (_, i) => L[(st0 + i) % L.length]); };
+  // Launch week (Monday Dec 14, 2026) opens with the skins shown in the update log; after that the shelf
+  // walks through the rest with a ship or two mixed in each week.
+  const LAUNCH_WK = 49;
+  const FIRST = ['hoth_pilot_luke', 'grogu_s_snack', 'daimyo_boba_fett', 'ahsoka_the_white', '501st_legion_trooper', 'black_squadron_x_wing'];
+  let ORD = null;
+  const order = () => { const L = list(); if (ORD && ORD.n === L.length) return ORD.l; const head = FIRST.map((sid) => L.find((x) => x.sid === sid)).filter(Boolean); const rest = L.filter((x) => !head.includes(x)); const ch = rest.filter((x) => x.def.kind !== 'ship'); const sh = rest.filter((x) => x.def.kind === 'ship'); const out = head.slice(); let k = 0; while (ch.length || sh.length) { if (sh.length && (k % 4 === 3 || !ch.length)) out.push(sh.shift()); else out.push(ch.shift()); k++; } ORD = { n: L.length, l: out }; return out; };
+  const weekOf = (off = 0) => { const L = order(); if (L.length <= PER) return L.slice(); const w = weekNo() + off - LAUNCH_WK; const st0 = ((w * PER) % L.length + L.length) % L.length; return Array.from({ length: PER }, (_, i) => L[(st0 + i) % L.length]); };
   const inShopSid = (sid) => weekOf().some((x) => x.sid === sid);
   function fillSkins(pane) { const g = pane.querySelector('[data-sk27]'); if (!g) return; loadSkins().then(() => { const now = weekOf(); const mine = list().filter((x) => ownsSid(x.sid) && !now.includes(x)); const nx = weekOf(1).filter((x) => !now.includes(x)).map((x) => x.n);
     const h = g.parentElement.querySelector('.section-head .muted'); if (h) h.textContent = `${now.length} new looks this week · a skin never changes stats${nx.length ? ` · next week: ${nx.slice(0, 3).join(', ')}${nx.length > 3 ? '…' : ''}` : ''}`;
@@ -160,7 +168,7 @@
 
   function tryOn(sid) {
     const x = bySid(sid); if (!x) return; const own = ownsSid(sid); const eq = st().sk27[x.id] === sid;
-    const m = UI.openModal(`<div class="lu27-try"><p class="eyebrow">${esc(x.def.name)} skin${PREM.has(x.n) ? ' · premium' : ''}</p><h2>${esc(x.n)}</h2>
+    const m = UI.openModal(`<div class="lu27-try"><p class="eyebrow">${esc(x.def.name)} skin${isPrem(x) ? ' · premium' : ''}</p><h2>${esc(x.n)}</h2>
       <div class="lu27-pair"><figure><div class="lu27-big">${baseArt(x.def)}</div><figcaption>Normal card</figcaption></figure><figure><div class="lu27-big sk" style="--c:${RC[x.def.rarity]}">${artOf(x)}</div><figcaption>${esc(x.n)}</figcaption></figure></div>
       <p class="muted">${esc(x.d)}</p><p class="muted small">A skin never changes a card's stats.</p>
       <div class="modal-actions"><button type="button" class="btn" data-close>Close</button>${own ? `<button type="button" class="btn btn-primary" data-sk27e="${sid}">${eq ? 'Take it off' : 'Equip'}</button>` : `<button type="button" class="btn btn-primary" data-sk27b="${sid}">Buy · ${x.cost.kyber ? fmt(x.cost.kyber) + ' Kyber' : fmt(x.cost.beskar) + ' Beskar'}</button>`}</div></div>`, { cls: 'lu27-m' });
