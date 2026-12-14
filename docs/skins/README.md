@@ -111,3 +111,18 @@ Approved: Jakku Scavenger Rey, Daimyo Boba Fett, Sandtrooper, Mustafar Anakin, I
 
 ## In the 2.7 test build (Dec 13)
 `js/skins27.js` holds the approved skins (Kylo's Supreme Leader skin stays out while it's on hold). `js/luthen27.js` sells them on a new Card skins shelf in Luthen's Gallery: 3,000 Beskar for a character skin, 2,500 for a ship, 350 Kyber for the five premium ones (Grogu and the Blue Cookie, Hover Pram Grogu, Daimyo Boba Fett, Ahsoka the White, Maul Shadow Collective).
+
+
+## Round 17 (Dec 14)
+In the test build: the cookie skin is renamed **Grogu's Snack**, and the shop shows 6 skins a week on a rotation (skins you own always show). Prices confirmed: 3,000 Beskar for a character skin, 2,500 for a ship, 350 Kyber for premium; event-exclusive premium skins will cost more.
+
+Nine new proposals, drawn on the current card art (`r17/bases.png` shows the cards they start from). Source: `r17/skins17-source.js` (`Skins17.SK`). Also back up for approval: Carbonite Han and Medal Ceremony Han (`han-carbonite-card.png`, `han-medal-ceremony-card.png`).
+- `r17/s_00.png`: **Echo Base Han** (han_solo). Hoth parka with a fur-lined hood, out in the snow by the Echo Base hangar doors.
+- `r17/s_01.png`: **Cloud City Lando** (lando). The baron administrator in his blue cape with gold lining, over the clouds of Bespin.
+- `r17/s_02.png`: **Queen Amidala** (padme). The Queen of Naboo in her throne room gown: white face, red lips and the great black headdress.
+- `r17/s_03.png`: **Lothal Veteran Rex** (captain_rex). Older Rex from the rebellion days: faded paint, a scratched starbird and the long grass of Lothal.
+- `r17/s_04.png`: **Clone Wars Obi-Wan** (obi_wan). General Kenobi in his clone armour plates, on the sinkhole cliffs of Utapau.
+- `r17/s_05.png`: **Poncho Cal** (cal_kestis). The woven poncho from Bogano, with BD-1 riding along under a big blue sky.
+- `r17/s_06.png`: **Red-Arm C-3PO** (c3po). Goldenrod with one red arm, back at the Resistance base on D'Qar.
+- `r17/s_07.png`: **Sail Barge R2-D2** (r2d2). Serving drinks on Jabba's sail barge, tray on his dome, ready to launch Luke's saber.
+- `r17/s_08.png`: **Gold Leader Y-wing** (y_wing). Gold Squadron colours on the run at the Death Star, with Yavin glowing below.
