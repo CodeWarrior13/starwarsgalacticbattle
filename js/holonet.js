@@ -2143,6 +2143,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 .hn-insp ul { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
 .hn-insp li { padding: 7px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); font-size: 13px; }
 .hn-insp li.ult b { color: var(--crawl, #ffd23f); }
+.modal .hn-x { position: sticky; top: 0; float: right; z-index: 5; display: grid; place-items: center; width: 40px; height: 40px; margin: -6px -6px -34px auto; justify-self: end; border-radius: 50%; border: 1px solid #2a3c62; background: rgba(6, 12, 24, .92); color: #eef4ff; font-size: 17px; cursor: pointer; box-shadow: 0 6px 16px -8px #000; }
+.modal .hn-x:hover { border-color: #5fd8ff; }
+.hn-insp .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+@media (max-width: 560px) { .hn-insp .modal-actions { display: grid; grid-template-columns: 1fr 1fr; } .hn-insp .modal-actions .btn { width: 100%; margin: 0; min-height: 46px; padding-left: 6px; padding-right: 6px; font-size: 12.5px; letter-spacing: .05em; white-space: nowrap; } .hn-insp .modal-actions [data-x="watch"], .hn-insp .modal-actions [data-x="close"] { grid-column: 1 / -1; } }
 @media (max-width: 560px) { .hn-insp { grid-template-columns: 1fr; } .hn-insp .pt { max-width: 220px; } }
 
 /* ---- leagues ---- */
@@ -3271,17 +3275,18 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const lvlCost = c ? 60 * c.level : 0;
     const starNeed = c && c.stars < D.MAX_STARS ? D.STAR_COSTS[c.stars - 1] : 0;
     const passive = (def.bio.match(/Passive, ([^:]+): (.+)$/) || []);
-    const m = openModal(`<div class="hn-insp"><div class="pt">${portrait(def)}</div><div>
+    const m = openModal(`<button type="button" class="hn-x" data-x="close" aria-label="Close">✕</button><div class="hn-insp"><div class="pt">${portrait(def)}</div><div>
       <p class="eyebrow">${D.RARITIES[def.rarity].label} · ${def.role} · ${def.kind === 'ship' ? 'Fleet' : 'Ground'} · HoloNet only</p><h2 style="margin:2px 0">${esc(def.name)}</h2>
       <p class="muted">${esc(def.bio.replace(/ Passive,.*$/, ''))}</p>
       <ul>${abil.map((x) => `<li class="${x.ultimate ? 'ult' : ''}"><b>${x.ultimate ? '★ ' : ''}${esc(x.name)}</b> <span class="muted small">${x.ultimate ? 'Ultimate' : x.cd ? `${x.cd}-turn cooldown` : 'Basic'}</span><br>${esc(x.desc)}</li>`).join('')}${passive[1] ? `<li><b>Passive · ${esc(passive[1])}</b><br>${esc(passive[2])}</li>` : ''}</ul>
       ${forgeBox(id, c)}
       ${c ? `<p>Lv ${c.level} · ${'★'.repeat(c.stars)} · ${c.shards} shards</p>` : `<p class="hn-how" style="text-align:left">How to get: ${esc(HN.HOW[id])}</p>`}
-      <div class="modal-actions">${c ? `<button type="button" class="btn" data-x="lvl" ${c.level >= (D.MAX_LEVEL || 30) || S().beskar < lvlCost ? 'disabled' : ''}>Level up · ${bes(lvlCost)}</button><button type="button" class="btn" data-x="star" ${!starNeed || c.shards < starNeed ? 'disabled' : ''}>Promote · ${starNeed ? `${c.shards}/${starNeed}` : 'max'}</button>` : ''}<button type="button" class="btn btn-primary" data-x="watch">▶ Watch ultimate</button></div>
+      <div class="modal-actions">${c ? `<button type="button" class="btn" data-x="lvl" ${c.level >= (D.MAX_LEVEL || 30) || S().beskar < lvlCost ? 'disabled' : ''}>Level up · ${bes(lvlCost)}</button><button type="button" class="btn" data-x="star" ${!starNeed || c.shards < starNeed ? 'disabled' : ''}>Promote · ${starNeed ? `${c.shards}/${starNeed}` : 'max'}</button>` : ''}<button type="button" class="btn btn-primary" data-x="watch">▶ Watch ultimate</button><button type="button" class="btn ghost" data-x="close">Close</button></div>
     </div></div>`, {});
     m.root.addEventListener('click', (e) => {
       const x = e.target.closest('[data-x]');
       if (!x || x.disabled) return;
+      if (x.dataset.x === 'close') { m.close(); return; }
       if (x.dataset.x === 'lvl') { S().beskar -= lvlCost; c.level += 1; HN.save(); if (root.SnowDay && root.SnowDay.upgraded) root.SnowDay.upgraded('lvl'); HN.Net.publish(); sound('rankup'); m.close(); after(); inspect(id, after); }
       if (x.dataset.x === 'star') { c.shards -= starNeed; c.stars += 1; HN.save(); if (root.SnowDay && root.SnowDay.upgraded) root.SnowDay.upgraded('star'); HN.Net.publish(); sound('rankup'); m.close(); after(); inspect(id, after); }
       if (x.dataset.x === 'watch') { m.close(); BUI.preview(id, () => go('vault')); }

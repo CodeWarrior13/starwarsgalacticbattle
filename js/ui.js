@@ -140,9 +140,15 @@
       if (e.target === backdrop && opts.dismissable !== false) close();
     });
     document.addEventListener('keydown', onKey);
+    // No pop-up is ever a trap: one that can be closed but has no Close, Cancel or ✕ of its own gets a ✕ pinned at the top.
+    if (opts.dismissable !== false) {
+      const md = backdrop.querySelector('.modal');
+      const has = md.querySelector('[data-close],[data-x="close"],[data-x="cancel"],[data-x="no"],.hn-x,.modal-x') || [...md.querySelectorAll('button')].some((b) => /^(✕|×|x|close|cancel|done|got it|not now|back|no thanks|later|maybe later|ok)$/i.test(b.textContent.trim()));
+      if (!has) { md.insertAdjacentHTML('afterbegin', '<button type="button" class="modal-x" aria-label="Close">✕</button>'); md.firstElementChild.addEventListener('click', close); }
+    }
     $('#modal-root').appendChild(backdrop);
     syncFlags();
-    const first = backdrop.querySelector('[data-autofocus]') || backdrop.querySelector('button');
+    const first = backdrop.querySelector('[data-autofocus]') || backdrop.querySelector('button:not(.modal-x)');
     if (first) requestAnimationFrame(() => { if (first.isConnected) first.focus({ preventScroll: true }); });
     return { root: backdrop, close };
   }

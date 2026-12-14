@@ -4258,3 +4258,5 @@ body.perf-on .sq-lights i, body.perf-on .sq-flakes::before, body.perf-lite .sq-l
 .lbl-pic.banner figcaption { max-width: min(210px, 100cqi - 8px); }
 .lbl-sec h3 span { white-space: normal; min-width: 0; }
 @container (max-width: 380px) { .lbl-sec h3 { font-size: 13.5px; letter-spacing: .1em; gap: 8px; } .lbl-deco { display: none; } }
+.modal .modal-x { position: sticky; top: 0; float: right; justify-self: end; z-index: 5; display: grid; place-items: center; width: 40px; height: 40px; margin: -6px -6px -34px auto; border-radius: 50%; border: 1px solid #2a3c62; background: rgba(6, 12, 24, .92); color: #eef4ff; font-size: 17px; cursor: pointer; box-shadow: 0 6px 16px -8px #000; }
+.modal .modal-x:hover { border-color: #5fd8ff; }
