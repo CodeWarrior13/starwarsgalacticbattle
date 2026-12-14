@@ -36,9 +36,9 @@
       decos: ['ranked', 'squad', 'cards', 'wear', 'holonet', 'secret', 'credits'],
       pics: {
         'Guilds 2.0': [['banner', 'b27_hoth', 'Hoth Blizzard'], ['banner', 'b27_lava', 'Mustafar Lava'], ['banner', 'b27_trench', 'Trench Run']],
-        'Live Duels': [['card', 'boba_fett', 'Boba Fett'], ['card', 'death_trooper', 'Death Trooper']],
-        'Cards & Art': [['card', 'baylan_skoll', 'Baylan Skoll'], ['card', 'chewbacca', 'Chewbacca'], ['card', 'grogu', 'Grogu'], ['card', 'savage_opress', 'Savage Opress'], ['card', 'talzin', 'Mother Talzin']],
-        "Luthen's Gallery & Skins": [['skin', 'hoth_pilot_luke', 'Hoth Pilot Luke'], ['skin', 'grogu_and_the_blue_cookie', 'Grogu and the Blue Cookie'], ['skin', 'daimyo_boba_fett', 'Daimyo Boba Fett'], ['skin', 'ahsoka_the_white', 'Ahsoka the White']],
+        'Live Duels': [['card', 'vader', 'Darth Vader'], ['card', 'boba_fett', 'Boba Fett'], ['card', 'mace_windu', 'Mace Windu']],
+        'Cards & Art': [['card', 'baylan_skoll', 'Baylan Skoll'], ['card', 'chewbacca', 'Chewbacca'], ['card', 'talzin', 'Mother Talzin'], ['card', 'savage_opress', 'Savage Opress'], ['card', 'ewok_warrior', 'Ewok Warrior']],
+        "Luthen's Gallery & Skins": [['skin', 'hoth_pilot_luke', 'Hoth Pilot Luke'], ['skin', 'grogu_s_snack', "Grogu's Snack"], ['skin', 'daimyo_boba_fett', 'Daimyo Boba Fett'], ['skin', 'ahsoka_the_white', 'Ahsoka the White']],
       },
       groups: [
         ['Guilds 2.0', '⚑', 'Join requirements|guild finder|Guild mailbox|Custom ranks|Remove a member|Guild events|Polls|Guild levels|Guild upgrades|picture banners|Minimum rating|@mention'],
@@ -79,7 +79,7 @@
         'NEW|Advanced filters: type, side, rarity, role, class, owned, holo finish and sort, each in its own colour, with chips to clear them one by one.',
         'NEW|Skins filter: show the cards you own a skin for, or every card that has one.',
         "IMPROVED|Luthen's Gallery, rearranged: a bar with a tab for every shelf, a search box, price and owned filters, and a wishlist (tap the heart on anything).",
-        'NEW|Card skins: 23 new looks in Luthen\'s Gallery, from Hoth Pilot Luke to Grogu and the Blue Cookie. Try one on next to the normal card, buy it with Beskar or Kyber, and equip it. A skin never changes a card\'s stats.',
+        'NEW|Card skins: 23 new looks in Luthen\'s Gallery, from Hoth Pilot Luke to Grogu\'s Snack. Try one on next to the normal card, buy it with Beskar or Kyber, and equip it. A skin never changes a card\'s stats.',
         'IMPROVED|Search boxes stay above the on-screen keyboard on phones and tablets.',
         'IMPROVED|Cards in your Collection lean toward your mouse on PC, with a soft glow underneath.',
       ],

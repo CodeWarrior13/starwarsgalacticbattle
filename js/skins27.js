@@ -234,7 +234,7 @@
   add('clone_trooper', '501st Legion Trooper', 'Blue 501st markings on helmet and armour, over Coruscant’s night towers with the Jedi Temple far off.', clone(`<g fill="#3a7ae0">${R(47, 22, 6, 14)}${R(34, 40, 6, 3)}${R(60, 40, 6, 3)}${R(20, 84, 14, 4, '', 'transform="rotate(-14 27 86)"')}${R(66, 84, 14, 4, '', 'transform="rotate(14 73 86)"')}${R(46, 80, 8, 16)}</g>`, '#9ad0ff'));
   add('clone_trooper', '212th Attack Battalion', 'Cody’s orange markings in clean shapes (no stray line across the visor), with Coruscant at dusk.', clone(`<g fill="#f08a1c">${R(46, 22, 8, 12)}${R(20, 84, 14, 4, '', 'transform="rotate(-14 27 86)"')}${R(66, 84, 14, 4, '', 'transform="rotate(14 73 86)"')}${P('M36 80 L42 80 L40 96 L36 94Z M64 80 L58 80 L60 96 L64 94Z')}</g>`, '#ffd27a'));
   // 15. Beskar Grogu: rebuilt from scratch
-  add('grogu', 'Grogu and the Blue Cookie', 'At the school desk on Nevarro with a bitten blue macaron in his hand, crumbs on the desk, the quilted blue chair and the droid teacher’s lesson screen behind him.', () => root.Art14.groguCookie3());
+  add('grogu', "Grogu's Snack", 'At the school desk on Nevarro with a bitten blue macaron in his hand, crumbs on the desk, the quilted blue chair and the droid teacher’s lesson screen behind him.', () => root.Art14.groguCookie3());
   add('grogu', 'Hover Pram Grogu', 'In his floating pram with the lid swung open: the weathered white shell, three front buttons, side hinges, hover glow underneath, little hands on the rim, out on the desert.', () => root.Art14.groguPram3());
   // 16. Senator Palpatine (approved)
   add('palpatine', 'Senator Palpatine', 'Deep red senatorial robes, in the Galactic Senate.', (b) => recolor(b, { '#16121a': '#6a0e1a', '#1a1622': '#4a0a14', '#050409': '#1a0408' }));

@@ -14,7 +14,7 @@
   const save = () => { try { HN().save(); } catch (e) { /* storage blocked */ } try { root.Player.save(); } catch (e) { /* storage blocked */ } };
   // Cards with a skin on this shelf (kept here so the Collection filter works before the skins file loads).
   const HAS = new Set(['luke', 'leia', 'obi_wan', 'yoda', 'chewbacca', 'rey', 'boba_fett', 'ahsoka', 'darth_maul', 'stormtrooper', 'clone_trooper', 'grogu', 'palpatine', 'anakin', 'din_djarin', 'x_wing', 'tie_fighter', 'falcon', 'a_wing']);
-  const PREM = new Set(['Grogu and the Blue Cookie', 'Hover Pram Grogu', 'Daimyo Boba Fett', 'Ahsoka the White', 'Maul, Shadow Collective']);
+  const PREM = new Set(["Grogu's Snack", 'Hover Pram Grogu', 'Daimyo Boba Fett', 'Ahsoka the White', 'Maul, Shadow Collective']);
   const RC = { common: '#a8b4c6', rare: '#4aa8ff', epic: '#b06aff', legendary: '#ffb42a', mythic: '#ff5a6a', secret: '#5affd0' };
   const slug = (n) => n.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
   let ld = null;
@@ -40,6 +40,20 @@
   // Someone with a skin equipped gets the skins file at idle, so their cards are dressed when they look.
   setTimeout(() => { try { if (H() && Object.keys(st().sk27).length) (root.requestIdleCallback || setTimeout)(() => loadSkins()); } catch (e) { /* later */ } }, 4000);
 
+
+  // ---------- wishlist notices ----------
+  // While anything on your wishlist is on sale (and you don't own it), the Gallery tab carries a red dot,
+  // and Luthen tells you once a week. Skins rotate on a fixed schedule; for the rest of the shop the gallery
+  // is drawn once, off screen, when the game is idle.
+  let onSale = new Set(); let scanned = false;
+  const hits = () => { const W = wish(); return [...W].filter((k) => (k.startsWith('sk:') ? inShopSid(k.slice(3)) && !ownsSid(k.slice(3)) : onSale.has(k))); };
+  function refreshDots() { const n = root.Skins27 || !([...wish()].some((k) => k.startsWith('sk:'))) ? hits().length : 0; document.querySelectorAll('.s25-luthen').forEach((b) => { let d = b.querySelector('.lu27-dot'); if (n && !d) { d = document.createElement('i'); d.className = 'lu27-dot'; d.setAttribute('aria-label', 'On your wishlist'); b.appendChild(d); } else if (!n && d) d.remove(); }); }
+  function scan() { if (scanned) return; const W = wish(); if (!W.size || !H()) return; scanned = true;
+    const go = () => { try { const fn = root.Shops25 && root.Shops25.pane && root.Shops25.pane('luthen'); if (fn && [...W].some((k) => !k.startsWith('sk:'))) { const d = document.createElement('div'); fn(d); d.querySelectorAll('.lu25-it').forEach((it) => { const t = it.querySelector('[data-try],[data-ltry]'); if (!t || it.querySelector('.lu25-own')) return; onSale.add(t.dataset.try || 'lib:' + t.dataset.ltry); }); }
+      const done = () => { refreshDots(); const n = hits(); if (!n.length) return; const wk = 'swcg-lu27-told'; let told = ''; try { told = localStorage.getItem(wk) || ''; } catch (e) { told = ''; } const tag = weekNo() + ':' + n.sort().join(','); if (told === tag) return; try { localStorage.setItem(wk, tag); } catch (e) { /* once per session then */ } toast(n.length === 1 ? 'Something on your wishlist is in Luthen\'s Gallery this week.' : `${n.length} things on your wishlist are in Luthen's Gallery this week.`); };
+      if ([...W].some((k) => k.startsWith('sk:'))) loadSkins().then(done); else done(); } catch (e) { /* try again next session */ } };
+    (root.requestIdleCallback || ((f) => setTimeout(f, 1200)))(go, { timeout: 6000 }); }
+  setTimeout(scan, 8000);
   // ---------- the gallery ----------
   const WKEY = 'swcg-lu27-wish';
   const wish = () => { try { return new Set(JSON.parse(localStorage.getItem(WKEY) || '[]')); } catch (e) { return new Set(); } };
@@ -47,11 +61,15 @@
   const SECS = [['feat', 'Featured', /featured/i], ['skin', 'Card skins', /card skins/i], ['intro', 'Intros', /intro/i], ['title', 'Titles', /title/i], ['back', 'Card backs', /card back/i], ['ex', 'Exclusives', /exclusive/i], ['up', 'Upgrades', /colour upgrade/i]];
   const keyOf = (t) => { for (const [k, , re] of SECS) if (re.test(t)) return k; return 'other'; };
   const view = { tab: 'all', q: '', price: 'any' };
+  // Words that find a whole kind of item: "banners", "intros", "skins", "titles"…
+  const KW = { feat: 'featured', skin: 'skin skins card skin look', intro: 'intro intros battle intro', title: 'title titles profile title', back: 'card back card backs back backs', ex: 'exclusive exclusives', up: 'colour upgrade upgrades', other: 'library banner banners win screen win screens intro intros' };
+  const KINDS = ['Banners', 'Battle intros', 'Card backs', 'Card skins', 'Crate themes', 'Exclusives', 'Profile titles', 'Win screens'];
+  const norm = (x) => String(x || '').toLowerCase().replace(/s\b/g, '');
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.6 6.7 4.6c2.2 0 3.8 1.3 5.3 3.2 1.5-1.9 3.1-3.2 5.3-3.2 3.7 0 5.8 3.8 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>';
 
   function skinItem(x) {
     const own = ownsSid(x.sid); const eq = st().sk27[x.id] === x.sid; const w = wish().has('sk:' + x.sid);
-    return `<div class="lu25-it lu27-ski ${PREM.has(x.n) ? 'prem' : ''}" style="--c:${RC[x.def.rarity] || '#d8b46a'}" data-lu27n="${esc(x.n)}" data-lu27p="${x.cost.kyber ? 'kyber' : 'beskar'}" data-lu27o="${own ? 1 : 0}" data-lu27k="sk:${x.sid}">
+    return `<div class="lu25-it lu27-ski ${PREM.has(x.n) ? 'prem' : ''}" style="--c:${RC[x.def.rarity] || '#d8b46a'}" data-lu27n="${esc(x.n)}" data-lu27t="${esc((x.def.name + ' skin card skin').toLowerCase())}" data-lu27p="${x.cost.kyber ? 'kyber' : 'beskar'}" data-lu27o="${own ? 1 : 0}" data-lu27k="sk:${x.sid}">
       ${PREM.has(x.n) ? '<span class="lu25-rib">PREMIUM</span>' : ''}<button type="button" class="lu27-hrt ${w ? 'on' : ''}" data-lu27w="sk:${x.sid}" aria-label="Wishlist">${HEART}</button>
       <div class="lu25-sw haspic"><span class="lu27-art" data-sk27a="${x.sid}"></span></div><b>${esc(x.n)}</b><small>${esc(x.def.name)} skin${PREM.has(x.n) ? ' · premium' : ''}</small>
       <div class="lu25-btns"><button type="button" class="lu25-try" data-sk27t="${x.sid}">Try it on</button>${own ? `<button type="button" class="lu25-buy lu27-eq ${eq ? 'on' : ''}" data-sk27e="${x.sid}">${eq ? 'Equipped ✓' : 'Equip'}</button>` : `<button type="button" class="lu25-buy ${PREM.has(x.n) ? 'gold' : ''}" data-sk27b="${x.sid}">Buy · ${priceHtml(x.cost)}</button>`}</div></div>`;
@@ -59,9 +77,17 @@
   let artIO = null;
   const drawArt = (root2) => { const pend = root2.querySelectorAll('[data-sk27a]:not([data-done])'); if (!pend.length) return; if (!artIO) artIO = 'IntersectionObserver' in root ? new IntersectionObserver((es) => { for (const e of es) { if (!e.isIntersecting) continue; const el = e.target; artIO.unobserve(el); const x = bySid(el.dataset.sk27a); if (x) el.innerHTML = artOf(x); } }, { rootMargin: '300px 0px' }) : null;
     pend.forEach((el) => { el.dataset.done = '1'; if (artIO) artIO.observe(el); else { const x = bySid(el.dataset.sk27a); if (x) el.innerHTML = artOf(x); } }); };
-  function fillSkins(pane) { const g = pane.querySelector('[data-sk27]'); if (!g) return; loadSkins().then(() => { const L = list(); g.innerHTML = L.length ? L.map(skinItem).join('') : '<p class="muted">Skins are on their way. Check back soon.</p>'; drawArt(g); hearts(pane); apply(pane); }); }
+  // Skins rotate with the rest of the gallery: 6 a week (Monday 12 AM Central), and every skin comes back.
+  // Skins you own always stay on the shelf so you can equip them.
+  const PER = 6;
+  const weekNo = () => (root.Lib25 && root.Lib25.weekNo ? root.Lib25.weekNo() : Math.floor((Date.now() - Date.UTC(2026, 0, 5, 6)) / 6048e5));
+  const weekOf = (off = 0) => { const L = list(); if (L.length <= PER) return L.slice(); const w = weekNo() + off; const st0 = ((w * PER) % L.length + L.length) % L.length; return Array.from({ length: PER }, (_, i) => L[(st0 + i) % L.length]); };
+  const inShopSid = (sid) => weekOf().some((x) => x.sid === sid);
+  function fillSkins(pane) { const g = pane.querySelector('[data-sk27]'); if (!g) return; loadSkins().then(() => { const now = weekOf(); const mine = list().filter((x) => ownsSid(x.sid) && !now.includes(x)); const nx = weekOf(1).filter((x) => !now.includes(x)).map((x) => x.n);
+    const h = g.parentElement.querySelector('.section-head .muted'); if (h) h.textContent = `${now.length} new looks this week · a skin never changes stats${nx.length ? ` · next week: ${nx.slice(0, 3).join(', ')}${nx.length > 3 ? '…' : ''}` : ''}`;
+    g.innerHTML = now.length ? now.map(skinItem).join('') + (mine.length ? `<div class="lu27-mine"><b>Your skins</b><small>Owned skins stay here so you can equip them</small></div>${mine.map(skinItem).join('')}` : '') : '<p class="muted">Skins are on their way. Check back soon.</p>'; drawArt(g); hearts(pane); apply(pane); }); }
 
-  function hearts(pane) { const W = wish(); pane.querySelectorAll('.lu25-it:not(.lu27-ski)').forEach((it) => { if (it.querySelector('.lu27-hrt')) return; const t = it.querySelector('[data-try],[data-ltry]'); const k = t ? (t.dataset.try || 'lib:' + t.dataset.ltry) : (it.querySelector('b') || {}).textContent; if (!k) return; it.dataset.lu27k = k; it.dataset.lu27n = (it.querySelector('b') || {}).textContent || ''; it.dataset.lu27p = /Kyber/.test((it.querySelector('.lu25-buy') || {}).textContent || '') ? 'kyber' : 'beskar'; it.dataset.lu27o = it.querySelector('.lu25-own') ? 1 : 0;
+  function hearts(pane) { const W = wish(); pane.querySelectorAll('.lu25-it:not(.lu27-ski)').forEach((it) => { if (it.querySelector('.lu27-hrt')) return; const t = it.querySelector('[data-try],[data-ltry]'); const k = t ? (t.dataset.try || 'lib:' + t.dataset.ltry) : (it.querySelector('b') || {}).textContent; if (!k) return; it.dataset.lu27k = k; it.dataset.lu27n = (it.querySelector('b') || {}).textContent || ''; it.dataset.lu27t = (((it.querySelector('small') || {}).textContent || '') + ' ' + ((it.closest('.lu27-sec') || {}).dataset ? KW[it.closest('.lu27-sec').dataset.k] || '' : '')).toLowerCase(); it.dataset.lu27p = /Kyber/.test((it.querySelector('.lu25-buy') || {}).textContent || '') ? 'kyber' : 'beskar'; it.dataset.lu27o = it.querySelector('.lu25-own') ? 1 : 0;
     it.insertAdjacentHTML('afterbegin', `<button type="button" class="lu27-hrt ${W.has(k) ? 'on' : ''}" data-lu27w="${esc(k)}" aria-label="Wishlist">${HEART}</button>`); }); }
 
   // Filter what shows: the tab, the search words, price and owned, the wishlist.
@@ -70,9 +96,9 @@
     const counts = {}; let wn = 0;
     pane.querySelectorAll('.lu27-sec').forEach((sec) => {
       const k = sec.dataset.k; const items = [...sec.querySelectorAll('.lu25-it')]; let vis = 0;
-      items.forEach((it) => { const nm = (it.dataset.lu27n || '').toLowerCase(); const own = it.dataset.lu27o === '1'; const p = it.dataset.lu27p; const wk = W.has(it.dataset.lu27k);
+      items.forEach((it) => { const nm = (it.dataset.lu27n || '').toLowerCase() + ' ' + (it.dataset.lu27t || ''); const own = it.dataset.lu27o === '1'; const p = it.dataset.lu27p; const wk = W.has(it.dataset.lu27k);
         if (wk) wn++;
-        const ok = (!q || nm.includes(q)) && (view.price === 'any' || (view.price === 'owned' ? own : view.price === 'new' ? !own : p === view.price)) && (view.tab !== 'wish' || wk);
+        const ok = (!q || nm.includes(q) || norm(nm).includes(norm(q))) && (view.price === 'any' || (view.price === 'owned' ? own : view.price === 'new' ? !own : p === view.price)) && (view.tab !== 'wish' || wk);
         it.hidden = !ok; if (ok) vis++; });
       counts[k] = (counts[k] || 0) + items.length;
       const tabOk = view.tab === 'all' || view.tab === 'wish' || view.tab === k;
@@ -112,8 +138,23 @@
     tail.forEach((n) => frag.appendChild(n));
     hero.after(frag);
     hearts(pane); fillSkins(pane); apply(pane);
+    pane.querySelectorAll('.lu25-it:not(.lu27-ski)').forEach((it) => { if (it.dataset.lu27o !== '1' && it.dataset.lu27k) onSale.add(it.dataset.lu27k); }); refreshDots();
     const inp = bar.querySelector('input');
-    if (root.Find27 && root.Find27.ghostify) root.Find27.ghostify(inp, () => [...pane.querySelectorAll('.lu25-it')].map((it) => it.dataset.lu27n).filter(Boolean));
+    const sg = document.createElement('div'); sg.className = 'lu27-sugg'; sg.hidden = true; inp.closest('.lu27-s').after(sg);
+    if (root.Find27 && root.Find27.ghostify) root.Find27.ghostify(inp, () => KINDS.concat([...pane.querySelectorAll('.lu25-it')].map((it) => it.dataset.lu27n).filter(Boolean)), { list: sg });
+    const suggest = () => { const q = inp.value.trim().toLowerCase(); if (!q || document.activeElement !== inp) { sg.hidden = true; return; }
+      const items = [...pane.querySelectorAll('.lu27-sec .lu25-it')]; const kind = KINDS.filter((k) => k.toLowerCase().startsWith(q) || norm(k).startsWith(norm(q)));
+      const hits = items.filter((it) => (it.dataset.lu27n || '').toLowerCase().includes(q)).slice(0, 5);
+      const pic = (it) => { const sk = it.querySelector('[data-sk27a]'); if (sk) { const x = bySid(sk.dataset.sk27a); return x ? artOf(x) : ''; } const sw = it.querySelector('.lu25-sw'); return sw ? sw.innerHTML : ''; };
+      sg.innerHTML = kind.map((k) => `<button type="button" data-lu27kind="${esc(k)}"><span class="lu27-th kind">⌕</span><span><b>All ${esc(k.toLowerCase())}</b><small>Show every one on sale</small></span></button>`).join('')
+        + hits.map((it) => `<button type="button" data-lu27go="${esc(it.dataset.lu27k)}"><span class="lu27-th">${pic(it)}</span><span><b>${esc(it.dataset.lu27n)}</b><small>${esc(((it.querySelector('small') || {}).textContent || '').slice(0, 60))}</small></span></button>`).join('');
+      sg.querySelectorAll('svg').forEach((v) => { try { if (v.pauseAnimations) { v.pauseAnimations(); v.setCurrentTime(1.2); } } catch (e) { /* still */ } });
+      sg.hidden = !sg.innerHTML; };
+    inp.addEventListener('input', suggest); inp.addEventListener('focus', suggest); inp.addEventListener('blur', () => setTimeout(() => { sg.hidden = true; }, 160));
+    sg.addEventListener('mousedown', (e) => e.preventDefault());
+    sg.addEventListener('click', (e) => { const kd = e.target.closest('[data-lu27kind]'); const go = e.target.closest('[data-lu27go]'); sg.hidden = true;
+      if (kd) { inp.value = kd.dataset.lu27kind; view.q = inp.value; apply(pane); inp.blur(); return; }
+      if (go) { const it = [...pane.querySelectorAll('.lu25-it')].find((x) => x.dataset.lu27k === go.dataset.lu27go); inp.value = go.textContent.trim().split('\n')[0]; view.q = (it && it.dataset.lu27n) || ''; inp.value = view.q; apply(pane); inp.blur(); if (it) { it.scrollIntoView({ block: 'center', behavior: 'smooth' }); it.classList.add('lu27-flash'); setTimeout(() => it.classList.remove('lu27-flash'), 1400); } } });
     let t = 0; inp.addEventListener('input', () => { view.q = inp.value; clearTimeout(t); t = setTimeout(() => apply(pane), 90); });
   }
 
@@ -125,7 +166,7 @@
       <div class="modal-actions"><button type="button" class="btn" data-close>Close</button>${own ? `<button type="button" class="btn btn-primary" data-sk27e="${sid}">${eq ? 'Take it off' : 'Equip'}</button>` : `<button type="button" class="btn btn-primary" data-sk27b="${sid}">Buy · ${x.cost.kyber ? fmt(x.cost.kyber) + ' Kyber' : fmt(x.cost.beskar) + ' Beskar'}</button>`}</div></div>`, { cls: 'lu27-m' });
     m.root.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) m.close(); const b = e.target.closest('[data-sk27b],[data-sk27e]'); if (b) { m.close(); act(b); } });
   }
-  function redrawSkins() { document.querySelectorAll('.lu27 [data-sk27]').forEach((g) => { const pane = g.closest('.lu27'); g.innerHTML = list().map(skinItem).join(''); drawArt(g); if (pane) apply(pane); }); }
+  function redrawSkins() { document.querySelectorAll('.lu27').forEach((pane) => fillSkins(pane)); refreshDots(); }
   function act(b) {
     if (b.dataset.sk27b) { const x = bySid(b.dataset.sk27b); if (!x || ownsSid(x.sid)) return; const h = H(); const c = x.cost;
       const can = (h && (h.beskar || 0) >= (c.beskar || 0)) && ((root.Player.state.crystals || 0) >= (c.kyber || 0));
@@ -140,7 +181,10 @@
     const p = e.target.closest('.lu27'); if (!p) return;
     const tb = e.target.closest('[data-lu27tab]'); if (tb) { view.tab = tb.dataset.lu27tab; apply(p); const b = p.querySelector('.lu27-bar'); if (b && b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     const pc = e.target.closest('[data-lu27p]:not(.lu25-it)'); if (pc && pc.tagName === 'BUTTON') { view.price = pc.dataset.lu27p; p.querySelectorAll('[data-lu27p].on').forEach((x) => { if (x.tagName === 'BUTTON') x.classList.remove('on'); }); pc.classList.add('on'); apply(p); return; }
-    const w = e.target.closest('[data-lu27w]'); if (w) { e.stopPropagation(); const s = wish(); const k = w.dataset.lu27w; if (s.has(k)) s.delete(k); else s.add(k); setWish(s); w.classList.toggle('on', s.has(k)); if (s.has(k)) toast('Added to your wishlist.'); apply(p); return; }
+    const w = e.target.closest('[data-lu27w]'); if (w) { e.stopPropagation(); e.preventDefault(); const s = wish(); const k = w.dataset.lu27w; const add = !s.has(k); if (add) s.add(k); else s.delete(k); setWish(s); w.classList.toggle('on', add);
+      w.classList.remove('pop', 'unpop'); void w.offsetWidth; w.classList.add(add ? 'pop' : 'unpop');
+      if (add && !(root.Perf && root.Perf.on)) { const b = document.createElement('span'); b.className = 'lu27-burst'; b.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i><em></em>'; w.appendChild(b); setTimeout(() => b.remove(), 900); }
+      toast(add ? 'Added to your wishlist. Luthen will let you know when it\'s on sale.' : 'Taken off your wishlist.'); apply(p); refreshDots(); return; }
     const t = e.target.closest('[data-sk27t]'); if (t) { tryOn(t.dataset.sk27t); return; }
     const b = e.target.closest('[data-sk27b],[data-sk27e]'); if (b) { act(b); return; }
     const it = e.target.closest('.lu27-ski'); if (it && !e.target.closest('button')) { const tt = it.querySelector('[data-sk27t]'); if (tt) tryOn(tt.dataset.sk27t); }
@@ -161,7 +205,25 @@
 .lu27-chips{display:flex;flex-wrap:wrap;gap:4px}.lu27-chips button{padding:7px 12px;border-radius:999px;border:1px solid #4a3418;background:#120c06;color:#d8c8a8;font:700 12.5px var(--font-body,inherit);cursor:pointer}.lu27-chips button.on{border-color:#ffd23f;color:#ffe28a;background:#2a1c08}
 .lu27-chips [data-lu27p="kyber"]{color:#c8a8ff}.lu27-chips [data-lu27p="beskar"]{color:#b8d4e8}.lu27-chips [data-lu27p="owned"]{color:#8af0b0}
 .lu27-sec[hidden],.lu27 .lu25-it[hidden]{display:none!important}
-.lu27-hrt{position:absolute;top:8px;right:8px;z-index:6;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);cursor:pointer;padding:0}.lu27-hrt svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2}.lu27-hrt.on svg{fill:#ff5a7a;stroke:#ff5a7a}
+.lu27-hrt{position:absolute;top:6px;right:6px;z-index:6;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.5);cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.lu27-hrt::before{content:'';position:absolute;inset:-6px;border-radius:50%}.lu27-hrt svg{position:relative;width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;transition:transform .15s}.lu27-hrt:hover svg{transform:scale(1.1)}
+.lu27-hrt.on{border-color:#ff5a7a;background:rgba(60,0,16,.6)}.lu27-hrt.on svg{fill:#ff5a7a;stroke:#ff5a7a;filter:drop-shadow(0 0 4px #ff5a7a)}
+.lu27-hrt.pop svg{animation:lu27beat .9s cubic-bezier(.2,.9,.3,1.4)}.lu27-hrt.unpop svg{animation:lu27un .3s ease}
+@keyframes lu27beat{0%{transform:scale(.6)}20%{transform:scale(1.55)}35%{transform:scale(.95)}50%{transform:scale(1.25)}65%{transform:scale(1)}80%{transform:scale(1.12)}100%{transform:scale(1)}}@keyframes lu27un{0%{transform:scale(1)}50%{transform:scale(.7)}100%{transform:scale(1)}}
+.lu27-burst{position:absolute;inset:0;pointer-events:none}.lu27-burst em{position:absolute;inset:0;border-radius:50%;border:2px solid #ff5a7a;animation:lu27ring .6s ease-out forwards}
+.lu27-burst i{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#ff7a9a;animation:lu27p .75s ease-out forwards}
+.lu27-burst i:nth-child(1){--x:0;--y:-30px}.lu27-burst i:nth-child(2){--x:26px;--y:-16px}.lu27-burst i:nth-child(3){--x:26px;--y:16px}.lu27-burst i:nth-child(4){--x:0;--y:30px;background:#ffd23f}.lu27-burst i:nth-child(5){--x:-26px;--y:16px}.lu27-burst i:nth-child(6){--x:-26px;--y:-16px;background:#ffd23f}
+@keyframes lu27ring{from{transform:scale(.6);opacity:1}to{transform:scale(1.9);opacity:0}}@keyframes lu27p{from{transform:translate(0,0) scale(1);opacity:1}to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){.lu27-hrt.pop svg,.lu27-hrt.unpop svg,.lu27-burst{animation:none;display:none}}
+.lu27 .lu26{grid-template-columns:auto minmax(0,1fr);align-items:center;justify-items:start;gap:6px 14px;padding:10px 14px}.lu27 .lu26 .lu25-sign{grid-column:1/-1;justify-self:center}
+.lu27 .lu26-row{display:contents}.lu27 .lu26-t{padding:6px 14px}.lu27 .lu26-next{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center}.lu27 .lu26-next small{flex-basis:100%}.lu27 .lu26-next span{padding:3px 10px;font-size:12px}.lu27 .lu26-q{grid-column:1/-1;justify-self:center;font-size:12.5px}
+.lu27-sugg{display:grid;gap:2px;padding:6px;border-radius:14px;background:#0e0a06;border:1px solid #5a4018;max-height:min(50vh,320px);overflow:auto}.lu27-sugg[hidden]{display:none}
+.lu27-sugg button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border:0;border-radius:10px;background:transparent;color:#fff4dc;text-align:left;cursor:pointer}.lu27-sugg button:hover{background:#2a1c08}
+.lu27-sugg b{display:block;font-size:14px}.lu27-sugg small{display:block;font-size:11.5px;color:#c8b08a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lu27-sugg span:last-child{min-width:0}
+.lu27-th{flex:none;width:44px;height:44px;border-radius:10px;overflow:hidden;background:#000;border:1px solid #6a4a1a;display:grid;place-items:center}.lu27-th>*{max-width:100%;max-height:100%;transform:scale(.9)}.lu27-th svg{display:block;width:100%;height:100%}.lu27-th.kind{font-size:20px;color:#ffd23f;background:#2a1c08}
+.lu27-flash{animation:lu27fl 1.4s ease}@keyframes lu27fl{0%,60%{box-shadow:0 0 0 3px #ffd23f,0 0 24px #ffd23f}100%{box-shadow:none}}
+.lu27-mine{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;padding:6px 2px 0}.lu27-mine b{font:800 14px var(--font-display);color:#ffe2a8;letter-spacing:.1em}.lu27-mine small{color:#c8b08a}
+.s25-luthen{position:relative}.lu27-dot{position:absolute;top:6px;right:8px;width:10px;height:10px;border-radius:50%;background:#ff3a4a;box-shadow:0 0 0 2px #0a0d14,0 0 8px #ff3a4a;animation:lu27d 1.8s ease-in-out infinite}@keyframes lu27d{50%{transform:scale(1.25)}}.perf-on .lu27-dot{animation:none}
 .lu27-art{display:block;width:min(100%,170px);aspect-ratio:1;margin:0 auto;border-radius:12px;overflow:hidden;border:2px solid var(--c);background:#000;box-shadow:0 8px 20px -10px var(--c)}.lu27-art svg{display:block;width:100%;height:100%}
 .lu27-ski .lu25-sw{min-height:0;padding:6px 0}.lu27-eq.on{background:linear-gradient(180deg,#5ae08a,#2a9a5a)}
 .lu27-try{display:grid;gap:8px}.lu27-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lu27-pair figure{margin:0;display:grid;gap:4px;text-align:center}.lu27-pair figcaption{font-size:12.5px;color:#9fb3cf}
@@ -169,5 +231,5 @@
 .lu27-empty{text-align:center;padding:20px}
 @media(max-width:600px){.lu27-bar{padding:8px;gap:6px}.lu27-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.lu27-chips::-webkit-scrollbar{display:none}.lu27-chips button{flex:none}.lu27-s{height:40px}.lu27-ski .lu27-art{width:min(100%,150px)}.lu27-tabs button{padding:7px 11px;font-size:12px}.lu27-pair{gap:8px}}`;
   document.head.appendChild(css);
-  root.Lu27 = { has, owns, enhance: attach, load: loadSkins, art: (sid) => { const x = bySid(sid); return x ? artOf(x) : ''; } };
+  root.Lu27 = { has, owns, dots: () => { refreshDots(); scan(); }, enhance: attach, load: loadSkins, art: (sid) => { const x = bySid(sid); return x ? artOf(x) : ''; } };
 })(window);
