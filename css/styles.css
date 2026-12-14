@@ -4242,3 +4242,19 @@ body.perf-on .sq-lights i, body.perf-on .sq-flakes::before, body.perf-lite .sq-l
 @keyframes cl27w { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(-6deg) scaleY(.96); } }
 @media (prefers-reduced-motion: reduce) { .cl27-flags i { animation: none; } }
 .perf-on .cl27-flags i { animation: none; }
+
+/* Update log sizing: everything sized to the log's own width, so nothing spills out on any screen. */
+.lbl { container-type: inline-size; }
+.lbl-title { font-size: clamp(28px, 11.5cqi, 52px); }
+.lbl.compact .lbl-title { font-size: clamp(24px, 9cqi, 40px); }
+.lbl-stats, .lbl.compact .lbl-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lbl-stats div { min-width: 0; padding: 8px 4px; }
+.lbl-stats b { font-size: clamp(17px, 6cqi, 24px); line-height: 1.1; max-width: 100%; }
+.lbl-stats span { font-size: clamp(9px, 2.6cqi, 10.5px); letter-spacing: .05em; line-height: 1.25; max-width: 100%; overflow-wrap: anywhere; }
+.lbl-pics { flex-wrap: wrap; justify-content: center; overflow: visible; }
+.lbl-pic > span { width: clamp(72px, 24cqi, 92px); }
+.lbl-pic figcaption { max-width: clamp(72px, 24cqi, 92px); }
+.lbl-pic.banner > span { width: min(210px, 100cqi - 8px); }
+.lbl-pic.banner figcaption { max-width: min(210px, 100cqi - 8px); }
+.lbl-sec h3 span { white-space: normal; min-width: 0; }
+@container (max-width: 380px) { .lbl-sec h3 { font-size: 13.5px; letter-spacing: .1em; gap: 8px; } .lbl-deco { display: none; } }
