@@ -4234,7 +4234,8 @@ body.perf-on .sq-lights i, body.perf-on .sq-flakes::before, body.perf-lite .sq-l
 .lbl-pic.banner > span { width: 210px; aspect-ratio: 4 / 1; }
 .lbl-pic.sk > span { border-color: #c86aff; box-shadow: 0 0 14px -4px #c86aff; }
 .lbl-pic > span svg { display: block; width: 100%; height: 100%; }
-.lbl-pic figcaption { font-size: 11.5px; color: var(--muted, #9fb3cf); max-width: 210px; }
+.lbl-pic figcaption { font-size: 11.5px; line-height: 1.25; color: var(--muted, #9fb3cf); max-width: 92px; }
+.lbl-pic.banner figcaption { max-width: 210px; }
 .lbl-hero.clans { position: relative; overflow: hidden; }
 .cl27-flags { display: flex; justify-content: center; gap: 10px; margin: 2px 0 10px; }
 .cl27-flags i { width: 22px; height: 34px; background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 45%, #000)); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); box-shadow: 0 0 12px var(--c); animation: cl27w 3s ease-in-out infinite; animation-delay: calc(var(--i) * .25s); transform-origin: top center; }

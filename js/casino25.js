@@ -152,7 +152,7 @@ st.querySelectorAll('.sb-card').forEach((c)=>{c.style.cursor='pointer';c.onclick
   }
   const TABS = [['vekko', 'Vekko the Fence', 'Cards & crates', 'Vekko'], ['luthen', "Luthen's Gallery", 'Cosmetics', 'Gallery'], ['casino', "Watto's Wagers", 'Casino games', "Watto's"]];
   const panes = {};
-  root.Shops25 = { add(id, fn) { panes[id] = fn; }, on };
+  root.Shops25 = { add(id, fn) { panes[id] = fn; }, on, pane: (id) => panes[id] };
   (root.__shops25q || []).forEach((q) => { panes[q[0]] = q[1]; });
   root.__shops25q = null;
   let wattoTimer = null;
@@ -328,6 +328,7 @@ st.querySelectorAll('.sb-card').forEach((c)=>{c.style.cursor='pointer';c.onclick
     if (lx) pc.appendChild(lx);
     const pl = document.createElement('div'); pl.className = 's25-pane'; pl.dataset.p = 'luthen';
     v.append(bar, pv, pl, pc);
+    if (root.Lu27 && root.Lu27.dots) root.Lu27.dots(bar);
     v.classList.add('s25');
     let built = { vekko: true };
     const show = (id) => {
