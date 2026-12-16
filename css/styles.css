@@ -4260,3 +4260,31 @@ body.perf-on .sq-lights i, body.perf-on .sq-flakes::before, body.perf-lite .sq-l
 @container (max-width: 380px) { .lbl-sec h3 { font-size: 13.5px; letter-spacing: .1em; gap: 8px; } .lbl-deco { display: none; } }
 .modal .modal-x { position: sticky; top: 0; float: right; justify-self: end; z-index: 5; display: grid; place-items: center; width: 40px; height: 40px; margin: -6px -6px -34px auto; border-radius: 50%; border: 1px solid #2a3c62; background: rgba(6, 12, 24, .92); color: #eef4ff; font-size: 17px; cursor: pointer; box-shadow: 0 6px 16px -8px #000; }
 .modal .modal-x:hover { border-color: #5fd8ff; }
+
+/* Friends pop-up: room to breathe on phones (each group labelled, bigger text and tap targets). */
+.f26-lbl { margin: 14px 0 6px; font: 800 11.5px/1 var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: #9fb3cf; }
+.fr-head + .f26-lbl, .fr-head + * .f26-lbl:first-child { margin-top: 10px; }
+.f26-modes { gap: 8px !important; margin: 0 0 4px !important; }
+.f26-mode { padding: 12px 12px !important; gap: 12px !important; min-height: 54px; }
+.f26-mode b { font-size: 15px !important; }
+.f26-mode small { display: block; margin-top: 2px; font-size: 13px !important; line-height: 1.35; }
+.f26-mode > i { font-size: 20px !important; width: 26px !important; }
+.fr-mode { gap: 8px !important; }
+.fr-mode button { padding: 12px !important; gap: 3px !important; min-height: 58px; }
+.fr-mode button b { font-size: 15px; }
+.fr-mode button small { font-size: 12.5px !important; line-height: 1.3; }
+.fr-tabs { gap: 8px !important; }
+.fr-tabs button { padding: 12px 8px !important; font-size: 14px !important; min-height: 46px; }
+.fr-list { gap: 8px !important; }
+.fr-row { padding: 12px !important; gap: 12px !important; }
+.fr-go { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fr-go .btn { min-height: 40px; padding: 8px 12px; margin: 0; }
+/* Friend rows: name on top with ★ and ✕ beside it, then Chat / Ground / Fleet / Mix as one even row. */
+.fr-row { position: relative; grid-template-columns: auto minmax(0, 1fr) !important; }
+.fr-row .fr-who { padding-right: 84px; min-width: 0; }
+.fr-row .fr-go { grid-column: 1 / -1; display: grid !important; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; justify-content: stretch; }
+.fr-row .fr-go .fr-star, .fr-row .fr-go .fr-x { position: absolute; top: 10px; width: 34px; height: 34px; }
+.fr-row .fr-go .fr-star { right: 50px; } .fr-row .fr-go .fr-x { right: 10px; }
+.fr-row .fr-go .btn { width: 100%; padding: 8px 4px; font-size: 12.5px; letter-spacing: .04em; white-space: nowrap; }
+@media (min-width: 700px) { .fr-row .fr-go .btn { font-size: 13px; } }
+@media (max-width: 360px) { .fr-tabs button { font-size: 12.5px !important; padding: 10px 4px !important; letter-spacing: .02em; } }
