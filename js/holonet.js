@@ -2915,7 +2915,19 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   UI.Screens.holonet = (params = {}) => {
     const view = params.view || 'hub';
     const node = el(`<section class="view hn hnv-${view}"></section>`);
-    const render = () => { node.innerHTML = VIEWS[view] ? VIEWS[view](params) : VIEWS.hub(params); };
+    // A redraw (new guild data arriving) keeps what you were typing, the keyboard, and where you were scrolled.
+    const render = () => {
+      const inp0 = node.querySelector('[data-chat]'); const c0 = node.querySelector('.g-chat');
+      const keep = node.isConnected ? { y: scrollY, focus: !!inp0 && document.activeElement === inp0, val: inp0 ? inp0.value : '', s0: inp0 ? inp0.selectionStart : 0, s1: inp0 ? inp0.selectionEnd : 0, cTop: c0 ? c0.scrollTop : 0, cBottom: c0 ? c0.scrollHeight - c0.clientHeight - c0.scrollTop < 40 : true } : null;
+      node.innerHTML = VIEWS[view] ? VIEWS[view](params) : VIEWS.hub(params);
+      const inp = node.querySelector('[data-chat]'); const c = node.querySelector('.g-chat');
+      if (inp && !inp.value) inp.value = (keep && keep.val) || HN.chatDraft || '';
+      // A freshly opened chat lands on the newest messages and the typing box, not the pinned post at the top.
+      if (!keep) { if (inp) requestAnimationFrame(() => requestAnimationFrame(() => { if (node.isConnected) { const cc = node.querySelector('.g-chat'); if (cc) cc.scrollTop = cc.scrollHeight; scrollTo(0, document.documentElement.scrollHeight); } })); return; }
+      if (c) c.scrollTop = keep.cBottom ? c.scrollHeight : keep.cTop;
+      if (inp && keep.focus) { try { inp.focus({ preventScroll: true }); inp.setSelectionRange(keep.s0, keep.s1); } catch (e) { /* */ } }
+      if (Math.abs(scrollY - keep.y) > 2) scrollTo(0, keep.y);
+    };
     render();
     node.addEventListener('click', (e) => onClick(e, view, params, render));
     // Live updates from other testers while this screen is open.
@@ -7020,7 +7032,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // How a guild takes new members: open to all, by request, or by invite only.
   const MODES = { open: 'Open to all', request: 'Request to join', invite: 'Invite only' };
   const modeOf = (g) => (g && MODES[g.mode] ? g.mode : 'open');
-  const approved = (g) => !!g && (g.ok || []).includes(Net.me);
+  const approved = (g) => !!g && ((g.ok || []).includes(Net.me) || (isNpcG(g.id) && ((S().npcPass || {})[g.id] || 0) > Date.now()));
   const PIC_COST = 1500;
   const perkLevel = (gid, k) => { const g = gid && gmap.get(gid); return Math.max(0, Math.min(3, ((g && g.perks) || {})[k] | 0)); };
   const perkVal = (k) => { const gid = myGuildId(); return gid ? PERKS[k].vals[perkLevel(gid, k)] : 0; };
@@ -7157,6 +7169,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   const weekFrac = () => { const x = (Date.now() + (S().weekShift || 0) * WK_MS) / WK_MS; return x - Math.floor(x); };
   const weeksLive = () => Math.max(0, (Date.now() - NPC_T0) / WK_MS);
   const npcLiveCache = new Map();
+  // How prestigious each frame looks, and the frames a pilot in each league plausibly wears.
+  const FRAME_RANK = { recruit: 0, bronze: 1, linked: 1, squadron: 1, guild: 1, silver: 2, gold: 3, gilded3: 3, hotstreak: 3, kyber: 4, kyberheart: 4, victor: 4, unstoppable: 4, twinsabers: 4, legend: 5, legendhalo: 5, podium: 5, champion: 6 };
+  const FRAME_FIT = { silver: ['silver', 'silver', 'guild', 'linked'], gold: ['gold', 'gold', 'gilded3', 'hotstreak'], kyber: ['kyber', 'kyberheart', 'victor', 'gilded3', 'kyber', 'twinsabers'], legend: ['legend', 'legendhalo', 'victor', 'kyberheart', 'legendhalo', 'unstoppable'] };
   function npcRow(uid) {
     const row = NPC_ROWS.get(uid);
     if (!row) return null;
@@ -7179,6 +7194,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const LG = ['bronze', 'silver', 'gold', 'kyber', 'legend'];
     const li = LG.indexOf(live.frame);
     if (li >= 0 && li > LG.indexOf(HN.divOf(rating).league)) live.frame = HN.divOf(rating).league;
+    // ...and a high-ranked pilot wears a frame that fits: no Bronze Plates on Legend pilots in top guilds.
+    { const lg = HN.divOf(rating).league; const want = FRAME_FIT[lg]; const have = FRAME_RANK[live.frame] != null ? FRAME_RANK[live.frame] : 1;
+      if (want && have < FRAME_RANK[lg] - 1) { const opts = want.filter((f) => FRAMES[f]); live.frame = opts[hashS(`${uid}:fr`) % opts.length]; } }
     npcLiveCache.set(uid, { key, row: live });
     return live;
   }
@@ -7332,6 +7350,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const row = { ...(prev || {}), uid, tag: x.name, av: x.av || (prev && prev.av) || 'luke', frame: x.frame || (prev && prev.frame) || 'recruit', bot: true,
       rating: x.best || (prev && prev.rating) || 1200, ws: x.ws != null ? x.ws : prev ? prev.ws : 0, ds: x.ds != null ? x.ds : prev ? prev.ds : 0, dw: x.dw != null ? x.dw : prev ? prev.dw : 0,
       guild: nu ? NPC_ROWS.get(nu).guild : null, full: null };
+    // A bot's frame fits its league: no Bronze frame on a Legend-rated pilot.
+    { const lg = HN.divOf(row.rating).league; const want = FRAME_FIT[lg]; const have = FRAME_RANK[row.frame] != null ? FRAME_RANK[row.frame] : 1;
+      if (want && have < FRAME_RANK[lg] - 1) { const opts = want.filter((f) => FRAMES[f]); if (opts.length) row.frame = opts[hashS(`${uid}:fr`) % opts.length]; } }
     BOT_ROWS.set(uid, row);
     Net.names[uid] = x.name;
     return uid;
@@ -7848,8 +7869,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   };
   async function sayLine(text, system, ann, poll, extra) {
     const gid = S().guild;
+    if (!system) HN.chatDraft = '';
     if (!gid || !Net.ready) return;
-    const raw = cleanText(text, 140);
+    const raw = cleanText(text, 500);
     if (!raw) return;
     const f = SAFE.clean(raw);
     if (f.blocked && !system) return toast('That message breaks the HoloNet rules and wasn\'t sent.');
@@ -8331,7 +8353,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const lines = chatLines(gid);
     const rxRow = (l) => { if (!G23() || l.hid) return ''; const { out, mineE } = reactsFor(gid, l.uid, l.ts); return `<span class="g-rx">${REACTS.map((e) => `<button type="button" class="${out[e] ? 'has' : 'zero'} ${mineE === e ? 'mine' : ''}" data-hn="grx" data-u="${esc(l.uid)}" data-ts="${l.ts}" data-e="${e}">${e}${out[e] ? `<b>${out[e]}</b>` : ''}</button>`).join('')}<button type="button" class="more" data-hn="grxopen" aria-label="React">＋</button></span>`; };
     return `<div class="g-chat" data-noswipe>${lines.length ? lines.map((l) => l.s ? `<p class="sys ${G23() ? 'act' : ''}"><b${(() => { const rk = rankOf(l.uid, gid); return rk ? ` style="color:${rk.c}"` : ''; })()}>${(() => { const rk = rankOf(l.uid, gid); return rk ? `<i class="g-rk">${rk.s}</i> ` : ''; })()}${esc(Net.name(l.uid))}</b> ${esc(l.t)}</p>` : (Array.isArray(l.p) && l.p.length >= 2 ? pollCard(gid, l) : `<div class="msg ${l.uid === Net.me ? 'me' : ''} ${l.a ? 'ann' : ''}"${(() => { const rk = on25() ? rankOf(l.uid, gid) : null; return rk ? ` data-rk="${rk.r}" style="--rk:${rk.c}"` : ''; })()}>${chip(l.uid)}<p>${l.a ? '<em class="g-annflag">Announcement</em>' : ''}${esc(l.t)}<small>${ago(l.ts)}</small>${rxRow(l)}</p></div>`)).join('') : '<p class="muted" style="text-align:center">No messages yet. Say hello!</p>'}</div>
-      <form class="g-say${canTools(Net.me, gid) && !isNpcG(gid) ? ' wp' : ''}" data-noswipe>${canTools(Net.me, gid) && !isNpcG(gid) ? '<button type="button" class="hn-btn ghost g-pollbtn" data-hn="gpoll" title="Start a poll">📊</button>' : ''}<input class="pf-in" data-chat maxlength="140" placeholder="Message your guild…" autocomplete="off"><button type="submit" class="hn-btn">Send</button></form>`;
+      <form class="g-say${canTools(Net.me, gid) && !isNpcG(gid) ? ' wp' : ''}" data-noswipe>${canTools(Net.me, gid) && !isNpcG(gid) ? '<button type="button" class="hn-btn ghost g-pollbtn" data-hn="gpoll" title="Start a poll">📊</button>' : ''}<input class="pf-in" data-chat maxlength="500" placeholder="Message your guild…" autocomplete="off"><button type="submit" class="hn-btn">Send</button></form>`;
   };
   const pollCard = (gid, l) => {
     const opts = l.p.slice(0, 4).map((o) => SAFE.clean(String(o).slice(0, 40)).text);
@@ -9599,7 +9621,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
     const anns = SO.announcements(gid);
     return `<div class="hn-sec g-annsec"><h3>Announcements</h3>
       ${anns.length ? anns.map((l) => `<div class="hv-annl"><b>${esc(Net.name(l.uid))} <small>${SO.ROLE_NAME[SO.roleOf(l.uid, gid)]} · ${SO.ago(l.ts)}</small></b><p>${esc(l.t)}</p></div>`).join('') : '<p class="muted small" style="margin:0">No announcements yet.</p>'}
-      ${SO.canAnnounce(Net.me, gid) ? '<form class="g-ann" data-noswipe><input class="pf-in" data-annin maxlength="140" placeholder="Post an announcement to the whole guild…" autocomplete="off"><button type="submit" class="hn-btn gold">Post</button></form>' : ''}</div>`;
+      ${SO.canAnnounce(Net.me, gid) ? '<form class="g-ann" data-noswipe><input class="pf-in" data-annin maxlength="500" placeholder="Post an announcement to the whole guild…" autocomplete="off"><button type="submit" class="hn-btn gold">Post</button></form>' : ''}</div>`;
   };
   CL.gdon = async (b, render) => {
     const gid = SO.myGuildId();
@@ -10470,7 +10492,7 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
     all[id] = last;
     try { localStorage.setItem(SEEN_KEY, JSON.stringify(all)); } catch (e) { /* ignore */ }
   }
-  const DM_MAX = 200;
+  const DM_MAX = 500;
   const DM_KEEP = 40;
   const DM_GAP = 1500;
   // A message as it shows on screen: only from the two of you, re-filtered, trimmed.
@@ -10706,7 +10728,7 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
       host.dataset.chat = uid;
       host.innerHTML = `<div class="fr-head"><button type="button" class="btn" data-fbotback>‹ Friends</button><div class="fr-chatwho"><b>${esc(nm)}</b><small>${esc(botNow(uid).txt)}</small></div></div>
         <div class="fr-dmlog" data-dmlog>${lines || '<p class="muted small fr-empty">No messages yet. Say hi!</p>'}</div>
-        <form class="fr-dmform" data-bdmform><input type="text" data-dmin maxlength="160" placeholder="Message ${esc(nm)}…" autocomplete="off" enterkeyhint="send"><button type="submit" class="btn btn-primary">Send</button></form>`;
+        <form class="fr-dmform" data-bdmform><input type="text" data-dmin maxlength="500" placeholder="Message ${esc(nm)}…" autocomplete="off" enterkeyhint="send"><button type="submit" class="btn btn-primary">Send</button></form>`;
       const inp = host.querySelector('[data-dmin]');
       const log = host.querySelector('[data-dmlog]');
       log.scrollTop = log.scrollHeight;
@@ -10983,7 +11005,7 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
     return c.filter((m) => !m.pend);
   };
   const botSend = (uid, raw) => {
-    const text = String(raw || '').trim().slice(0, 160);
+    const text = String(raw || '').trim().slice(0, 500);
     if (!text) return false;
     const cl = HN.safe && HN.safe.clean ? HN.safe.clean(text) : { text };
     if (cl.blocked || !String(cl.text || '').trim()) { toast('That message can\'t be sent.'); return false; }
