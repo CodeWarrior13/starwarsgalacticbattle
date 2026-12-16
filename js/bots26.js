@@ -23,6 +23,28 @@
   const rnd = () => (RNG ? RNG() : Math.random());
   const ctHour = (t) => { const d = new Date((t || Date.now()) - 6 * 3600000); return d.getUTCHours(); };
 
+  // ---------- Reading what people actually typed ----------
+  // "clan" means "guild", and a misspelled word snaps to the closest word the bots know (one or two letters off),
+  // so "can i jion ur clan if i beet u in a frendly" reads as "can i join your guild if i beat you in a friendly".
+  const VOCAB = ('guild guilds join apply invite accept leader member members officer recruit recruiting requirement requirements rating '
+    + 'battle battles friendly friendlies fight duel duels rematch ranked wager arena fleet ground squad squads card cards ship ships raid raids '
+    + 'legend legendary mythic secret epic common promote promotion level levels stars holonet beskar kyber credits crate crates puck pucks '
+    + 'please thanks thank sorry maybe probably definitely tomorrow tonight today later again first after before because really '
+    + 'hello morning night school homework weather birthday movie music christmas holiday tired bored favorite favourite strongest '
+    + 'best worst help team deck wampa update season leaderboard profile frame banner badge badges think should would could want '
+    + 'beat lose lost win won winner deal fair chance prove trial tryout spot open full kick weekly challenge points').split(' ');
+  const VSET = new Set(VOCAB);
+  const SYN = [[/\bclans\b/g, 'guilds'], [/\bclan'?s\b/g, "guild's"], [/\bclan\b/g, 'guild'], [/\bfrens?\b/g, 'friend'], [/\bplz|pls\b/g, 'please'], [/\bbc|cuz|cause\b/g, 'because'], [/\bppl\b/g, 'people'], [/\bthx|tysm\b/g, 'thanks']];
+  const dist = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); }
+    return d[a.length][b.length]; };
+  const fixWord = (w) => { if (w.length < 4 || VSET.has(w) || !/^[a-z]+$/.test(w)) return w; const lim = w.length >= 7 ? 2 : 1; let best = w; let bd = lim + 1;
+    for (const v of VOCAB) { if (v[0] !== w[0] && w.length < 6) continue; const dd = dist(w, v); if (dd < bd) { bd = dd; best = v; } } return best; };
+  const norm = (text) => { let t = String(text || '').toLowerCase().replace(/(.)\1{2,}/g, '$1$1'); for (const [re, to] of SYN) t = t.replace(re, to); return t.replace(/[a-z]+/g, fixWord); };
+  // Don't say the same thing to the same person twice in a row.
+  const LAST = new Map();
+  const fresh = (uid, line, alts) => { const prev = LAST.get(uid) || []; let out = line; if (prev.includes(out) && alts && alts.length) out = alts.find((a) => !prev.includes(a)) || out; LAST.set(uid, [...prev.slice(-3), out]); return out; };
+
   // ---------- Personalities ----------
   const PERS = [
     { id: 'rookie', emoji: 0.1, lower: 0.6, chat: 0.8, owl: 0, hours: [16, 21], em: ['😄', '🎉', '😮', '🙌'] },
@@ -213,8 +235,73 @@
   const DONE_ONLY = /^\s*(?:ok\s+|alright\s+)?(?:later|laters|l8r)\s*[.!]*\s*$/i;
   const DONE_RE = /\b(?:i'?m done|im done|i quit|rage ?quit(?:ting)?|gtg|g2g|gotta go|got to go|bye|cya|see ya|(?:see you|talk to you|catch you|ttyl) later|stop asking|no more|enough)\b/i;
   const BATTLE_RE = /\b(?:wanna|want to|lets|let's|can we|u want|you want)\b.*\b(?:battle|fight|1v1|duel|play|friendly)\b|\b(?:1v1|rematch|fight me|battle me|duel me)\b/i;
+  // ---------- Haggling to get into a guild (2.7 test build first; goes live once approved) ----------
+  // A leader weighs how far short you are, checks your profile, and makes or takes a deal: best of 3, best of 5,
+  // one game if they're feeling generous, or "apply first". Win the series and you're approved to join; a member
+  // can't let you in, but beat them and they vouch for you, which buys you more room with the leader.
+  const HAGGLE = () => { if (root.__tbBuild) return true; try { return localStorage.getItem('swcg-hag-test') === '1'; } catch (e) { return false; } };
+  const HAG = () => { const h = S(); h.hag = h.hag || {}; return h.hag; };
+  const YES = /^\s*(?:yes|yeah|yea|yep|ya|sure|ok|okay|k|kk|deal|bet|fine|lets go|let's go|lets do it|let's do it|i'm in|im in|you're on|youre on|do it|alright|sounds good|accept|accepted)\b/;
+  const NO = /^\s*(?:no|nah|nope|never ?mind|nvm|pass|not now|maybe later|later)\b/;
+  const myStats = () => { const h = S(); const st = (h.soc || {}); let lvl = 0; try { lvl = root.Player.state.account.level | 0; } catch (e) { lvl = 0; } return { r: h.rating | 0, w: ((h.st || h.stats || {}).w | 0) || (st.wins | 0), lvl }; };
+  const gName = (g) => `[${g.tag}]`;
+  const leadName = (g) => { try { return Net.name(g.lead) || 'our leader'; } catch (e) { return 'our leader'; } };
+  const passFor = (gid) => { const h = S(); h.npcPass = h.npcPass || {}; h.npcPass[gid] = Date.now() + 3 * 86400000; HN.save(); };
+  function haggle(uid, p, k, t, g, lead) {
+    const H = HAG(); const me = myStats(); const need = g.min | 0; const gap = need - me.r;
+    const vouched = !!(S().vouch || {})[g.id]; const room = 250 + (vouched ? 200 : 0) + (p.id === 'helper' ? 60 : p.id === 'rival' ? -60 : 0);
+    const ifBeat = /\b(?:beat|win|won|friendly|battle|duel|1v1|prove|fight|play)\b/.test(t);
+    if (!lead) {
+      if (!ifBeat) return pick([`i can't let anyone in, ${leadName(g)} runs ${gName(g)}. beat me in a friendly though and i'll vouch for you`, `only ${leadName(g)} accepts people. but if you can beat me i'll tell them you're legit`], k);
+      H[uid] = { gid: g.id, stage: 'offer', need: 1, of: 1, w: 0, l: 0, vouch: true, exp: Date.now() + 86400000 }; HN.save();
+      return pick([`ok, one game. win and i'll vouch for you to ${leadName(g)}. deal?`, `alright, beat me once and i'll put in a word with ${leadName(g)}. you down?`], k);
+    }
+    if (gap <= 0) { passFor(g.id); return pick([`you already clear our ${need} bar. tap Join on ${gName(g)}, i'll accept you`, `checked your profile, ${me.r} rating is enough. you're approved, tap Join on ${gName(g)}`], k); }
+    if (gap > room) return pick([`you're ${gap} rating short of our ${need}, that's a lot. get to ${need - room} and dm me again, then we can talk`, `not yet. ${gName(g)} needs ${need} and you're at ${me.r}. climb a bit and come back, i'll remember you asked`], k);
+    if (!ifBeat && p.id !== 'rival' && !H[uid]) { H[uid] = { gid: g.id, stage: 'check', exp: Date.now() + 86400000 }; HN.save(); return pick([`apply first, let me check your profile real quick`, `hmm, you're ${gap} short. hold on, let me look at your profile`], k); }
+    const bo = p.id === 'rival' || gap > room * 0.6 ? 5 : 3;
+    H[uid] = { gid: g.id, stage: 'offer', need: Math.ceil(bo / 2) + (bo === 5 && gap > room * 0.8 ? 1 : 0), of: bo, w: 0, l: 0, exp: Date.now() + 86400000 }; HN.save();
+    const x = H[uid];
+    return pick([`you're ${gap} short, so here's the deal: best of ${bo}, win ${x.need} and you're in ${gName(g)}. deal?`, `ok i'll give you a shot. beat me ${x.need} out of ${bo} and i'll accept you. you in?`], k);
+  }
+  function haggleStep(uid, p, k, t) {
+    const H = HAG(); const x = H[uid]; if (!x || x.exp < Date.now()) return null;
+    const g = SO.gmap ? SO.gmap.get(x.gid) : null; if (!g) return null; const me = myStats();
+    if (x.stage === 'check') { x.stage = 'offer'; x.need = 2; x.of = 3; x.w = 0; x.l = 0; HN.save();
+      return pick([`ok, looked at your profile: ${me.r} rating, level ${me.lvl}. close enough. beat me 2 out of 3 and you're in ${gName(g)}. deal?`, `alright i checked. ${me.r} rating isn't our ${g.min} but i've seen worse. win 2 of 3 against me and i'll accept you. you in?`], k); }
+    if (x.stage === 'offer') {
+      if (/\b(?:check|look at|see) (?:my|me)\b|\bmy profile\b/.test(t)) return `${me.r} rating, level ${me.lvl}. that's why it's ${x.need} out of ${x.of}. deal?`;
+      if (/\b(?:best of|bo) ?(?:1|one)\b|\b(?:one|1) (?:game|battle|match)\b|\bjust one\b/.test(t)) {
+        if (x.vouch) return 'it is just one lol. deal?';
+        if (p.id === 'helper' || p.id === 'rookie') { x.need = 1; x.of = 1; HN.save(); return pick(['fine, one game. win it and you\'re in. go?', 'ok one shot, make it count. ready?'], k); }
+        return pick([`nah one game is luck. ${x.need} out of ${x.of} or nothing`, `one game? no way lol. best of ${x.of}, take it or leave it`], k); }
+      if (/\b(?:best of|bo) ?(?:5|five)\b|\b(?:3|three) (?:of|out of) (?:5|five)\b/.test(t)) { x.need = 3; x.of = 5; HN.save(); return pick(['best of 5? even better for me lol. win 3 and you\'re in. go?', 'ok 3 out of 5, deal. ready when you are'], k); }
+      if (/\b(?:best of|bo) ?(?:3|three)\b|\b(?:2|two) (?:of|out of) (?:3|three)\b/.test(t)) { x.need = 2; x.of = 3; HN.save(); return 'ok, 2 out of 3. ready?'; }
+      if (NO.test(t)) { HN.save(); return pick(['all good, the offer stands till tomorrow', 'ok, no pressure. dm me if you change your mind'], k); }
+      if (YES.test(t) || /\b(?:deal|bet|lets go|let's go|ready|go)\b/.test(t)) { x.stage = 'on'; HN.save(); setTimeout(() => { try { battleAsk(uid, 'character', false); } catch (e) { /* */ } }, 2500);
+        return pick([`bet. game 1 of ${x.of}, sending the challenge`, `ok it's on. first to ${x.need}. sending it now`], k); }
+      return null;
+    }
+    if (x.stage === 'on' && /\b(?:score|where are we|what's the score|whats the score|how many)\b/.test(t)) return `${x.w}-${x.l}, you need ${x.need}`;
+    return null;
+  }
+  // A friendly against this bot just ended: count it toward the deal.
+  function haggleResult(uid, won) {
+    const H = HAG(); const x = H[uid]; if (!x || x.stage !== 'on') return false;
+    const g = SO.gmap ? SO.gmap.get(x.gid) : null; const p = persOf(uid); if (won) x.w++; else x.l++;
+    if (x.w >= x.need) { x.stage = 'done'; HN.save();
+      if (x.vouch) { const h = S(); h.vouch = h.vouch || {}; h.vouch[x.gid] = Date.now(); HN.save(); postDm(uid, voice(p, `gg, that was legit. i'll tell ${g ? leadName(g) : 'our leader'} you earned a shot, dm them`), 2500); }
+      else { passFor(x.gid); postDm(uid, voice(p, `gg, you earned it. you're approved for ${g ? gName(g) : 'the guild'}, tap Join`), 2500); }
+      return true; }
+    if (x.l > x.of - x.need) { x.stage = 'done'; x.exp = Date.now() + 86400000; HN.save(); postDm(uid, voice(p, pick([`gg, not this time. come back tomorrow and we'll run it again`, `${x.w}-${x.l}, that's the series. get some reps in and try again tomorrow`], hash(uid))), 2500); return true; }
+    HN.save(); postDm(uid, voice(p, `${x.w}-${x.l}. next one, sending it`), 2500); setTimeout(() => { try { battleAsk(uid, 'character', false); } catch (e) { /* */ } }, 6000);
+    return true;
+  }
+
   function dm(uid, text) {
+    text = norm(text);
     const p = persOf(uid); const t = String(text).toLowerCase(); const k = hash(uid + t);
+    if (HAGGLE()) { const hs = haggleStep(uid, p, k, t); if (hs) return voice(p, hs); }
     const my = nick(SO.prof ? (SO.prof('me') || {}).tag : '', []);
     const st = S(); st.botCool = st.botCool || {};
     if (PERSONAL.some((re) => re.test(text))) return voice(p, pick(PRIV, k));
@@ -224,6 +311,20 @@
     if (/\bwhat'?s (?:your|ur) name\b|\bwhat (?:should i|do i) call (?:you|u)\b/i.test(t)) { const n = nameOf(uid); return voice(p, n ? pick([`${n}, it's on my profile lol`, `just ${n}`, `${n} is fine`], k) : 'just my tag lol'); }
     const s = slangAsk(t);
     if (s) return voice(p, `${s} means ${GLOSS[s]}${p.id === 'helper' || p.id === 'rookie' ? '! no worries, everyone has to learn it once' : ''}`);
+    // Asking to get into this pilot's guild: a real answer about their guild, not filler.
+    const joinWord = /\b(?:join|get in|into|invite|accept|apply|recruit|spot|let me in|take me|room)\b/.test(t);
+    let inG = false; try { inG = !!(HN.botProfile && (HN.botProfile(uid) || {}).guild); } catch (e) { inG = false; }
+    if (joinWord && (/\bguild\b/.test(t) || (inG && /\b(?:join|let me in|get in|accept|apply)\b/.test(t)))) {
+      let gid = ''; try { gid = (HN.botProfile && (HN.botProfile(uid) || {}).guild) || ''; } catch (e) { gid = ''; }
+      const g = gid && SO.gmap ? SO.gmap.get(gid) : null; const lead = g && g.lead === uid;
+      if (!g) return voice(p, fresh(uid, pick(["i'm not in a guild rn tbh, still looking for a good one", 'no guild for me right now, solo grinding lol', "i left mine last week, so i can't invite you sorry"], k)));
+      if (HAGGLE()) return voice(p, fresh(uid, haggle(uid, p, k, t, g, lead)));
+      const need = g.min ? ` you need ${g.min}+ rating` : '';
+      const ifBeat = /\b(?:beat|win|won|friendly|battle|duel|1v1|prove)\b/.test(t);
+      const opts = lead ? [`send an application to [${g.tag}] and i'll look at your profile.${need}`, `apply first, i check every profile before i accept.${need}`, ifBeat ? `a friendly alone won't do it lol. apply to [${g.tag}], then we can play one and i'll decide` : `apply from the guild page, i'm the leader so i'll see it.${need}`]
+        : [`i'm in [${g.tag}] but i can't accept people, the leader does. apply from the guild page${need ? ',' + need : ''}`, ifBeat ? `lol beating me won't get you in, the leader decides. apply to [${g.tag}] and i'll put in a good word` : `apply to [${g.tag}]! i'll tell the leader you asked`, `we're [${g.tag}].${need} apply and the leader checks your profile`];
+      return voice(p, fresh(uid, pick(opts, k), opts));
+    }
     if (BATTLE_RE.test(t)) return battleAsk(uid, /fleet|ship|space/i.test(t) ? 'ship' : 'character', true);
     // Memory: a favourite card, a test coming up.
     const fav = t.match(/\bmy (?:fav|favorite|favourite|main)\b.*\b(?:is|=)\b/) || t.match(/\bi (?:love|main)\b/);
@@ -233,8 +334,8 @@
     const g = gameAnswer(text, p); if (g) return voice(p, g);
     const sm = smallTalk(text, k); if (sm) return voice(p, sm);
     if (p.id === 'nerd' && rnd() < 0.3) return voice(p, pick(NERD, k));
-    if (/\?\s*$/.test(t)) return voice(p, pick(['hmm good question', 'not sure tbh', 'maybe after this match', 'idk honestly', 'depends lol', 'no idea, try it and see'], k));
-    return voice(p, pick(['lol', 'true', 'haha yeah', 'facts', 'same', 'nice', 'fr', 'real', 'yeah', 'lmao', 'wait really?', 'oh nice', 'ngl same', 'haha', `yeah ${my || ''}`.trim()], k));
+    if (/\?\s*$/.test(t)) { const qa = ['hmm good question', 'not sure tbh', 'maybe after this match', 'idk honestly', 'depends lol', 'no idea, try it and see']; return voice(p, fresh(uid, pick(qa, k), qa)); }
+    { const fill = ['lol', 'true', 'haha yeah', 'facts', 'same', 'nice', 'fr', 'real', 'yeah', 'lmao', 'wait really?', 'oh nice', 'ngl same', 'haha', `yeah ${my || ''}`.trim()]; return voice(p, fresh(uid, pick(fill, k), fill)); }
   }
   // Follow-ups from memory: "how'd the test go?" a day or two later.
   function followUps() {
@@ -314,6 +415,7 @@
   }
   function done(uid, kind, won) {
     const rec = REC()[uid] = REC()[uid] || { w: 0, l: 0 }; if (won) rec.w++; else rec.l++; HN.save();
+    if (HAGGLE() && haggleResult(uid, won)) { const back = () => { UI.App.go('holonet'); if (HN.friends && HN.friends.open) HN.friends.open(); }; back(); return; }
     const p = persOf(uid); const nm = nameOf(uid);
     let ser = false;
     if (HN.fr26 && HN.fr26.srOf(uid)) {
@@ -369,7 +471,7 @@
   const npcTag = (uid) => { try { return Net.name(uid); } catch (e) { return ''; } };
   function guildReply(gid, crew, said) {
     if (!crew || !crew.length) return;
-    const h = S(); const t = String(said || '');
+    const h = S(); const t = norm(said);
     h.npcChat = (h.npcChat || []).filter((m) => Date.now() - m.ts < 2 * 86400000).slice(-24);
     const meTag = (SO.prof('me') || {}).tag || ''; const my = nick(meTag, crew.map(npcTag));
     const byP = (id) => crew.filter((u) => persOf(u).id === id);
@@ -383,6 +485,11 @@
     if (!line) { const sm = smallTalk(t, hash(t)); if (sm && rnd() < 0.85) { lead = choose(['rookie', 'joker', 'hype', 'helper']); line = /^(hey|yo|hi|sup)/i.test(sm) && my ? `${sm.replace(/!$/, '')} ${my}!` : sm; } }
     if (!line && rnd() < 0.45) { lead = choose(['joker', 'rookie', 'hype', 'rival']); line = pick(['lol', 'facts', 'true', 'haha', 'real', 'same tbh', 'W'], hash(t)); }
     if (line && lead) { const p = persOf(lead); const v = voice(p, line); push(lead, v, 2500 + v.length * 80 + rnd() * 9000); }
+    // Sometimes a second pilot builds on the first answer, so it reads like a conversation, not separate one-liners.
+    if (line && lead && line.length > 25 && !/^(?:lol|facts|true|haha|real|same|w)\b/i.test(line) && rnd() < 0.35) {
+      const u2 = choose(['veteran', 'nerd', 'helper', 'rival']); if (u2 !== lead) { const nm = npcTag(lead) || 'they';
+        const add = pick([`what ${nm} said. and don't sleep on the raid, that's where the beskar is`, `${nm} is right. i'd add: check your squad's speed first`, `+1 to ${nm}. took me ages to figure that out lol`, `${nm} knows. also ask in here anytime, someone's always on`, `yeah listen to ${nm}, that's how we all did it`], hash(t + u2));
+        push(u2, voice(persOf(u2), add), 9000 + line.length * 80 + rnd() * 9000); } }
     // A greeting sometimes gets a second hello.
     if (line && /^(hey|yo|hi|hello|sup)/i.test(t) && rnd() < 0.35) { const u2 = choose(['hype', 'rookie']); if (u2 !== lead) push(u2, voice(persOf(u2), `${pick(['yo', 'hey', 'heyy'], hash(u2))}${my ? ` ${my}` : ''}`), 9000 + rnd() * 12000); }
     // A rare reaction on your message: about 1 in 15, never two in a row.
@@ -396,6 +503,7 @@
   // member's screen has to show the same reply. Returns [{ uid, t, d (ms after the message) }].
   function replyFor(crew, said, r, who) {
     if (!crew || !crew.length) return [];
+    said = norm(said);
     RNG = r;
     try {
       const t = String(said || ''); const out = [];
@@ -472,7 +580,7 @@
     } catch (e) { /* the guild isn't loaded yet */ }
   }
 
-  HN.botBrain = { now, dm, guildReply, replyFor, rx, topical, nick, persOf, start };
+  HN.botBrain = { now, dm, guildReply, replyFor, haggleResult, rx, topical, nick, persOf, start };
   setInterval(() => { if (!document.hidden) { followUps(); promotions(); } }, 60000);
   setInterval(() => { if (!document.hidden) dueOffers(); }, 5000);
   setTimeout(() => { followUps(); promotions(); }, 8000);
