@@ -62,7 +62,8 @@
   }
 
   function unitCard(def, opts = {}) {
-    if (def.exclusive && !Player.owns(def.id)) return mysteryCard(def, opts);
+    // A reveal (crate, Black Market, puck) always shows the card itself in full colour, owned yet or not.
+    if (def.exclusive && !opts.owned && !Player.owns(def.id)) return mysteryCard(def, opts);
     const owned = opts.owned != null ? opts.owned : Player.owns(def.id);
     const u = owned ? Player.unit(def.id) : null;
     const level = opts.level || (u ? u.level : 1);
@@ -141,10 +142,17 @@
     });
     document.addEventListener('keydown', onKey);
     // No pop-up is ever a trap: one that can be closed but has no Close, Cancel or ✕ of its own gets a ✕ pinned at the top.
+    // Checked a moment after opening, because some pop-ups fill in their content after they open.
     if (opts.dismissable !== false) {
       const md = backdrop.querySelector('.modal');
-      const has = md.querySelector('[data-close],[data-x="close"],[data-x="cancel"],[data-x="no"],.hn-x,.modal-x') || [...md.querySelectorAll('button')].some((b) => /^(✕|×|x|close|cancel|done|got it|not now|back|no thanks|later|maybe later|ok)$/i.test(b.textContent.trim()));
-      if (!has) { md.insertAdjacentHTML('afterbegin', '<button type="button" class="modal-x" aria-label="Close">✕</button>'); md.firstElementChild.addEventListener('click', close); }
+      const hasClose = () => md.querySelector('[data-close],[data-x="close"],[data-x="cancel"],[data-x="no"],.hn-x') || [...md.querySelectorAll('button:not(.modal-x)')].some((b) => /^(✕|×|x|close|cancel|done|got it|not now|back|no thanks|later|maybe later|ok)$/i.test(b.textContent.trim()) || /^close$/i.test(b.getAttribute('aria-label') || ''));
+      setTimeout(() => {
+        if (!backdrop.isConnected || hasClose() || md.querySelector('.modal-x')) return;
+        md.insertAdjacentHTML('afterbegin', '<button type="button" class="modal-x" aria-label="Close">✕</button>'); md.firstElementChild.addEventListener('click', close);
+        // If the pop-up later draws its own Close, the extra ✕ goes away.
+        const mo = new MutationObserver(() => { if (!backdrop.isConnected) { mo.disconnect(); return; } if (hasClose()) { const x = md.querySelector('.modal-x'); if (x) x.remove(); mo.disconnect(); } });
+        mo.observe(md, { childList: true, subtree: true });
+      }, 120);
     }
     $('#modal-root').appendChild(backdrop);
     syncFlags();
@@ -3476,7 +3484,7 @@
           ${storm ? '<canvas class="br-bolts"></canvas>' : ''}
           ${ex ? '<div class="ex-split"></div><div class="ex-shock"></div>' : ''}
           ${ship ? `<div class="wo-ship">${Art.shipOnly(def)}</div>` : ''}
-          <div class="br-card">${unitCard(def, { tag: 'div', hideShards: true, holo })}</div>
+          <div class="br-card">${unitCard(def, { tag: 'div', hideShards: true, holo, owned: true })}</div>
           <div class="wo-stats">${(() => {
             const own = Player.unit(def.id) || { level: 1, stars: 1 };
             const st = D.unitStats(def, own.level, own.stars);
@@ -3606,7 +3614,7 @@
       const tag = corner ? NEW_CORNER : r.isNew ? '<span class="reveal-tag">NEW!</span>' : `<span class="reveal-tag dup">+${r.shards} shards</span>`;
       return `<div class="flip glow-${def.rarity} r-${def.rarity} side-${def.faction} ${r.holo ? 'is-holo' : ''} ${i > 0 ? 'stack-hidden' : ''}" style="--rc:${R_COLOR[def.rarity]};--i:${i};--fc:${def.faction === 'dark' ? '#ff2a3a' : '#5ab4ff'}" data-i="${i}" tabindex="0" role="button" aria-label="Reveal card">
         <div class="flip-face flip-back">${(i && slot && HOOKS.cardBack ? HOOKS.cardBack(slot, i) : back25) || Art.cardBack(def.faction)}</div>
-        <div class="flip-face flip-front">${tag}${r.holo ? `<span class="holo-tag${corner ? ' right' : ''}">HOLO</span>` : ''}${r.pity ? '<span class="holo-tag pity">PITY</span>' : ''}${unitCard(def, { tag: 'div', hideShards: true, holo: r.holo })}</div>
+        <div class="flip-face flip-front">${tag}${r.holo ? `<span class="holo-tag${corner ? ' right' : ''}">HOLO</span>` : ''}${r.pity ? '<span class="holo-tag pity">PITY</span>' : ''}${unitCard(def, { tag: 'div', hideShards: true, holo: r.holo, owned: true })}</div>
       </div>`;
     }).join('');
     const m = openModal(`
@@ -3639,7 +3647,7 @@
       } else if (results.length > 1) {
         // Crate finished: lay out everything you pulled.
         const sum = $('[data-summary]', m.root);
-        sum.innerHTML = results.map((r, k) => `<div class="rs-card" style="--k:${k}">${r.isNew && v22() ? NEW_CORNER : ''}${unitCard(D.UNIT_MAP[r.id], { tag: 'div', hideShards: true, holo: r.holo })}<span class="rs-tag ${r.isNew ? 'new' : ''}">${r.isNew ? 'New!' : `+${r.shards} shards`}</span></div>`).join('');
+        sum.innerHTML = results.map((r, k) => `<div class="rs-card" style="--k:${k}">${r.isNew && v22() ? NEW_CORNER : ''}${unitCard(D.UNIT_MAP[r.id], { tag: 'div', hideShards: true, holo: r.holo, owned: true })}<span class="rs-tag ${r.isNew ? 'new' : ''}">${r.isNew ? 'New!' : `+${r.shards} shards`}</span></div>`).join('');
         $('[data-stack]', m.root).hidden = true;
         sum.hidden = false;
         doneBtn.hidden = false;

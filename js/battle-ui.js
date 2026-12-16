@@ -2359,8 +2359,8 @@
             ${rewards.aurodium ? `<span class="reward gold">${cur('aurodium', rewards.aurodium)}</span>` : ''}
           </div>
           ${rewards.holoPack ? `<div class="reward-card" data-rewards hidden><p class="eyebrow">${esc(rewards.holocron)}</p><p class="muted">It opens as soon as you close this screen.</p></div>` : ''}
-          ${rewards.cards && rewards.cards.length ? `<div class="reward-cards" data-rewards hidden><p class="eyebrow">${rewards.holocron ? esc(rewards.holocron) : 'Exclusive cards unlocked'}</p><div>${rewards.cards.map((c) => root.UI.unitCard(D.UNIT_MAP[c.id], { tag: 'div', hideShards: true })).join('')}</div></div>`
-            : rewards.card ? `<div class="reward-card" data-rewards hidden><p class="eyebrow">Boss trophy</p>${root.UI.unitCard(D.UNIT_MAP[rewards.card.id], { tag: 'div', hideShards: true })}<p class="muted">${rewards.card.isNew ? 'New recruit!' : `+${rewards.card.shards} shards`}</p></div>` : ''}`
+          ${rewards.cards && rewards.cards.length ? `<div class="reward-cards" data-rewards hidden><p class="eyebrow">${rewards.holocron ? esc(rewards.holocron) : 'Exclusive cards unlocked'}</p><div>${rewards.cards.map((c) => root.UI.unitCard(D.UNIT_MAP[c.id], { tag: 'div', hideShards: true , owned: true })).join('')}</div></div>`
+            : rewards.card ? `<div class="reward-card" data-rewards hidden><p class="eyebrow">Boss trophy</p>${root.UI.unitCard(D.UNIT_MAP[rewards.card.id], { tag: 'div', hideShards: true , owned: true })}<p class="muted">${rewards.card.isNew ? 'New recruit!' : `+${rewards.card.shards} shards`}</p></div>` : ''}`
         : `<p class="muted">Train your units in the Collection, build a squad with matching traits for synergies, or grab crates in the Night Market, then try again.</p>${rewards.secret ? `<div class="liberated secret-cost"><p class="eyebrow">The Monolith's price</p><h3>Next attempt: ${cur('crystals', rewards.nextCost)}</h3><p class="muted">Each defeat raises the price of the trial, up to ${D.SECRET_COSTS[D.SECRET_COSTS.length - 1]} Kyber. A victory resets it.</p></div>` : ''}`}
         ${xpHtml}
         ${autoHtml}
@@ -2506,7 +2506,7 @@
       const m = openModal(`
         <div class="result-title win sv-result ${light ? 'light' : 'dark'}">TRIAL COMPLETE</div>
         <p class="muted" style="text-align:center">${rewards.firstClear ? `${esc(boss.name)} is defeated. What the Monolith guarded is yours.` : `${esc(boss.name)} falls again. The Monolith grants more of its power.`}</p>
-        <div class="reward-cards"><p class="eyebrow">${rewards.firstClear ? 'Exclusive cards unlocked' : 'Exclusive shards'}</p><div>${rewards.cards.map((c) => `<div class="rc-wrap">${root.UI.unitCard(D.UNIT_MAP[c.id], { tag: 'div', hideShards: true })}<span class="rs-tag ${c.isNew ? 'new' : ''}">${c.isNew ? 'New!' : `+${c.shards} shards`}</span></div>`).join('')}</div></div>
+        <div class="reward-cards"><p class="eyebrow">${rewards.firstClear ? 'Exclusive cards unlocked' : 'Exclusive shards'}</p><div>${rewards.cards.map((c) => `<div class="rc-wrap">${root.UI.unitCard(D.UNIT_MAP[c.id], { tag: 'div', hideShards: true , owned: true })}<span class="rs-tag ${c.isNew ? 'new' : ''}">${c.isNew ? 'New!' : `+${c.shards} shards`}</span></div>`).join('')}</div></div>
         <div class="xp-box"><span class="xp-gain">+${rewards.xp} XP</span><span class="xp-bar"><i style="width:${acct.level >= D.MAX_ACCOUNT_LEVEL ? 100 : Math.min(100, (acct.xp / D.xpToNext(acct.level)) * 100)}%"></i></span><span class="muted small">Account Lv ${acct.level}</span></div>
         ${rewards.levelUps.map((u) => `<div class="level-up"><b>LEVEL UP!</b> Account level ${u.level} · ${cur('credits', u.reward.credits)} ${cur('crystals', u.reward.crystals)}</div>`).join('')}
         <div class="modal-actions"><button class="btn btn-primary" type="button" data-r="secret">Return to the Monolith</button></div>`, { small: true, dismissable: false, cls: 'result-modal' });

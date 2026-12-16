@@ -3726,7 +3726,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       let ready = false;
       let timer = null;
       const tagOf = (r) => (r.isNew ? 'NEW!' : `+${r.shards || 0} shards`);
-      const cardOf = (def, r) => (def.hn ? hnCard(def, { holo: !!r.holo }) : UI.unitCard(def, { tag: 'div', hideShards: true, holo: !!r.holo }));
+      const cardOf = (def, r) => (def.hn ? hnCard(def, { holo: !!r.holo }) : UI.unitCard(def, { tag: 'div', hideShards: true, holo: !!r.holo, owned: true }));
       const show = () => {
         i += 1;
         const r = res[i];
@@ -10773,7 +10773,7 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
       host.innerHTML = `<div class="fr-head"><div><p class="eyebrow">Friends</p><h2>Friendly battles</h2></div><button type="button" class="btn" data-f="close">Close</button></div>
         ${HN.fr26 ? '' : `<p class="muted small fr-blurb">Challenge a friend who's online to a Ground or Fleet battle: you each ban cards and build a squad. Just for fun: no rating, no rewards.</p>`}
         ${HN.fr26 ? HN.fr26.picker(frMode() === 'true') : HN.Duel && HN.Duel.trueOn && HN.Duel.trueOn() ? `<div class="fr-mode" role="group" aria-label="Battle mode"><button type="button" class="${frMode() === 'even' ? 'on' : ''}" data-frmode="even"><b>Even</b><small>Every card at Level ${(HN.Duel && HN.Duel.LEVEL) || 20} ★${(HN.Duel && HN.Duel.STARS) || 3}</small></button><button type="button" class="${frMode() === 'true' ? 'on' : ''}" data-frmode="true"><b>True Strength</b><small>Real levels and stars</small></button></div>` : ''}
-        <div class="fr-tabs"><button type="button" class="${tab === 'list' ? 'on' : ''}" data-tab="list">Friends <i>${items.length}</i></button><button type="button" class="${tab === 'req' ? 'on' : ''}" data-tab="req">Requests ${inc.length ? `<i class="hot">${inc.length}</i>` : ''}</button><button type="button" class="${tab === 'add' ? 'on' : ''}" data-tab="add">Add</button></div>
+        <p class="f26-lbl">Your friends</p><div class="fr-tabs"><button type="button" class="${tab === 'list' ? 'on' : ''}" data-tab="list">Friends <i>${items.length}</i></button><button type="button" class="${tab === 'req' ? 'on' : ''}" data-tab="req">Requests ${inc.length ? `<i class="hot">${inc.length}</i>` : ''}</button><button type="button" class="${tab === 'add' ? 'on' : ''}" data-tab="add">Add</button></div>
         ${body}<p class="pe-st ${status.cls}" data-st>${esc(status.msg)}</p>`;
       if (tab === 'add') {
         const i = host.querySelector('[data-q]');
