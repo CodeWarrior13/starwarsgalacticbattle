@@ -154,3 +154,7 @@ Redraws from the owner's round 19 notes, rendered on the in-game card art. Sourc
   more detail on the ship.
 - `r19/s_09.png`: **C-3PO base card proposal.** The same new body, all gold, on the usual desert. Replaces the normal
   card art once approved.
+- Dec 17, later: approved and in the game's rotation: Echo Base Han, Queen Amidala, Commander Rex, Clone Wars Obi-Wan,
+  Poncho Cal, Sail Barge R2-D2 (`js/skins27.js` loads them from the round 19 source). Red-Arm C-3PO redrawn again
+  (flat chest, red hand, natural arms and thumb, no ear discs); Gold Leader Y-wing down to one laser and no droid.
+  `r19/s_06.png`, `r19/s_08.png`, `r19/s_09.png` are the updated renders.

@@ -54,6 +54,43 @@
   const LAST = new Map();
   const fresh = (uid, line, alts) => { const prev = LAST.get(uid) || []; let out = line; if (prev.includes(out) && alts && alts.length) out = alts.find((a) => !prev.includes(a)) || out; LAST.set(uid, [...prev.slice(-3), out]); return out; };
 
+  // ---------- Reading the room ----------
+  // Before anything else, a bot checks whether you've said something that needs care: a death, someone sick,
+  // being bullied, feeling scared or low, trouble at home. It answers like a decent person would (never "lol"),
+  // then stays gentle with you for a while: no jokes, no laughing, no pushing battles, no emojis. A day later it
+  // checks in once. Good news (a birthday, a new pet, passing a test) gets real congratulations instead.
+  // Nothing personal is kept: only the kind of moment ("loss", "sick") so the check-in makes sense.
+  const GAMEY = /\b(?:battle|raid|round|squad|boss|card|cards|game|match|duel|arena|fleet|ground|wampa|turn|ult|ultimate|tank|healer|ship|level)\b/;
+  const WHO_LOST = /\b(?:grand(?:ma|pa|mother|father)|granny|nana|papa|mom|mum|dad|mother|father|brother|sister|uncle|aunt|auntie|cousin|best friend|friend|teacher|coach|neighbou?r)\b/;
+  const PET_W = /\b(?:dog|cat|puppy|kitten|pet|hamster|bunny|rabbit|bird|fish|horse|guinea pig|lizard|turtle)\b/;
+  function careFor(uid, t) {
+    const gameCtx = GAMEY.test(t) || !!findCard(t);
+    const k = hash(uid + t);
+    const lossWord = /\b(?:died|dead|passed away|passed on|funeral|rest in peace|put (?:him |her |them )?down|lost (?:my|our))\b/.test(t);
+    if (/\b(?:kill myself|hurt myself|want to die|wanna die|end it all|self harm|suicid|don'?t want to (?:be here|live))/.test(t)) return { kind: 'crisis', say: pick(TALK.help, k) };
+    if (lossWord && !gameCtx && (WHO_LOST.test(t) || PET_W.test(t) || /\b(?:funeral|rest in peace|passed away)\b/.test(t))) {
+      const pet = (t.match(PET_W) || [])[0]; const who = (t.match(WHO_LOST) || [])[0];
+      if (pet && !who) return { kind: 'loss', say: pick([`oh no, i'm so sorry about your ${pet}. losing a pet is really hard, they're family`, `i'm really sorry. your ${pet} was lucky to have you. take all the time you need`, `that's awful, i'm so sorry. sending you a big hug, seriously`], k) };
+      return { kind: 'loss', say: pick([`i'm really sorry for your loss${who ? `. losing your ${who} is so hard` : ''}. take all the time you need, we'll be here whenever you want to play or just talk`, `oh no. i'm so sorry${who ? ` about your ${who}` : ''}. that's really hard. if you need a break from everything, that's totally ok`, `that's awful, i'm so sorry. let us know if there's anything we can do, even just keeping you company in a game`], k) };
+    }
+    if (/\b(?:bullied|bullying|they bully|keep picking on me|people are mean to me|getting picked on)\b/.test(t)) return { kind: 'hurt', say: pick(["that's not ok and you don't deserve it. please tell a parent or a teacher you trust, they can actually make it stop", "i'm sorry, that's really not fair to you. tell an adult you trust about it, a parent or teacher. you're not the problem"], k) };
+    if (!gameCtx && /\bmy (?:mom|mum|dad|parents?|grand\w+|brother|sister|friend|dog|cat|uncle|aunt|cousin) (?:is|are|got|was) (?:really |very )?(?:sick|ill|in the hospital|hurt|in surgery|having surgery)\b/.test(t)) return { kind: 'sick', say: pick(["i'm really sorry, that's scary. i hope they get better soon. thinking of you", "oh no, hope they're ok. that's a lot to deal with, take care of yourself too"], k) };
+    if (/\b(?:i'?m sick|i am sick|i'?m ill|got sick|have (?:covid|the flu|a fever|a cold)|broke my (?:arm|leg|wrist|ankle|finger)|i got hurt|i'?m in the hospital)\b/.test(t)) return { kind: 'sick', say: pick(['oh no, feel better soon! rest up, the game will still be here', 'that sucks, hope you get better fast. drink water and take it easy', 'get well soon! no grinding till you feel better ok'], k) };
+    if (/\b(?:parents? (?:are )?(?:fighting|getting divorced|divorce)|my parents (?:split|broke up)|scared at home|not safe at home)\b/.test(t)) return { kind: 'hurt', say: pick(["i'm really sorry, that's a lot to carry. it's not your fault. talking to an adult you trust, like a teacher or counselor, really helps", 'that sounds really hard. you can always talk to a school counselor or another adult you trust about it'], k) };
+    if (!gameCtx && /\b(?:i'?m (?:so |really )?(?:scared|anxious|stressed|worried|nervous)|panic attack|freaking out)\b/.test(t)) return { kind: 'low', say: pick(["that sounds stressful, i'm sorry. want to talk about it or just play something chill to take your mind off it?", "hey, that's a normal way to feel. take a deep breath. we can just hang out in a friendly if that helps"], k) };
+    if (!gameCtx && /\b(?:i'?m (?:so |really )?(?:sad|depressed|lonely|down)|nobody likes me|no one likes me|i hate my life|bad day|worst day|i'?m crying)\b/.test(t)) return { kind: 'low', say: pick(TALK.down.concat(["sorry you're having a rough day. you're not alone, we're here. want to talk or just play a chill one?"]), k) };
+    if (/\b(?:it'?s my birthday|my birthday is today|today is my birthday)\b/.test(t)) return { kind: 'good', say: pick(["happy birthday!! hope it's a great one", 'HAPPY BIRTHDAY, have the best day', 'happy birthday!! go open some crates to celebrate lol'], k) };
+    if (/\b(?:got a new (?:puppy|kitten|dog|cat|pet)|passed my (?:test|exam|driving test)|made the team|got an a\b|we won (?:the|our) (?:game|match|tournament))\b/.test(t)) return { kind: 'good', say: pick(["that's awesome, congrats!!", "no way, congrats! that's huge", 'lets gooo, proud of you'], k) };
+    return null;
+  }
+  const GENTLE = () => { const h = S(); h.botGentle = h.botGentle || {}; return h.botGentle; };
+  const gentleOn = (uid) => (GENTLE()[uid] || 0) > Date.now();
+  let soft = false;
+  function careReply(uid, t) {
+    const c = careFor(uid, t); if (!c) return null;
+    if (c.kind !== 'good') { GENTLE()[uid] = Date.now() + 45 * 60000; if (c.kind !== 'crisis') remember(uid, 'event', 'care:' + c.kind, Date.now() + 86400000); HN.save(); }
+    return c;
+  }
   // ---------- Personalities ----------
   const PERS = [
     { id: 'rookie', emoji: 0.1, lower: 0.6, chat: 0.8, owl: 0, hours: [16, 21], em: ['😄', '🎉', '😮', '🙌'] },
@@ -83,7 +120,7 @@
     y.n = Math.min(99, (y.n | 0) + 1); try { HN.save(); } catch (e) { /* kept for this visit */ }
   }
   function mirror(p, t) {
-    const y = S().sty; if (!y || y.n < 3) return t; const w = Math.min(1, y.n / 8) * 0.8; const chance = (v) => rnd() < v * w;
+    const y = S().sty; if (!y || y.n < 3 || soft) return t; const w = Math.min(1, y.n / 8) * 0.8; const chance = (v) => rnd() < v * w;
     if (p.id !== 'hype' && chance(y.low)) t = t.toLowerCase();
     if (chance(y.caps) && t.length < 60) t = t.toUpperCase();
     // Short typers get shorter replies, but a bot never cuts off the part that answers you.
@@ -97,11 +134,11 @@
   // How a personality types a line.
   function voice(p, text, k = rnd()) {
     let t = String(text);
-    if (p.id === 'hype' && k < 0.45) t = t.toUpperCase();
+    if (p.id === 'hype' && k < 0.45 && !soft) t = t.toUpperCase();
     else if (rnd() < p.lower && !PROPER.has(t.split(/[\s,.!?']/)[0].toLowerCase())) t = t.charAt(0).toLowerCase() + t.slice(1);
     if (p.id === 'grinder') t = t.replace(/[!.]+$/, '');
     if (p.id === 'nerd' && k > 0.7 && !/^ok so/i.test(t)) t = `ok so ${PROPER.has(t.split(/[\s,.!?']/)[0].toLowerCase()) ? t : t.charAt(0).toLowerCase() + t.slice(1)}`;
-    if (p.em.length && rnd() < p.emoji && !/\p{Extended_Pictographic}\s*$/u.test(t) && !/\b(?:bye|later|see ya|delete that|online|internet|careful|sorry|988|adult|trust)\b/i.test(t)) t += ` ${pick(p.em, hash(t))}`;
+    if (!soft && p.em.length && rnd() < p.emoji && !/\p{Extended_Pictographic}\s*$/u.test(t) && !/\b(?:bye|later|see ya|delete that|online|internet|careful|sorry|988|adult|trust)\b/i.test(t)) t += ` ${pick(p.em, hash(t))}`;
     return mirror(p, t).slice(0, 500);
   }
 
@@ -405,9 +442,13 @@
     return true;
   }
 
-  function dm(uid, text) {
-    learnStyle(text); text = norm(text);
+  function dm(uid, text) { const raw = String(text || ''); learnStyle(raw); try { return dm0(uid, raw); } finally { soft = false; } }
+  function dm0(uid, text) {
+    text = norm(text);
     const p = persOf(uid); const t = String(text).toLowerCase(); const k = hash(uid + t);
+    { const c = careReply(uid, t); soft = c ? c.kind !== 'good' : gentleOn(uid); if (c) return voice(p, c.say); }
+    // While someone is going through something: no jokes, no laughing, no pushing battles.
+    if (soft) { if (/\b(?:thanks|thank you|ty|thx)\b/.test(t)) return voice(p, pick(['of course. take care of yourself', 'anytime, really', "you're welcome. we're here"], k)); if (BATTLE_RE.test(t)) return voice(p, pick(["sure, if you're up for it. no pressure at all", 'yeah ok, a chill one. say when'], k)); }
     if (HAGGLE()) { const hs = haggleStep(uid, p, k, t); if (hs) return voice(p, hs); }
     const my = nick(SO.prof ? (SO.prof('me') || {}).tag : '', []);
     const st = S(); st.botCool = st.botCool || {};
@@ -438,11 +479,14 @@
     if (fav) { const c = findCard(t); if (c) { remember(uid, 'fav', c.id); return voice(p, pick([`${c.name} is a great pick`, `${c.name}!! good taste`, `ok ${c.name} fan noted`], k)); } }
     if (/\b(?:test|exam|quiz|tournament|game|match|recital)\b.*\b(?:tomorrow|tmrw|friday|monday|next week|soon)\b/i.test(t)) { remember(uid, 'event', /test|exam|quiz/i.test(t) ? 'test' : 'game', Date.now() + (1 + Math.floor(rnd() * 2)) * 86400000); return voice(p, pick(['good luck!! you got this', 'gl! let me know how it goes', 'you\'ll do great'], k)); }
     if (/\b(?:update|2\.6|patch|whats new|what's new|new stuff)\b/i.test(t)) return voice(p, quoteLine(k));
+    // A loss in the game is just a game: sympathy with a tip, never a cheer.
+    if (/\b(?:died|wiped|lost|destroyed|got beat|got rekt|got destroyed|killed|rip|one ?shot)\b/.test(t) && (GAMEY.test(t) || findCard(t))) { const c = findCard(t); return voice(p, fresh(uid, c ? pick([`unlucky. ${c.name} going down early hurts, try putting a tank in front`, `rough. ${c.name} needs protection, a taunt tank helps a lot`, `oof. happens to ${c.name} a lot, speed them up or slot a healer behind`], k) : pick(TALK.sad, k))); }
     const dp = deep(uid, t, p, k); if (dp) return voice(p, fresh(uid, dp));
     const g = gameAnswer(text, p); if (g) return voice(p, g);
     const sm = smallTalk(text, k); if (sm) return voice(p, sm);
-    if (p.id === 'nerd' && rnd() < 0.3) return voice(p, pick(NERD, k));
+    if (p.id === 'nerd' && !soft && rnd() < 0.3) return voice(p, pick(NERD, k));
     if (/\?\s*$/.test(t) || QW.test(t)) { const qa = ['hmm good question', 'not sure tbh', 'maybe after this match', 'idk honestly', 'depends lol', 'no idea, try it and see']; return voice(p, fresh(uid, pick(qa, k), qa)); }
+    if (soft) { const calm = ['yeah', 'i hear you', 'for sure', 'ok', 'take your time', "i'm here"]; return voice(p, fresh(uid, pick(calm, k), calm)); }
     { const fill = ['lol', 'true', 'haha yeah', 'facts', 'same', 'nice', 'fr', 'real', 'yeah', 'lmao', 'wait really?', 'oh nice', 'ngl same', 'haha']; return voice(p, fresh(uid, pick(fill, k), fill)); }
   }
   // Follow-ups from memory: "how'd the test go?" a day or two later.
@@ -451,6 +495,7 @@
     for (const [uid, r] of Object.entries(MEM())) {
       const e = r.event; if (!e || !e.follow || Date.now() < e.follow) continue;
       const p = persOf(uid); e.follow = 0; HN.save();
+      if (String(e.v).startsWith('care:')) { const kd = e.v.slice(5); postDm(uid, kd === 'sick' ? pick(['hey, feeling any better today?', 'hope everyone is doing better today'], hash(uid)) : pick(['hey, just checking in. how are you holding up?', "hey, thinking of you. hope today's a bit easier"], hash(uid)), 4000); continue; }
       postDm(uid, voice(p, e.v === 'test' ? pick(['hey how\'d the test go?', 'did the test go ok?'], hash(uid)) : pick(['how did the game go?', 'did you win your game?'], hash(uid))), 4000);
     }
   }
@@ -586,13 +631,18 @@
     const choose = (pref) => { const list = pref.map(byP).flat(); return list.length ? list[Math.floor(rnd() * list.length)] : crew[Math.floor(rnd() * crew.length)]; };
     const push = (uid, line, delay) => { h.npcChat.push({ g: gid, uid, t: line.slice(0, 500), ts: Date.now() + delay }); };
     let lead = null; let line = null;
+    // Someone shares bad news in guild chat: one pilot answers with care, another adds support. No jokes after.
+    { const c = careFor('g:' + gid, t); if (c) { const u1 = choose(['helper', 'veteran', 'rookie']); soft = c.kind !== 'good'; const v1 = voice(persOf(u1), c.say); push(u1, v1, 3000 + v1.length * 70 + rnd() * 5000);
+      const u2 = choose(['veteran', 'helper', 'nerd', 'hype']); if (u2 !== u1) push(u2, voice(persOf(u2), c.kind === 'good' ? pick(['congrats!!', 'lets gooo', "W, that's awesome"], hash(t)) : c.kind === 'crisis' ? 'please reach out to someone you trust right now. we care about you' : pick(['so sorry. sending love, take care of yourself', "really sorry. we've got the guild covered, take whatever time you need", "thinking of you. we're here"], hash(t))), 12000 + rnd() * 9000);
+      soft = false; if (c.kind !== 'good') h.gGentle = Object.assign(h.gGentle || {}, { [gid]: Date.now() + 45 * 60000 }); HN.save(); setTimeout(() => { try { if (SO.gtabNow() === 'chat') SO.rerender(); } catch (e) { /* */ } }, 4000); return; } }
+    const quiet = ((h.gGentle || {})[gid] || 0) > Date.now();
     if (PERSONAL.some((re) => re.test(t))) { lead = choose(['helper', 'veteran']); line = `${my ? `${my}, ` : ''}${pick(PRIV, hash(t))}`; }
     else if (ASK_PERSONAL.some((re) => re.test(t))) { lead = choose(['joker', 'helper']); line = pick(PRIV_ME, hash(t)); }
     else { const s = slangAsk(t); if (s) { lead = choose(['helper', 'rookie', 'nerd']); line = `${s} = ${GLOSS[s]}${my ? ` ${my}` : ''}`; } }
     if (!line) { const g = gameAnswer(t, persOf(crew[0])); if (g) { lead = choose(['veteran', 'nerd', 'helper']); line = g; } }
     if (!line) { const sm = smallTalk(t, hash(t)); if (sm && rnd() < 0.85) { lead = choose(['rookie', 'joker', 'hype', 'helper']); line = /^(hey|yo|hi|sup)/i.test(sm) && my ? `${sm.replace(/!$/, '')} ${my}!` : sm; } }
-    if (!line && rnd() < 0.45) { lead = choose(['joker', 'rookie', 'hype', 'rival']); line = pick(['lol', 'facts', 'true', 'haha', 'real', 'same tbh', 'W'], hash(t)); }
-    if (line && lead) { const p = persOf(lead); const v = voice(p, line); push(lead, v, 2500 + v.length * 80 + rnd() * 9000); }
+    if (!line && !quiet && rnd() < 0.45) { lead = choose(['joker', 'rookie', 'hype', 'rival']); line = pick(['lol', 'facts', 'true', 'haha', 'real', 'same tbh', 'W'], hash(t)); }
+    if (line && lead) { const p = persOf(lead); soft = quiet; const v = voice(p, line); soft = false; push(lead, v, 2500 + v.length * 80 + rnd() * 9000); }
     // Sometimes a second pilot builds on the first answer, so it reads like a conversation, not separate one-liners.
     if (line && lead && line.length > 25 && !/^(?:lol|facts|true|haha|real|same|w)\b/i.test(line) && rnd() < 0.35) {
       const u2 = choose(['veteran', 'nerd', 'helper', 'rival']); if (u2 !== lead) { const nm = npcTag(lead) || 'they';

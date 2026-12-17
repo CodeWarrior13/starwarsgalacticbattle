@@ -435,9 +435,9 @@
     // the moon Yavin 4
     s += C(40, 92, 2.6, '#6a9a5a') + C(39.2, 91.2, 2.6, '#8ac07a', 'opacity=".6"');
     // green turbolaser fire from the station, streaking past
-    s += `<g style="filter:drop-shadow(0 0 1.4px #6aff7a)">${[['M70 30 L58 44', 1], ['M74 34 L66 46', 0.8], ['M90 34 L86 46', 0.7]].map(([d, w]) => line(d, '#9aff9a', w)).join('')}</g>`;
+    s += `<g style="filter:drop-shadow(0 0 1.4px #6aff7a)">${[['M70 30 L60 42', 1]].map(([d, w]) => line(d, '#9aff9a', w)).join('')}</g>`;
     return s; };
-  add('y_wing', 'Gold Leader Y-wing', 'Gold Squadron colours on the run at the Death Star: panel lines, the astromech behind the cockpit, its cannons firing, and Yavin glowing below.', (b) => {
+  add('y_wing', 'Gold Leader Y-wing', 'Gold Squadron colours on the run at the Death Star: panel lines, piping and glowing engines, and Yavin glowing below.', (b) => {
     let s = reship(b, yavin2());
     s = recolor(s, { '#e07b1a': '#e8b830' });
     const stripes = R(18, 56, 64, 1.4, '#e8b830') + R(40, 14, 20, 1.2, '#e8b830') + R(18, 66, 9, 2, '#e8b830') + R(73, 66, 9, 2, '#e8b830') + `<g fill="#c8a020">${R(43, 22, 2, 4)}${R(55, 22, 2, 4)}</g>` + line('M48 30 L52 30', '#5a4a1a', .5);
@@ -447,7 +447,6 @@
     let d = '';
     d += [[20, 'L'], [76, 'R']].map(([x]) => line(`M${x + 1.4} 44 V86 M${x + 6.6} 44 V86`, '#8a909a', 0.35) + [48, 62, 70, 78].map((y) => line(`M${x} ${y} H${x + 8}`, '#8a909a', 0.35)).join('') + R(x + 1.6, 50, 4.6, 3, '#6a7078', 'rx=".4"') + R(x + 1.6, 72, 4.6, 2.4, '#5a6068', 'rx=".4"') + C(x + 4, 74.6, 0.8, '#3a3e46') + R(x + 2.4, 84, 3.2, 1.4, '#3a3e46')).join('');
     d += line('M46 34 Q44 42 47 50 M54 34 Q56 42 53 50', '#5a6068', 0.6) + line('M48 36 V50 M52 36 V50', '#c8a050', 0.4) + R(47, 41, 6, 2, '#6a7078', 'rx=".5"');
-    d += C(50, 37, 2.2, '#c8ccd4') + P('M47.8 37 A2.2 2.2 0 0 1 52.2 37Z', '#3a6ad0') + C(50, 35.8, 0.45, '#e84a3a');
     d += R(46.2, 3, 1.2, 6, '#5a6068') + R(52.6, 3, 1.2, 6, '#5a6068') + C(46.8, 3, 0.7, '#3a3e46') + C(53.2, 3, 0.7, '#3a3e46');
     d += [[30, 58], [64, 57], [44, 18], [80, 50]].map(([x, y], i) => E(x, y, 1.6 + i * 0.2, 0.8, '#3a3428', 'opacity=".45"')).join('');
     d += `<g style="filter:drop-shadow(0 0 2px #8ad8ff)">${C(24, 92, 2.2, '#e8f8ff')}${C(80, 92, 2.2, '#e8f8ff')}</g>`;
