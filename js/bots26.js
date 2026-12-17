@@ -33,7 +33,16 @@
     + 'hello morning night school homework weather birthday movie music christmas holiday tired bored favorite favourite strongest '
     + 'best worst help team deck wampa update season leaderboard profile frame banner badge badges think should would could want '
     + 'beat lose lost win won winner deal fair chance prove trial tryout spot open full kick weekly challenge points').split(' ');
-  const VSET = new Set(VOCAB);
+  // Card names count as real words, so 'palpatin' turns into 'palpatine' and 'kylo' is left alone.
+  // Short everyday words are never "fixed" into something else (like → luke, forge → force).
+  const COMMON = ('like love live make take mine more good best fine game time have nice come some done gone kind lose they them that this then than what when were with your yours ours here there where wait real true sure '
+    + 'cool same just know want need does dont cant wont been back down lets play plan used uses ever even only also very much many such well will into from look feel fell call told said says keep kept hold '
+    + 'forge upgrade upgrades ability abilities ultimate healer healers tank tanks attacker attackers support trash weak strong main mains build lineup meta broken carry carries clutch').split(' ');
+  for (const w of COMMON) if (!VOCAB.includes(w)) VOCAB.push(w);
+  const CARDW = new Set(); for (const u of (D.UNITS || [])) for (const w of u.name.toLowerCase().split(/[^a-z]+/)) if (w.length >= 4) CARDW.add(w);
+  const VSET = new Set([...VOCAB, ...CARDW]);
+  // Card names are only a correction target for longer words, where a typo can't be a different real word.
+  for (const w of CARDW) if (w.length >= 6 && !VOCAB.includes(w)) VOCAB.push(w);
   const SYN = [[/\bclans\b/g, 'guilds'], [/\bclan'?s\b/g, "guild's"], [/\bclan\b/g, 'guild'], [/\bfrens?\b/g, 'friend'], [/\bplz|pls\b/g, 'please'], [/\bbc|cuz|cause\b/g, 'because'], [/\bppl\b/g, 'people'], [/\bthx|tysm\b/g, 'thanks']];
   const dist = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
     for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); }
@@ -58,6 +67,33 @@
   ];
   const PROPER = new Set(); for (const u of D.UNITS) PROPER.add(u.name.split(' ')[0].toLowerCase()); ['i', 'i\'m', 'i\'ll'].forEach((w) => PROPER.add(w));
   const persOf = (uid) => PERS[hash(uid) % PERS.length];
+  // ---------- Speech patterns ----------
+  // Bots pick up how the player types (all lowercase, short messages, emojis, no punctuation, lots of "lol",
+  // exclamation marks) and drift toward it, the way people in a chat start sounding alike. Only these
+  // typing habits are kept, never what was said.
+  const EMO_RE = /\p{Extended_Pictographic}/gu;
+  const style = () => { const h = S(); if (!h.sty || typeof h.sty !== 'object') h.sty = { n: 0, low: 0, short: 0, emo: 0, nop: 0, excl: 0, laugh: 0, caps: 0, e: {} }; return h.sty; };
+  function learnStyle(raw) {
+    const r = String(raw || '').trim(); if (!r || r.length > 500) return; const y = style(); const a = 0.25; const f = (key, on) => { y[key] = y[key] * (1 - a) + (on ? a : 0); };
+    const letters = r.replace(/[^A-Za-z]/g, '');
+    f('low', letters.length > 2 && letters === letters.toLowerCase()); f('caps', letters.length > 5 && letters === letters.toUpperCase());
+    f('short', r.split(/\s+/).length <= 4); f('nop', /[a-z0-9]$/i.test(r)); f('excl', /!/.test(r)); f('laugh', /\b(?:lol|lmao|lmfao|haha+|xd)\b/i.test(r));
+    const em = r.match(EMO_RE) || []; f('emo', em.length > 0); em.slice(0, 3).forEach((e) => { y.e[e] = (y.e[e] || 0) + 1; });
+    const keys = Object.keys(y.e); if (keys.length > 8) { keys.sort((m, n) => y.e[n] - y.e[m]).slice(8).forEach((x) => { delete y.e[x]; }); }
+    y.n = Math.min(99, (y.n | 0) + 1); try { HN.save(); } catch (e) { /* kept for this visit */ }
+  }
+  function mirror(p, t) {
+    const y = S().sty; if (!y || y.n < 3) return t; const w = Math.min(1, y.n / 8) * 0.8; const chance = (v) => rnd() < v * w;
+    if (p.id !== 'hype' && chance(y.low)) t = t.toLowerCase();
+    if (chance(y.caps) && t.length < 60) t = t.toUpperCase();
+    // Short typers get shorter replies, but a bot never cuts off the part that answers you.
+    if (chance(y.short * 0.4) && t.length > 110 && !/\?\s*$/.test(t)) { const m = t.match(/^(.{40,}?[.!])\s/); if (m) t = m[1].replace(/\.$/, ''); }
+    if (chance(y.nop)) t = t.replace(/\.$/, '');
+    else if (chance(y.excl * 0.6)) t = t.replace(/\.$/, '!');
+    if (chance(y.laugh * 0.5) && !/\b(?:lol|lmao|haha)\b/i.test(t) && !/\b(?:sorry|careful|delete that|online|internet|adult|trust)\b/i.test(t)) t += pick([' lol', ' lmao', ' haha'], hash(t));
+    if (chance(y.emo * 0.7) && !/\p{Extended_Pictographic}\s*$/u.test(t)) { const mine = Object.keys(y.e).sort((m, n) => y.e[n] - y.e[m]); const e = mine.length ? mine[hash(t) % Math.min(3, mine.length)] : null; if (e) t += ` ${e}`; }
+    return t;
+  }
   // How a personality types a line.
   function voice(p, text, k = rnd()) {
     let t = String(text);
@@ -66,7 +102,7 @@
     if (p.id === 'grinder') t = t.replace(/[!.]+$/, '');
     if (p.id === 'nerd' && k > 0.7 && !/^ok so/i.test(t)) t = `ok so ${PROPER.has(t.split(/[\s,.!?']/)[0].toLowerCase()) ? t : t.charAt(0).toLowerCase() + t.slice(1)}`;
     if (p.em.length && rnd() < p.emoji && !/\p{Extended_Pictographic}\s*$/u.test(t) && !/\b(?:bye|later|see ya|delete that|online|internet|careful|sorry|988|adult|trust)\b/i.test(t)) t += ` ${pick(p.em, hash(t))}`;
-    return t.slice(0, 160);
+    return mirror(p, t).slice(0, 500);
   }
 
   // ---------- Nicknames ----------
@@ -102,10 +138,72 @@
   const MEM = () => { const h = S(); h.botMem = h.botMem || {}; return h.botMem; };
   const remember = (uid, key, val, follow) => { const m = MEM(); const r = m[uid] = m[uid] || {}; r[key] = { v: val, at: Date.now(), follow: follow || 0 }; const keys = Object.keys(r); if (keys.length > 10) delete r[keys.sort((a, b) => r[a].at - r[b].at)[0]]; HN.save(); };
   const recall = (uid, key) => { const r = (MEM()[uid] || {})[key]; return r && Date.now() - r.at < 21 * 86400000 ? r : null; };
-  const findCard = (t) => { const s = t.toLowerCase(); let best = null; for (const u of D.UNITS) { if (u.boss || u.raid || u.exclusive) continue; const n = u.name.toLowerCase(); const short = n.split(' ').slice(-1)[0]; if (s.includes(n) || (short.length > 3 && new RegExp(`\\b${short}\\b`).test(s))) { if (!best || n.length > best.name.length) best = u; } } return best; };
+  // A card from what someone typed: the full name, its last word ("fett", "palpatine") or its first ("boba", "kylo").
+  // When a short name fits several cards (luke), the plain base card wins.
+  const findCard = (t) => { const s = t.toLowerCase(); let best = null; let bs = 0;
+    for (const u of D.UNITS) { if (u.boss || u.raid || u.exclusive) continue; const n = u.name.toLowerCase(); const ws = n.split(/[^a-z0-9]+/).filter(Boolean); const last = ws[ws.length - 1]; const first = ws[0];
+      let sc = 0; if (s.includes(n)) sc = 100 + n.length; else if (last.length > 3 && new RegExp(`\\b${last}\\b`).test(s)) sc = 50 - ws.length; else if (first.length > 3 && !/^(?:darth|captain|general|jedi|commander|emperor|count|grand|clone|death|first|imperial|rebel|super|battle)$/.test(first) && new RegExp(`\\b${first}\\b`).test(s)) sc = 50 - ws.length;
+      if (sc > bs) { bs = sc; best = u; } }
+    return best; };
 
   // ---------- Game answers ----------
   const raidBoss = () => { try { const g = SO.graidNow(); return { name: g.name, ground: D.UNIT_MAP[g.ground.boss] ? D.UNIT_MAP[g.ground.boss].name : 'the boss', fleet: D.UNIT_MAP[g.fleet.boss] ? D.UNIT_MAP[g.fleet.boss].name : 'the flagship' }; } catch (e) { return { name: 'the raid', ground: 'the boss', fleet: 'the flagship' }; } };
+  // ---------- Deeper talk: real answers, a favourite card of their own, and follow-ups ----------
+  // Each bot has its own main card and opinions, keeps track of what you were just talking about for a few
+  // minutes (so "why?", "wbu?" or just naming a card makes sense), and answers questions even without a "?".
+  const POOL = () => D.UNITS.filter((u) => !u.boss && !u.raid && !u.exclusive && u.kind === 'character' && (u.rarity === 'legendary' || u.rarity === 'epic' || u.rarity === 'mythic'));
+  const POOL_S = () => D.UNITS.filter((u) => !u.boss && !u.raid && !u.exclusive && u.kind === 'ship' && u.rarity !== 'secret');
+  const mainOf = (uid) => { const L = POOL(); return L[hash(`${uid}:main`) % L.length]; };
+  const shipOf = (uid) => { const L = POOL_S(); return L.length ? L[hash(`${uid}:ship`) % L.length] : null; };
+  const an = (w) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
+  const ab = (c, i = 1) => (c.abilities && (c.abilities[i] || c.abilities[0]) || {}).name || 'its kit';
+  const ROLE_WHY = { attacker: 'it hits hard and ends fights before the other side gets going', tank: 'it soaks the hits so your attackers stay alive', healer: 'keeping everyone alive wins the long fights', support: 'the buffs and debuffs make the whole squad better' };
+  const CTX = new Map(); const ctx = (uid) => { const c = CTX.get(uid); return c && Date.now() - c.at < 10 * 60000 ? c : null; };
+  const setCtx = (uid, topic, card) => CTX.set(uid, { topic, card: card ? card.id : null, at: Date.now() });
+  const QW = /^\s*(?:who|whos|who's|what|whats|what's|which|how|hows|how's|is|are|should|can|could|do|does|did|would|will|why|when|where|u|you|ur|wanna|any)\b/;
+  function deep(uid, t, p, k) {
+    const c = findCard(t); const mine = mainOf(uid); const prev = ctx(uid);
+    const isQ = /\?\s*$/.test(t) || QW.test(t);
+    // Follow-ups on whatever we were just talking about.
+    if (prev && /^\s*(?:why|how come|y|why tho|why though|fr\??|really\??)\s*\??\s*$/.test(t)) { const pc = prev.card && D.UNIT_MAP[prev.card];
+      if (pc) return pick([`${ROLE_WHY[pc.role] || 'it just works'}. ${ab(pc)} is the big one`, `because ${ab(pc)} does so much work. ${pc.role === 'tank' ? 'nothing gets through it' : pc.role === 'healer' ? 'it keeps the whole squad up' : 'it swings fights'}`], k);
+      return pick(['just from playing a lot honestly', 'trial and error lol, tried a bunch of squads', 'watched the top players on the leaderboard and copied them tbh'], k); }
+    if (/^\s*(?:wbu|hbu|and you|and u|you\??|u\??|what about you|what about u|same q|same question)\s*\??\s*$/.test(t)) {
+      if (prev && prev.topic === 'fav') return pick([`${mine.name} for me. been my main since i started`, `mine's ${mine.name}, ${ab(mine)} never gets old`], k);
+      if (prev && prev.topic === 'squad') return `i run ${mine.name} up front with a ${mine.role === 'healer' ? 'tank' : 'healer'} behind, works for me`;
+      if (prev && prev.topic === 'upgrade') return pick([`i'm pushing ${mine.name} rn, saving up to forge it`, `all my stuff goes into ${mine.name} lol. probably should spread it out`], k);
+      if (prev && prev.topic === 'ship') { const sh = shipOf(uid); return sh ? `${sh.name}, still leveling it` : null; }
+      if (prev && (prev.topic === 'best' || prev.topic === 'card')) return `i'm a ${mine.name} main, so i'm biased lol`;
+      return null; }
+    // Their favourite / main.
+    if (/\b(?:fav|favorite|favourite|main|best)\b.*\b(?:card|character|guy|unit)\b|\bwho do (?:you|u) (?:main|use|run)\b|\bur main\b/.test(t) && /\b(?:your|ur|you|u)\b/.test(t)) {
+      setCtx(uid, 'fav', mine); return pick([`${mine.name}. ${ab(mine)} is so fun, i build my whole squad around it. who's yours?`, `gotta be ${mine.name}. it's a ${mine.rarity} ${mine.role} and ${ab(mine)} just carries. what about you?`, `${mine.name}, no question. got it to a high level way too early lol. you?`], k); }
+    // The player answers with a card while we were on that topic.
+    if (prev && (prev.topic === 'fav' || prev.topic === 'upgrade' || prev.topic === 'squad') && c && !isQ) {
+      setCtx(uid, prev.topic, c);
+      if (prev.topic === 'upgrade') return pick([`then ${c.name} first. ${c.role === 'tank' || c.role === 'healer' ? `${an(c.role)} that dies early loses the whole fight` : c.role === 'support' ? 'support levels make every buff last and hit harder' : 'levels on an attacker show up right away in damage'}`, `${c.name} for sure. push its level, then forge it when you can, ${ab(c)} gets way better`], k);
+      if (c.id === mine.id) return pick([`no way, same!! ${c.name} gang`, `ok you have good taste lol, that's my main too`], k);
+      return pick([`${c.name} is a good one. ${ab(c)} is nasty when it lands. i'm more of a ${mine.name} person but respect`, `${c.name}! solid ${c.role}. ever tried it next to ${mine.name}? they work well together`, `oh nice, ${c.name}. what level is yours?`], k); }
+    // Best / strongest / meta cards.
+    if (/\b(?:best|strongest|op|broken|meta|top)\b.*\b(?:card|cards|character|characters|unit|units|one)\b|\bwho(?:'?s| is) (?:the )?(?:best|strongest|op)\b/.test(t)) {
+      const L = POOL().filter((u) => u.rarity === 'legendary' || u.rarity === 'mythic'); const a = L[hash(`${uid}:b1`) % L.length]; const b = L[hash(`${uid}:b2`) % L.length];
+      setCtx(uid, 'best', a); return pick([`depends what you're building, but ${a.name} is crazy right now. ${ab(a)} wins fights by itself. ${b.id !== a.id ? `${b.name} is up there too` : ''}`.trim(), `honestly ${a.name}. people sleep on ${b.id !== a.id ? b.name : mine.name} though. what's your squad?`, `${a.name} if you have it. if not, ${mine.name} is what i use and it holds up in arena`], k); }
+    // What to upgrade.
+    if (/\b(?:what|who|which)\b.*\b(?:upgrade|level|forge|promote|invest|focus)\b|\bshould i (?:upgrade|level|forge|promote)\b/.test(t)) {
+      if (c) { setCtx(uid, 'upgrade', c); return pick([`if ${c.name} is in your arena squad, yes. ${c.role === 'tank' || c.role === 'healer' ? 'tanks and healers pay off the most early' : 'just don\'t skip your healer for it'}`, `${c.name} is worth it, ${ab(c)} scales really well with levels`], k); }
+      setCtx(uid, 'upgrade'); return pick(['whoever is in your arena squad first. healer and tank before attackers usually. who are you running?', 'level the 5 you actually use, don\'t spread it out. which cards are in your squad?', 'your main squad. tank first so everyone else survives. who\'s in it?'], k); }
+    // Squad talk.
+    if (/\b(?:my|ur|your) (?:squad|team|lineup|deck)\b/.test(t) && !c) { setCtx(uid, 'squad'); return isQ ? `${mine.name} up front, a healer and a tank, then whatever hits hardest. who's in yours?` : pick(['ooh who\'s in it?', 'nice, what\'s the lineup?', 'show me lol, who are you running?'], k); }
+    // Opinions on a card.
+    if (c && (isQ || /\b(?:like|use|rate|thoughts|think|good|bad|trash|op|mid)\b/.test(t))) { setCtx(uid, 'card', c);
+      const same = c.id === mine.id; const r = c.rarity;
+      if (same) return pick([`${c.name} is literally my main lol. ${ab(c)} is the best thing in the game`, `you're asking the wrong person, i main ${c.name}. it's amazing`], k);
+      if (/\b(?:trash|bad|mid|sucks|weak)\b/.test(t)) return pick([`${c.name} isn't trash, it's ${an(c.role)}. ${ROLE_WHY[c.role] || ''}. put it with the right squad`, `nah ${c.name} is fine, people just play it wrong. ${ab(c)} needs setup`], k);
+      return pick([`${c.name} is good${r === 'common' || r === 'rare' ? ' for a ' + r + ', better than people think' : ''}. ${ROLE_WHY[c.role] ? c.role + ', so ' + ROLE_WHY[c.role] : ''}`, `${c.name}? yeah, ${ab(c)} is the move that matters. i'd use it, i just run ${mine.name} instead`, `i like ${c.name}. ${c.role === 'healer' ? 'every squad needs one' : c.role === 'tank' ? 'tanks win more games than people think' : 'it hits hard when it gets going'}. you using it?`], k); }
+    // Ships.
+    if (/\b(?:ship|ships|fleet)\b/.test(t) && isQ) { const sh = shipOf(uid); if (sh) { setCtx(uid, 'ship', sh); return pick([`i fly ${sh.name} in fleet. ${ab(sh)} is clutch`, `fleet is ${sh.name} for me, still leveling it though`], k); } }
+    return null;
+  }
   function gameAnswer(t, p) {
     if (/how (?:do|can) (?:i|you|u) (?:get|earn|farm) (?:more )?kyber|need kyber/i.test(t)) return pick(['kyber comes from campaign stars, badges and events mostly. clear stages with all 3 stars', 'campaign 3-star clears and badge tiers are the steady kyber. events give a bunch too'], hash(t));
     if (/how (?:do|can) (?:i|you|u) (?:get|earn|farm) (?:more )?beskar|need beskar/i.test(t)) return pick(['beskar is arena wins, raids and guild rewards. hitting both raid fronts every day adds up fast', 'arena + raids. do your 3 raid runs a day and it stacks'], hash(t));
@@ -235,11 +333,11 @@
   const DONE_ONLY = /^\s*(?:ok\s+|alright\s+)?(?:later|laters|l8r)\s*[.!]*\s*$/i;
   const DONE_RE = /\b(?:i'?m done|im done|i quit|rage ?quit(?:ting)?|gtg|g2g|gotta go|got to go|bye|cya|see ya|(?:see you|talk to you|catch you|ttyl) later|stop asking|no more|enough)\b/i;
   const BATTLE_RE = /\b(?:wanna|want to|lets|let's|can we|u want|you want)\b.*\b(?:battle|fight|1v1|duel|play|friendly)\b|\b(?:1v1|rematch|fight me|battle me|duel me)\b/i;
-  // ---------- Haggling to get into a guild (2.7 test build first; goes live once approved) ----------
+  // ---------- Haggling to get into a guild ----------
   // A leader weighs how far short you are, checks your profile, and makes or takes a deal: best of 3, best of 5,
   // one game if they're feeling generous, or "apply first". Win the series and you're approved to join; a member
   // can't let you in, but beat them and they vouch for you, which buys you more room with the leader.
-  const HAGGLE = () => { if (root.__tbBuild) return true; try { return localStorage.getItem('swcg-hag-test') === '1'; } catch (e) { return false; } };
+  const HAGGLE = () => true;
   const HAG = () => { const h = S(); h.hag = h.hag || {}; return h.hag; };
   const YES = /^\s*(?:yes|yeah|yea|yep|ya|sure|ok|okay|k|kk|deal|bet|fine|lets go|let's go|lets do it|let's do it|i'm in|im in|you're on|youre on|do it|alright|sounds good|accept|accepted)\b/;
   const NO = /^\s*(?:no|nah|nope|never ?mind|nvm|pass|not now|maybe later|later)\b/;
@@ -256,6 +354,14 @@
       H[uid] = { gid: g.id, stage: 'offer', need: 1, of: 1, w: 0, l: 0, vouch: true, exp: Date.now() + 86400000 }; HN.save();
       return pick([`ok, one game. win and i'll vouch for you to ${leadName(g)}. deal?`, `alright, beat me once and i'll put in a word with ${leadName(g)}. you down?`], k);
     }
+    // Not every leader haggles. Some want it done the right way, some barely give you the time of day,
+    // and the rest will deal. Each leader always reacts the same way, so it feels like a real person.
+    const stance = (hash(`${uid}:hag`) % 10) < (p.id === 'veteran' ? 6 : p.id === 'grinder' ? 4 : 2) ? (p.id === 'grinder' ? 'cold' : 'strict') : 'deal';
+    const past = (S().hagLog || {})[uid];
+    if (gap > 0 && stance === 'cold') return pick(['busy. apply like everyone else', `${need} to join. that's it`, 'not rn, grinding', 'k. hit the bar and apply'], k);
+    if (gap > 0 && stance === 'strict') return pick([`no deals, sorry. ${gName(g)} is ${need}+ and that's how it stays fair for everyone. get there and apply the right way, i'll accept you myself`, `i don't do tryouts. we set the ${need} bar so nobody gets special treatment. you're at ${me.r}, close the gap and apply`, `do it the right way: reach ${need}, apply, done. i'll keep an eye out for your name`], k);
+    if (past && past.l > past.w && Date.now() - past.t < 3 * 86400000 && gap > 0 && gap <= room) { const ago = Date.now() - past.t < 86400000 ? 'yesterday' : 'last time'; H[uid] = { gid: g.id, stage: 'offer', need: 2, of: 3, w: 0, l: 0, exp: Date.now() + 86400000 }; HN.save();
+      return pick([`you again lol. ${ago} you went ${past.w}-${past.l} against me. same deal, 2 out of 3. think you've got it this time?`, `back for a rematch? ${ago} was ${past.w}-${past.l}. ok, best of 3 again. deal?`], k); }
     if (gap <= 0) { passFor(g.id); return pick([`you already clear our ${need} bar. tap Join on ${gName(g)}, i'll accept you`, `checked your profile, ${me.r} rating is enough. you're approved, tap Join on ${gName(g)}`], k); }
     if (gap > room) return pick([`you're ${gap} rating short of our ${need}, that's a lot. get to ${need - room} and dm me again, then we can talk`, `not yet. ${gName(g)} needs ${need} and you're at ${me.r}. climb a bit and come back, i'll remember you asked`], k);
     if (!ifBeat && p.id !== 'rival' && !H[uid]) { H[uid] = { gid: g.id, stage: 'check', exp: Date.now() + 86400000 }; HN.save(); return pick([`apply first, let me check your profile real quick`, `hmm, you're ${gap} short. hold on, let me look at your profile`], k); }
@@ -289,6 +395,7 @@
   function haggleResult(uid, won) {
     const H = HAG(); const x = H[uid]; if (!x || x.stage !== 'on') return false;
     const g = SO.gmap ? SO.gmap.get(x.gid) : null; const p = persOf(uid); if (won) x.w++; else x.l++;
+    const lg = S(); lg.hagLog = lg.hagLog || {}; lg.hagLog[uid] = { w: x.w, l: x.l, t: Date.now() };
     if (x.w >= x.need) { x.stage = 'done'; HN.save();
       if (x.vouch) { const h = S(); h.vouch = h.vouch || {}; h.vouch[x.gid] = Date.now(); HN.save(); postDm(uid, voice(p, `gg, that was legit. i'll tell ${g ? leadName(g) : 'our leader'} you earned a shot, dm them`), 2500); }
       else { passFor(x.gid); postDm(uid, voice(p, `gg, you earned it. you're approved for ${g ? gName(g) : 'the guild'}, tap Join`), 2500); }
@@ -299,7 +406,7 @@
   }
 
   function dm(uid, text) {
-    text = norm(text);
+    learnStyle(text); text = norm(text);
     const p = persOf(uid); const t = String(text).toLowerCase(); const k = hash(uid + t);
     if (HAGGLE()) { const hs = haggleStep(uid, p, k, t); if (hs) return voice(p, hs); }
     const my = nick(SO.prof ? (SO.prof('me') || {}).tag : '', []);
@@ -331,11 +438,12 @@
     if (fav) { const c = findCard(t); if (c) { remember(uid, 'fav', c.id); return voice(p, pick([`${c.name} is a great pick`, `${c.name}!! good taste`, `ok ${c.name} fan noted`], k)); } }
     if (/\b(?:test|exam|quiz|tournament|game|match|recital)\b.*\b(?:tomorrow|tmrw|friday|monday|next week|soon)\b/i.test(t)) { remember(uid, 'event', /test|exam|quiz/i.test(t) ? 'test' : 'game', Date.now() + (1 + Math.floor(rnd() * 2)) * 86400000); return voice(p, pick(['good luck!! you got this', 'gl! let me know how it goes', 'you\'ll do great'], k)); }
     if (/\b(?:update|2\.6|patch|whats new|what's new|new stuff)\b/i.test(t)) return voice(p, quoteLine(k));
+    const dp = deep(uid, t, p, k); if (dp) return voice(p, fresh(uid, dp));
     const g = gameAnswer(text, p); if (g) return voice(p, g);
     const sm = smallTalk(text, k); if (sm) return voice(p, sm);
     if (p.id === 'nerd' && rnd() < 0.3) return voice(p, pick(NERD, k));
-    if (/\?\s*$/.test(t)) { const qa = ['hmm good question', 'not sure tbh', 'maybe after this match', 'idk honestly', 'depends lol', 'no idea, try it and see']; return voice(p, fresh(uid, pick(qa, k), qa)); }
-    { const fill = ['lol', 'true', 'haha yeah', 'facts', 'same', 'nice', 'fr', 'real', 'yeah', 'lmao', 'wait really?', 'oh nice', 'ngl same', 'haha', `yeah ${my || ''}`.trim()]; return voice(p, fresh(uid, pick(fill, k), fill)); }
+    if (/\?\s*$/.test(t) || QW.test(t)) { const qa = ['hmm good question', 'not sure tbh', 'maybe after this match', 'idk honestly', 'depends lol', 'no idea, try it and see']; return voice(p, fresh(uid, pick(qa, k), qa)); }
+    { const fill = ['lol', 'true', 'haha yeah', 'facts', 'same', 'nice', 'fr', 'real', 'yeah', 'lmao', 'wait really?', 'oh nice', 'ngl same', 'haha']; return voice(p, fresh(uid, pick(fill, k), fill)); }
   }
   // Follow-ups from memory: "how'd the test go?" a day or two later.
   function followUps() {
@@ -471,12 +579,12 @@
   const npcTag = (uid) => { try { return Net.name(uid); } catch (e) { return ''; } };
   function guildReply(gid, crew, said) {
     if (!crew || !crew.length) return;
-    const h = S(); const t = norm(said);
+    learnStyle(said); const h = S(); const t = norm(said);
     h.npcChat = (h.npcChat || []).filter((m) => Date.now() - m.ts < 2 * 86400000).slice(-24);
     const meTag = (SO.prof('me') || {}).tag || ''; const my = nick(meTag, crew.map(npcTag));
     const byP = (id) => crew.filter((u) => persOf(u).id === id);
     const choose = (pref) => { const list = pref.map(byP).flat(); return list.length ? list[Math.floor(rnd() * list.length)] : crew[Math.floor(rnd() * crew.length)]; };
-    const push = (uid, line, delay) => { h.npcChat.push({ g: gid, uid, t: line.slice(0, 140), ts: Date.now() + delay }); };
+    const push = (uid, line, delay) => { h.npcChat.push({ g: gid, uid, t: line.slice(0, 500), ts: Date.now() + delay }); };
     let lead = null; let line = null;
     if (PERSONAL.some((re) => re.test(t))) { lead = choose(['helper', 'veteran']); line = `${my ? `${my}, ` : ''}${pick(PRIV, hash(t))}`; }
     else if (ASK_PERSONAL.some((re) => re.test(t))) { lead = choose(['joker', 'helper']); line = pick(PRIV_ME, hash(t)); }
