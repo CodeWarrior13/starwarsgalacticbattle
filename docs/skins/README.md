@@ -129,3 +129,28 @@ Nine new proposals, drawn on the current card art (`r17/bases.png` shows the car
 
 ## Release (Dec 14, 9:15 AM Central)
 2.7 goes live with the skins shelf. Launch week opens with Hoth Pilot Luke, Grogu's Snack, Daimyo Boba Fett, Ahsoka the White, 501st Legion Trooper and Black Squadron X-wing (the skins in the update log); later weeks mix one or two ships in with the characters. Skins for Secret cards are premium (350 Kyber). New skins join the rotation as they're approved.
+
+## Round 19 (Dec 17)
+Carbonite Han and Medal Ceremony Han are approved and in the weekly skin rotation (`js/skins27.js`, 3,000 Beskar each).
+Cloud City Lando is dropped (too close to the normal Lando card).
+
+Redraws from the owner's round 19 notes, rendered on the in-game card art. Source: `r19/skins19-source.js` (`Skins19.SK`) plus
+`r19/c3po19-source.js` (`Threepio19`, the new C-3PO body shared by the skin and the base card proposal).
+- `r19/s_00.png`: **Echo Base Han.** Quilted parka with zip, pockets and binocular strap; blaster held in a gloved hand
+  (no longer sitting on the coat); bigger tauntaun with saddle and reins; Echo Base with blast doors, lights and a
+  snowspeeder, shield generator, ion cannon and radar dish. Mountains kept.
+- `r19/s_02.png`: **Queen Amidala.** Rebuilt headdress (gold ribs, pearls, crown with a red jewel, side pods with pearl
+  strands); slimmer neck into a high collar; gold-trimmed gown; Theed throne room with windows, columns and banners.
+- `r19/s_03.png`: **Commander Rex** (renamed). Starbird on both shoulder plates; rebuilt lower armour (chest plates,
+  ab plates, unit marks, wear, bandolier with pouches); helmet unchanged; Lothal with grass, spires, Capital City, the Ghost.
+- `r19/s_04.png`: **Clone Wars Obi-Wan.** Figure unchanged; Utapau sinkhole rebuilt with carved homes, bridges,
+  a landing platform, varactyl and dactillions.
+- `r19/s_05.png`: **Poncho Cal.** Shorter neck, fitted shirt under the poncho, tidy hair, BD-1 on the shoulder;
+  Bogano with the vault, the Mantis and a bogling.
+- `r19/s_06.png`: **Red-Arm C-3PO.** New slimmer body in his famous pose (hand raised, other arm across), chest closed,
+  the red arm across the front; the game's own X-wing and A-wing models over D'Qar.
+- `r19/s_07.png`: **Sail Barge R2-D2.** Fully redrawn R2 with metal shading and detail; barge, sail, skiff, the pit.
+- `r19/s_08.png`: **Gold Leader Y-wing.** Proper Death Star (trench, dish, panels, lights), green turbolaser fire,
+  more detail on the ship.
+- `r19/s_09.png`: **C-3PO base card proposal.** The same new body, all gold, on the usual desert. Replaces the normal
+  card art once approved.
