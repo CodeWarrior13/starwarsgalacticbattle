@@ -1728,9 +1728,9 @@ kbd { font-family: var(--font-display); font-size: 11px; padding: 1px 6px; borde
 .flip.charging { animation: card-charge 0.12s linear infinite !important; filter: brightness(1.3) drop-shadow(0 0 24px var(--rc)); }
 @keyframes card-charge { 25% { transform: translate(2px, -1px) rotate(1deg); } 50% { transform: translate(-2px, 1px) rotate(-1deg); } 75% { transform: translate(1px, 2px); } }
 .flip.r-mythic .flip-front { box-shadow: 0 0 50px #ff2a5a, 0 0 90px rgba(255, 210, 63, 0.4); animation: mythic-frame 2.4s linear infinite; }
-.reveal-ring { position: fixed; z-index: 140; width: 30px; height: 30px; margin: -15px; border-radius: 50%; border: 3px solid var(--rc); box-shadow: 0 0 20px var(--rc), inset 0 0 20px var(--rc); pointer-events: none; animation: reveal-ring 0.9s ease-out forwards; }
+.reveal-ring { position: fixed; z-index: 215; width: 30px; height: 30px; margin: -15px; border-radius: 50%; border: 3px solid var(--rc); box-shadow: 0 0 20px var(--rc), inset 0 0 20px var(--rc); pointer-events: none; animation: reveal-ring 0.9s ease-out forwards; }
 @keyframes reveal-ring { to { transform: scale(12); opacity: 0; } }
-.reveal-spark { position: fixed; z-index: 141; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px var(--rc); pointer-events: none; }
+.reveal-spark { position: fixed; z-index: 216; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px 2px var(--rc); pointer-events: none; }
 .big-reveal { position: fixed; inset: 0; z-index: 180; display: grid; place-items: center; overflow: hidden; cursor: pointer; background: radial-gradient(ellipse at center, color-mix(in srgb, var(--rc) 28%, #000), #000 75%); animation: fade-in 0.3s; }
 .big-reveal.out { animation: syn-out 0.38s forwards; }
 .br-rays { position: absolute; inset: -60%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rc) 35%, transparent) 0 6deg, transparent 6deg 16deg); animation: jp-rays 8s linear infinite; mask-image: radial-gradient(circle, #000 15%, transparent 55%); -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 55%); }
@@ -1750,7 +1750,7 @@ kbd { font-family: var(--font-display); font-size: 11px; padding: 1px 6px; borde
 @keyframes br-spark { from { opacity: 1; transform: rotate(var(--a)) translateY(0); } to { opacity: 0; transform: rotate(var(--a)) translateY(calc(-1 * var(--r))); } }
 
 /* ---------- FIFA-style walkout ---------- */
-.walkout { position: fixed; inset: 0; z-index: 180; overflow: hidden; cursor: pointer; background: #02030a; animation: fade-in 0.3s; }
+.walkout { position: fixed; inset: 0; z-index: 230; overflow: hidden; cursor: pointer; background: #02030a; animation: fade-in 0.3s; }
 .walkout.out { animation: syn-out 0.38s forwards; }
 .wo-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .walkout:not(.is-ship) .wo-bg { animation: pc-env 3s ease-out forwards; }
@@ -2901,6 +2901,7 @@ html { scrollbar-gutter: stable; }
 /* Reward cards are tappable: they open the card viewer. */
 .reward-card .ucard, .reward-cards .ucard, .rs-card .ucard { cursor: pointer; }
 .modal-backdrop + .modal-backdrop { z-index: 210; }
+/* Card walkouts and reveal sparks sit above stacked pop-ups (210), so a crate opened from a pop-up never plays its walkout behind the reveal. */
 
 /* ---------- Feats: clickable badges ---------- */
 button.feat { width: 100%; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: transform 0.15s, border-color 0.2s; }
