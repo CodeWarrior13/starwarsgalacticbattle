@@ -158,3 +158,6 @@ Redraws from the owner's round 19 notes, rendered on the in-game card art. Sourc
   Poncho Cal, Sail Barge R2-D2 (`js/skins27.js` loads them from the round 19 source). Red-Arm C-3PO redrawn again
   (flat chest, red hand, natural arms and thumb, no ear discs); Gold Leader Y-wing down to one laser and no droid.
   `r19/s_06.png`, `r19/s_08.png`, `r19/s_09.png` are the updated renders.
+- Dec 18: Gold Leader Y-wing approved and in the rotation. C-3PO (Red-Arm skin and base card) redrawn again: friendlier
+  face (gold-ringed eyes, no dark pupils, thin mouth slot), breastplate ending in a shallow point like the real suit,
+  the red hand built like the raised one, framed from the waist up.
