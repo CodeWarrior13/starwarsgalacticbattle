@@ -1137,10 +1137,11 @@
     const u = card(id) || Player.unit(id);
     return u ? { id, level: u.level, stars: u.stars, ...(u.elite ? { elite: true } : {}), ...(root.Skins26 && root.Skins26.code(id) ? { sk: 1 } : {}) } : null;
   };
+  // Crossover cards (the Dark Trooper) are in both lists: keep one copy each.
   const pool = (kind) => [
     ...D.UNITS.filter((u) => u.kind === kind && Player.owns(u.id)),
     ...HN_IDS.map((id) => D.UNIT_MAP[id]).filter((u) => u && u.kind === kind && owns(u.id)),
-  ];
+  ].filter((u, i, a) => a.findIndex((x) => x.id === u.id) === i);
   const powerOf = (id) => { const e = entry(id); return e ? D.power(D.UNIT_MAP[id], e.level, e.stars) : 0; };
   function squad(kind) {
     const saved = (S().squads[kind] || []).filter((id) => D.UNIT_MAP[id] && D.UNIT_MAP[id].kind === kind && entry(id));
@@ -1835,7 +1836,7 @@
   // two of them may share a squad (never more than two).
   const REV_CAP = 2;
   const isReviver = (id) => { const def = D.UNIT_MAP[id]; if (!def) return false; try { return D.abilitiesFor(def).some((a) => (a.effects || []).some((e) => e.type === 'revive')); } catch (e) { return false; } };
-  const capRevivers = (ids, have = 0) => { let n = have; return ids.filter((id) => { if (!isReviver(id)) return true; if (n >= REV_CAP) return false; n++; return true; }); };
+  const capRevivers = (ids, have = 0) => { let n = have; return ids.filter((id, i) => ids.indexOf(id) === i).filter((id) => { if (!isReviver(id)) return true; if (n >= REV_CAP) return false; n++; return true; }); };
   const raidKey = (kind) => `raid_${kind}`;
   function raidSquad(kind) {
     const saved = (S().squads[raidKey(kind)] || []).filter((id) => D.UNIT_MAP[id] && D.UNIT_MAP[id].kind === kind && entry(id));
@@ -3844,7 +3845,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   }
   function ingot(render) {
     if (S().beskar < 900) return toast(`Not enough Beskar: ${fmt(S().beskar)} of 900.`);
-    const list = [...HN.HN_IDS.filter(HN.owns).map((id) => D.UNIT_MAP[id]), ...D.UNITS.filter((u) => Player.owns(u.id))];
+    const list = [...HN.HN_IDS.filter(HN.owns).map((id) => D.UNIT_MAP[id]), ...D.UNITS.filter((u) => Player.owns(u.id))].filter((u, i, a) => u && a.findIndex((x) => x && x.id === u.id) === i);
     const m = openModal(`<div class="hn-pick-head"><b>Pick a card for 20 shards</b></div><div class="hn-pick" data-noswipe>${list.map((u) => (u.hn ? hnCard(u) : UI.unitCard(u, { tag: 'div' })).replace('class="ucard', `data-pick="${u.id}" class="ucard`)).join('')}</div>`, {});
     m.root.addEventListener('click', (e) => {
       const c = e.target.closest('[data-pick]');

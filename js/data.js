@@ -1629,7 +1629,8 @@
     }
     return null;
   }
-  const keepApart = (ids) => ids.filter((id, i) => !clashWith(ids.slice(0, i), id));
+  // Also drops repeats: a card can only fill one slot in a squad.
+  const keepApart = (ids) => ids.filter((id, i) => ids.indexOf(id) === i && !clashWith(ids.slice(0, i), id));
   const apartLine = (a, b) => `${(UNIT_MAP[a] || {}).name || 'They'} and ${(UNIT_MAP[b] || {}).name || 'that card'} won't serve in the same squad.`;
 
   function addMods(into, mods) {
