@@ -1137,10 +1137,11 @@
     const u = card(id) || Player.unit(id);
     return u ? { id, level: u.level, stars: u.stars, ...(u.elite ? { elite: true } : {}), ...(root.Skins26 && root.Skins26.code(id) ? { sk: 1 } : {}) } : null;
   };
+  // Crossover cards (the Dark Trooper) are in both lists: keep one copy each.
   const pool = (kind) => [
     ...D.UNITS.filter((u) => u.kind === kind && Player.owns(u.id)),
     ...HN_IDS.map((id) => D.UNIT_MAP[id]).filter((u) => u && u.kind === kind && owns(u.id)),
-  ];
+  ].filter((u, i, a) => a.findIndex((x) => x.id === u.id) === i);
   const powerOf = (id) => { const e = entry(id); return e ? D.power(D.UNIT_MAP[id], e.level, e.stars) : 0; };
   function squad(kind) {
     const saved = (S().squads[kind] || []).filter((id) => D.UNIT_MAP[id] && D.UNIT_MAP[id].kind === kind && entry(id));
@@ -1835,7 +1836,7 @@
   // two of them may share a squad (never more than two).
   const REV_CAP = 2;
   const isReviver = (id) => { const def = D.UNIT_MAP[id]; if (!def) return false; try { return D.abilitiesFor(def).some((a) => (a.effects || []).some((e) => e.type === 'revive')); } catch (e) { return false; } };
-  const capRevivers = (ids, have = 0) => { let n = have; return ids.filter((id) => { if (!isReviver(id)) return true; if (n >= REV_CAP) return false; n++; return true; }); };
+  const capRevivers = (ids, have = 0) => { let n = have; return ids.filter((id, i) => ids.indexOf(id) === i).filter((id) => { if (!isReviver(id)) return true; if (n >= REV_CAP) return false; n++; return true; }); };
   const raidKey = (kind) => `raid_${kind}`;
   function raidSquad(kind) {
     const saved = (S().squads[raidKey(kind)] || []).filter((id) => D.UNIT_MAP[id] && D.UNIT_MAP[id].kind === kind && entry(id));
@@ -2934,7 +2935,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     node.__live = render;
     return node;
   };
-  HN.Net.on(() => { const n = document.querySelector('.view.hn'); if (n && n.__live && !document.querySelector('.modal-backdrop') && App.current === 'holonet' && ['raid', 'arena', 'leaders', 'duels'].includes((App.params || {}).view)) n.__live(); });
+  // Live data can arrive many times a second: redraw at most every 0.8s, on the next frame.
+  let liveT = 0; let liveAt = 0;
+  const liveSoon = (n) => { if (liveT) return; const wait = Math.max(0, liveAt + 800 - Date.now()); liveT = setTimeout(() => requestAnimationFrame(() => { liveT = 0; liveAt = Date.now(); if (n.isConnected && n.__live) n.__live(); }), wait); };
+  HN.Net.on(() => { const n = document.querySelector('.view.hn'); if (n && n.__live && !document.querySelector('.modal-backdrop') && App.current === 'holonet' && ['raid', 'arena', 'leaders', 'duels'].includes((App.params || {}).view)) liveSoon(n); });
 
   const VIEWS = {};
   HN.VIEWS = VIEWS;
@@ -3844,7 +3848,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   }
   function ingot(render) {
     if (S().beskar < 900) return toast(`Not enough Beskar: ${fmt(S().beskar)} of 900.`);
-    const list = [...HN.HN_IDS.filter(HN.owns).map((id) => D.UNIT_MAP[id]), ...D.UNITS.filter((u) => Player.owns(u.id))];
+    const list = [...HN.HN_IDS.filter(HN.owns).map((id) => D.UNIT_MAP[id]), ...D.UNITS.filter((u) => Player.owns(u.id))].filter((u, i, a) => u && a.findIndex((x) => x && x.id === u.id) === i);
     const m = openModal(`<div class="hn-pick-head"><b>Pick a card for 20 shards</b></div><div class="hn-pick" data-noswipe>${list.map((u) => (u.hn ? hnCard(u) : UI.unitCard(u, { tag: 'div' })).replace('class="ucard', `data-pick="${u.id}" class="ucard`)).join('')}</div>`, {});
     m.root.addEventListener('click', (e) => {
       const c = e.target.closest('[data-pick]');
@@ -7311,6 +7315,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // Their chat in a real guild: the day's chatter from those who'd joined by then,
   // a "joined" line for each, and now and then a reply to a real member's message.
   let rgTimer = 0;
+  // Each pilot reply is worked out once per message, not on every redraw (a busy guild froze slower PCs).
+  const rgMemo = new Map();
   function rgChat(gid) {
     if (!rgSync(gid)) return [];
     const crew = npcCrew(gid); const now = Date.now();
@@ -7321,8 +7327,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     let next = 0;
     for (const m of said) {
       const here = crew.filter((u) => joinOf.get(u) < m.ts); if (!here.length) continue;
-      const r = HN.rng(hashS(`${m.uid}:${m.ts}`));
-      const got = HN.botBrain && HN.botBrain.replyFor ? HN.botBrain.replyFor(here, m.t, r, Net.name(m.uid)) : (r() < 0.4 ? [{ uid: here[Math.floor(r() * here.length)], t: replyTo(m.t, r), d: 4000 + r() * 20000 }] : []);
+      const mk = `${gid}|${m.uid}|${m.ts}|${here.length}`; let got = rgMemo.get(mk);
+      if (!got) { const r = HN.rng(hashS(`${m.uid}:${m.ts}`));
+      got = HN.botBrain && HN.botBrain.replyFor ? HN.botBrain.replyFor(here, m.t, r, Net.name(m.uid)) : (r() < 0.4 ? [{ uid: here[Math.floor(r() * here.length)], t: replyTo(m.t, r), d: 4000 + r() * 20000 }] : []);
+      if (rgMemo.size > 4000) rgMemo.clear(); rgMemo.set(mk, got); }
       for (const x of got) { const ts = Math.round(m.ts + x.d); if (ts <= now) out.push({ g: gid, uid: x.uid, t: x.t, ts }); else if (!next || ts < next) next = ts; }
     }
     // Wake the chat when the next reply is due.
@@ -7948,7 +7956,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   };
   // Everyone's lines for this guild, filtered again on screen (older or
   // tampered messages included), minus anyone you've muted.
-  const chatLines = (gid) => G.chat.filter((c) => !isMuted(c.uid)).flatMap((c) => (c.msgs || []).filter((m) => m && m.g === gid && typeof m.t === 'string').map((m) => ({ ...m, uid: c.uid }))).concat(isNpcG(gid) ? npcChat(gid) : HN.rg26 ? HN.rg26.chat(gid) : []).map((m) => {
+  // One redraw asks for the chat lines several times (chat, announcements, cards, polls): build them once per moment.
+  let clMemo = { gid: null, at: 0, n: -1, v: null };
+  const chatLines = (gid) => { const n = G.chat.reduce((a, c) => a + ((c.msgs || []).length), 0) + G.chat.length * 1000; const now = Date.now(); if (clMemo.gid === gid && clMemo.n === n && now - clMemo.at < 800 && clMemo.v) return clMemo.v; const v = chatLines0(gid); clMemo = { gid, at: now, n, v }; return v; };
+  const chatLines0 = (gid) => G.chat.filter((c) => !isMuted(c.uid)).flatMap((c) => (c.msgs || []).filter((m) => m && m.g === gid && typeof m.t === 'string').map((m) => ({ ...m, uid: c.uid }))).concat(isNpcG(gid) ? npcChat(gid) : HN.rg26 ? HN.rg26.chat(gid) : []).map((m) => {
     const f = SAFE.clean(m.t);
     // An announcement only counts if the sender's rank may post them right now.
     return { ...m, t: f.blocked ? 'Message hidden' : f.text, hid: f.blocked, a: m.a && !f.blocked && canAnnounce(m.uid, gid) ? 1 : 0 };

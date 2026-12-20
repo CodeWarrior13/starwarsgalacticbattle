@@ -16,5 +16,6 @@ window.BugFix = {
     LNV3U27K: ['f', 'Cards seem to lose turns without a stun', 1, 'Fixed: cards only lose a turn when stunned, but Turn Meter drains (like Snowtroopers and sandstorms) pushed cards back with no message. Now a pop shows every Turn Meter push and drain.'],
     WCNM7GF5: ['f', 'Card walkout hidden behind the crate', 1, 'Fixed: when a crate was opened from a pop-up, the card walkout played behind the crate window, so the art seemed to blend into the background. The walkout now always plays in front.'],
     F5MU4HM6: ['f', 'Friends pop-up squashed on phones', 1, 'Fixed: the Friends pop-up now has room to breathe on phones, with each group labelled and bigger text and buttons for modes, Best of 3 and friend rows.'],
+    '5WRXUNYF': ['f', 'Two of the same card in a squad', 1, 'Fixed: the Dark Trooper could fill two slots in a HoloNet squad because he is in both your main and HoloNet collections. A card now only ever takes one slot.'],
   },
 };

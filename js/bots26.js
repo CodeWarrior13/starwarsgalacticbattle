@@ -47,7 +47,10 @@
   const dist = (a, b) => { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
     for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) { d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); }
     return d[a.length][b.length]; };
-  const fixWord = (w) => { if (w.length < 4 || VSET.has(w) || !/^[a-z]+$/.test(w)) return w; const lim = w.length >= 7 ? 2 : 1; let best = w; let bd = lim + 1;
+  // Typo fixes are remembered, so the same word is only worked out once.
+  const FIXED = new Map();
+  const fixWord = (w) => { if (w.length < 4 || VSET.has(w) || !/^[a-z]+$/.test(w)) return w; const hit = FIXED.get(w); if (hit !== undefined) return hit; const out = fixWord0(w); if (FIXED.size > 3000) FIXED.clear(); FIXED.set(w, out); return out; };
+  const fixWord0 = (w) => { const lim = w.length >= 7 ? 2 : 1; let best = w; let bd = lim + 1;
     for (const v of VOCAB) { if (v[0] !== w[0] && w.length < 6) continue; const dd = dist(w, v); if (dd < bd) { bd = dd; best = v; } } return best; };
   const norm = (text) => { let t = String(text || '').toLowerCase().replace(/(.)\1{2,}/g, '$1$1'); for (const [re, to] of SYN) t = t.replace(re, to); return t.replace(/[a-z]+/g, fixWord); };
   // Don't say the same thing to the same person twice in a row.
@@ -177,11 +180,13 @@
   const recall = (uid, key) => { const r = (MEM()[uid] || {})[key]; return r && Date.now() - r.at < 21 * 86400000 ? r : null; };
   // A card from what someone typed: the full name, its last word ("fett", "palpatine") or its first ("boba", "kylo").
   // When a short name fits several cards (luke), the plain base card wins.
-  const findCard = (t) => { const s = t.toLowerCase(); let best = null; let bs = 0;
-    for (const u of D.UNITS) { if (u.boss || u.raid || u.exclusive) continue; const n = u.name.toLowerCase(); const ws = n.split(/[^a-z0-9]+/).filter(Boolean); const last = ws[ws.length - 1]; const first = ws[0];
-      let sc = 0; if (s.includes(n)) sc = 100 + n.length; else if (last.length > 3 && new RegExp(`\\b${last}\\b`).test(s)) sc = 50 - ws.length; else if (first.length > 3 && !/^(?:darth|captain|general|jedi|commander|emperor|count|grand|clone|death|first|imperial|rebel|super|battle)$/.test(first) && new RegExp(`\\b${first}\\b`).test(s)) sc = 50 - ws.length;
-      if (sc > bs) { bs = sc; best = u; } }
-    return best; };
+  // Card names are turned into patterns once; lookups on the same text are remembered.
+  let CARDPAT = null; const CARDHIT = new Map();
+  const cardPats = () => CARDPAT || (CARDPAT = D.UNITS.filter((u) => !(u.boss || u.raid || u.exclusive)).map((u) => { const n = u.name.toLowerCase(); const ws = n.split(/[^a-z0-9]+/).filter(Boolean); const last = ws[ws.length - 1]; const first = ws[0];
+    return { u, n, wl: ws.length, lr: last.length > 3 ? new RegExp(`\\b${last}\\b`) : null, fr: first.length > 3 && !/^(?:darth|captain|general|jedi|commander|emperor|count|grand|clone|death|first|imperial|rebel|super|battle)$/.test(first) ? new RegExp(`\\b${first}\\b`) : null }; }));
+  const findCard = (t) => { const s = String(t || '').toLowerCase(); if (CARDHIT.has(s)) return CARDHIT.get(s); let best = null; let bs = 0;
+    for (const c of cardPats()) { let sc = 0; if (s.includes(c.n)) sc = 100 + c.n.length; else if ((c.lr && c.lr.test(s)) || (c.fr && c.fr.test(s))) sc = 50 - c.wl; if (sc > bs) { bs = sc; best = c.u; } }
+    if (CARDHIT.size > 2000) CARDHIT.clear(); CARDHIT.set(s, best); return best; };
 
   // ---------- Game answers ----------
   const raidBoss = () => { try { const g = SO.graidNow(); return { name: g.name, ground: D.UNIT_MAP[g.ground.boss] ? D.UNIT_MAP[g.ground.boss].name : 'the boss', fleet: D.UNIT_MAP[g.fleet.boss] ? D.UNIT_MAP[g.fleet.boss].name : 'the flagship' }; } catch (e) { return { name: 'the raid', ground: 'the boss', fleet: 'the flagship' }; } };

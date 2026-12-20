@@ -176,13 +176,20 @@
   const PAINT = /boxShadow|filter|textShadow/;
   function stepGlows() {
     const seen = new WeakSet();
+    // Animations that start together (a whole screen drawn at once) are handled in one batch on the next
+    // frame. Checking each one as it starts forced a style recalculation per element and could freeze a big screen.
+    let batch = new Set(); let queued = false;
+    const run = () => { queued = false; const list = batch; batch = new Set(); for (const t of list) { if (t.isConnected) step(t); } };
     document.addEventListener('animationstart', (e) => {
       const t = e.target;
       if (!t || !t.getAnimations) return;
+      batch.add(t); if (!queued) { queued = true; requestAnimationFrame(run); }
+    }, true);
+    function step(t) {
       // Still thumbnails (Cosmetics grid, resting shop pieces) are paused: nothing to step.
       if (t.closest && t.closest('.c25-grid, .lu25-rest')) return;
       for (const a of t.getAnimations()) {
-        if (seen.has(a) || a.animationName !== e.animationName) continue;
+        if (seen.has(a) || !a.animationName) continue;
         seen.add(a);
         const tm = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
         if (!tm || tm.iterations !== Infinity) continue;
@@ -195,7 +202,7 @@
         const rate = Perf.on ? 8 : 15;
         try { a.effect.updateTiming({ easing: `steps(${Math.max(4, Math.round(secs * rate))}, jump-none)` }); } catch (err) { /* older browsers: leave it smooth */ }
       }
-    }, true);
+    }
   }
   // A full-screen scene (crate opening, card walkout, badge cutscene) hides
   // the screen behind it, so that screen's looping effects pause meanwhile.
