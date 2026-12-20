@@ -161,3 +161,4 @@ Redraws from the owner's round 19 notes, rendered on the in-game card art. Sourc
 - Dec 18: Gold Leader Y-wing approved and in the rotation. C-3PO (Red-Arm skin and base card) redrawn again: friendlier
   face (gold-ringed eyes, no dark pupils, thin mouth slot), breastplate ending in a shallow point like the real suit,
   the red hand built like the raised one, framed from the waist up.
+- Dec 20: both C-3POs approved. The normal C-3PO card now uses `js/c3po19.js` (`r19/c3po-card-ingame.png`); Red-Arm C-3PO is in the rotation.
