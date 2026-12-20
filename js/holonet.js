@@ -10607,7 +10607,7 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
     if (have && have.ok) return st(`${F.otherName(have)} is already your friend.`, 'bad');
     if (have && have.by === Net.me) return st('Request already sent.', 'bad');
     if (have) return accept(have, st);
-    if (HN.nofr && (await HN.nofr(uid))) return st('This pilot is temporarily not accepting friend requests.', 'bad');
+    if (HN.nofr && (await HN.nofr(uid))) { st('Not accepting friend requests right now.', 'bad'); HN.noFrNote(uid, q); return; }
     const [a, b] = Net.me < uid ? [Net.me, uid] : [uid, Net.me];
     const mine = myTag();
     const theirs = cleanNm(q);
@@ -10936,7 +10936,7 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
     if (have && have.by === Net.me) return 'Request sent';
     if (have) { await accept(have); return 'Friends!'; }
     if (F.friends().length + F.outgoing().length >= MAX) return `Friends list full (${MAX})`;
-    if (HN.nofr && (await HN.nofr(uid))) { UI.toast('This pilot is temporarily not accepting friend requests.'); return 'Not accepting requests'; }
+    if (HN.nofr && (await HN.nofr(uid))) { HN.noFrNote(uid, nm); return 'Not accepting requests'; }
     const [a, b] = Net.me < uid ? [Net.me, uid] : [uid, Net.me];
     const mine = myTag(), theirs = cleanNm(nm);
     const body = { a, b, by: Net.me, ok: false, na: a === Net.me ? mine : theirs, nb: b === Net.me ? mine : theirs, t: Date.now() };
@@ -11041,6 +11041,11 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
     return { on: false, txt: hrs < 24 ? `Last seen ${hrs}h ago` : 'Last seen yesterday' };
   };
   HN.botChatApi = { BCH, BF, redraw: () => { try { redraw(); } catch (e) { /* closed */ } }, botNow0: (uid) => { const slot = Math.floor(Date.now() / 600000); const r = HN.rng([...uid].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, slot))(); return r; } };
+  // When a pilot has friend requests turned off, Admiral Ackbar says so (with a guild invite as the way in).
+  HN.noFrNote = (uid, name) => { try { const nm = esc(name || HN.Net.name(uid) || "That pilot"); const gid = HN.S().guild; const canInv = !!(gid && HN.invite27 && HN.social && HN.social.canReview && HN.social.canReview(gid));
+    const m = UI.openModal(`<div class="nofr-ack"><div class="pl-ack"><span class="face">${HN.ui.ACKBAR}</span><span><b>Admiral Ackbar</b><span>“${nm} isn't accepting friend requests right now, Commander. Try again later${canInv ? ', or send a guild invite instead' : ''}.”</span></span></div>
+      <div class="modal-actions">${canInv ? '<button type="button" class="btn btn-primary" data-nofrinv>Invite to guild</button>' : ''}<button type="button" class="btn" data-close>OK</button></div></div>`, { small: true });
+    const b = m.root.querySelector('[data-nofrinv]'); if (b) b.addEventListener('click', () => { m.close(); HN.invite27(uid); }); } catch (e) { UI.toast('This pilot is temporarily not accepting friend requests.'); } };
   HN.friends = { boot, open, addUid: (uid, nm) => (HN.isBotUid && HN.isBotUid(uid) ? botAdd(uid, nm) : addUid(uid, nm)), sendCard, pairId, isFav, toggleFav, chatWith: (uid) => { const r = F.rows.get(pairId(Net.me, uid)); if (!r || !r.ok) return; F.chatWith = r.id; open(); }, badge: () => F.badge(), isFriend: (uid) => F.isFriend(uid), state: (uid) => { if (HN.isBotUid && HN.isBotUid(uid)) return botState(uid); const r = F.rows.get(pairId(Net.me, uid)); return r ? (r.ok ? 'friends' : r.by === Net.me ? 'sent' : 'incoming') : ''; }, F };
 
   const css = document.createElement('style');

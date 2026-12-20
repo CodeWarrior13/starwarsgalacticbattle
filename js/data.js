@@ -1766,6 +1766,8 @@
     ],
     holoChance: 0.05,
     holoChanceCharmed: 0.15,
+    // Dec 20: epic holos a little more often, legendary a touch more; everything else unchanged.
+    holoBoost: { epic: 1.3, legendary: 1.15 },
     charmOdds: { legendary: 2.5, epic: 1.6, mythic: 2 },
     pityCrates: 20,
     sabacc: [
