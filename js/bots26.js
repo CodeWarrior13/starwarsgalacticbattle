@@ -68,14 +68,16 @@
     const r = secret ? 'secret' : u.rarity; const name = u ? u.name : '';
     const H = holo ? ' and holo?!' : '';
     const L = {
-      common: [`${name} is a solid start`, `nice, ${name} levels up fast`, `${name}! better than nothing lol`],
-      rare: [`${name}${H} nice pull`, `ooh ${name}, that's a good one for your squad`, `${name}! you gonna level it?`],
-      epic: [`${name}${H} lets gooo`, `yo ${name} is a great pull`, `${name}?? nice, that's an epic for real`, `ok ${name} is clean, gz`],
+      common: ['nice', `${name}, solid`, 'congrats on catching up lol', `another ${name}? at least it's xp`],
+      rare: [`nice, ${name}`, `${name}${H}, good one`, `${name}! decent pull`, 'not bad'],
+      epic: [`${name}${H}, that's a good pull`, `nice, ${name} is a solid epic`, `ooh ${name}, gz`, `${name}! that's a good one`],
       legendary: [`NO WAY ${name.toUpperCase()}${holo ? ' HOLO' : ''}`, `${name}${H} you're actually lucky`, `a legendary ${name}?? i've opened like 40 crates for that`, `${name}! congrats that's huge`],
       mythic: [`A MYTHIC?? ${name.toUpperCase()}${holo ? ' HOLO' : ''}??`, `${name}... i'm not even mad, that's insane`, `bro pulled ${name}, screenshot that`],
       secret: ['A SECRET?! which one??', "no way you pulled a secret, what is it", 'a secret card... ok you have to tell us'],
     }[r] || [];
     const jealous = { legendary: ["ok i'm jealous", "how is your luck this good", 'teach me your crate ways'], mythic: ["i'm actually jealous rn", 'that should be illegal lol'], secret: ['jealous is an understatement'] }[r];
+    // Common and rare pulls get a quiet word (or nothing); epics a real 'nice pull'; legendary and up, the hype.
+    const odds = { common: 0.35, rare: 0.55, epic: 0.85 }[r]; if (odds != null && (k % 100) / 100 > odds) return { skip: true };
     return { line: pick(L, k), second: jealous ? pick(jealous, k + 1) : null, big: ['legendary', 'mythic', 'secret'].includes(r), u };
   }
   // ---------- Reading the room ----------
@@ -658,8 +660,8 @@
     const push = (uid, line, delay) => { h.npcChat.push({ g: gid, uid, t: line.slice(0, 500), ts: Date.now() + delay }); };
     let lead = null; let line = null;
     // A card pull: one pilot reacts to that card; for big pulls a second one chimes in (sometimes jealous).
-    { const pr = pullReact(t, hash(said)); if (pr) { const u1 = choose(pr.big ? ['hype', 'rookie', 'joker'] : ['helper', 'rookie', 'hype']); const v1 = voice(persOf(u1), pr.line); push(u1, v1, 2500 + v1.length * 60 + rnd() * 5000);
-      if (pr.second && rnd() < 0.8) { const u2 = choose(['rival', 'grinder', 'joker']); if (u2 !== u1) push(u2, voice(persOf(u2), pr.second), 9000 + rnd() * 8000); }
+    { const pr = pullReact(t, hash(said)); if (pr && pr.skip) return; if (pr) { const u1 = choose(pr.big ? ['hype', 'rookie', 'joker'] : ['helper', 'rookie', 'hype']); const v1 = voice(persOf(u1), pr.line); push(u1, v1, 2500 + v1.length * 60 + rnd() * 5000);
+      if (pr.big && pr.second && rnd() < 0.8) { const u2 = choose(['rival', 'grinder', 'joker']); if (u2 !== u1) push(u2, voice(persOf(u2), pr.second), 9000 + rnd() * 8000); }
       if (pr.u && rnd() < 0.5) { const u3 = crew.find((x) => mainOf(x).id === pr.u.id); if (u3 && u3 !== u1) push(u3, voice(persOf(u3), pick([`${pr.u.name} is my main!! welcome to the club`, `finally someone else with ${pr.u.name}`], hash(said) + 2)), 15000 + rnd() * 8000); }
       HN.save(); setTimeout(() => { try { if (SO.gtabNow() === 'chat') SO.rerender(); } catch (e) { /* */ } }, 4000); return; } }
     // Someone shares bad news in guild chat: one pilot answers with care, another adds support. No jokes after.
@@ -700,7 +702,7 @@
       const byP = (id) => crew.filter((u) => persOf(u).id === id);
       const choose = (pref) => { const list = pref.map(byP).flat(); return list.length ? list[Math.floor(rnd() * list.length)] : crew[Math.floor(rnd() * crew.length)]; };
       let lead = null; let line = null; let must = false;
-      { const pr = pullReact(t, hash(t)); if (pr) { const u1 = choose(pr.big ? ['hype', 'rookie', 'joker'] : ['helper', 'rookie', 'hype']); out.push({ uid: u1, t: voice(persOf(u1), pr.line), d: 3000 + rnd() * 6000 }); if (pr.second && rnd() < 0.7) { const u2 = choose(['rival', 'grinder', 'joker']); if (u2 !== u1) out.push({ uid: u2, t: voice(persOf(u2), pr.second), d: 10000 + rnd() * 8000 }); } return out; } }
+      { const pr = pullReact(t, hash(t)); if (pr && pr.skip) return out; if (pr) { const u1 = choose(pr.big ? ['hype', 'rookie', 'joker'] : ['helper', 'rookie', 'hype']); out.push({ uid: u1, t: voice(persOf(u1), pr.line), d: 3000 + rnd() * 6000 }); if (pr.second && rnd() < 0.7) { const u2 = choose(['rival', 'grinder', 'joker']); if (u2 !== u1) out.push({ uid: u2, t: voice(persOf(u2), pr.second), d: 10000 + rnd() * 8000 }); } return out; } }
       if (PERSONAL.some((re) => re.test(t))) { lead = choose(['helper', 'veteran']); line = `${my ? `${my}, ` : ''}${pick(PRIV, hash(t))}`; must = true; }
       else if (ASK_PERSONAL.some((re) => re.test(t))) { lead = choose(['joker', 'helper']); line = pick(PRIV_ME, hash(t)); must = true; }
       else if (WHO_RE.test(t)) { lead = choose(['joker', 'rival', 'hype']); line = pick(WHO, hash(t)); }

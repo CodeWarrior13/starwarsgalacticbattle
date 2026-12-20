@@ -375,7 +375,7 @@
         let pool = this.collectable(pack.kind).filter((u) => u.rarity === rarity);
         if (!pool.length) pool = this.collectable(pack.kind);
         const pick = pool[Math.floor(random() * pool.length)];
-        const holo = random() < (charmed ? D.LUCK.holoChanceCharmed : D.LUCK.holoChance);
+        const holo = random() < (charmed ? D.LUCK.holoChanceCharmed : D.LUCK.holoChance) * ((D.LUCK.holoBoost || {})[pick.rarity] || 1);
         return { ...this.grantCard(pick.id, holo), pity: pityHit && rarity === 'legendary' };
       });
       luck.pity = rarities.includes('legendary') || rarities.includes('mythic') ? 0 : luck.pity + 1;
