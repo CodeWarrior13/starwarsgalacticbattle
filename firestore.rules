@@ -123,7 +123,7 @@ service cloud.firestore {
       function isCo() { return resource.data.get('co', '') != '' && me() == resource.data.get('co', ''); }
       function isElder() { return me() in resource.data.get('elders', []); }
       function leaderOnly() { return ['lead', 'banPerm', 'toolPerm', 'anaPerm', 'pingPerm', 'pingWho', 'setPerm']; }
-      function officerOnly() { return ['pa', 'bl', 'tk', 'ap', 'apE', 'reqs', 'part', 'co', 'elders', 'name', 'tag', 'mode', 'min', 'desc', 'motto', 'annPerm', 'appPerm', 'kr', 'cr', 'crm', 'jt', 'aup', 'ev']; }
+      function officerOnly() { return ['pa', 'rv', 'rvp', 'bl', 'tk', 'ap', 'apE', 'reqs', 'part', 'co', 'elders', 'name', 'tag', 'mode', 'min', 'desc', 'motto', 'annPerm', 'appPerm', 'kr', 'cr', 'crm', 'jt', 'aup', 'ev']; }
       function coTakeover(ch) {
         return isCo() && data().lead == me() && data().get('co', '') == ''
           && leadSeen() < nowMs() - 604800000
