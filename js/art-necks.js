@@ -340,6 +340,7 @@
     return s;
   };
   root.PreVizslaArt = preVizsla;
-  const reg = { vader: () => vader(false), din_djarin: () => mando(false), stormtrooper: () => trooper(false), yoda: () => yoda(false), c3po: () => c3po(false), darth_maul: () => maul(false) };
+  // The normal C-3PO card uses the approved slim C-3PO (js/c3po19.js) on his desert; the Christmas card keeps its sweater.
+  const reg = { vader: () => vader(false), din_djarin: () => mando(false), stormtrooper: () => trooper(false), yoda: () => yoda(false), c3po: () => (root.Threepio19 ? Art.kit.SCENES.desert() + root.Threepio19({}) : c3po(false)), darth_maul: () => maul(false) };
   for (const id in reg) Art.addArt('char', id, reg[id]);
 })(window);
