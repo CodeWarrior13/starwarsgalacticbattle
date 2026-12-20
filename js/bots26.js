@@ -596,6 +596,7 @@
   }
   function done(uid, kind, won) {
     const rec = REC()[uid] = REC()[uid] || { w: 0, l: 0 }; if (won) rec.w++; else rec.l++; HN.save();
+    try { if (HN.rv27) HN.rv27.result(uid, won); } catch (e) { /* rivalry record is optional */ }
     if (HAGGLE() && haggleResult(uid, won)) { const back = () => { UI.App.go('holonet'); if (HN.friends && HN.friends.open) HN.friends.open(); }; back(); return; }
     const p = persOf(uid); const nm = nameOf(uid);
     let ser = false;

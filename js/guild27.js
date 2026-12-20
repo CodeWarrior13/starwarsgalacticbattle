@@ -252,7 +252,7 @@
 
   // ---------- stage 2: the friend-request switch (Settings › Account) ----------
   root.HNSettings27 = () => (HN.hasProfile && HN.hasProfile() ? `<section class="set-sec"><h3>${root.Icons ? root.Icons.svg('holocron') : ''} HoloNet</h3>
-    <div class="snd-row"><label class="switch"><input type="checkbox" data-nofr27 ${S().nofr ? '' : 'checked'}><i></i> Allow friend requests</label></div>
+    <div class="snd-row"><label class="switch"><input type="checkbox" data-nofr27 ${S().nofr ? '' : 'checked'}><i></i> Allow friend requests</label></div>${root.__tbBuild ? `<div class="snd-row"><label class="switch"><input type="checkbox" data-rv27me ${S().norv ? '' : 'checked'}><i></i> Allow rivalries</label></div>` : ''}
     <p class="muted small" style="margin:4px 0 0">When it's off, pilots who try to add you see that you aren't taking requests right now. You can still send requests, and your friends stay friends.</p>
     <div class="snd-row" style="margin-top:10px"><label class="switch"><input type="checkbox" data-ntf27 ${S().ntf === false ? '' : 'checked'}><i></i> Device notifications</label></div>
     <p class="muted small" style="margin:4px 0 0">A notification on your phone, tablet or PC, like a text, when someone in your guild @mentions you or pings everyone, or a pilot sends you a friend request.${('Notification' in root) && root.Notification.permission === 'denied' ? ' <b>Your browser is blocking them:</b> allow notifications for this site in your browser settings.' : ''}</p></section>` : '');
@@ -938,15 +938,16 @@
       if (t === 'feats') { body.dataset.tab = 'feats'; body.innerHTML = HP.feats(); }
       if (t === 'members') { body.querySelectorAll('.r27-ed, .g-set, .mn27-set').forEach((n) => n.remove());
         { const list = body.querySelector('.g-list'); const sec = list && list.closest('.hn-sec'); if (sec) sec.insertAdjacentHTML('beforebegin', `<div class="ms27"><span class="ms27-i" aria-hidden="true">⌕</span><input class="pf-in" data-ms27 placeholder="Search members" autocomplete="off" aria-label="Search members" value="${esc(msQ)}"><div class="ms27-ac" hidden></div></div>`); }
+        try { rvMembers(body, gid); } catch (e) { /* */ }
         body.querySelectorAll('.g-row .pf-chip[data-uid]').forEach((c) => { const cr = crOf(gid, c.dataset.uid); const nm = c.querySelector('.nm'); if (cr && nm) nm.insertAdjacentHTML('beforeend', `<span class="cr27-mt" style="--rc:${esc(cr.c)}"><i class="sy27">${esc(cr.s)}</i> ${esc(cr.n)}</span>`); }); }
       if (t === 'set') { body.dataset.tab = 'set'; const keep = [...body.querySelectorAll('.r27-ed, .g-set, .mn27-set')]; body.innerHTML = '';
         const pick = (sel) => keep.find((n) => n.matches(sel)); const CAT = { general: [], joining: [], chat: [], perms: [], ranks: [] }; const put = (c, x) => { if (x) CAT[c].push(x); };
         if (canMine('about', gid)) put('general', aboutSec(gid)); if (SO.canManage(gid)) put('general', identSec(gid));
         put('joining', pick('.r27-ed')); if (canMine('join', gid)) put('joining', minSec(gid)); if (!SO.canManage(gid) && canMine('join', gid)) put('joining', modeSec(gid));
         put('perms', pick('.g-set')); put('perms', pick('.mn27-set'));
-        if (PULL_ON() && SO.canManage(gid)) put('chat', pullSec(gid));
+        if (PULL_ON() && SO.canManage(gid)) put('chat', pullSec(gid)); if (RV_ON() && SO.canManage(gid)) put('chat', rvSec(gid));
         if (SO.roleOf(Net.me, gid) === 'leader') put('ranks', accessSec(gid)); if (SO.canManage(gid)) { put('ranks', ranksSec(gid)); put('ranks', autoSec(gid)); }
-        const NAMES = { general: ['General', 'About us, name, tag and look'], joining: ['Joining', 'Requirements, rating, who can join'], chat: ['Chat', 'Card pull announcements'], perms: ['Permissions', 'Who can announce, poll, ping and change the banner'], ranks: ['Ranks', 'Custom ranks, Settings access, auto-promote'] };
+        const NAMES = { general: ['General', 'About us, name, tag and look'], joining: ['Joining', 'Requirements, rating, who can join'], chat: ['Chat', 'Card pulls and rivalries'], perms: ['Permissions', 'Who can announce, poll, ping and change the banner'], ranks: ['Ranks', 'Custom ranks, Settings access, auto-promote'] };
         const cats = Object.keys(CAT).filter((c) => CAT[c].length); if (!cats.includes(setCat)) setCat = cats[0] || 'general';
         body.insertAdjacentHTML('beforeend', `<div class="sc27" role="tablist">${cats.map((c) => `<button type="button" role="tab" class="${c === setCat ? 'on' : ''}" aria-selected="${c === setCat}" data-sc27="${c}"><b>${NAMES[c][0]}</b><small>${NAMES[c][1]}</small></button>`).join('')}</div>`);
         (CAT[setCat] || []).forEach((x) => { if (typeof x === 'string') body.insertAdjacentHTML('beforeend', x); else body.appendChild(x); }); }
@@ -1074,10 +1075,11 @@
     try { if (ok && !quietPromo && change && !('lead' in change) && ['elders', 'co', 'crm'].some((k) => k in change)) { const after = gOf(gid);
       for (const uid of SO.membersOf(gid)) { const id = uid === 'me' ? Net.me : uid; if (lvlIn(after, gid, id) > lvlIn(before, gid, id)) await postPromo(gid, id, cardFor(after, gid, id), '', false); } } } catch (e) { /* */ }
     return ok; };
-  // ---- Card pull announcements (2.7 test build until approved) ----
+  // ---- Card pull announcements (live in 2.7, approved Dec 20) ----
   // A guild setting, on by default: when a member pulls a card at or above the chosen rarity from a crate, a card
   // goes into guild chat, like a promotion card. Each rarity has a better animation; a holo counts one step up.
-  const PULL_ON = () => !!root.__tbBuild;
+  // Live in 2.7 (approved Dec 20).
+  const PULL_ON = () => !!(root.__tbBuild || (root.Update27 && root.Update27.on()));
   const PRANK = ['common', 'rare', 'epic', 'legendary', 'mythic', 'secret'];
   const PNAME = { common: 'Common', rare: 'Rare', epic: 'Epic', legendary: 'Legendary', mythic: 'Mythic', secret: 'Secret' };
   const PCOL = { common: '#b8c0cc', rare: '#4ac0ff', epic: '#c48aff', legendary: '#ffb23f', mythic: '#ff5a8a', secret: '#5ff0c8' };
@@ -1104,7 +1106,7 @@
     test: (rarity, holo) => { const L = D.UNITS.filter((u) => u.rarity === rarity && !u.boss && !u.raid && (rarity === "secret" || !u.exclusive)); const u = L[Math.floor(Math.random() * L.length)]; return u ? postPull(Net.me, u.id, rarity, holo) : Promise.resolve(false); } };
   const ownsCard = (id) => { try { return !!(root.Player.state.units || {})[id]; } catch (e) { return false; } };
   const pullView = (p, l, fresh) => { const pl = l.pl; const u = D.UNIT_MAP[pl.id]; if (!u) return false; const r = PRANK.includes(pl.r) ? pl.r : u.rarity; const tr = pullTier(r, pl.h);
-    const hide = r === 'secret' && pl.u !== Net.me && (!ownsCard(pl.id) || (pl.x && PULL_ON()));
+    const hide = r === 'secret' && pl.u !== Net.me && (!ownsCard(pl.id) || (pl.x && root.__tbBuild));
     let art = ''; if (!hide) { try { art = root.Art && root.Art.unitArt ? root.Art.unitArt(u, { owned: true }) : ''; } catch (e) { art = ''; } }
     p.className = `pl27 pl27-t${tr} pl27-${r}${pl.h ? ' pl27-holo' : ''}${fresh ? ' pl27-live' : ''}`;
     const fx = tr >= 3 ? `<span class="pl27-fx" aria-hidden="true">${'<i></i>'.repeat(tr >= 5 ? 8 : tr === 4 ? 6 : 4)}</span>` : '';
@@ -1147,13 +1149,66 @@
 .pa27-c.on{color:#fff;border-color:var(--pc);background:color-mix(in srgb,var(--pc) 26%,#0b1428);box-shadow:0 0 12px -3px var(--pc),inset 0 0 0 1px color-mix(in srgb,var(--pc) 40%,transparent)}
 .pa27-all.on{--pc:#ffffff;background:#1f3a6a}
 .pa27-c:focus-visible{outline:2px solid #fff;outline-offset:2px}`; document.head.appendChild(st); }
+  // ---- Rivalry challenges (2.7 test build until approved) ----
+  // On the Members list, challenge a guildmate to a rivalry. Accepted, your friendlies against each other keep a
+  // running record: Friendly, then Heated (6+ games), then Nemesis (10+ games and close). Everything is worked out
+  // when a screen draws; nothing runs in the background.
+  const RV_ON = () => !!root.__tbBuild;
+  const RV = () => { const h = S(); h.rv = h.rv || {}; return h.rv; };
+  const rvLvl = (r) => { const n = r.w + r.l; return n >= 10 && Math.abs(r.w - r.l) <= 3 ? 'nemesis' : n >= 6 ? 'heated' : 'friendly'; };
+  const RVNAME = { friendly: 'Friendly rival', heated: 'Heated rival', nemesis: 'Nemesis' };
+  const rvAllowed = (gid) => { const g = gOf(gid); return RV_ON() && !S().norv && g.rv !== false; };
+  const isBotU = (u) => !!(HN.isBotUid && HN.isBotUid(u)) || /^npc:/.test(String(u));
+  const npcLine = (gid, uid, t, extra, wait) => { const h = S(); h.npcChat = h.npcChat || []; h.npcChat.push({ g: gid, uid, t, ts: Date.now() + (wait || 0), ...(extra || {}) }); HN.save(); setTimeout(() => { try { if (SO.gtabNow() === 'chat') SO.rerender(); } catch (e) { /* */ } }, (wait || 0) + 300); };
+  const rvStart = (uid) => { const r = RV(); if (!r[uid]) { r[uid] = { w: 0, l: 0, at: Date.now() }; HN.save(); } return r[uid]; };
+  const rvChallenge = async (uid) => { const gid = SO.myGuildId(); if (!gid || !rvAllowed(gid)) return; if (RV()[uid]) return toast(`You and ${Net.name(uid)} are already rivals.`);
+    const ok = await UI.confirmBox(`Challenge ${Net.name(uid)} to a rivalry?`, 'If they accept, your friendlies against each other keep a running record. Play 6 and it turns Heated; 10 close games and you\'re Nemeses.', 'Send challenge');
+    if (!ok) return; await send27(`challenged ${Net.name(uid)} to a rivalry`, { rv: { u: Net.me, to: uid } }, (m) => m.rv && m.rv.to === uid);
+    if (isBotU(uid)) { const yes = (hashS27(`${uid}:${Net.me}:rv`) % 10) < 7; setTimeout(() => {
+      if (yes) { rvStart(uid); npcLine(gid, uid, pickS27(['accepted the rivalry. 0-0, let\'s go', 'you\'re on. hope you like losing lol', 'accepted. this is gonna be fun']), { rv: { u: uid, to: Net.me, ok: 1 } }, 0); }
+      else npcLine(gid, uid, pickS27(['nah, not looking for a rival rn', 'maybe later, kinda busy grinding', 'pass for now']), null, 0); }, 3500 + Math.random() * 3000); } };
+  const hashS27 = (x) => [...String(x)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7) >>> 0;
+  const pickS27 = (a) => a[Math.floor(Math.random() * a.length)];
+  // A friendly against a rival just ended (bot friendlies report here; player duels will too once this is live).
+  const rvResult = (uid, won) => { const r = RV()[uid]; if (!r) return; const before = rvLvl(r); if (won) r.w++; else r.l++; HN.save(); const after = rvLvl(r);
+    const gid = SO.myGuildId(); const g = gid ? gOf(gid) : {}; if (!gid || g.rvp === false) return;
+    const me = myTag(); const them = Net.name(uid); const rec = r.w === r.l ? `tied ${r.w}-${r.l}` : `${Math.max(r.w, r.l)}-${Math.min(r.w, r.l)} ${r.w > r.l ? me : them}`;
+    if (/^npc_/.test(gid)) npcLine(gid, uid, `${won ? `${me} beat ${them}` : `${them} beat ${me}`} · rivalry ${rec}`, { rv: { u: won ? Net.me : uid, to: won ? uid : Net.me, res: 1, lv: after, up: after !== before ? 1 : 0 } }, 1500); };
+  HN.rv27 = { result: rvResult, start: rvStart, challenge: rvChallenge, all: () => RV(), lvl: rvLvl };
+  const rvView = (p, l) => { const v = l.rv; const nmOf = (u, cap) => (u === Net.me ? (cap ? 'You' : 'you') : Net.name(u)); const a = nmOf(v.u, true); const b = nmOf(v.to);
+    if (v.res) { p.className = `rv27 rv27-${v.lv || 'friendly'}`; p.innerHTML = `<span class="rv27-ey">⚔ ${esc(RVNAME[v.lv] || 'Rivalry')}${v.up ? ' · level up!' : ''}</span><b class="rv27-t">${esc(l.t)}</b>`; return true; }
+    if (v.ok) { p.className = 'rv27 rv27-friendly'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry on</span><b class="rv27-t">${esc(a)} accepted ${v.to === Net.me ? 'your' : `${esc(b)}'s`} challenge</b><span class="rv27-s">Friendlies between them now keep score.</span>`; return true; }
+    const forMe = v.to === Net.me && !RV()[v.u];
+    p.className = 'rv27 rv27-ask'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry challenge</span><b class="rv27-t">${esc(a)} challenged ${esc(b)}</b>${forMe ? `<span class="rv27-b"><button type="button" class="hn-btn gold" data-rv27y="${esc(v.u)}">Accept</button><button type="button" class="hn-btn ghost" data-rv27n="${esc(v.u)}">Decline</button></span>` : ''}`; return true; };
+  document.addEventListener('click', async (e) => { const t = e.target.closest && e.target.closest('[data-rv27c],[data-rv27y],[data-rv27n]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+    if (t.dataset.rv27c) return rvChallenge(t.dataset.rv27c);
+    if (t.dataset.rv27y) { const u = t.dataset.rv27y; rvStart(u); await send27(`accepted ${Net.name(u)}'s rivalry challenge`, { rv: { u: Net.me, to: u, ok: 1 } }, (m) => m.rv && m.rv.ok && m.rv.to === u); return; }
+    if (t.dataset.rv27n) { const h = S(); h.rvNo = h.rvNo || {}; h.rvNo[t.dataset.rv27n] = Date.now(); HN.save(); toast('Challenge declined.'); SO.rerender(); } }, true);
+  // Members list: a record chip for rivals, a Rival button for everyone else.
+  const rvMembers = (body, gid) => { if (!rvAllowed(gid)) return; const R = RV();
+    body.querySelectorAll('.g-row .pf-chip[data-uid]').forEach((c) => { const uid = c.dataset.uid; if (!uid || uid === Net.me || uid === 'me' || c.parentNode.querySelector('.rv27-m')) return; const r = R[uid];
+      const html = r ? `<span class="rv27-m rv27-${rvLvl(r)}" title="${esc(RVNAME[rvLvl(r)])}">${rvLvl(r) === 'nemesis' ? '🔥' : '⚔'} ${r.w}-${r.l}</span>` : `<button type="button" class="rv27-m rv27-go" data-rv27c="${esc(uid)}" aria-label="Challenge ${esc(Net.name(uid))} to a rivalry">⚔ Rival</button>`;
+      c.insertAdjacentHTML('afterend', html); }); };
+  const rvSec = (gid) => { const g = gOf(gid); return `<div class="hn-sec"><h3>Rivalries</h3><p class="muted small" style="margin:0 0 8px">Members can challenge each other to a rivalry. Friendlies between rivals keep a running record: Friendly, Heated, then Nemesis.</p>
+    ${sw27(g.rv !== false, 'data-rv27s="rv"', 'Allow rivalry challenges')}<p class="muted small" style="margin:2px 0 8px">Example: “Kash challenged Rhett to a rivalry.”</p>
+    ${sw27(g.rvp !== false, 'data-rv27s="rvp"', 'Rivalry posts in chat')}<p class="muted small" style="margin:2px 0 0">Example: “Kash beat Rhett · rivalry 7-6 Kash”</p></div>`; };
+  document.addEventListener('change', (e) => { const t = e.target.closest && e.target.closest('[data-rv27s],[data-rv27me]'); if (!t) return;
+    if (t.dataset.rv27me != null) { S().norv = !t.checked; HN.save(); toast(t.checked ? 'Rivalries are on.' : 'Rivalries are off.'); return; }
+    const gid = SO.myGuildId(); if (!gid || !SO.canManage(gid)) return; save27(gid, { [t.dataset.rv27s]: !!t.checked }, 'Saved.'); });
+  if (RV_ON()) { const st = document.createElement('style'); st.textContent = `.rv27-m{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:4px 9px;border-radius:999px;font:700 12px Oxanium,sans-serif;white-space:nowrap;border:1px solid #2a3a5a;background:#0b1428;color:#c8d4ea;vertical-align:middle}
+button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-go:focus-visible{border-color:#ffb23f;color:#fff}
+.rv27-friendly{border-color:#4ac0ff;color:#bfe6ff}.rv27-heated{border-color:#ff8a3a;color:#ffd0b0;background:#2a1408}.rv27-nemesis{border-color:#ff3a5a;color:#fff;background:#3a0a14}
+.g-chat .msg>p.rv27{justify-self:stretch!important;max-width:none!important;display:grid;gap:3px;padding:10px 14px;border-radius:14px!important;background:linear-gradient(110deg,#0c1528,#1a1020)!important;border:1px solid #6a4a8a}
+.rv27-ask{border-color:#ffb23f!important}.g-chat .msg>p.rv27-heated{border-color:#ff8a3a}.g-chat .msg>p.rv27-nemesis{border-color:#ff3a5a;background:linear-gradient(110deg,#1a0810,#3a0a14)!important}
+.rv27-ey{font:800 11px Oxanium,sans-serif;letter-spacing:.04em;color:#ffb23f}.rv27-t{font-size:15px}.rv27-s{color:#a9b8d8;font-size:13px}.rv27-b{display:flex;gap:8px;margin-top:6px}`; document.head.appendChild(st); }
   const promoView = (body, gid) => { try {
     const lvls = new Set(SO.chatLines(gid).filter((l) => l.gx && l.gx.k === 'lvl').map((l) => l.gx.n | 0)); body.querySelectorAll('.g-chat p.sys').forEach((p) => { const m = /levelled the guild up to level (\d+)/.exec(p.textContent); if (m && lvls.has(+m[1])) p.remove(); });
-    const lines = SO.chatLines(gid).filter((l) => (l.pr && l.pr.u) || l.rc || l.gx || (l.pl && l.pl.id));
+    const lines = SO.chatLines(gid).filter((l) => (l.pr && l.pr.u) || l.rc || l.gx || (l.pl && l.pl.id) || (l.rv && l.rv.u));
     const plFresh = new Set(lines.filter((l) => l.pl && l.pl.id).slice(-3));
     lines.forEach((l) => { const btn = body.querySelector(`[data-hn="grx"][data-u="${CSS.escape(String(l.uid))}"][data-ts="${l.ts}"]`); const m = btn && btn.closest('.msg'); if (!m) return; const p = m.querySelector(':scope > p'); if (!p) return;
       const keep = p.querySelector('.g-rx'); const sm = p.querySelector('small');
-      if (l.pl) { if (Date.now() - l.ts > 2 * 864e5) { m.hidden = true; m.style.display = 'none'; return; } if (pullView(p, l, plFresh.has(l))) m.classList.add('pr27m', 'pl27m'); }
+      if (l.rv) { if (rvView(p, l)) m.classList.add('pr27m'); if (l.rv.ok && (l.rv.u === Net.me || l.rv.to === Net.me)) rvStart(l.rv.u === Net.me ? l.rv.to : l.rv.u); }
+      else if (l.pl) { if (Date.now() - l.ts > 2 * 864e5) { m.hidden = true; m.style.display = 'none'; return; } if (pullView(p, l, plFresh.has(l))) m.classList.add('pr27m', 'pl27m'); }
       else if (l.gx) { const v = gxView(p, l, gid); if (!v) return; m.classList.add('pr27m'); p.className = v[0]; p.innerHTML = v[1]; }
       else if (l.pr) { const col = /^#[0-9a-f]{3,8}$/i.test(l.pr.c || '') ? l.pr.c : '#ffd23f'; const note = l.pr.n ? (SO.SAFE.ok(String(l.pr.n)) ? String(l.pr.n) : '') : '';
         m.classList.add('pr27m'); p.className = 'pr27'; p.style.setProperty('--rc', col);
