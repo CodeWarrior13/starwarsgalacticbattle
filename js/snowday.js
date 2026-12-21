@@ -431,7 +431,7 @@
   const loadRaidArt = () => { if (raidArtP || root.SD26RAID) return; raidArtP = true; const sc = document.createElement('script'); sc.src = root.__ver ? root.__ver('js/sd26-raid.js') : 'js/sd26-raid.js'; sc.onerror = () => { raidArtP = false; }; document.head.appendChild(sc); };
   const GLOBES = ['Hoth Snow Globe', 'Snow Globe', 'Golden Snow Globe', 'Kyber Snow Globe · rank 1', 'Kyber Snow Globe · rank 2', 'Kyber Snow Globe · rank 3'];
   // Your latest place on each week's board, kept until that week ends.
-  function snap(rk) { if (!rk || !(rk.rank > 0) || rk.boss !== 'raid_sdwampa') return; const h = S(); const wr = h.wr = h.wr || {}; const o = wr[rk.week] || {}; if (o.aw) return; if (o.r !== rk.rank || o.d !== rk.dmg) { wr[rk.week] = { r: rk.rank, d: rk.dmg }; save(); } }
+  function snap(rk) { if (!rk || !(rk.rank > 0) || rk.boss !== 'raid_sdwampa') return; try { const H = hn(); if (H && H.sdNoRank && H.sdNoRank(rk.week)) return; } catch (e) { /* */ } const h = S(); const wr = h.wr = h.wr || {}; const o = wr[rk.week] || {}; if (o.aw) return; if (o.r !== rk.rank || o.d !== rk.dmg) { wr[rk.week] = { r: rk.rank, d: rk.dmg }; save(); } }
   const globesFor = (r) => ['Hoth Snow Globe'].concat(r <= 100 ? ['Snow Globe'] : [], r <= 25 ? ['Golden Snow Globe'] : [], r <= 3 ? ['Kyber Snow Globe · rank ' + r] : []);
   let awarding = false;
   function weekEnd() {
@@ -445,7 +445,16 @@
     save(); awarding = false;
     if (!best) return;
     const name = (x) => x[0] === 'frame' ? `${x[1]} frame` : x[0] === 'pfp' ? `${x[1]} profile picture` : `${x[1]} win screen`;
-    try { const m = UI.openModal(`<div class="sd-wk"><p class="eyebrow">Snow Day · the Wampa King raid</p><h2>Raid week over: you finished #${best}</h2>${got.length ? `<p>New for your profile:</p><ul>${got.map((x) => `<li>${esc(name(x))}</li>`).join('')}</ul><p class="muted small">Find them in the Cosmetics tab.</p>` : '<p>You already have every globe this rank earns. Climb higher next week for more.</p>'}<div class="modal-actions"><button type="button" class="btn btn-primary" data-x>Nice</button></div></div>`, { small: true }); const x = m && m.root && m.root.querySelector('[data-x]'); if (x) x.onclick = () => m.close(); } catch (e) { /* shown as a toast instead */ toast(`Raid week over: you finished #${best}.`); }
+    // The reward card: the rank up top, then each new reward with its picture (art loads first; it's small).
+    const show = () => { try {
+      const tile = (x) => { const a = ART()[`${x[0]}:${x[1]}`]; return `<figure class="wk-it wk-${x[0]}"><div class="wk-pic">${a ? uq(a) : ''}</div><figcaption>${esc(name(x))}</figcaption></figure>`; };
+      const medal = best <= 3 ? 'k' : best <= 25 ? 'g' : best <= 100 ? 's' : 'h';
+      const m = UI.openModal(`<div class="sd-wk"><div class="wk-top"><span class="wk-snow" aria-hidden="true"></span><p class="wk-ey">Snow Day · the Wampa King raid</p><div class="wk-rank wk-${medal}"><small>You finished</small><b>#${best}</b></div><h2>Raid week over</h2></div>
+        ${got.length ? `<p class="wk-lead">New for your profile</p><div class="wk-grid">${got.map(tile).join('')}</div><p class="wk-note">Find them in the Cosmetics tab.</p>` : '<p class="wk-lead">You already have every globe this rank earns. Climb higher next week for more.</p>'}
+        <div class="modal-actions"><button type="button" class="btn btn-primary" data-x>Collect</button></div></div>`, { small: true, cls: 'sd-wkm' });
+      const x = m && m.root && m.root.querySelector('[data-x]'); if (x) x.onclick = () => m.close();
+    } catch (e) { toast(`Raid week over: you finished #${best}.`); } };
+    try { loadArt().then(show, show); } catch (e) { show(); }
   }
   setInterval(() => { try { if (!on()) return; if (wampaLive()) snap(hn().raidRank()); weekEnd(); } catch (e) { /* */ } }, 60000);
   setTimeout(() => { try { if (on()) weekEnd(); } catch (e) { /* */ } }, 9000);
@@ -661,6 +670,17 @@
   @media (max-width:640px){.sd-cal,.sd-wd{grid-template-columns:repeat(4,minmax(0,1fr))}.sd-wd,.sd-door-blank{display:none}.sd-today{grid-template-columns:48px 1fr}.sd-today .btn{grid-column:1/-1}.sd-today-rex svg{width:48px;height:48px}.sd-npc{grid-template-columns:84px 1fr}.sd-npc-pic{width:84px;height:84px}.sd-cave{grid-template-columns:1fr}.sd-talk{grid-template-columns:1fr;justify-items:center;text-align:center}.sd-hot span{display:none}}
   @media (orientation:landscape) and (max-height:500px){.sd-stage{max-width:620px;margin:0 auto}.sd-xt-tree-w{width:min(60vw,360px)}.sd-xt{grid-template-rows:auto minmax(0,1fr) auto auto auto}.sd-xt-tree-w svg{max-height:46vh}.sd-gift{width:clamp(52px,9vw,70px)}}
   @media (prefers-reduced-motion:reduce){.sd-root *,.sd-xt *,.sd-globe,.sd-globe *{animation-duration:.01s!important;animation-iteration-count:1!important}}
+  .sd-wkm .modal{background:linear-gradient(180deg,#0e2a4a,#081628 55%,#060e1c);border:1px solid #9ad0ff55}.sd-wk{display:grid;gap:10px;text-align:center}
+  .wk-top{position:relative;margin:-6px -6px 4px;padding:18px 12px 14px;border-radius:14px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0,#2a5a8a,#0b1e36 70%);border:1px solid #9ad0ff44}
+  .wk-snow{position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 60%,#fff,transparent),radial-gradient(2px 2px at 55% 30%,#fff,transparent),radial-gradient(1px 1px at 72% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 25%,#fff,transparent),radial-gradient(1px 1px at 44% 85%,#fff,transparent);opacity:.8;pointer-events:none}
+  .wk-ey{position:relative;margin:0;font:800 11px var(--font-display,system-ui);letter-spacing:.14em;text-transform:uppercase;color:#bfe3ff}.wk-top h2{position:relative;margin:6px 0 0;font-size:20px}
+  .wk-rank{position:relative;display:grid;place-items:center;width:96px;height:96px;margin:10px auto 0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),var(--mc);box-shadow:0 0 0 4px #0b1e36,0 0 0 6px var(--mc),0 0 26px var(--mc)}
+  .wk-rank small{font-size:10px;font-weight:700;color:#0b1e36;margin-top:12px}.wk-rank b{font:800 30px/1 var(--font-display,system-ui);color:#0b1e36;margin-bottom:14px}
+  .wk-h{--mc:#cfe6ff}.wk-s{--mc:#e6eef6}.wk-g{--mc:#ffd23f}.wk-k{--mc:#8fe8ff}
+  .wk-lead{margin:0;font-weight:700;color:#dff1ff}.wk-note{margin:0;font-size:12px;color:#9fb8d0}
+  .wk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+  .wk-it{margin:0;display:grid;gap:6px;padding:8px;border-radius:12px;background:#0b1e36;border:1px solid #9ad0ff33}.wk-pic{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:#061224;overflow:hidden}.wk-win .wk-pic{aspect-ratio:16/10}
+  .wk-pic svg{width:100%;height:100%;display:block}.wk-it figcaption{font-size:11.5px;line-height:1.2;color:#eaf4ff}
   body.perf-lite .sd-root .sd-fl,body.perf-lite .sd-root .tw,body.perf-lite .sd-root .fl,body.perf-lite .sd-door.today,body.perf-lite .sd-globe{animation:none}`;
   const stEl = document.createElement('style'); stEl.id = 'sd26-css'; stEl.textContent = css; document.head.appendChild(stEl);
   // Tester code (Settings > Enter a code): switches the Snow Day preview on or off on this device.

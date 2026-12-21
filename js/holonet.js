@@ -1526,8 +1526,14 @@
   // rest of the week (from Mon Dec 7, 8 a.m. Central until the next raid week starts Wed Dec 9, 6 p.m. Central).
   // He keeps the same id, attack and tricks; his board, damage and rewards are kept apart from the first one.
   const SD_RET_FROM = Date.UTC(2026, 11, 7, 14), SD_RET_WK = Math.floor(Date.UTC(2026, 11, 7) / WEEK);
-  const sdReturn = () => { try { if (localStorage.getItem('swcg-sdret-test') === '1') return true; } catch (e) { /* storage blocked */ } return !(S().weekShift) && week() === SD_RET_WK && Date.now() >= SD_RET_FROM; };
-  const SD_RET_TO = (SD_RET_WK + 1) * WEEK;
+  // The Wampa King returns again on Mon Dec 21 (4 p.m. Central) so everyone can finish their Snow Day doors. This one is a
+  // bonus round: his board pays no placement rewards (no Snow Globe frames).
+  const SD_RET2_FROM = Date.UTC(2026, 11, 21, 22), SD_RET2_WK = Math.floor(Date.UTC(2026, 11, 21) / WEEK);
+  const RETS = [{ wk: SD_RET_WK, from: SD_RET_FROM }, { wk: SD_RET2_WK, from: SD_RET2_FROM, noRank: true }];
+  const curRet = () => { try { if (localStorage.getItem('swcg-sdret-test') === '1') return RETS[RETS.length - 1]; } catch (e) { /* storage blocked */ } if (S().weekShift) return null; const w = week(); return RETS.find((r) => r.wk === w && Date.now() >= r.from) || null; };
+  const sdReturn = () => !!curRet();
+  // A board week (week + 0.5 for a return) whose places pay nothing.
+  const sdNoRank = (bw) => RETS.some((r) => r.noRank && bw === r.wk + 0.5);
   let sdRetRaid = null;
   const sdRet = () => { if (sdRetRaid) return sdRetRaid; const base = RAIDS.find((r) => r.id === 'raid_sdwampa'); sdRetRaid = Object.create(base); Object.defineProperty(sdRetRaid, 'pool', { enumerable: true, get: () => base.pool * 3 }); sdRetRaid.sub = 'Snow Day · the Wampa King returns'; sdRetRaid.ret = true; return sdRetRaid; };
   // The raid board's week: the return gets its own (week + 0.5), so its damage and claims start fresh.
@@ -1573,7 +1579,7 @@
     const R = raidNow();
     const x = (Date.now() + (S().weekShift || 0) * WEEK) / WEEK;
     // The Wampa King's return: the other raiders join from its start and pace themselves to its end.
-    const hr = R.ret ? Math.max(0, Math.min(167, Math.floor(((Date.now() - SD_RET_FROM) / (SD_RET_TO - SD_RET_FROM)) * 168))) : Math.floor((x - Math.floor(x)) * 168);
+    const cr = R.ret ? curRet() : null; const hr = cr ? Math.max(0, Math.min(167, Math.floor(((Date.now() - cr.from) / ((cr.wk + 1) * WEEK - cr.from)) * 168))) : Math.floor((x - Math.floor(x)) * 168);
     const key = `${raidWk()}:${R.id}:${hr}`;
     if (raidBotCache && raidBotCache.key === key) return raidBotCache.rows;
     const r = rng(R.ret ? w * 7919 + 4421 : w * 7919 + 13);
@@ -1847,7 +1853,7 @@
   }
 
   const divOf23 = (rating) => [...DIVS_23].reverse().find((d) => rating >= d.min) || DIVS_23[0];
-  root.HN = { sdWeek, sdReturn, raidWk, raidRank, rank24, divOf23, BETA, v22, bigRaid, raidRunsLeft, useRaidRun, get RAID_DAY_RUNS() { return dayRuns(); }, raidToughen, toughPool, xp, grantBase, HN_IDS, HOW, RAIDS, LEAGUES, DIVS, toNewR, toOldR, syncLadder, LEAGUE_REWARD, S, save, owns, card, grant, entry, pool, squad, squadEntries, squadPower, powerOf, avgLevel, divOf, opponents, payout, arenaResult, claimDivisions, week, raidNow, raidTotals, bankRaid, claimRaid, Net, rng, botSquad, BOT_NAMES, BOT_AVS, BOT_NAMES_2, BOT_NAMES_X };
+  root.HN = { sdWeek, sdReturn, sdNoRank, raidWk, raidRank, rank24, divOf23, BETA, v22, bigRaid, raidRunsLeft, useRaidRun, get RAID_DAY_RUNS() { return dayRuns(); }, raidToughen, toughPool, xp, grantBase, HN_IDS, HOW, RAIDS, LEAGUES, DIVS, toNewR, toOldR, syncLadder, LEAGUE_REWARD, S, save, owns, card, grant, entry, pool, squad, squadEntries, squadPower, powerOf, avgLevel, divOf, opponents, payout, arenaResult, claimDivisions, week, raidNow, raidTotals, bankRaid, claimRaid, Net, rng, botSquad, BOT_NAMES, BOT_AVS, BOT_NAMES_2, BOT_NAMES_X };
   // Revivers: cards that can bring a fallen ally back. Boss raids are the one place
   // two of them may share a squad (never more than two).
   const REV_CAP = 2;
@@ -3136,7 +3142,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       ${t.fallen ? `<div class="hn-free"><span class="grow"><b>${esc(r.name)} has fallen!</b> ${rec && rec.dmg ? (rec.claimed ? 'Rewards claimed. A new boss arrives next week.' : 'You helped: claim your rewards.') : 'You didn\'t land a hit this week.'}</span>${rec && rec.dmg && !rec.claimed ? '<button type="button" class="hn-btn gold" data-hn="claim">Claim</button>' : ''}</div>` : ''}
       <div class="hn-sec"><h3>Damage this week</h3><div class="hn-board">${t.rows.concat(t.bots || []).sort((a, b2) => b2.dmg - a.dmg).slice(0, 10).map((x, i) => `<div class="${x.name === 'You' || x.uid === HN.Net.me ? 'me' : ''}"><span>${i + 1}. ${esc(x.name)}</span><b>${fmt(x.dmg)}</b></div>`).join('')}</div><p class="muted small" style="margin:0">Top damage when the boss falls earns Krrsantan. Everyone who hit it gets 500 Beskar and an Elite bounty puck, with a chance at Aurra Sing or the Fang Fighter.</p></div>
       ${r.ret ? `<div class="hn-free"><span class="grow"><b>The Wampa King is back!</b> A fresh Wampa King with three times the health holds the cave until the next raid week starts on Wednesday at 6 p.m. Central. You get ${HN.RAID_DAY_RUNS} battles a day against him, and a battle here counts for Snow Day Hero.</span></div>` : ''}
-      ${r.id === 'raid_sdwampa' ? `<div class="hn-free"><span class="grow"><b>Snow Day rewards.</b> When each raid week ends, your place on this board earns Snow Globe frames: everyone who hits him gets the Hoth Snow Globe, the Wampa in a Santa Hat picture and the Snowspeeder Victory Lap win screen. Top 100, top 25 and top 3 earn more. ${HN.raidRank().rank ? `You're #${HN.raidRank().rank} right now.` : ''}</span></div>` : ''}
+      ${r.id === 'raid_sdwampa' && HN.sdNoRank && HN.sdNoRank(HN.raidWk()) ? '<div class="hn-free"><span class="grow"><b>Bonus round.</b> He is back so everyone can finish their Snow Day doors. This board pays no placement rewards: no Snow Globe frames this time.</span></div>' : ''}
+      ${r.id === 'raid_sdwampa' && !(HN.sdNoRank && HN.sdNoRank(HN.raidWk())) ? `<div class="hn-free"><span class="grow"><b>Snow Day rewards.</b> When each raid week ends, your place on this board earns Snow Globe frames: everyone who hits him gets the Hoth Snow Globe, the Wampa in a Santa Hat picture and the Snowspeeder Victory Lap win screen. Top 100, top 25 and top 3 earn more. ${HN.raidRank().rank ? `You're #${HN.raidRank().rank} right now.` : ''}</span></div>` : ''}
       ${squadBox(HN.raidSquad(kind), kind, HN.squadPower(HN.raidEntries(kind)), kind === 'ship' ? 'Your raid fleet' : 'Your raid squad', true)}
       <div class="hn-sec"><h3>Fight alongside</h3><div class="hn-allies">${al.map((a) => `<button type="button" class="hn-ally ${a.id === allyPick ? 'on' : ''}" data-hn="ally" data-id="${a.id}"><b>${esc(a.name)} ${a.real ? '<span class="hn-chip">player</span>' : ''}</b><div class="minis">${a.squad.map((e) => mini(e.id)).join('')}</div></button>`).join('')}</div></div>
       ${(() => { const big = HN.bigRaid(); const left = big ? HN.raidRunsLeft() : 1; const out = big && left <= 0; return `<button type="button" class="hn-btn gold" data-hn="raidgo" style="justify-self:center;padding:12px 28px" ${t.fallen || !ids.length || out ? 'disabled' : ''}>${t.fallen ? 'Boss defeated' : out ? 'No runs left today' : 'Start raid'}</button>${big && !t.fallen ? `<small class="muted" style="display:block;text-align:center;margin-top:4px">${Math.max(0, left)} of ${HN.RAID_DAY_RUNS} runs left today · 5 minutes each</small>` : ''}`; })()}`;
