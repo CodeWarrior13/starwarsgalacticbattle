@@ -9890,6 +9890,8 @@ button.hv-bot { padding: 2px 8px 2px 0; border: 0; border-radius: 999px; backgro
 .lb-find { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(143, 232, 255, 0.6); background: #0e2434; color: #dff8ff; font: 700 12px var(--font-body, system-ui); letter-spacing: .06em; cursor: pointer; }
 .lb-find svg { width: 16px; height: 16px; } .lb-find:hover { background: #163a52; }
 .lb-wrap .g-row.lb-row { background: #102233; border-color: rgba(143, 232, 255, 0.22); color: #f2fbff; }
+/* Rows below the first screenful skip layout and painting until they scroll near. */
+.view.hn .g-list > .lb-row:nth-child(n+9) { content-visibility: auto; contain-intrinsic-size: auto 58px; }
 .lb-wrap .g-row.lb-row:nth-child(even) { background: #0d1d2c; }
 .lb-wrap .g-row.lb-row.me { background: #173650; border-color: #8fe8ff; }
 .lb-wrap .g-row.lb-row.me .rk b { color: #8fe8ff; }
@@ -9926,7 +9928,8 @@ body.perf-on .lbs-sweep { animation: none; }
 .lb-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; margin: 4px auto 0; width: 100%; max-width: 620px; }
 .lb-pod { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 6px 0; border: 1px solid rgba(95, 216, 255, 0.2); border-radius: 14px 14px 6px 6px; background: linear-gradient(180deg, rgba(10, 30, 46, 0.9), rgba(6, 12, 22, 0.95)); color: #e6f6ff; font: inherit; text-align: center; min-width: 0; overflow: hidden; cursor: default; }
 button.lb-pod { cursor: pointer; }
-.lb-pod .pic { display: grid; place-items: center; }
+.lb-pod .pic { display: grid; place-items: center; padding: 4px 0 10px; position: relative; z-index: 1; }
+.lb-pod .medal { position: relative; z-index: 3; } .lb-pod.p1 .pic { padding-top: 9px; } .lb-pod > b, .lb-pod .pv { position: relative; z-index: 2; }
 .lb-pod > b { font-family: var(--font-display); font-size: 12px; letter-spacing: .04em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lb-pod .pv { color: #9fc4d8; font-size: 10px; }
 .lb-pod .medal { font: 700 10px var(--font-display); letter-spacing: .14em; padding: 2px 8px; border-radius: 999px; background: #3a4a5a; color: #fff; }
