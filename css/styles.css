@@ -633,6 +633,7 @@ body.in-battle .main-nav, body.in-battle .brand { pointer-events: none; opacity:
 .to-chip:first-of-type { transform: scale(1.18); }
 .to-chip .portrait { height: 100%; }
 .to-chip .portrait .monogram { display: none; }
+.to-chip .portrait.chip-pic img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 20%; }
 .toggle.on { background: var(--crawl); color: var(--void); border-color: var(--crawl); }
 
 .field {

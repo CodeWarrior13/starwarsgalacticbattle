@@ -164,7 +164,9 @@
       io.disconnect();
       screen.querySelectorAll(LOOPING).forEach((n) => io.observe(n));
     };
-    new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(scan); } }).observe(screen, { childList: true, subtree: true });
+    // A battle changes the screen many times a second and has none of these looping pieces, so it isn't rescanned
+    // then; elsewhere the rescan waits for changes to settle (at most about three times a second).
+    new MutationObserver(() => { if (queued || document.body.classList.contains('in-battle')) return; queued = true; setTimeout(() => requestAnimationFrame(scan), 300); }).observe(screen, { childList: true, subtree: true });
     scan();
   }
   // Looping glows (box-shadow, blur and drop-shadow, text glow) make the
