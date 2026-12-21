@@ -12,7 +12,9 @@
   const MIN = 10;
   const MAX = 600;
   const LIM = 2;
-  const REWARD = 1000; // was 500 until Dec 21
+  // First-reporter thank-you, by how hard the fix was (set by the bug run): easy and medium 1,000, hard 2,500, impossible 5,000.
+  const REWARDS = { e: 1000, m: 1000, h: 2500, i: 5000 };
+  const rewardOf = (i) => REWARDS[i && i.diff] || 1000;
   const DAY = 86400000;
   const started = Date.now();
   const UI = () => root.UI;
@@ -274,7 +276,7 @@
   // bugfix26.js: window.BugFix = { b: { CODE: [status 'l'|'f'|'n', 'Short name', first reporter 1|0, 'reason'] } }
   let fixP = null;
   const loadFix = () => { if (root.BugFix) return Promise.resolve(root.BugFix); if (!fixP) fixP = loadScript('js/bugfix26.js').then(() => root.BugFix).catch(() => { fixP = null; return null; }); return fixP; };
-  const info = (r) => { const b = root.BugFix && root.BugFix.b && root.BugFix.b[r.tk]; return b ? { st: b[0], name: b[1], first: !!b[2], why: b[3] || '' } : { st: 's', name: '', first: false, why: '' }; };
+  const info = (r) => { const b = root.BugFix && root.BugFix.b && root.BugFix.b[r.tk]; return b ? { st: b[0], name: b[1], first: !!b[2], why: b[3] || '', diff: b[4] || 'e' } : { st: 's', name: '', first: false, why: '', diff: 'e' }; };
   const AREA_N = Object.fromEntries(AREAS);
   // Fixed reports leave the list 2 days after this device first saw them fixed; Not a bug after 1 day.
   function tidy() {
@@ -340,12 +342,13 @@
       return;
     }
     const pay = i.first && !r.paid;
+    const REWARD = rewardOf(i);
     if (pay) { s.credits += REWARD; r.paid = 1; }
     r.done = 1;
     P().save();
     if (pay && UI()) UI().updateWallet();
     show(`<div class="bg-hero">${icon(pay ? 'trophy' : 'medal')}</div><p class="bg-eyebrow">Bug squashed</p><h2>"${esc(i.name || words(r.txt, 34))}" is fixed!</h2>
-      ${pay ? `<p class="bg-muted">You were the first pilot to report it. Thanks for helping the fleet.</p><div class="bg-big">+${REWARD}</div><p class="bg-muted" style="margin-top:0">credits, as a thank-you</p>`
+      ${pay ? `<p class="bg-muted">You were the first pilot to report it. Thanks for helping the fleet.</p><div class="bg-big">+${REWARD.toLocaleString('en-US')}</div><p class="bg-muted" style="margin-top:0">credits, as a thank-you</p>`
         : '<p class="bg-muted">Another pilot reported it first, but your report helped the team find it. Thanks!</p>'}
       <div class="bg-acts"><button type="button" class="btn btn-primary" data-x>${pay ? 'Collect' : 'Nice'}</button></div>`, (e) => { if (e.target.closest('[data-x]')) close(); });
   }

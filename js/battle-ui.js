@@ -323,6 +323,29 @@
     // The Turn Meter track under the turn order: every fighter's portrait
     // slides toward GO as its Turn Meter fills. Enemies ride above the line,
     // your squad below it.
+    // Tiny turn chips (the Turn Meter track and the "Next" row) show the card's picture as one image instead of the whole
+    // drawing: a boss drawing is hundreds of shapes, and fourteen copies of it made every frame of a boss battle slower.
+    chipPic(u) {
+      const skin = u.side === 'player' && !u.boss && root.Player.owns(u.def.id);
+      let sk = null; try { sk = skin && root.Skins26 ? root.Skins26.art(u.def) : null; } catch (e) { sk = null; }
+      const k = `${u.def.id}|${sk ? sk.length : 0}`;
+      const C = this.__chipC || (this.__chipC = new Map());
+      if (!C.has(k)) {
+        let html = '';
+        try {
+          let svg = String(sk || root.Art.unitArt(u.def.p25 ? { ...u.def, portrait: '' } : u.def) || '');
+          const a = svg.indexOf('<svg'); const z = svg.lastIndexOf('</svg>');
+          if (a >= 0 && z > a) {
+            svg = svg.slice(a, z + 6);
+            if (!/^<svg[^>]*xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+            html = `<div class="portrait chip-pic ${u.def.kind} ${u.def.faction}"><img alt="" decoding="async" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}"></div>`;
+          }
+        } catch (e) { html = ''; }
+        C.set(k, html || portrait(u.def, { plate: false, skin }));
+      }
+      return C.get(k);
+    },
+
     updateTrack() {
       const lane = this.view && $('[data-tmtrack] .tmt-lane', this.view);
       if (!lane || !this.battle) return;
@@ -330,7 +353,7 @@
       for (const u of this.battle.units) {
         let c = this.tmChips[u.uid];
         if (!c || !c.isConnected) {
-          c = el(`<span class="tmt-chip ${u.side}" title="${esc(u.def.name)}">${portrait(u.def, { plate: false, skin: u.side === 'player' && root.Player.owns(u.def.id) })}</span>`);
+          c = el(`<span class="tmt-chip ${u.side}" title="${esc(u.def.name)}">${this.chipPic(u)}</span>`);
           c.addEventListener('animationend', (e) => { if (e.target === c) c.classList.remove('hop', 'warp'); });
           lane.appendChild(c);
           this.tmChips[u.uid] = c;
@@ -366,7 +389,7 @@
       if (box) box.__key = key;
       box.innerHTML = '<span class="label">Next</span>' + order.map((uid) => {
         const u = this.battle.get(uid);
-        return `<span class="to-chip ${u.side}" title="${esc(u.def.name)}">${portrait(u.def, { plate: false, skin: u.side === 'player' && root.Player.owns(u.def.id) })}</span>`;
+        return `<span class="to-chip ${u.side}" title="${esc(u.def.name)}">${this.chipPic(u)}</span>`;
       }).join('');
     },
 
@@ -410,7 +433,7 @@
         box.innerHTML = '<div class="waiting" style="grid-column:1/-1">Preparing for battle…</div>';
         return;
       }
-      const chip = `<div class="actor-chip">${portrait(actor.def, { plate: false })}</div>`;
+      const chip = `<div class="actor-chip">${portrait(actor.def, { plate: false, skin: actor.side === 'player' && !actor.boss && root.Player.owns(actor.def.id) })}</div>`;
       if (mode !== 'input') {
         const who = actor.side === 'enemy' ? 'Enemy turn' : 'Auto battle';
         box.innerHTML = `${chip}<div class="actions-main"><div class="actions-title"><b>${esc(actor.def.name)}</b><span class="muted">${who}</span></div><div class="waiting"><span class="dot"></span>${actor.side === 'enemy' ? 'The enemy is choosing an action…' : 'Your squad is fighting on its own.'}</div></div>`;
@@ -908,11 +931,17 @@
     },
 
     // Field-relative center of a card (for fx layer and the environment canvas).
+    // Card spots are reused for a quarter second: an attack asks for the same spots several times, and each fresh
+    // measurement made the browser lay the whole battle out again.
     center(uid) {
+      const now = performance.now();
+      if (!this.__cc || now - this.__ccT > 250) { this.__cc = {}; this.__ccT = now; }
+      const key = this.cards[uid] ? uid : '__field';
+      if (this.__cc[key]) return this.__cc[key];
       const fr = this.field.getBoundingClientRect();
-      if (!this.cards[uid]) return { x: fr.width / 2, y: fr.height / 2 };
+      if (!this.cards[uid]) return (this.__cc[key] = { x: fr.width / 2, y: fr.height / 2 });
       const r = this.cards[uid].getBoundingClientRect();
-      return { x: r.left - fr.left + r.width / 2, y: r.top - fr.top + r.height / 2 };
+      return (this.__cc[key] = { x: r.left - fr.left + r.width / 2, y: r.top - fr.top + r.height / 2 });
     },
 
     // Viewport center of a card (for full-screen cinematics).
@@ -1236,10 +1265,9 @@
     flash(u, cls) {
       const card = this.cards[u.uid];
       if (!card) return;
+      // Restart the flash on the next frame instead of forcing a layout right now.
       card.classList.remove(cls);
-      void card.offsetWidth;
-      card.classList.add(cls);
-      setTimeout(() => card.classList.remove(cls), 500);
+      requestAnimationFrame(() => { card.classList.add(cls); setTimeout(() => card.classList.remove(cls), 500); });
     },
 
     float(u, text, cls, offset) {
@@ -2197,7 +2225,7 @@
           <div class="cs-bar top"></div>
           <div class="cs-bar bottom"></div>
           <div class="cs-content">
-            <div class="cs-portrait">${portrait(actor.def, { plate: false })}</div>
+            <div class="cs-portrait">${portrait(actor.def.p25 ? { ...actor.def, portrait: '' } : actor.def, { plate: false, skin: actor.side === 'player' && !actor.boss && root.Player.owns(actor.def.id), skinCode: actor.side === 'enemy' ? actor.sk : 0 })}</div>
             <div class="cs-text">
               <div class="cs-who">${esc(who)}</div>
               <div class="cs-name">${esc(ab.name)}</div>

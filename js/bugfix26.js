@@ -1,5 +1,5 @@
 // Bug report status, shipped with each Content update (see js/bugs26.js).
-// b: { CODE: [status, 'Short name', first reporter, 'reason'] }
+// b: { CODE: [status, 'Short name', first reporter, 'reason', difficulty] }   difficulty: 'e' easy, 'm' medium, 'h' hard, 'i' impossible (pays 1,000 / 1,000 / 2,500 / 5,000)
 //   status: 'l' looking into it, 'f' fixed, 'n' not a bug. First reporter: 1 pays the thank-you credits.
 window.BugFix = {
   b: {
