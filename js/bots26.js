@@ -61,6 +61,8 @@
   // A pull card arrives as "pulled <card>" (or "pulled a Secret card"). Bots react to that card: its rarity,
   // whether it's holo, whether it's their own main, and their personality (some hype, some are jealous).
   function pullReact(t, k) {
+    // Rivalry cards are private until accepted: pilots never answer them in chat.
+    if (/^(challenged .+ to a rivalry|declined the rivalry challenge|accepted .+'s rivalry challenge)$|· rivalry (tied )?\d/i.test(String(t).trim())) return { skip: true };
     const m = String(t).match(/^pulled (.+?)( \(holo\))?\s*$/); if (!m) return null;
     const holo = !!m[2]; const nm = m[1].trim(); const secret = /^a secret card$/.test(nm);
     const u = secret ? null : D.UNITS.find((x) => x.name.toLowerCase() === nm);

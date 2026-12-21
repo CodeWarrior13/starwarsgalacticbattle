@@ -1160,34 +1160,66 @@
   const rvAllowed = (gid) => { const g = gOf(gid); return RV_ON() && !S().norv && g.rv !== false; };
   const isBotU = (u) => !!(HN.isBotUid && HN.isBotUid(u)) || /^npc:/.test(String(u));
   const npcLine = (gid, uid, t, extra, wait) => { const h = S(); h.npcChat = h.npcChat || []; h.npcChat.push({ g: gid, uid, t, ts: Date.now() + (wait || 0), ...(extra || {}) }); HN.save(); setTimeout(() => { try { if (SO.gtabNow() === 'chat') SO.rerender(); } catch (e) { /* */ } }, (wait || 0) + 300); };
+  // Bots answer by themselves; in the test build the test pilots do too, so the flow can be tried end to end.
+  const autoU = (u) => isBotU(u) || (!!root.__tbBuild && /^fake\d|^tb:/.test(String(u)));
+  const otherLine = (gid, uid, t, extra, wait) => { if (/^npc_/.test(gid)) return npcLine(gid, uid, t, extra, wait);
+    setTimeout(() => { try { const doc = SO.G.chat.find((c) => c.uid === uid) || (SO.G.chat.push({ uid, g: gid, msgs: [] }), SO.G.chat[SO.G.chat.length - 1]); doc.msgs = (doc.msgs || []).concat({ g: gid, t, ts: Date.now(), ...(extra || {}) }); if (SO.gtabNow() === 'chat') SO.rerender(); } catch (e) { /* */ } }, wait || 0); };
+  const RV_TTL = 864e5;
+  const rvAns = (lines) => { const a = new Map(); lines.forEach((l) => { const v = l.rv; if (v && v.u && (v.ok || v.no) && !v.res) { const k = `${v.to}>${v.u}`; a.set(k, Math.max(a.get(k) || 0, l.ts)); } }); return a; };
+  // My challenges still waiting on an answer: target -> sent time.
+  const rvPend = (gid) => { const L = SO.chatLines(gid); const a = rvAns(L); const out = new Map(); L.forEach((l) => { const v = l.rv; if (v && v.u === Net.me && v.to && !v.ok && !v.no && !v.res && Date.now() - l.ts < RV_TTL && !((a.get(`${v.u}>${v.to}`) || 0) > l.ts)) out.set(v.to, l.ts); }); return out; };
+  const rvNoRecent = (gid, uid) => SO.chatLines(gid).some((l) => l.rv && l.rv.no && l.rv.u === uid && l.rv.to === Net.me && Date.now() - l.ts < RV_TTL);
+  const hrs = (ms) => { const h = Math.max(1, Math.ceil(ms / 36e5)); return `${h} hour${h === 1 ? '' : 's'}`; };
   const rvStart = (uid) => { const r = RV(); if (!r[uid]) { r[uid] = { w: 0, l: 0, at: Date.now() }; HN.save(); } return r[uid]; };
-  const rvChallenge = async (uid) => { const gid = SO.myGuildId(); if (!gid || !rvAllowed(gid)) return; if (RV()[uid]) return toast(`You and ${Net.name(uid)} are already rivals.`);
+  const rvChallenge = async (uid) => { const gid = SO.myGuildId(); if (!uid || uid === Net.me || uid === 'me' || !gid || !rvAllowed(gid)) return; if (RV()[uid]) return toast(`You and ${Net.name(uid)} are already rivals.`);
+    const pend = rvPend(gid).get(uid); if (pend) return toast(`Your challenge to ${Net.name(uid)} is still waiting. It runs out in ${hrs(RV_TTL - (Date.now() - pend))}.`);
+    if (rvNoRecent(gid, uid)) return toast(`${Net.name(uid)} turned it down. You can ask again tomorrow.`);
     const ok = await UI.confirmBox(`Challenge ${Net.name(uid)} to a rivalry?`, 'If they accept, your friendlies against each other keep a running record. Play 6 and it turns Heated; 10 close games and you\'re Nemeses.', 'Send challenge');
-    if (!ok) return; await send27(`challenged ${Net.name(uid)} to a rivalry`, { rv: { u: Net.me, to: uid } }, (m) => m.rv && m.rv.to === uid);
-    if (isBotU(uid)) { const yes = (hashS27(`${uid}:${Net.me}:rv`) % 10) < 7; setTimeout(() => {
-      if (yes) { rvStart(uid); npcLine(gid, uid, pickS27(['accepted the rivalry. 0-0, let\'s go', 'you\'re on. hope you like losing lol', 'accepted. this is gonna be fun']), { rv: { u: uid, to: Net.me, ok: 1 } }, 0); }
-      else npcLine(gid, uid, pickS27(['nah, not looking for a rival rn', 'maybe later, kinda busy grinding', 'pass for now']), null, 0); }, 3500 + Math.random() * 3000); } };
+    if (!ok) return; await send27(`challenged ${Net.name(uid)} to a rivalry`, { rv: { u: Net.me, to: uid } }, (m) => m.rv && m.rv.to === uid && !m.rv.ok && !m.rv.no);
+    if (!autoU(uid)) { toast(`Challenge sent. ${Net.name(uid)} has 24 hours to answer. Only the two of you can see it until they accept.`); return; }
+    const yes = (hashS27(`${uid}:${Net.me}:rv:${Math.floor(Date.now() / RV_TTL)}`) % 10) < 7;
+    if (yes) otherLine(gid, uid, pickS27(['accepted the rivalry. 0-0, let\'s go', 'you\'re on. hope you like losing lol', 'accepted. this is gonna be fun']), { rv: { u: uid, to: Net.me, ok: 1 } }, 3500 + Math.random() * 3000);
+    else otherLine(gid, uid, 'declined the rivalry challenge', { rv: { u: uid, to: Net.me, no: 1 } }, 3500 + Math.random() * 3000); };
+  // Test build: a guild pilot challenges you (shows in any guild).
+  const rvIncoming = () => { const gid = SO.myGuildId(); if (!gid) return false; const R = RV(); const mine = new Set(SO.chatLines(gid).filter((l) => l.rv && l.rv.to === Net.me && !l.rv.ok && !l.rv.no && !l.rv.res && Date.now() - l.ts < RV_TTL).map((l) => l.rv.u));
+    const no = S().rvNo || {}; const who = (SO.membersOf ? SO.membersOf(gid) : []).find((x) => x && x !== Net.me && x !== 'me' && !R[x] && !mine.has(x) && !(Date.now() - (no[x] || 0) < RV_TTL)); if (!who) return false;
+    otherLine(gid, who, `challenged ${myTag()} to a rivalry`, { rv: { u: who, to: Net.me } }, 0); return Net.name(who); };
   const hashS27 = (x) => [...String(x)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7) >>> 0;
   const pickS27 = (a) => a[Math.floor(Math.random() * a.length)];
   // A friendly against a rival just ended (bot friendlies report here; player duels will too once this is live).
   const rvResult = (uid, won) => { const r = RV()[uid]; if (!r) return; const before = rvLvl(r); if (won) r.w++; else r.l++; HN.save(); const after = rvLvl(r);
     const gid = SO.myGuildId(); const g = gid ? gOf(gid) : {}; if (!gid || g.rvp === false) return;
     const me = myTag(); const them = Net.name(uid); const rec = r.w === r.l ? `tied ${r.w}-${r.l}` : `${Math.max(r.w, r.l)}-${Math.min(r.w, r.l)} ${r.w > r.l ? me : them}`;
-    if (/^npc_/.test(gid)) npcLine(gid, uid, `${won ? `${me} beat ${them}` : `${them} beat ${me}`} · rivalry ${rec}`, { rv: { u: won ? Net.me : uid, to: won ? uid : Net.me, res: 1, lv: after, up: after !== before ? 1 : 0 } }, 1500); };
-  HN.rv27 = { result: rvResult, start: rvStart, challenge: rvChallenge, all: () => RV(), lvl: rvLvl };
-  const rvView = (p, l) => { const v = l.rv; const nmOf = (u, cap) => (u === Net.me ? (cap ? 'You' : 'you') : Net.name(u)); const a = nmOf(v.u, true); const b = nmOf(v.to);
+    const txt = `${won ? `${me} beat ${them}` : `${them} beat ${me}`} · rivalry ${rec}`; const rx = { rv: { u: won ? Net.me : uid, to: won ? uid : Net.me, res: 1, lv: after, up: after !== before ? 1 : 0 } };
+    if (/^npc_/.test(gid)) npcLine(gid, uid, txt, rx, 1500); else send27(txt, rx, (m) => m.rv && m.rv.res && m.t === txt); };
+  HN.rv27 = { result: rvResult, start: rvStart, challenge: rvChallenge, incoming: rvIncoming, pending: () => { const g = SO.myGuildId(); return g ? [...rvPend(g).keys()] : []; }, all: () => RV(), lvl: rvLvl };
+  // Private cards: a challenge is seen only by the two pilots until it's accepted; a decline (or no answer in 24 hours)
+  // is seen only by the challenger, then fades away for good.
+  const RV_FADE = 9000;
+  const rvGone = (m, key) => { const h = S(); const g = h.rvGone = h.rvGone || {}; const now = Date.now(); if (!g[key]) { g[key] = now; Object.keys(g).forEach((k) => { if (now - g[k] > 30 * 864e5) delete g[k]; }); HN.save(); }
+    const left = RV_FADE - (now - g[key]); if (left <= 0) { m.hidden = true; m.style.display = 'none'; return false; }
+    m.classList.add('rv27-fade'); m.style.animationDelay = `${-(RV_FADE - left)}ms`; setTimeout(() => { m.hidden = true; m.style.display = 'none'; }, left); return true; };
+  const hideMsg = (m) => { m.hidden = true; m.style.display = 'none'; };
+  const rvView = (p, l, m, ans) => { const v = l.rv; const nmOf = (u, cap) => (u === Net.me ? (cap ? 'You' : 'you') : Net.name(u)); const a = nmOf(v.u, true); const b = nmOf(v.to);
+    if (v.no) { if (v.to !== Net.me) { hideMsg(m); return false; } if (!rvGone(m, `${l.uid}|${l.ts}`)) return false;
+      p.className = 'rv27 rv27-no'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry declined</span><b class="rv27-t">${esc(Net.name(v.u))} declined your challenge</b><span class="rv27-s">Only you can see this.</span>`; return true; }
+    if (!v.ok && !v.res) { const mineSide = v.u === Net.me || v.to === Net.me; const done = (ans.get(`${v.u}>${v.to}`) || 0) > l.ts; const old = Date.now() - l.ts >= RV_TTL;
+      if (!mineSide || done || (v.to === Net.me && (old || (S().rvNo || {})[v.u] > l.ts))) { hideMsg(m); return false; }
+      if (v.u === Net.me && old) { if (!rvGone(m, `${l.uid}|${l.ts}`)) return false; p.className = 'rv27 rv27-no'; p.innerHTML = `<span class="rv27-ey">⚔ Challenge expired</span><b class="rv27-t">${esc(Net.name(v.to))} didn't answer in time</b><span class="rv27-s">Only you can see this.</span>`; return true; }
+      if (v.u === Net.me) { p.className = 'rv27 rv27-ask'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry challenge · waiting</span><b class="rv27-t">You challenged ${esc(Net.name(v.to))}</b><span class="rv27-s">Only you two can see this. They have ${hrs(RV_TTL - (Date.now() - l.ts))} to answer.</span>`; return true; } }
     if (v.res) { p.className = `rv27 rv27-${v.lv || 'friendly'}`; p.innerHTML = `<span class="rv27-ey">⚔ ${esc(RVNAME[v.lv] || 'Rivalry')}${v.up ? ' · level up!' : ''}</span><b class="rv27-t">${esc(l.t)}</b>`; return true; }
-    if (v.ok) { p.className = 'rv27 rv27-friendly'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry on</span><b class="rv27-t">${esc(a)} accepted ${v.to === Net.me ? 'your' : `${esc(b)}'s`} challenge</b><span class="rv27-s">Friendlies between them now keep score.</span>`; return true; }
+    if (v.ok) { p.className = 'rv27 rv27-friendly'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry on</span><b class="rv27-t">${esc(a)} accepted ${v.to === Net.me ? 'your' : `${esc(b)}'s`} challenge</b><span class="rv27-s">${v.u === Net.me || v.to === Net.me ? 'Your friendlies against each other now keep score.' : 'Friendlies between them now keep score.'}</span>`; return true; }
     const forMe = v.to === Net.me && !RV()[v.u];
-    p.className = 'rv27 rv27-ask'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry challenge</span><b class="rv27-t">${esc(a)} challenged ${esc(b)}</b>${forMe ? `<span class="rv27-b"><button type="button" class="hn-btn gold" data-rv27y="${esc(v.u)}">Accept</button><button type="button" class="hn-btn ghost" data-rv27n="${esc(v.u)}">Decline</button></span>` : ''}`; return true; };
+    p.className = 'rv27 rv27-ask'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry challenge</span><b class="rv27-t">${esc(a)} challenged ${esc(b)}</b>${forMe ? `<span class="rv27-s">Only you two can see this until you accept.</span><span class="rv27-b"><button type="button" class="hn-btn gold" data-rv27y="${esc(v.u)}">Accept</button><button type="button" class="hn-btn ghost" data-rv27n="${esc(v.u)}">Decline</button></span>` : ''}`; return true; };
   document.addEventListener('click', async (e) => { const t = e.target.closest && e.target.closest('[data-rv27c],[data-rv27y],[data-rv27n]'); if (!t) return; e.preventDefault(); e.stopPropagation();
     if (t.dataset.rv27c) return rvChallenge(t.dataset.rv27c);
     if (t.dataset.rv27y) { const u = t.dataset.rv27y; rvStart(u); await send27(`accepted ${Net.name(u)}'s rivalry challenge`, { rv: { u: Net.me, to: u, ok: 1 } }, (m) => m.rv && m.rv.ok && m.rv.to === u); return; }
-    if (t.dataset.rv27n) { const h = S(); h.rvNo = h.rvNo || {}; h.rvNo[t.dataset.rv27n] = Date.now(); HN.save(); toast('Challenge declined.'); SO.rerender(); } }, true);
+    if (t.dataset.rv27n) { const u = t.dataset.rv27n; const h = S(); h.rvNo = h.rvNo || {}; h.rvNo[u] = Date.now(); HN.save(); toast('Challenge declined. Only they will see it.'); SO.rerender(); const gid = SO.myGuildId();
+      if (gid && /^npc_/.test(gid)) return; await send27('declined the rivalry challenge', { rv: { u: Net.me, to: u, no: 1 } }, (m) => m.rv && m.rv.no && m.rv.to === u); } }, true);
   // Members list: a record chip for rivals, a Rival button for everyone else.
-  const rvMembers = (body, gid) => { if (!rvAllowed(gid)) return; const R = RV();
+  const rvMembers = (body, gid) => { if (!rvAllowed(gid)) return; const R = RV(); const P = rvPend(gid);
     body.querySelectorAll('.g-row .pf-chip[data-uid]').forEach((c) => { const uid = c.dataset.uid; if (!uid || uid === Net.me || uid === 'me' || c.parentNode.querySelector('.rv27-m')) return; const r = R[uid];
-      const html = r ? `<span class="rv27-m rv27-${rvLvl(r)}" title="${esc(RVNAME[rvLvl(r)])}">${rvLvl(r) === 'nemesis' ? '🔥' : '⚔'} ${r.w}-${r.l}</span>` : `<button type="button" class="rv27-m rv27-go" data-rv27c="${esc(uid)}" aria-label="Challenge ${esc(Net.name(uid))} to a rivalry">⚔ Rival</button>`;
+      const html = r ? `<span class="rv27-m rv27-${rvLvl(r)}" title="${esc(RVNAME[rvLvl(r)])}">${rvLvl(r) === 'nemesis' ? '🔥' : '⚔'} ${r.w}-${r.l}</span>` : P.has(uid) ? `<span class="rv27-m rv27-sent" title="Waiting for an answer">⚔ Sent</span>` : `<button type="button" class="rv27-m rv27-go" data-rv27c="${esc(uid)}" aria-label="Challenge ${esc(Net.name(uid))} to a rivalry">⚔ Rival</button>`;
       c.insertAdjacentHTML('afterend', html); }); };
   const rvSec = (gid) => { const g = gOf(gid); return `<div class="hn-sec"><h3>Rivalries</h3><p class="muted small" style="margin:0 0 8px">Members can challenge each other to a rivalry. Friendlies between rivals keep a running record: Friendly, Heated, then Nemesis.</p>
     ${sw27(g.rv !== false, 'data-rv27s="rv"', 'Allow rivalry challenges')}<p class="muted small" style="margin:2px 0 8px">Example: “Kash challenged Rhett to a rivalry.”</p>
@@ -1200,14 +1232,16 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
 .rv27-friendly{border-color:#4ac0ff;color:#bfe6ff}.rv27-heated{border-color:#ff8a3a;color:#ffd0b0;background:#2a1408}.rv27-nemesis{border-color:#ff3a5a;color:#fff;background:#3a0a14}
 .g-chat .msg>p.rv27{justify-self:stretch!important;max-width:none!important;display:grid;gap:3px;padding:10px 14px;border-radius:14px!important;background:linear-gradient(110deg,#0c1528,#1a1020)!important;border:1px solid #6a4a8a}
 .rv27-ask{border-color:#ffb23f!important}.g-chat .msg>p.rv27-heated{border-color:#ff8a3a}.g-chat .msg>p.rv27-nemesis{border-color:#ff3a5a;background:linear-gradient(110deg,#1a0810,#3a0a14)!important}
+.g-chat .msg>p.rv27-no{border-color:#5a6a8a!important;background:linear-gradient(110deg,#0c1220,#141a28)!important}.rv27-no .rv27-ey{color:#9fb3cf}.rv27-sent{opacity:.7}
+.rv27-fade{animation:rv27fade 9s linear both}@keyframes rv27fade{0%,75%{opacity:1}100%{opacity:0}}
 .rv27-ey{font:800 11px Oxanium,sans-serif;letter-spacing:.04em;color:#ffb23f}.rv27-t{font-size:15px}.rv27-s{color:#a9b8d8;font-size:13px}.rv27-b{display:flex;gap:8px;margin-top:6px}`; document.head.appendChild(st); }
   const promoView = (body, gid) => { try {
     const lvls = new Set(SO.chatLines(gid).filter((l) => l.gx && l.gx.k === 'lvl').map((l) => l.gx.n | 0)); body.querySelectorAll('.g-chat p.sys').forEach((p) => { const m = /levelled the guild up to level (\d+)/.exec(p.textContent); if (m && lvls.has(+m[1])) p.remove(); });
     const lines = SO.chatLines(gid).filter((l) => (l.pr && l.pr.u) || l.rc || l.gx || (l.pl && l.pl.id) || (l.rv && l.rv.u));
-    const plFresh = new Set(lines.filter((l) => l.pl && l.pl.id).slice(-3));
+    const plFresh = new Set(lines.filter((l) => l.pl && l.pl.id).slice(-3)); const rvAnsNow = rvAns(lines); if (RV_ON()) lines.forEach((l) => { const v = l.rv; if (v && v.ok && !v.res && (v.u === Net.me || v.to === Net.me) && l.ts <= Date.now()) rvStart(v.u === Net.me ? v.to : v.u); });
     lines.forEach((l) => { const btn = body.querySelector(`[data-hn="grx"][data-u="${CSS.escape(String(l.uid))}"][data-ts="${l.ts}"]`); const m = btn && btn.closest('.msg'); if (!m) return; const p = m.querySelector(':scope > p'); if (!p) return;
       const keep = p.querySelector('.g-rx'); const sm = p.querySelector('small');
-      if (l.rv) { if (rvView(p, l)) m.classList.add('pr27m'); if (l.rv.ok && (l.rv.u === Net.me || l.rv.to === Net.me)) rvStart(l.rv.u === Net.me ? l.rv.to : l.rv.u); }
+      if (l.rv) { if (rvView(p, l, m, rvAnsNow)) m.classList.add('pr27m'); if (l.rv.ok && (l.rv.u === Net.me || l.rv.to === Net.me)) rvStart(l.rv.u === Net.me ? l.rv.to : l.rv.u); }
       else if (l.pl) { if (Date.now() - l.ts > 2 * 864e5) { m.hidden = true; m.style.display = 'none'; return; } if (pullView(p, l, plFresh.has(l))) m.classList.add('pr27m', 'pl27m'); }
       else if (l.gx) { const v = gxView(p, l, gid); if (!v) return; m.classList.add('pr27m'); p.className = v[0]; p.innerHTML = v[1]; }
       else if (l.pr) { const col = /^#[0-9a-f]{3,8}$/i.test(l.pr.c || '') ? l.pr.c : '#ffd23f'; const note = l.pr.n ? (SO.SAFE.ok(String(l.pr.n)) ? String(l.pr.n) : '') : '';
@@ -2363,10 +2397,10 @@ body.dw27-focus>:not(#modal-root):not(#toast-root),body.dw27-focus>:not(#modal-r
 .pf27 .pf-top{position:relative;overflow:hidden;margin:0 -22px;padding:84px 18px 14px;border-radius:0;border:0;border-bottom:1px solid color-mix(in srgb,var(--gc) 60%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--gc) 30%,#0a1626),#060c18)}
 .pf27 .pf-top>*:not(.gb):not(.pf27-sky){position:relative;z-index:2}.pf27 .pf-top>.gb{z-index:0}.pf27-sky{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 0,transparent 30%,rgba(5,9,18,.55) 58%,rgba(5,9,18,.94) 100%)}
 .pf27 .pf-top:not(.gb-host)::before{content:'';position:absolute;inset:0;z-index:0;background:radial-gradient(1px 1px at 12% 20%,#fff8,transparent),radial-gradient(1px 1px at 40% 12%,#fff6,transparent),radial-gradient(1.5px 1.5px at 70% 28%,#fff9,transparent),radial-gradient(1px 1px at 88% 10%,#fff6,transparent),radial-gradient(120% 90% at 80% 0,color-mix(in srgb,var(--gc) 35%,transparent),transparent 60%)}
-.pf27 .pf-top .pf-av.lg{margin-top:-46px;box-shadow:0 0 0 4px #070d18;border-radius:50%}.pf27 .pf-lg{display:flex!important;align-items:center;gap:6px;justify-self:start;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(3,8,16,.7);border:1px solid color-mix(in srgb,var(--gc) 40%,#1e2c48)}.pf27 .pf-lg .hn-badge,.pf27 .pf-lg>svg{width:30px!important;height:30px!important;flex:none}.pf27 .pf-lg small{font-size:11.5px;color:#dfe9f6;white-space:nowrap}.pf27 .pf-id h2{font-size:clamp(20px,5.6vw,26px);text-shadow:0 2px 8px #000}.pf27 .pf-id .eyebrow{color:var(--gc)}
+.pf27 .pf-top .pf-av.lg{margin-top:-46px;box-shadow:0 0 0 4px #070d18;border-radius:50%}.pf27 .pf-lg{display:flex!important;align-items:center;gap:6px;justify-self:start;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(3,8,16,.7);border:1px solid color-mix(in srgb,var(--gc) 40%,#1e2c48)}.pf27 .pf-lg .hn-badge,.pf27 .pf-lg>svg{width:30px!important;height:30px!important;flex:none}.pf27 .pf-lg small{font-size:11.5px;color:#dfe9f6;white-space:nowrap}.pf27 .pf-lg{width:auto!important;max-width:100%;min-width:0;box-sizing:border-box}.pf27 .pf-id h2{font-size:clamp(20px,5.6vw,26px);text-shadow:0 2px 8px #000}.pf27 .pf-id .eyebrow{color:var(--gc)}
 .pf27 .pc-tiles,.pf27 .pf-stats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}@media (max-width:440px){.pf27 .pc-tiles,.pf27 .pf-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .pf27 .st27{position:relative;display:grid!important;justify-items:start!important;text-align:left!important;gap:2px!important;padding:12px 12px 10px!important;border-radius:14px!important;border:1px solid color-mix(in srgb,var(--sc) 35%,#1e2c48)!important;border-top:3px solid var(--sc)!important;background:radial-gradient(120% 120% at 100% 0,color-mix(in srgb,var(--sc) 12%,transparent),transparent 60%),linear-gradient(160deg,#0c1a2e,#070e1a)!important;overflow:hidden}
-.pf27 .st27 b{font:800 20px/1.1 var(--font-display)!important;color:#fff}.pf27 .st27 span{font-size:11px!important;color:#9fb3cf!important}.st27-i{position:absolute;right:8px;top:8px;width:22px;height:22px;opacity:.85}.st27-i svg{width:100%;height:100%;fill:none;stroke:var(--sc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pf27 .st27 b{font:800 20px/1.1 var(--font-display)!important;color:#fff;max-width:calc(100% - 24px);white-space:nowrap}@supports (container-type:inline-size){.st27{container-type:inline-size}.pf27 .st27 b{font-size:clamp(14px,18cqw,20px)!important}}.pf27 .st27 span{font-size:11px!important;color:#9fb3cf!important}.st27-i{position:absolute;right:8px;top:8px;width:22px;height:22px;opacity:.85}.st27-i svg{width:100%;height:100%;fill:none;stroke:var(--sc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .rr27{display:grid;gap:6px}.rr27-r{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;text-align:left;background:rgba(5,10,20,.7);border:1px solid #1e2c48;border-left:3px solid #5fd8ff}.rr27-r.w{border-left-color:#5fe08a}.rr27-r.l{border-left-color:#ff6a5a}.rr27-r.d,.rr27-r.r{border-left-color:#9fb3cf}
 .rr27-p{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;font:900 13px var(--font-display);background:#0a1426;color:#9fb3cf}.w .rr27-p{background:#0c2a1a;color:#7af0a0}.l .rr27-p{background:#2a0e0e;color:#ff8a7a}
 .rr27-m{display:grid;min-width:0}.rr27-m b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr27-m small{font-size:11.5px;color:#9fb3cf;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rr27-r em{font-style:normal;font:800 13px var(--font-display)}.rr27-r em.up{color:#7af0a0}.rr27-r em.dn{color:#ff8a7a}.rr27-t{font-size:10.5px;color:#6b7f9c;white-space:nowrap}
