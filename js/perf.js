@@ -178,40 +178,30 @@
     const seen = new WeakSet();
     // Animations that start together (a whole screen drawn at once) are handled in one batch on the next
     // frame. Checking each one as it starts forced a style recalculation per element and could freeze a big screen.
-    // Each animation name is checked once: names whose keyframes never need stepping (most entrances and sweeps)
-    // are skipped from then on without asking the element for its animations, which forces a style recalculation.
-    let batch = new Map(); let queued = false;
-    const verdict = new Map(); // `${name}|${svgPart}` -> true (step it) / false (leave it)
-    const svgOf = (t) => typeof SVGElement !== 'undefined' && t instanceof SVGElement && t.tagName.toLowerCase() !== 'svg';
-    // One document-wide lookup per batch: asking each element for its animations cost far more on big screens.
-    const run = () => { queued = false; const list = batch; batch = new Map(); const want = new Map();
-      for (const [t, names] of list) { if (!t.isConnected || (t.closest && t.closest('.c25-grid, .lu25-rest'))) continue; const sv = svgOf(t); if ([...names].every((n) => verdict.get(`${n}|${sv}`) === false)) continue; want.set(t, sv); }
-      if (!want.size) return; let all = []; try { all = document.getAnimations(); } catch (e) { return; }
-      for (const a of all) { const t = a.effect && a.effect.target; if (t && want.has(t)) check(a, want.get(t)); } };
+    let batch = new Set(); let queued = false;
+    const run = () => { queued = false; const list = batch; batch = new Set(); for (const t of list) { if (t.isConnected) step(t); } };
     document.addEventListener('animationstart', (e) => {
       const t = e.target;
       if (!t || !t.getAnimations) return;
-      const sv = svgOf(t); if (verdict.get(`${e.animationName}|${sv}`) === false) return;
-      let n = batch.get(t); if (!n) batch.set(t, (n = new Set())); n.add(e.animationName); if (!queued) { queued = true; requestAnimationFrame(run); }
+      batch.add(t); if (!queued) { queued = true; requestAnimationFrame(run); }
     }, true);
-    function check(a, svgPart) {
-      if (seen.has(a) || !a.animationName) return;
-      seen.add(a);
-      const key = `${a.animationName}|${svgPart}`;
-      if (verdict.get(key) === false) return;
-      const tm = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
-      if (!tm || tm.iterations !== Infinity) { if (tm && !verdict.has(key)) verdict.set(key, false); return; }
-      if (!verdict.has(key)) {
+    function step(t) {
+      // Still thumbnails (Cosmetics grid, resting shop pieces) are paused: nothing to step.
+      if (t.closest && t.closest('.c25-grid, .lu25-rest')) return;
+      for (const a of t.getAnimations()) {
+        if (seen.has(a) || !a.animationName) continue;
+        seen.add(a);
+        const tm = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
+        if (!tm || tm.iterations !== Infinity) continue;
         const kf = a.effect.getKeyframes ? a.effect.getKeyframes() : [];
         // Inside an SVG drawing even a fade repaints the drawing, so those count too.
-        const paints = kf.some((k) => Object.keys(k).some((p) => PAINT.test(p) || (svgPart && p === 'opacity')));
-        const moves = kf.some((k) => Object.keys(k).some((p) => p === 'transform' || p === 'translate' || p === 'left' || p === 'top'));
-        verdict.set(key, paints && !moves);
+        const svgPart = typeof SVGElement !== 'undefined' && t instanceof SVGElement && t.tagName.toLowerCase() !== 'svg';
+        if (!kf.some((k) => Object.keys(k).some((p) => PAINT.test(p) || (svgPart && p === 'opacity')))) continue;
+        if (kf.some((k) => Object.keys(k).some((p) => p === 'transform' || p === 'translate' || p === 'left' || p === 'top'))) continue;
+        const secs = (Number(tm.duration) || 1000) / 1000;
+        const rate = Perf.on ? 8 : 15;
+        try { a.effect.updateTiming({ easing: `steps(${Math.max(4, Math.round(secs * rate))}, jump-none)` }); } catch (err) { /* older browsers: leave it smooth */ }
       }
-      if (!verdict.get(key)) return;
-      const secs = (Number(tm.duration) || 1000) / 1000;
-      const rate = Perf.on ? 8 : 15;
-      try { a.effect.updateTiming({ easing: `steps(${Math.max(4, Math.round(secs * rate))}, jump-none)` }); } catch (err) { /* older browsers: leave it smooth */ }
     }
   }
   // A full-screen scene (crate opening, card walkout, badge cutscene) hides
