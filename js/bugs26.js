@@ -12,7 +12,7 @@
   const MIN = 10;
   const MAX = 600;
   const LIM = 2;
-  const REWARD = 500;
+  const REWARD = 1000; // was 500 until Dec 21
   const DAY = 86400000;
   const started = Date.now();
   const UI = () => root.UI;
@@ -389,5 +389,13 @@
   setTimeout(watchFixed, 4000);
 
 
+  // If the HoloNet stopped responding last time (its black box never reached a resting step), file one report
+  // about it on its own: just the step names, so the screen that hung can be found and fixed.
+  setTimeout(async () => { try {
+    const bb = root.HN && root.HN.bb; const pv = bb && bb.prev; if (!pv || !pv.hn || ['away', 'back', 'ok'].includes(pv.s) || Date.now() - (pv.t || 0) > 12 * 36e5) return;
+    const K = 'hn-bb27-sent'; if (localStorage.getItem(K) === String(pv.t)) return; localStorage.setItem(K, String(pv.t));
+    const text = `Auto freeze report: the HoloNet stopped at "${pv.s}". Last steps: ${(pv.tr || []).join(' > ')}`.slice(0, 600);
+    await send({ area: 'holonet', often: 'always', play: 'restart', text, details: true, err: `counts ${JSON.stringify(pv.c || {})}`.slice(0, 400), scr: 'HoloNet', taps: [] });
+  } catch (e) { /* */ } }, 15000);
   root.Bugs = { open, mine, crash, settingsHtml, settingsRows, _taps: () => tapList() };
 })(typeof window !== 'undefined' ? window : globalThis);

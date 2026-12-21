@@ -1167,6 +1167,22 @@
   // (Net.arena / Net.raid) so profiles, guilds and raids read from the same place.
   // With no database (a preview, or signed out) everything runs solo with bots.
   const FRESH = 60000;
+  // ---------- Freeze black box ----------
+  // Remembers the last few HoloNet steps (a word each, nothing personal) so that if a screen ever hangs, the next
+  // launch knows where, and files one bug report about it. Also stops runaway redraw or data loops before they can
+  // lock the game up.
+  const BB = (() => {
+    const K = 'hn-bb27'; let prev = null; try { prev = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { prev = null; }
+    let cur = ''; const tr = []; const cnt = { e: 0, r: 0 }; let hn = false;
+    const save = () => { try { localStorage.setItem(K, JSON.stringify({ s: cur, t: Date.now(), tr, hn, c: cnt })); } catch (e) { /* */ } };
+    const mark = (st) => { if (st === cur) return; cur = st; tr.push(st); if (tr.length > 14) tr.shift(); save(); };
+    // Rate checks: more than `max` calls inside `win` ms means a loop; the caller skips work for a moment.
+    const rate = (max, win) => { let t0 = 0; let n = 0; let until = 0; return (tag) => { const now = Date.now(); if (now < until) return false; if (now - t0 > win) { t0 = now; n = 0; } n += 1; if (n > max) { until = now + 1500; mark(`loop:${tag}`); return false; } return true; }; };
+    return { prev, mark, save, rate, cnt, setHn: (v) => { if (v !== hn) { hn = v; save(); } } };
+  })();
+  root.__hnBB = BB;
+  try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') BB.mark('away'); else BB.mark('back'); }); addEventListener('pagehide', () => BB.mark('away')); } catch (e) { /* */ }
+  const emitOk = BB.rate(40, 1000);
   const Net = {
     db: null, user: null, me: null, arena: [], raid: [], names: {}, ready: false, listeners: [], started: false,
     rows: new Map(), raidRows: new Map(), fetched: {}, subs: {},
@@ -1258,7 +1274,7 @@
       return this.rows.get(uid) || null;
     },
     on(fn) { this.listeners.push(fn); },
-    emit() { for (const fn of this.listeners) { try { fn(); } catch (e) { /* ignore */ } } },
+    emit() { if (!emitOk('emit')) return; BB.cnt.e += 1; this.listeners.forEach((fn, i) => { BB.mark(`n${i}`); try { fn(); } catch (e) { /* ignore */ } }); BB.mark('ok'); },
     async resolveNames() {
       if (!this.user || !this.user.profiles) return;
       const ids = [...new Set([...this.arena, ...this.raid].map((r) => r.uid))].filter((id) => !(id in this.names));
@@ -1862,6 +1878,7 @@
   const App = UI.App;
   const BUI = root.BattleUI;
   const HN = root.HN;
+  const BB = root.__hnBB; HN.bb = BB;
   const A = root.HNArt;
   const { el, esc, fmt, toast, openModal, portrait } = UI;
   const S = HN.S;
@@ -2913,21 +2930,26 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     <div class="row">${[0, 1, 2, 3, 4].map((i) => (ids[i] ? mini(ids[i]) : '<span class="empty"></span>')).join('')}</div></div>`;
 
   // ---------- the HoloNet screen ----------
+  const renderOk = BB.rate(12, 1000);
   UI.Screens.holonet = (params = {}) => {
     const view = params.view || 'hub';
     const node = el(`<section class="view hn hnv-${view}"></section>`);
     // A redraw (new guild data arriving) keeps what you were typing, the keyboard, and where you were scrolled.
     const render = () => {
+      if (!renderOk('render')) return;
+      BB.cnt.r += 1; let gt = ''; try { if (view === 'guild' && HN.social && HN.social.gtabNow) gt = `:${HN.social.gtabNow()}`; } catch (e) { /* */ }
+      BB.mark(`r:${view}${gt}`); BB.setHn(true);
       const inp0 = node.querySelector('[data-chat]'); const c0 = node.querySelector('.g-chat');
       const keep = node.isConnected ? { y: scrollY, focus: !!inp0 && document.activeElement === inp0, val: inp0 ? inp0.value : '', s0: inp0 ? inp0.selectionStart : 0, s1: inp0 ? inp0.selectionEnd : 0, cTop: c0 ? c0.scrollTop : 0, cBottom: c0 ? c0.scrollHeight - c0.clientHeight - c0.scrollTop < 40 : true } : null;
       node.innerHTML = VIEWS[view] ? VIEWS[view](params) : VIEWS.hub(params);
       const inp = node.querySelector('[data-chat]'); const c = node.querySelector('.g-chat');
       if (inp && !inp.value) inp.value = (keep && keep.val) || HN.chatDraft || '';
       // A freshly opened chat lands on the newest messages and the typing box, not the pinned post at the top.
-      if (!keep) { if (inp) requestAnimationFrame(() => requestAnimationFrame(() => { if (node.isConnected) { const cc = node.querySelector('.g-chat'); if (cc) cc.scrollTop = cc.scrollHeight; scrollTo(0, document.documentElement.scrollHeight); } })); return; }
+      if (!keep) { if (inp) requestAnimationFrame(() => requestAnimationFrame(() => { if (node.isConnected) { const cc = node.querySelector('.g-chat'); if (cc) cc.scrollTop = cc.scrollHeight; scrollTo(0, document.documentElement.scrollHeight); } })); BB.mark('ok'); return; }
       if (c) c.scrollTop = keep.cBottom ? c.scrollHeight : keep.cTop;
       if (inp && keep.focus) { try { inp.focus({ preventScroll: true }); inp.setSelectionRange(keep.s0, keep.s1); } catch (e) { /* */ } }
       if (Math.abs(scrollY - keep.y) > 2) scrollTo(0, keep.y);
+      BB.mark('ok');
     };
     render();
     node.addEventListener('click', (e) => onClick(e, view, params, render));
@@ -3232,6 +3254,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const b = e.target.closest('[data-hn]');
     if (!b || b.disabled) return;
     const a = b.dataset.hn;
+    BB.mark(`c:${String(a).slice(0, 12)}`);
     const h = S();
     if (a === 'hub') return go('hub');
     // No callsign yet: pick one before doing anything else here.
@@ -7670,7 +7693,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     statKey = key;
     const body = { ...raw, ...stats };
     delete body.id;
-    Net.db.doc(`guilds/${gid}`).set(body).catch(() => { statKey = ''; });
+    Net.db.doc(`guilds/${gid}`).set(body).catch(() => { if (root.__hnBB) root.__hnBB.mark('w:gstat-fail'); setTimeout(() => { statKey = ''; }, 60000); });
   }
   function subscribe() {
     if (G.subscribed || !Net.ready) return;
