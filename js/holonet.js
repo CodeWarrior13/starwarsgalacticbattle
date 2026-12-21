@@ -1167,6 +1167,22 @@
   // (Net.arena / Net.raid) so profiles, guilds and raids read from the same place.
   // With no database (a preview, or signed out) everything runs solo with bots.
   const FRESH = 60000;
+  // ---------- Freeze black box ----------
+  // Remembers the last few HoloNet steps (a word each, nothing personal) so that if a screen ever hangs, the next
+  // launch knows where, and files one bug report about it. Also stops runaway redraw or data loops before they can
+  // lock the game up.
+  const BB = (() => {
+    const K = 'hn-bb27'; let prev = null; try { prev = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) { prev = null; }
+    let cur = ''; const tr = []; const cnt = { e: 0, r: 0 }; let hn = false;
+    const save = () => { try { localStorage.setItem(K, JSON.stringify({ s: cur, t: Date.now(), tr, hn, c: cnt })); } catch (e) { /* */ } };
+    const mark = (st) => { if (st === cur) return; cur = st; tr.push(st); if (tr.length > 14) tr.shift(); save(); };
+    // Rate checks: more than `max` calls inside `win` ms means a loop; the caller skips work for a moment.
+    const rate = (max, win) => { let t0 = 0; let n = 0; let until = 0; return (tag) => { const now = Date.now(); if (now < until) return false; if (now - t0 > win) { t0 = now; n = 0; } n += 1; if (n > max) { until = now + 1500; mark(`loop:${tag}`); return false; } return true; }; };
+    return { prev, mark, save, rate, cnt, setHn: (v) => { if (v !== hn) { hn = v; save(); } } };
+  })();
+  root.__hnBB = BB;
+  try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') BB.mark('away'); else BB.mark('back'); }); addEventListener('pagehide', () => BB.mark('away')); } catch (e) { /* */ }
+  const emitOk = BB.rate(40, 1000);
   const Net = {
     db: null, user: null, me: null, arena: [], raid: [], names: {}, ready: false, listeners: [], started: false,
     rows: new Map(), raidRows: new Map(), fetched: {}, subs: {},
@@ -1258,7 +1274,7 @@
       return this.rows.get(uid) || null;
     },
     on(fn) { this.listeners.push(fn); },
-    emit() { for (const fn of this.listeners) { try { fn(); } catch (e) { /* ignore */ } } },
+    emit() { if (!emitOk('emit')) return; BB.cnt.e += 1; this.listeners.forEach((fn, i) => { BB.mark(`n${i}`); try { fn(); } catch (e) { /* ignore */ } }); BB.mark('ok'); },
     async resolveNames() {
       if (!this.user || !this.user.profiles) return;
       const ids = [...new Set([...this.arena, ...this.raid].map((r) => r.uid))].filter((id) => !(id in this.names));
@@ -1510,8 +1526,14 @@
   // rest of the week (from Mon Dec 7, 8 a.m. Central until the next raid week starts Wed Dec 9, 6 p.m. Central).
   // He keeps the same id, attack and tricks; his board, damage and rewards are kept apart from the first one.
   const SD_RET_FROM = Date.UTC(2026, 11, 7, 14), SD_RET_WK = Math.floor(Date.UTC(2026, 11, 7) / WEEK);
-  const sdReturn = () => { try { if (localStorage.getItem('swcg-sdret-test') === '1') return true; } catch (e) { /* storage blocked */ } return !(S().weekShift) && week() === SD_RET_WK && Date.now() >= SD_RET_FROM; };
-  const SD_RET_TO = (SD_RET_WK + 1) * WEEK;
+  // The Wampa King returns again on Mon Dec 21 (4 p.m. Central) so everyone can finish their Snow Day doors. This one is a
+  // bonus round: his board pays no placement rewards (no Snow Globe frames).
+  const SD_RET2_FROM = Date.UTC(2026, 11, 21, 22), SD_RET2_WK = Math.floor(Date.UTC(2026, 11, 21) / WEEK);
+  const RETS = [{ wk: SD_RET_WK, from: SD_RET_FROM }, { wk: SD_RET2_WK, from: SD_RET2_FROM, noRank: true }];
+  const curRet = () => { try { if (localStorage.getItem('swcg-sdret-test') === '1') return RETS[RETS.length - 1]; } catch (e) { /* storage blocked */ } if (S().weekShift) return null; const w = week(); return RETS.find((r) => r.wk === w && Date.now() >= r.from) || null; };
+  const sdReturn = () => !!curRet();
+  // A board week (week + 0.5 for a return) whose places pay nothing.
+  const sdNoRank = (bw) => RETS.some((r) => r.noRank && bw === r.wk + 0.5);
   let sdRetRaid = null;
   const sdRet = () => { if (sdRetRaid) return sdRetRaid; const base = RAIDS.find((r) => r.id === 'raid_sdwampa'); sdRetRaid = Object.create(base); Object.defineProperty(sdRetRaid, 'pool', { enumerable: true, get: () => base.pool * 3 }); sdRetRaid.sub = 'Snow Day · the Wampa King returns'; sdRetRaid.ret = true; return sdRetRaid; };
   // The raid board's week: the return gets its own (week + 0.5), so its damage and claims start fresh.
@@ -1557,7 +1579,7 @@
     const R = raidNow();
     const x = (Date.now() + (S().weekShift || 0) * WEEK) / WEEK;
     // The Wampa King's return: the other raiders join from its start and pace themselves to its end.
-    const hr = R.ret ? Math.max(0, Math.min(167, Math.floor(((Date.now() - SD_RET_FROM) / (SD_RET_TO - SD_RET_FROM)) * 168))) : Math.floor((x - Math.floor(x)) * 168);
+    const cr = R.ret ? curRet() : null; const hr = cr ? Math.max(0, Math.min(167, Math.floor(((Date.now() - cr.from) / ((cr.wk + 1) * WEEK - cr.from)) * 168))) : Math.floor((x - Math.floor(x)) * 168);
     const key = `${raidWk()}:${R.id}:${hr}`;
     if (raidBotCache && raidBotCache.key === key) return raidBotCache.rows;
     const r = rng(R.ret ? w * 7919 + 4421 : w * 7919 + 13);
@@ -1831,7 +1853,7 @@
   }
 
   const divOf23 = (rating) => [...DIVS_23].reverse().find((d) => rating >= d.min) || DIVS_23[0];
-  root.HN = { sdWeek, sdReturn, raidWk, raidRank, rank24, divOf23, BETA, v22, bigRaid, raidRunsLeft, useRaidRun, get RAID_DAY_RUNS() { return dayRuns(); }, raidToughen, toughPool, xp, grantBase, HN_IDS, HOW, RAIDS, LEAGUES, DIVS, toNewR, toOldR, syncLadder, LEAGUE_REWARD, S, save, owns, card, grant, entry, pool, squad, squadEntries, squadPower, powerOf, avgLevel, divOf, opponents, payout, arenaResult, claimDivisions, week, raidNow, raidTotals, bankRaid, claimRaid, Net, rng, botSquad, BOT_NAMES, BOT_AVS, BOT_NAMES_2, BOT_NAMES_X };
+  root.HN = { sdWeek, sdReturn, sdNoRank, raidWk, raidRank, rank24, divOf23, BETA, v22, bigRaid, raidRunsLeft, useRaidRun, get RAID_DAY_RUNS() { return dayRuns(); }, raidToughen, toughPool, xp, grantBase, HN_IDS, HOW, RAIDS, LEAGUES, DIVS, toNewR, toOldR, syncLadder, LEAGUE_REWARD, S, save, owns, card, grant, entry, pool, squad, squadEntries, squadPower, powerOf, avgLevel, divOf, opponents, payout, arenaResult, claimDivisions, week, raidNow, raidTotals, bankRaid, claimRaid, Net, rng, botSquad, BOT_NAMES, BOT_AVS, BOT_NAMES_2, BOT_NAMES_X };
   // Revivers: cards that can bring a fallen ally back. Boss raids are the one place
   // two of them may share a squad (never more than two).
   const REV_CAP = 2;
@@ -1862,6 +1884,7 @@
   const App = UI.App;
   const BUI = root.BattleUI;
   const HN = root.HN;
+  const BB = root.__hnBB; HN.bb = BB;
   const A = root.HNArt;
   const { el, esc, fmt, toast, openModal, portrait } = UI;
   const S = HN.S;
@@ -2913,21 +2936,26 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     <div class="row">${[0, 1, 2, 3, 4].map((i) => (ids[i] ? mini(ids[i]) : '<span class="empty"></span>')).join('')}</div></div>`;
 
   // ---------- the HoloNet screen ----------
+  const renderOk = BB.rate(12, 1000);
   UI.Screens.holonet = (params = {}) => {
     const view = params.view || 'hub';
     const node = el(`<section class="view hn hnv-${view}"></section>`);
     // A redraw (new guild data arriving) keeps what you were typing, the keyboard, and where you were scrolled.
     const render = () => {
+      if (!renderOk('render')) return;
+      BB.cnt.r += 1; let gt = ''; try { if (view === 'guild' && HN.social && HN.social.gtabNow) gt = `:${HN.social.gtabNow()}`; } catch (e) { /* */ }
+      BB.mark(`r:${view}${gt}`); BB.setHn(true);
       const inp0 = node.querySelector('[data-chat]'); const c0 = node.querySelector('.g-chat');
       const keep = node.isConnected ? { y: scrollY, focus: !!inp0 && document.activeElement === inp0, val: inp0 ? inp0.value : '', s0: inp0 ? inp0.selectionStart : 0, s1: inp0 ? inp0.selectionEnd : 0, cTop: c0 ? c0.scrollTop : 0, cBottom: c0 ? c0.scrollHeight - c0.clientHeight - c0.scrollTop < 40 : true } : null;
       node.innerHTML = VIEWS[view] ? VIEWS[view](params) : VIEWS.hub(params);
       const inp = node.querySelector('[data-chat]'); const c = node.querySelector('.g-chat');
       if (inp && !inp.value) inp.value = (keep && keep.val) || HN.chatDraft || '';
       // A freshly opened chat lands on the newest messages and the typing box, not the pinned post at the top.
-      if (!keep) { if (inp) requestAnimationFrame(() => requestAnimationFrame(() => { if (node.isConnected) { const cc = node.querySelector('.g-chat'); if (cc) cc.scrollTop = cc.scrollHeight; scrollTo(0, document.documentElement.scrollHeight); } })); return; }
+      if (!keep) { if (inp) requestAnimationFrame(() => requestAnimationFrame(() => { if (node.isConnected) { const cc = node.querySelector('.g-chat'); if (cc) cc.scrollTop = cc.scrollHeight; scrollTo(0, document.documentElement.scrollHeight); } })); BB.mark('ok'); return; }
       if (c) c.scrollTop = keep.cBottom ? c.scrollHeight : keep.cTop;
       if (inp && keep.focus) { try { inp.focus({ preventScroll: true }); inp.setSelectionRange(keep.s0, keep.s1); } catch (e) { /* */ } }
       if (Math.abs(scrollY - keep.y) > 2) scrollTo(0, keep.y);
+      BB.mark('ok');
     };
     render();
     node.addEventListener('click', (e) => onClick(e, view, params, render));
@@ -3114,7 +3142,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       ${t.fallen ? `<div class="hn-free"><span class="grow"><b>${esc(r.name)} has fallen!</b> ${rec && rec.dmg ? (rec.claimed ? 'Rewards claimed. A new boss arrives next week.' : 'You helped: claim your rewards.') : 'You didn\'t land a hit this week.'}</span>${rec && rec.dmg && !rec.claimed ? '<button type="button" class="hn-btn gold" data-hn="claim">Claim</button>' : ''}</div>` : ''}
       <div class="hn-sec"><h3>Damage this week</h3><div class="hn-board">${t.rows.concat(t.bots || []).sort((a, b2) => b2.dmg - a.dmg).slice(0, 10).map((x, i) => `<div class="${x.name === 'You' || x.uid === HN.Net.me ? 'me' : ''}"><span>${i + 1}. ${esc(x.name)}</span><b>${fmt(x.dmg)}</b></div>`).join('')}</div><p class="muted small" style="margin:0">Top damage when the boss falls earns Krrsantan. Everyone who hit it gets 500 Beskar and an Elite bounty puck, with a chance at Aurra Sing or the Fang Fighter.</p></div>
       ${r.ret ? `<div class="hn-free"><span class="grow"><b>The Wampa King is back!</b> A fresh Wampa King with three times the health holds the cave until the next raid week starts on Wednesday at 6 p.m. Central. You get ${HN.RAID_DAY_RUNS} battles a day against him, and a battle here counts for Snow Day Hero.</span></div>` : ''}
-      ${r.id === 'raid_sdwampa' ? `<div class="hn-free"><span class="grow"><b>Snow Day rewards.</b> When each raid week ends, your place on this board earns Snow Globe frames: everyone who hits him gets the Hoth Snow Globe, the Wampa in a Santa Hat picture and the Snowspeeder Victory Lap win screen. Top 100, top 25 and top 3 earn more. ${HN.raidRank().rank ? `You're #${HN.raidRank().rank} right now.` : ''}</span></div>` : ''}
+      ${r.id === 'raid_sdwampa' && HN.sdNoRank && HN.sdNoRank(HN.raidWk()) ? '<div class="hn-free"><span class="grow"><b>Bonus round.</b> He is back so everyone can finish their Snow Day doors. This board pays no placement rewards: no Snow Globe frames this time.</span></div>' : ''}
+      ${r.id === 'raid_sdwampa' && !(HN.sdNoRank && HN.sdNoRank(HN.raidWk())) ? `<div class="hn-free"><span class="grow"><b>Snow Day rewards.</b> When each raid week ends, your place on this board earns Snow Globe frames: everyone who hits him gets the Hoth Snow Globe, the Wampa in a Santa Hat picture and the Snowspeeder Victory Lap win screen. Top 100, top 25 and top 3 earn more. ${HN.raidRank().rank ? `You're #${HN.raidRank().rank} right now.` : ''}</span></div>` : ''}
       ${squadBox(HN.raidSquad(kind), kind, HN.squadPower(HN.raidEntries(kind)), kind === 'ship' ? 'Your raid fleet' : 'Your raid squad', true)}
       <div class="hn-sec"><h3>Fight alongside</h3><div class="hn-allies">${al.map((a) => `<button type="button" class="hn-ally ${a.id === allyPick ? 'on' : ''}" data-hn="ally" data-id="${a.id}"><b>${esc(a.name)} ${a.real ? '<span class="hn-chip">player</span>' : ''}</b><div class="minis">${a.squad.map((e) => mini(e.id)).join('')}</div></button>`).join('')}</div></div>
       ${(() => { const big = HN.bigRaid(); const left = big ? HN.raidRunsLeft() : 1; const out = big && left <= 0; return `<button type="button" class="hn-btn gold" data-hn="raidgo" style="justify-self:center;padding:12px 28px" ${t.fallen || !ids.length || out ? 'disabled' : ''}>${t.fallen ? 'Boss defeated' : out ? 'No runs left today' : 'Start raid'}</button>${big && !t.fallen ? `<small class="muted" style="display:block;text-align:center;margin-top:4px">${Math.max(0, left)} of ${HN.RAID_DAY_RUNS} runs left today · 5 minutes each</small>` : ''}`; })()}`;
@@ -3232,6 +3261,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const b = e.target.closest('[data-hn]');
     if (!b || b.disabled) return;
     const a = b.dataset.hn;
+    BB.mark(`c:${String(a).slice(0, 12)}`);
     const h = S();
     if (a === 'hub') return go('hub');
     // No callsign yet: pick one before doing anything else here.
@@ -7670,7 +7700,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     statKey = key;
     const body = { ...raw, ...stats };
     delete body.id;
-    Net.db.doc(`guilds/${gid}`).set(body).catch(() => { statKey = ''; });
+    Net.db.doc(`guilds/${gid}`).set(body).catch(() => { if (root.__hnBB) root.__hnBB.mark('w:gstat-fail'); setTimeout(() => { statKey = ''; }, 60000); });
   }
   function subscribe() {
     if (G.subscribed || !Net.ready) return;

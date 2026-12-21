@@ -2022,6 +2022,7 @@ kbd { font-family: var(--font-display); font-size: 11px; padding: 1px 6px; borde
 .mode-tower canvas[data-map-canvas] { filter: brightness(0.5) saturate(0.7); }
 .mode-boss canvas[data-map-canvas] { filter: hue-rotate(-20deg) saturate(1.2); }
 .mode-boss .map-label small { color: #ff8a8a; }
+.mode-boss .map-label small b { font-weight: 700; } .mode-boss .map-label .mb-won { color: #5fe08a; } .mode-boss .map-label .mb-todo { color: #ffc24a; } .mode-boss .map-label .mb-all { color: #5fe08a; white-space: nowrap; }
 .mode-grid.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 
 .tower-panel { position: absolute; z-index: 5; right: clamp(12px, 3vw, 28px); top: 50%; transform: translateY(-50%); display: flex; gap: 14px; width: min(460px, calc(100% - 24px)); padding: 16px; border-radius: 16px; background: linear-gradient(160deg, rgba(40, 10, 14, 0.92), rgba(8, 10, 18, 0.94)); border: 1px solid rgba(255, 80, 80, 0.4); box-shadow: 0 0 40px rgba(255, 40, 40, 0.2); animation: tower-in 0.5s cubic-bezier(.2,.9,.2,1); }

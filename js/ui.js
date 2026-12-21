@@ -354,8 +354,10 @@
     if (mode === 'boss') {
       const bs = planetBosses(p);
       if (!bs.length) return 'Finale boss';
-      const beaten = bs.filter((b) => Player.state.bosses[b.id]).length;
-      return `☠ ${bs.map((b) => D.UNIT_MAP[b.id].name).join(', ')}${beaten ? ' ✓' : ''}`;
+      // Beaten bosses in green, ones still to beat in amber; the check at the end only when every one is down.
+      const won = (b) => !!Player.state.bosses[b.id];
+      const all = bs.every(won);
+      return `☠ ${bs.map((b) => `<b class="${won(b) ? 'mb-won' : 'mb-todo'}">${esc(D.UNIT_MAP[b.id].name)}</b>`).join(', ')}${all ? ' <b class="mb-all">✓</b>' : ''}`;
     }
     const c = planetCounts(p, 'all');
     const k = mode === 'character' || mode === 'ship' ? planetCounts(p, mode) : null;
@@ -425,7 +427,7 @@
           const dim = mode === 'boss' && !planetBosses(p).length && !Player.planetComplete(p.id);
           const L = MapLayout.at(p, false); const T = MapLayout.at(p, true);
           return `<button class="map-planet ${unlocked ? '' : 'locked'} ${dim ? 'dim' : ''} ${p.id === current.id ? 'selected' : ''} ${Player.planetComplete(p.id) ? 'done' : ''}" type="button" data-planet="${p.id}" style="--lx:${L.x}%;--ly:${L.y}%;--tx:${T.x}%;--ty:${T.y}%;--pc:${p.color || '#ffd23f'}" ${unlocked ? '' : 'disabled'} aria-label="${esc(p.name)}">
-            <span class="map-label">${esc(p.name)}<small>${esc(mapLabel(p, mode))}</small></span>
+            <span class="map-label">${esc(p.name)}<small>${mode === 'boss' ? mapLabel(p, mode) : esc(mapLabel(p, mode))}</small></span>
           </button>`;
         }).join('')}
         <div class="hg-title">
