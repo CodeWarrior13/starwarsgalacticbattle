@@ -5,6 +5,12 @@
 // you already qualify for. Invites skip requirements, and members keep their place when the bar changes.
 (function (root) {
   'use strict';
+  // Screens here are touched up by several layers in a row. Each layer used to parse the whole screen's HTML again;
+  // now a layer hands its parsed copy to the next one (when the next one gets exactly that HTML), so a big screen is
+  // parsed once instead of four or five times.
+  let pc27 = null;
+  const parse27 = (html) => { if (pc27 && pc27.html === html) { const b = pc27.box; pc27 = null; return b; } pc27 = null; const b = document.createElement('div'); b.innerHTML = html; return b; };
+  const out27 = (box) => { const s = box.innerHTML; pc27 = { html: s, box }; return s; };
   if (!(root.Update27 && root.Update27.on())) return;
   const HN = root.HN; const UI = root.UI;
   if (!HN || !HN.social || !HN.VIEWS || !HN.clicks || !UI) return;
@@ -81,7 +87,7 @@
     const html = baseGuilds(...a);
     if (!Net.ready) return html;
     let p; try { p = me(); } catch (e) { return html; }
-    const box = document.createElement('div'); box.innerHTML = html;
+    const box = parse27(html);
     const byKey = new Map(SO.G.guilds.map((g) => [`${g.name} ${g.tag}`.toLowerCase(), g]));
     box.querySelectorAll('.g-row[data-gkey]').forEach((row) => { const g = byKey.get(row.dataset.gkey); const nm = row.querySelector('.nm'); if (g && nm) nm.insertAdjacentHTML('beforeend', `<span class="r27s">${chips(g, p)}</span>`); });
     const picks = SO.G.guilds.filter((g) => !(g.bl || []).includes(Net.me) && SO.modeOf(g) !== 'invite' && SO.sizeOf(g.id) < SO.maxMembers(g.id) && reqsOf(g).length && allMet(g, p) && g.id !== S().apply)
@@ -91,7 +97,7 @@
       const sec = `<div class="hn-sec r27-top"><h3>Top picks for you</h3><p class="muted small" style="margin:0 0 6px">You meet every requirement of these guilds.</p><div class="g-list">${picks.map(({ g }) => `<div class="g-row" style="--gc:${g.color}">${SO.emblem(g, 36)}<span class="nm"><b style="color:${g.color}">[${esc(g.tag)}] ${esc(g.name)}</b><small>Level ${SO.guildLevel(g.id).lv} · ${SO.sizeOf(g.id)}/${SO.maxMembers(g.id)} members · ${SO.MODES[SO.modeOf(g)]}</small><span class="r27s">${chips(g, p)}</span></span><button type="button" class="hn-btn gold" data-hn="gjoin" data-id="${esc(g.id)}">${SO.modeOf(g) === 'request' ? 'Request' : 'Join'}</button></div>`).join('')}</div></div>`;
       if (find) find.insertAdjacentHTML('afterend', sec); else box.insertAdjacentHTML('afterbegin', sec);
     }
-    return box.innerHTML;
+    return out27(box);
   };
 
   // ---------- joining: requirements are checked first; invites skip them ----------
@@ -388,7 +394,7 @@
   // The chat tab's page is parsed once: the mention pass reuses this one when the page hasn't changed in between.
   let chatBox27 = null;
   function rankChat(html, gid) {
-    const box = document.createElement('div'); box.innerHTML = html;
+    const box = parse27(html);
     box.querySelectorAll('.g-chat .msg .pf-chip[data-uid]').forEach((c) => {
       const uid = c.dataset.uid; const r = SO.roleOf(uid, gid); const b = c.querySelector('.nm b'); if (!b) return;
       const i = b.querySelector('.g-rk'); if (i) i.remove();
@@ -539,9 +545,9 @@
   V.guild = (...a) => { const html = baseGuild4(...a); try { const gid = SO.myGuildId(); if (!gid || !Net.ready || (SO.gtabNow && SO.gtabNow() !== 'home')) return html; return html + chCard(); } catch (e) { return html; } };
   // Plaques and the gold name on the guild lists.
   const baseGuilds4 = V.guilds;
-  V.guilds = (...a) => { let html = baseGuilds4(...a); try { if (!card) loadCard().catch(() => {}); const box = document.createElement('div'); box.innerHTML = html; const byKey = new Map(SO.G.guilds.map((g) => [`${g.name} ${g.tag}`.toLowerCase(), g]));
+  V.guilds = (...a) => { let html = baseGuilds4(...a); try { if (!card) loadCard().catch(() => {}); const box = parse27(html); const byKey = new Map(SO.G.guilds.map((g) => [`${g.name} ${g.tag}`.toLowerCase(), g]));
     box.querySelectorAll('.g-row[data-gkey]').forEach((row) => { const g = byKey.get(row.dataset.gkey); if (!g) return; const nm = row.querySelector('.nm b'); if (nm) { nm.insertAdjacentHTML('afterend', plaqueRow(g.id)); if (card && card.gold === g.id) nm.classList.add('gold27'); } });
-    html = box.innerHTML; } catch (e) { /* */ } return html; };
+    html = out27(box); } catch (e) { /* */ } return html; };
   HN.ch27 = { CH, chWeek, score, st4, board, result, claim, reset: () => { Object.keys(RES).forEach((k) => delete RES[k]); Object.keys(boards).forEach((k) => delete boards[k]); Object.keys(PLQ).forEach((k) => delete PLQ[k]); plqAt = 0; card = null; } };
 
   // ---------- stage 5: 30 guilds over the first month, and each guild's hall ----------
@@ -765,9 +771,9 @@
   CL.gpeek = (b) => openHall(b.dataset.id);
   // Finder rows: tap a guild's name to look around its hall.
   const baseGuilds5 = V.guilds;
-  V.guilds = (...a) => { let html = baseGuilds5(...a); try { const box = document.createElement('div'); box.innerHTML = html; const byKey = new Map(SO.G.guilds.map((g) => [`${g.name} ${g.tag}`.toLowerCase(), g]));
+  V.guilds = (...a) => { let html = baseGuilds5(...a); try { const box = parse27(html); const byKey = new Map(SO.G.guilds.map((g) => [`${g.name} ${g.tag}`.toLowerCase(), g]));
     box.querySelectorAll('.g-row[data-gkey]').forEach((row) => { const g = byKey.get(row.dataset.gkey); const nm = row.querySelector('.nm'); if (!g || !nm) return; nm.setAttribute('data-hn', 'g27hall'); nm.setAttribute('data-id', g.id); nm.setAttribute('role', 'button'); nm.setAttribute('tabindex', '0'); nm.classList.add('h27-tap'); nm.insertAdjacentHTML('beforeend', '<small class="h27-look">View guild hall ›</small>'); });
-    html = box.innerHTML; } catch (e) { /* */ } return html; };
+    html = out27(box); } catch (e) { /* */ } return html; };
   // Your own guild: a hall button on the Home tab.
   const baseGuild5 = V.guild;
   V.guild = (...a) => { const html = baseGuild5(...a); try { const gid = SO.myGuildId(); if (!gid || (SO.gtabNow && SO.gtabNow() !== 'home')) return html; return html.replace(/(<div class="g-tabs"[\s\S]*?<\/div>)/, `$1<button type="button" class="h27-hallbtn" data-hn="g27hall" data-id="${esc(gid)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 L12 4 L21 10 M5 10 V19 M9.5 10 V19 M14.5 10 V19 M19 10 V19 M3 20 H21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Guild hall</button>`); } catch (e) { return html; } };
@@ -866,7 +872,7 @@
         if (out !== raw) { const s2 = document.createElement('span'); s2.innerHTML = out; n.replaceWith(s2); } });
       if (hit && !p.closest('.msg').classList.contains('me')) p.closest('.msg').classList.add('ping27'); void sm; });
     const inp = box.querySelector('[data-chat]'); if (inp) inp.setAttribute('placeholder', 'Message your guild… type @ to mention');
-    return box.innerHTML; };
+    return out27(box); };
   // Leader's setting: who can @everyone.
   const pingSettings = (gid) => { const g = SO.gmap.get(gid) || {}; const p = g.pingPerm || 'co'; const who = g.pingWho || [];
     const mem = SO.membersOf(gid).filter((u) => u && u !== Net.me && u !== 'me' && !/^npc/.test(u));
@@ -924,7 +930,7 @@
       const gid = SO.myGuildId(); if (!gid || !Net.ready) return html;
       const g = SO.guildOf(gid) || SO.gmap.get(gid); const HP = hallParts(gid); if (!g || !HP) return html;
       const t = SO.gtabNow ? SO.gtabNow() : 'home';
-      const box = document.createElement('div'); box.innerHTML = html;
+      const box = parse27(html);
       const back = box.querySelector('.hn-back'); const tabsEl = box.querySelector('.g-tabs'); const body = box.querySelector('.g-tab');
       if (!tabsEl || !body) return html;
       box.querySelectorAll('.hn-head, .g-strip, .g-hero, .h27-hallbtn').forEach((n) => n.remove());
@@ -1806,7 +1812,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       if (name.length >= 3 && tag.length >= 2) { if ((SO.G.guilds || []).some((x) => x && String(x.tag || '').toUpperCase() === tag)) return toast(`[${tag}] is already taken by another guild. Pick another tag.`);
         if (!(await UI.confirmBox(`Found [${tag}] ${name}?`, `Your guild's name can never be changed after this, so check the spelling. You can change the tag, motto, picture, crest, colour and who can join any time in Settings.`, 'Found guild'))) return; }
       return baseCreate(b, ...rest); }; CL.gcreate.__27 = true; }
-  const foundView = (html) => { const box = document.createElement('div'); box.innerHTML = html; { const hd = box.querySelector('.hn-back'); const bar = mailBar(); if (hd) hd.insertAdjacentHTML('afterend', bar); else box.insertAdjacentHTML('afterbegin', bar); } if (html.indexOf('data-gf="min"') < 0) return box.innerHTML; const inp = box.querySelector('[data-gf="min"]'); const fd = box.querySelector('.g-found');
+  const foundView = (html) => { const box = parse27(html); { const hd = box.querySelector('.hn-back'); const bar = mailBar(); if (hd) hd.insertAdjacentHTML('afterend', bar); else box.insertAdjacentHTML('afterbegin', bar); } if (html.indexOf('data-gf="min"') < 0) return out27(box); const inp = box.querySelector('[data-gf="min"]'); const fd = box.querySelector('.g-found');
     if (fd) fd.classList.add('f27'); if (inp) { const lab = inp.closest('label'); const host = lab || inp; host.insertAdjacentHTML('afterend', `<div class="min27 f27-min" role="group" aria-label="Minimum rating presets">${MINP.map(([v, n]) => `<button type="button" class="hn-btn ${v === 0 ? 'gold' : 'ghost'}" data-min27f="${v}">${n}</button>`).join('')}</div>`); }
     const nm = box.querySelector('[data-gf="name"]'); if (nm) { const lab = nm.closest('label') || nm; lab.insertAdjacentHTML('afterend', '<p class="f27-note">⚠ Your guild\'s name is permanent. The tag, motto, look and joining rules can change later.</p>'); }
     // A live preview card and three clear steps.
@@ -1815,7 +1821,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       const mode = form.querySelector('[data-gf="mode"]'); const ml = mode && (mode.closest('label') || mode); if (ml) ml.insertAdjacentHTML('beforebegin', '<p class="gf27-st"><i>2</i>Who can join</p>');
       const pic = [...form.querySelectorAll('p.muted.small')].find((x) => /Guild picture/.test(x.textContent)); if (pic) pic.insertAdjacentHTML('beforebegin', '<p class="gf27-st"><i>3</i>Picture and colour</p>');
       const go = form.querySelector('[data-hn="gcreate"]'); if (go) { go.classList.add('gf27-go'); go.insertAdjacentHTML('beforebegin', '<p class="gf27-st"><i>4</i>Found it</p>'); } }
-    return box.innerHTML; };
+    return out27(box); };
   const foundPv = (form) => { const v = (k) => ((form.querySelector(`[data-gf="${k}"]`) || {}).value || '').trim(); const gp = form.querySelector('.g-e.on[data-gp]'); const ge = form.querySelector('.g-e.on[data-ge]'); const gc = form.querySelector('.g-c.on');
     const color = gc ? gc.dataset.gc : '#8fe8ff'; const g = { name: v('name') || 'Your guild', tag: (v('tag') || 'TAG').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) || 'TAG', motto: v('motto'), color, pic: gp ? gp.dataset.gp : '', emblem: ge ? +ge.dataset.ge : 0 };
     let em = ''; try { em = SO.emblem(g, 64); } catch (e) { em = ''; } let bn = ''; try { bn = SO.gban ? SO.gban(g, 'row') : ''; } catch (e) { bn = ''; }
@@ -1844,12 +1850,12 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   const MINI_IC = { forge: ['#ff9a3c', 'M6 20h12M8 20l1-6h6l1 6M7 14h10l-1-3H8zM12 4v4M9 6l3-2 3 2'], leaders: ['#ffd23f', 'M7 20V11M12 20V6M17 20v-6M4 20h16'], findpilot: ['#3ad0ff', 'M11 4a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15.5 15.5L20 20'],
     databank: ['#b8a8ff', 'M5 6c0-1.5 3-2.5 7-2.5s7 1 7 2.5v12c0 1.5-3 2.5-7 2.5s-7-1-7-2.5zM5 6c0 1.5 3 2.5 7 2.5s7-1 7-2.5M5 12c0 1.5 3 2.5 7 2.5s7-1 7-2.5'], leagues: ['#5fe08a', 'M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.8z'],
     vault: ['#b8a8ff', 'M4 7h16v12H4zM8 7V5h8v2M12 11v4'], captured: ['#ff6a4a', 'M5 5h14v14H5zM9 9h6v6H9z'], guild: ['#5fd8ff', 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z'], duels: ['#ff6a4a', 'M5 19L15 9M9 19L19 9M14 4h6v6M4 14v6h6'] };
-  const hubView = (html) => { const box = document.createElement('div'); box.innerHTML = html;
+  const hubView = (html) => { const box = parse27(html);
     box.querySelectorAll('.hn-mini[data-hn]').forEach((b) => { const ic = MINI_IC[b.dataset.hn]; if (!ic || b.querySelector('.hm27')) return; b.style.setProperty('--tc', ic[0]); b.insertAdjacentHTML('afterbegin', `<i class="hm27" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${ic[1]}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`); });
     const gt = box.querySelector('.hn-tile.hv-guild'); const gid = SO.myGuildId();
     if (gt && !gid) { const npc = (HN.npcGuilds ? HN.npcGuilds() : []).slice(0, 3);
       gt.classList.add('j27'); gt.innerHTML = `<div class="bg j27-bg"><span class="j27-rays"></span>${npc.map((g, i) => `<span class="j27-e e${i}">${SO.emblem(g, 74)}</span>`).join('')}</div><em>Guilds · Rise of the Clans</em><b>Join a Guild</b><span>Your own Guild Hall, guild raids, events, a weekly challenge and promotions. Find a clan or found your own.</span><span class="j27-chips"><i>Guild Hall</i><i>Raids</i><i>Events</i><i>Weekly plaques</i></span><span class="j27-go">Find your clan ›</span>`; }
-    return box.innerHTML; };
+    return out27(box); };
   if (V.hub && !V.hub.__h27) { const baseHub = V.hub; V.hub = (...a) => { const h = baseHub(...a); try { return hubView(h); } catch (e) { return h; } }; V.hub.__h27 = true; }
   { const st = document.createElement('style'); st.textContent = `.view.hn .hv-h{display:flex;align-items:center;gap:8px}.view.hn .hv-h::before{content:'';width:4px;height:14px;border-radius:2px;background:#5fd8ff;box-shadow:0 0 8px #5fd8ff}
 .view.hn .hn-tile{--tc:#5fd8ff;border:1px solid color-mix(in srgb,var(--tc) 45%,#1e2c48);border-radius:18px;box-shadow:0 14px 30px -22px var(--tc);transition:transform .15s,box-shadow .2s,border-color .2s;overflow:hidden;position:relative}
@@ -2043,7 +2049,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   let forgeTab = '';
   const freeTarget = (tier, i) => { const A = root.HNArt; const list = Object.entries(A.ROSTER).filter(([, v]) => v.tier === tier).map(([k]) => k); return list.length ? list[h27(`${Net.me}:${tier}:${i}:${(S().freePucks || []).length}`) % list.length] : ''; };
   const ownsHnCards = () => { try { return HN.HN_IDS.filter(HN.owns).length; } catch (e) { return 0; } };
-  const forgeView = (html) => { const box = document.createElement('div'); box.innerHTML = html; const top = box.querySelector('.hn-forge-top'); if (!top) return html; const A = root.HNArt;
+  const forgeView = (html) => { const box = parse27(html); const top = box.querySelector('.hn-forge-top'); if (!top) return html; const A = root.HNArt;
     const p = top.querySelector('p.muted'); if (p) p.outerHTML = '<div class="fg27-chips"><span><b>Earn</b> arena · raids · divisions</span><span><b>Spend</b> pucks · shards · upgrades</span><span><b>New</b> bounties every day</span></div>';
     const free = box.querySelector('.hn-free'); const col = box.querySelector('.hn-forge-col'); const secs = [...box.querySelectorAll(':scope > .hn-sec')]; const fp = S().freePucks || []; const n = fp.length; const nc = ownsHnCards();
     box.querySelectorAll(':scope > .hn-btn.ghost[data-hn="fcol"]').forEach((x) => x.remove());
@@ -2059,7 +2065,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       if (col) claim.appendChild(col); segEl.after(claim); secs.forEach((x) => x.remove()); }
     else if (tab === 'cards') { secs.forEach((x) => x.remove()); if (col) col.remove(); let body = ''; try { body = V.vaultBody(); } catch (e) { body = ''; } segEl.insertAdjacentHTML('afterend', `<div class="fg27-cards">${body}</div>`); }
     else if (col) col.remove();
-    return box.innerHTML; };
+    return out27(box); };
   // ---------- 2.7: battle stats for HoloNet fights (damage and knockouts per unit), for the results screen ----------
   if (root.Battle && root.Battle.prototype && !root.Battle.prototype.__st27p) { const BP = root.Battle.prototype; const baseEff = BP.applyEffect;
     BP.applyEffect = function (source, target, eff, events) { const hp0 = target ? target.hp : 0; const r = baseEff.call(this, source, target, eff, events);
@@ -2125,13 +2131,13 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   const LGC = { bronze: '#d8935a', silver: '#d8e2ec', gold: '#ffd23f', kyber: '#5ad0ff', legend: '#c86aff' };
   const lgRings = (html) => { const D2 = HN.DIVS || []; if (!D2.length || html.indexOf('hn-rung') < 0) return html; const h0 = S(); const r = h0.rating | 0; const best = Math.max(h0.best | 0, r);
     const prog = (d, i) => { const nx = D2[i + 1]; if (!nx) return best >= d.min ? 1 : 0; if (best >= nx.min) return 1; if (r < d.min && best < d.min) return 0; const v = Math.max(r, d.min); return Math.max(0.04, Math.min(1, (v - d.min) / (nx.min - d.min))); };
-    const box = document.createElement('div'); box.innerHTML = html;
+    const box = parse27(html);
     box.querySelectorAll('.hn-rung').forEach((rung) => { let lg = ''; const bt = rung.querySelector('b[class^="lg-"]'); if (bt) lg = bt.className.replace(/^lg-/, '').split(' ')[0]; const col = LGC[lg] || '#5fd8ff'; rung.style.setProperty('--lc', col); rung.classList.add('rg27-rung');
       let done = 0; let tot = 0;
       rung.querySelectorAll('.bdg[data-rk26]').forEach((b) => { const i = D2.findIndex((d) => d.key === b.dataset.rk26); if (i < 0) return; const p = prog(D2[i], i); tot += 1; done += p; const c = 2 * Math.PI * 44;
         b.classList.add('rg27'); if (p >= 1) b.classList.add('rg27-full'); b.insertAdjacentHTML('beforeend', `<svg class="rg27-s" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="t"/><circle cx="50" cy="50" r="44" class="p" stroke-dasharray="${(c * p).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 50 50)"/></svg>`); });
       const pc = tot ? Math.round((done / tot) * 100) : 0; const head = rung.querySelector('b[class^="lg-"]'); if (head) head.insertAdjacentHTML('afterend', `<div class="rg27-bar" role="img" aria-label="${pc}% of this league"><i style="width:${pc}%"></i><span>${pc}%</span></div>`); });
-    return box.innerHTML; };
+    return out27(box); };
   // Databank: how many HoloNet cards you have, as a bar.
   const dbHead = () => { try { const ids = HN.HN_IDS || []; const own = ids.filter((id) => HN.owns && HN.owns(id)).length; const pc = ids.length ? Math.round((own / ids.length) * 100) : 0; return `<div class="db27"><div><b>${own} of ${ids.length}</b><small>HoloNet cards collected</small></div><div class="v27-bar"><i style="width:${pc}%"></i><span>${pc}%</span></div></div>`; } catch (e) { return ''; } };
   if (V.forge && !V.forge.__f27) { const baseForge = V.forge; V.forge = (...a) => { const h = baseForge(...a); try { return forgeView(h); } catch (e) { return h; } }; V.forge.__f27 = true; }
@@ -2140,7 +2146,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     const i = +b.dataset.fg27c; const h = S(); const fp = h.freePucks || []; const tier = fp[i]; if (!tier || !HN.capture27) return; b.disabled = true; fp.splice(i, 1); h.freePucks = fp; HN.save();
     try { await HN.capture27(tier, b.dataset.t); } catch (er) { /* */ } HN.ui.go('forge'); });
   // The collection from the Forge: Back (top) returns to the Forge; the extra button at the bottom goes.
-  if (V.databank && !V.databank.__f27) { const baseDb = V.databank; V.databank = (p, ...a) => { const from = p && p.from; let h = baseDb(p, ...a); if (typeof h === 'string' && h.indexOf('class="hn-vault"') >= 0) h = h.replace('<div class="hn-vault">', `${dbHead()}<div class="hn-vault">`); if (from !== 'forge') return h; try { const box = document.createElement('div'); box.innerHTML = h; const bk = box.querySelector('.hn-back'); if (bk) { bk.removeAttribute('data-hn'); bk.dataset.hn = 'forgeback'; bk.textContent = "‹ Varka's Forge"; } box.querySelectorAll('[data-hn="forgeback"].hn-btn').forEach((x) => x.remove()); return box.innerHTML; } catch (e) { return h; } }; V.databank.__f27 = true; }
+  if (V.databank && !V.databank.__f27) { const baseDb = V.databank; V.databank = (p, ...a) => { const from = p && p.from; let h = baseDb(p, ...a); if (typeof h === 'string' && h.indexOf('class="hn-vault"') >= 0) h = h.replace('<div class="hn-vault">', `${dbHead()}<div class="hn-vault">`); if (from !== 'forge') return h; try { const box = document.createElement('div'); box.innerHTML = h; const bk = box.querySelector('.hn-back'); if (bk) { bk.removeAttribute('data-hn'); bk.dataset.hn = 'forgeback'; bk.textContent = "‹ Varka's Forge"; } box.querySelectorAll('[data-hn="forgeback"].hn-btn').forEach((x) => x.remove()); return out27(box); } catch (e) { return h; } }; V.databank.__f27 = true; }
   { const st = document.createElement('style'); st.textContent = `.view.hn .hn-forge-top{border-radius:18px;border:1px solid rgba(255,154,60,.45);background:radial-gradient(120% 100% at 0 0,rgba(255,154,60,.16),transparent 60%),linear-gradient(160deg,#1a120c,#0a0706);box-shadow:0 14px 30px -22px #ff9a3c}
 @media (max-width:640px){.view.hn .hn-forge-top .varka{max-width:170px!important}}.fg27-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.fg27-chips span{padding:4px 10px;border-radius:999px;background:rgba(255,154,60,.12);border:1px solid rgba(255,154,60,.4);font-size:12px;color:#ffe0c0}.fg27-chips b{color:#ffcf8a;margin-right:4px}
 .fg27-tabs{margin:12px 0}.fg27-tabs.three{grid-template-columns:repeat(3,minmax(0,1fr))!important}.fg27-tabs .new{animation:fg27in .7s cubic-bezier(.2,1.4,.4,1) both}@keyframes fg27in{0%{transform:translateX(40px) scale(.9);opacity:0}100%{transform:none;opacity:1}}@media (max-width:520px){.fg27-tabs small{display:none}}.fg27-free{margin-bottom:6px}.fg27-tabs button.on{--gc:#ff9a3c}.fg27-claim{display:grid;gap:10px}.fg27-empty{display:grid;gap:4px;padding:16px;border-radius:16px;text-align:center;border:1px dashed rgba(255,154,60,.45);background:rgba(255,154,60,.05)}.fg27-empty span{color:#c8b8a8;font-size:13px}
@@ -2407,7 +2413,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       const list = box.querySelector('.hn-opps'); const free = box.querySelector(':scope > .hn-free');
       if (list && D2) { const ps = D2.lobby(); const on = ps.filter((p) => !(p.presence || {}).busy).length; list.outerHTML = `<div class="dl27-h"><i class="dl27-dot"></i><b>Online now</b><small>${ps.length} pilot${ps.length === 1 ? '' : 's'} · ${on} ready to duel</small></div><div class="dl27-list">${ps.map(dlRow).join('')}</div>`; }
       else if (free && /Nobody else/.test(free.textContent)) free.outerHTML = '<div class="dl27-empty"><div class="dl27-radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><b>Scanning the HoloNet…</b><span>Nobody else is online right now. When another pilot opens the HoloNet they\'ll appear here live.</span></div>';
-      return box.innerHTML; } catch (e) { return h; } }; V.duels.__27 = true; }
+      return out27(box); } catch (e) { return h; } }; V.duels.__27 = true; }
   // Wager tab: the same pilot cards, with the wager status, and the rules as chips.
   const wg27 = (h) => { const box = document.createElement('div'); box.innerHTML = h; const D2 = HN.Duel; const list = box.querySelector('.hn-opps');
     const rules = [...box.querySelectorAll('p.muted')].find((x) => /stake/.test(x.textContent)); const bal = box.querySelector('.wg-bal');
@@ -2416,7 +2422,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     if (bal) bal.outerHTML = `<div class="dl27-bal">${svgI('M12 3v18M7 7h7a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8')}<span>Your credits</span><b>${bal.querySelector('b') ? bal.querySelector('b').textContent : ''}</b></div>`;
     if (list && D2) { const rows = [...list.querySelectorAll('.hn-opp')].map((o) => { const btn = o.querySelector('[data-peer]'); const p = btn && D2.lobby().find((x) => x.peer === btn.dataset.peer); const tag = o.querySelector('.tag'); return p ? dlRow(p, { ok: btn && !btn.disabled, why: tag ? tag.textContent.trim() : '' }) : ''; }).join('');
       list.outerHTML = `<div class="dl27-h"><i class="dl27-dot"></i><b>Online now</b><small>${D2.lobby().length} pilots · wager duels</small></div><div class="dl27-list">${rows}</div>`; }
-    return box.innerHTML; };
+    return out27(box); };
   // ---------- 2.7: challenge sent / incoming / matched screens ----------
   const dwSide = (uid, name, rating, me) => { let av = ''; try { av = HN.avatarFor(me ? (Net.me || 'me') : uid); } catch (e) { av = ''; } let d = null; try { d = HN.divOf(rating); } catch (e) { d = null; }
     const unpl = me && HN.unplaced && HN.unplaced(); return `<div class="dw27-p" style="--lc:${unpl ? '#9fb3cf' : lcol(rating)}">${av}<b>${esc(name)}</b><small>${unpl ? 'Placements' : d ? `${esc(d.name)} · ${fmt(rating)}` : ''}</small></div>`; };

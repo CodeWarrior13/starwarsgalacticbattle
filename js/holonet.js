@@ -1546,7 +1546,10 @@
   const sdRet = () => { if (sdRetRaid) return sdRetRaid; const base = RAIDS.find((r) => r.id === 'raid_sdwampa'); sdRetRaid = Object.create(base); Object.defineProperty(sdRetRaid, 'pool', { enumerable: true, get: () => base.pool * ((curRet() || {}).mult || 3) }); sdRetRaid.sub = 'Snow Day · the Wampa King returns'; sdRetRaid.ret = true; return sdRetRaid; };
   // The raid board's week: the return gets its own (week + 0.5), so its damage and claims start fresh.
   const raidWk = () => { const cr = curRet(); return cr ? week() + (cr.bw || 0.5) : week(); };
-  const raidNow = () => { const w = week(); if (sdWeek(w)) return sdReturn() ? sdRet() : RAIDS.find((r) => r.id === 'raid_sdwampa'); if (nunaWeek(w)) return RAIDS.find((r) => r.id === 'raid_nuna'); const list = raidList(w); return list[w % list.length]; };
+  // The last Snow Day week (Wed Dec 23 to Wed Dec 30, 6 p.m. Central): three times the health, so he lasts the week.
+  let sdLastRaid = null;
+  const sdLast = () => { if (sdLastRaid) return sdLastRaid; const base = RAIDS.find((r) => r.id === 'raid_sdwampa'); sdLastRaid = Object.create(base); Object.defineProperty(sdLastRaid, 'pool', { enumerable: true, get: () => base.pool * 3 }); return sdLastRaid; };
+  const raidNow = () => { const w = week(); if (sdWeek(w)) return sdReturn() ? sdRet() : w === SD_WK1 ? sdLast() : RAIDS.find((r) => r.id === 'raid_sdwampa'); if (nunaWeek(w)) return RAIDS.find((r) => r.id === 'raid_nuna'); const list = raidList(w); return list[w % list.length]; };
   function raidTotals() {
     const w = raidWk();
     const boss = raidNow().id;
@@ -7028,14 +7031,25 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     }
     return `<svg class="g-emb" viewBox="-32 -32 64 64" width="${size}" height="${size}" aria-hidden="true"><path d="${SHIELD}" fill="#06121e" stroke="${g.color}" stroke-width="2.4"/><g fill="${g.color}" stroke="${g.color}" transform="scale(.8)">${EMBLEMS[(g.emblem | 0) % EMBLEMS.length]}</g></svg>`;
   };
+  // In the picker each choice is one cached picture of its emblem (built once), not a full drawing: the create-guild
+  // form went from thousands of drawn pieces to a few dozen pictures, so the guild screens open fast on slower phones.
+  const EMBP = new Map();
+  const emblemPic = (g, size) => { const k = `${g.pic || ''}|${g.emblem | 0}|${g.color}|${size}`; let h = EMBP.get(k);
+    if (!h) { const raw = emblem(g, size); let svg = raw; if (!/^<svg[^>]*xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+      // Only drawings that stand on their own become pictures; anything else stays a normal drawing.
+      let ok = true; try { const doc = new DOMParser().parseFromString(svg, 'image/svg+xml'); if (doc.getElementsByTagName('parsererror').length) ok = false;
+        const ids = new Set([...svg.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])); if ([...svg.matchAll(/url\(#([^)"']+)\)|href="#([^"]+)"/g)].some((m) => !ids.has(m[1] || m[2]))) ok = false; } catch (e) { ok = false; }
+      if (!ok) { h = raw; EMBP.set(k, h); return h; }
+      h = `<img class="g-emb" width="${size}" height="${size}" alt="" decoding="async" loading="lazy" draggable="false" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}">`; if (EMBP.size > 600) EMBP.clear(); EMBP.set(k, h); }
+    return h; };
   // The guild picture picker: one category at a time (Characters, Ships,
   // Planets, ... and simple Crests), so it stays quick to draw.
   let pickCat = 'character';
   const pickerHtml = (sel, color, crest) => {
     const cats = HN.PICS.CATS.filter(([k]) => GUILD_PICS.some((id) => HN.PICS.BY_ID[id].cat === k));
     const items = pickCat === 'crest'
-      ? EMBLEMS.slice(0, crestCount()).map((_, i) => `<button type="button" class="g-e ${!sel && (crest | 0) === i ? 'on' : ''}" data-ge="${i}">${emblem({ emblem: i, color }, 44)}</button>`).join('')
-      : GUILD_PICS.filter((id) => HN.PICS.BY_ID[id].cat === pickCat).map((id) => `<button type="button" class="g-e ${sel === id ? 'on' : ''}" data-gp="${id}" title="${esc(HN.PICS.BY_ID[id].name)}">${emblem({ pic: id, color }, 44)}<small>${esc(HN.PICS.BY_ID[id].name)}</small></button>`).join('');
+      ? EMBLEMS.slice(0, crestCount()).map((_, i) => `<button type="button" class="g-e ${!sel && (crest | 0) === i ? 'on' : ''}" data-ge="${i}">${emblemPic({ emblem: i, color }, 44)}</button>`).join('')
+      : GUILD_PICS.filter((id) => HN.PICS.BY_ID[id].cat === pickCat).map((id) => `<button type="button" class="g-e ${sel === id ? 'on' : ''}" data-gp="${id}" title="${esc(HN.PICS.BY_ID[id].name)}">${emblemPic({ pic: id, color }, 44)}<small>${esc(HN.PICS.BY_ID[id].name)}</small></button>`).join('');
     return `<div class="g-cats" data-noswipe>${cats.map(([k, n]) => `<button type="button" class="${k === pickCat ? 'on' : ''}" data-gcat="${k}">${n}</button>`).join('')}<button type="button" class="${pickCat === 'crest' ? 'on' : ''}" data-gcat="crest">Crests</button></div><div class="g-pick g-pics">${items}</div>`;
   };
   const setPickCat = (k) => { pickCat = k; };

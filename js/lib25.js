@@ -51,7 +51,7 @@
   let io = null;
   // Pieces are drawn only when they come near the screen (a long shop page no longer draws everything at once).
   let near = null;
-  try { if (typeof IntersectionObserver === 'function') near = new IntersectionObserver((es) => { let any = false; for (const e of es) if (e.isIntersecting) { e.target.dataset.l5near = '1'; near.unobserve(e.target); any = true; } if (any) schedule(); }, { rootMargin: '900px 0px' }); } catch (e) { near = null; }
+  try { if (typeof IntersectionObserver === 'function') near = new IntersectionObserver((es) => { let any = false; for (const e of es) if (e.isIntersecting) { e.target.dataset.l5near = '1'; near.unobserve(e.target); any = true; } if (any) schedule(); }, { rootMargin: (typeof innerWidth === 'number' && innerWidth < 700) ? '400px 0px' : '900px 0px' }); } catch (e) { near = null; }
   function fill(scope) {
     css();
     (scope || document).querySelectorAll('[data-l5]:not([data-l5done])').forEach((el) => {
@@ -70,8 +70,9 @@
   // While nothing else is happening, draw the next waiting piece (one at a time), so it's ready before you scroll to it.
   let iq = 0;
   const ric = typeof requestIdleCallback === 'function' ? requestIdleCallback : (f) => setTimeout(() => f({ timeRemaining: () => 8 }), 120);
+  // Slower devices (Performance mode, or a phone that's been struggling) skip drawing ahead: pieces appear as they scroll in.
   function idleFill() {
-    if (iq || !near) return;
+    if (iq || !near || root.__envSlow || (root.Perf && root.Perf.on)) return;
     iq = ric((dl) => {
       iq = 0;
       const el = [...document.querySelectorAll('[data-l5watch]:not([data-l5near]):not([data-l5done])')].find((x) => x.offsetParent !== null);

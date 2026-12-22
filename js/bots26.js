@@ -655,8 +655,31 @@
 
   // ---------- Bot guilds: replies, nicknames, reactions ----------
   const npcTag = (uid) => { try { return Net.name(uid); } catch (e) { return ''; } };
+  // ---------- Pings: "@name" in guild chat ----------
+  // The pilot you @ answers you, starting with "@you": almost always and within seconds when they're online; about two
+  // times in three when they're not, after a short while (the ping brings them back). They answer what you said when
+  // they can (game questions, slang, cards, greetings), otherwise with a short reply that fits.
+  const escRe = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function pingedOf(crew, said) { const t = String(said || ''); if (!t.includes('@')) return null;
+    for (const u of crew) { const nm = String(npcTag(u) || '').replace(/\s*\(you\)$/, ''); if (nm && new RegExp(`@${escRe(nm)}(?![\\w])`, 'i').test(t)) return { u, nm }; } return null; }
+  function pingAnswer(u, rest, who, k) {
+    const t = norm(rest); const p = persOf(u); let line = null;
+    const sl = slangAsk(t); if (sl) line = `${sl} = ${GLOSS[sl]}`;
+    if (!line) line = gameAnswer(t, p);
+    if (!line) line = smallTalk(t, k);
+    if (!line) line = /\?\s*$/.test(rest.trim()) ? pick(['good question, not sure tbh', "hmm idk, i'd ask in the raid chat", 'no clue honestly lol', "depends on your squad i think", 'yes', 'nah', 'maybe? try it and see'], k)
+      : t.trim() ? pick(['lol true', 'facts', 'for real', 'haha yeah', 'W', 'say less', 'bet']) : pick(['yo, you called?', "here! what's up", 'whats up?', 'sup', 'hey hey']);
+    return `${who ? `@${who} ` : ''}${voice(p, line)}`.slice(0, 160);
+  }
+  function pingReply(crew, said, who, r) { const hit = pingedOf(crew, said); if (!hit) return null; const on = !!((now(hit.u) || {}).on);
+    if (r() > (on ? 0.95 : 0.65)) return { skip: true }; const rest = String(said).replace(new RegExp(`@${escRe(hit.nm)}`, 'ig'), '').trim();
+    return { uid: hit.u, t: pingAnswer(hit.u, rest, who, Math.floor(r() * 1e6)), d: on ? 1500 + r() * 4500 : 20000 + r() * 70000 }; }
   function guildReply(gid, crew, said) {
     if (!crew || !crew.length) return;
+    { const pr = pingReply(crew, said, String((SO.prof('me') || {}).tag || '').replace(/\s*\(you\)$/, ''), rnd);
+      if (pr && !pr.skip) { const h0 = S(); h0.npcChat = (h0.npcChat || []).filter((m) => Date.now() - m.ts < 2 * 86400000).slice(-24); h0.npcChat.push({ g: gid, uid: pr.uid, t: pr.t, ts: Date.now() + pr.d }); HN.save();
+        setTimeout(() => { try { if (SO.gtabNow() === 'chat') SO.rerender(); } catch (e) { /* */ } }, pr.d + 300); return; }
+      if (pr && pr.skip) return; }
     learnStyle(said); const h = S(); const t = norm(said);
     h.npcChat = (h.npcChat || []).filter((m) => Date.now() - m.ts < 2 * 86400000).slice(-24);
     const meTag = (SO.prof('me') || {}).tag || ''; const my = nick(meTag, crew.map(npcTag));
@@ -706,6 +729,7 @@
       const my = nick(who || '', crew.map(npcTag));
       const byP = (id) => crew.filter((u) => persOf(u).id === id);
       const choose = (pref) => { const list = pref.map(byP).flat(); return list.length ? list[Math.floor(rnd() * list.length)] : crew[Math.floor(rnd() * crew.length)]; };
+      { const pr = pingReply(crew, t, String(who || '').replace(/\s*\(you\)$/, ''), r); if (pr && pr.skip) return out; if (pr) { out.push({ uid: pr.uid, t: pr.t, d: pr.d }); return out; } }
       let lead = null; let line = null; let must = false;
       { const pr = pullReact(t, hash(t)); if (pr && pr.skip) return out; if (pr) { const u1 = choose(pr.big ? ['hype', 'rookie', 'joker'] : ['helper', 'rookie', 'hype']); out.push({ uid: u1, t: voice(persOf(u1), pr.line), d: 3000 + rnd() * 6000 }); if (pr.second && rnd() < 0.7) { const u2 = choose(['rival', 'grinder', 'joker']); if (u2 !== u1) out.push({ uid: u2, t: voice(persOf(u2), pr.second), d: 10000 + rnd() * 8000 }); } return out; } }
       if (PERSONAL.some((re) => re.test(t))) { lead = choose(['helper', 'veteran']); line = `${my ? `${my}, ` : ''}${pick(PRIV, hash(t))}`; must = true; }
