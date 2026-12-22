@@ -11,7 +11,8 @@
   const PLAY = [['yes', 'Yes'], ['restart', 'Had to restart'], ['lost', 'Lost progress or rewards']];
   const MIN = 10;
   const MAX = 600;
-  const LIM = 2;
+  const LIM = 3; // a day
+  const LIM_OLD = 2; // an hour, while the server still has the older rule
   // First-reporter thank-you, by how hard the fix was (set by the bug run): easy and medium 1,000, hard 2,500, impossible 5,000.
   const REWARDS = { e: 1000, m: 1000, h: 2500, i: 5000 };
   const rewardOf = (i) => REWARDS[i && i.diff] || 1000;
@@ -185,11 +186,11 @@
   async function send(f) {
     const F = await fb();
     const uid = F.auth.currentUser.uid;
-    const hour = Math.floor(Date.now() / 3600000);
+    const day = Math.floor(Date.now() / 864e5); const hour = Math.floor(Date.now() / 3600000);
     const lim = F.fs.doc(`hn/live/blim/${uid}`);
     const cur = await lim.get();
     const c = cur.exists ? cur.data() : null;
-    const n = c && c.h === hour ? c.n + 1 : 1;
+    const n = c && c.d === day ? c.n + 1 : 1;
     if (n > LIM && !f.test) return 'limit';
     const tk = code();
     const doc = { tk, area: f.area, often: f.often, play: f.play, text: f.text, t: F.firebase.firestore.FieldValue.serverTimestamp(), lvl: (P().state.account.level | 0) || 1, v: version() };
@@ -197,10 +198,13 @@
       Object.assign(doc, { scr: f.scr, dev: device(), ori: innerWidth > innerHeight ? 'sideways' : 'upright', perf: document.body.classList.contains('perf-on'), err: f.err || lastErr || '', taps: f.taps });
       if (f.play === 'lost') doc.snap = snapshot();
     }
-    const b = F.fs.batch();
-    b.set(lim, { h: hour, n });
-    b.set(F.fs.collection('hn/live/bugs').doc(), doc);
-    await b.commit();
+    // Daily count first; if the server still has the older hourly rule, fall back to that.
+    const commit = (cnt) => { const b = F.fs.batch(); b.set(lim, cnt); b.set(F.fs.collection('hn/live/bugs').doc(), doc); return b.commit(); };
+    try { await commit({ d: day, n }); } catch (e) {
+      if (!e || e.code !== 'permission-denied') throw e;
+      const n2 = c && c.h === hour ? c.n + 1 : 1; if (n2 > LIM_OLD && !f.test) return 'limit';
+      await commit({ h: hour, n: n2 });
+    }
     const s = P().state;
     s.bugs = (s.bugs || []).concat(Object.assign({ tk, t: Date.now(), area: f.area, txt: f.text.slice(0, 80) }, f.test ? { test: 1 } : {})).slice(-20);
     P().save();
