@@ -3,6 +3,8 @@
 //   status: 'l' looking into it, 'f' fixed, 'n' not a bug. First reporter: 1 pays the thank-you credits.
 window.BugFix = {
   b: {
+    P4QUFMTX: ['f', 'Laggy boss battles', 1, 'Fixed: boss battles run much smoother on phones (the turn chips are light pictures now and the battle does less work every frame).', 'm'],
+    C9MN4TLW: ['f', 'Skin missing in ultimate', 1, 'Fixed: your card skin now shows in the ultimate scene too.', 'e'],
     BF6MYUAN: ['f', 'Stray } on Continue button', 1, 'Fixed: the Continue button label no longer gets an extra } added.'],
     NQW6F8BE: ['f', 'Suggestion box does nothing', 1, 'Fixed: tapping Suggestion box opens it again.'],
     ACSUCH48: ['f', 'Black Market error message', 1, 'Fixed: opening the Black Market no longer shows an error.'],

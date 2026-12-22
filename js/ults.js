@@ -191,7 +191,9 @@
     let last = null;
     let t = 0;
     return (now) => {
-      if (last !== null) t += Math.min(now - last, 50);
+      // A slow phone's long frames still count (up to a tenth of a second), so a struggling device doesn't
+      // stretch the move out on top of dropping frames.
+      if (last !== null) t += Math.min(now - last, 100);
       last = now;
       return t;
     };
@@ -301,7 +303,7 @@
       };
       fade();
       const S = {
-        layer, ctx, W, H, color, speed: Math.min(this.speed, 2),
+        layer, ctx, W, H, color, speed: Math.min(this.speed, 3),
         trail(a, b, col, w = 1) {
           ctx.globalCompositeOperation = 'lighter';
           ctx.lineCap = 'round';
@@ -337,6 +339,8 @@
       const T = targets.filter((t) => this.cards[t.uid]).map((t) => ({ uid: t.uid, ...this.vp(t.uid) }));
       const hit = (t) => this.sigImpact(spec.impact, t.uid, spec.color, S);
       const t0 = performance.now();
+      // Count frames while it plays: a device that can't keep up gets the light version from then on.
+      let fr = 0; let going = true; const cnt = () => { if (!going) return; fr += 1; requestAnimationFrame(cnt); }; requestAnimationFrame(cnt);
       try {
         await this.sigIntro(S, actor, from, spec);
         await this['mv_' + move](S, actor, from, T, spec, hit);
@@ -345,6 +349,9 @@
         const left = floor - (performance.now() - t0);
         if (left > 120 && !this.liteSig) await this.sigLinger(S, T, spec, left);
       } finally {
+        going = false;
+        const ms = performance.now() - t0;
+        if (ms > 600 && fr / (ms / 1000) < 30) root.__ultSlow = (root.__ultSlow || 0) + 1;
         await S.end();
       }
     },
@@ -1172,7 +1179,8 @@
     if (!spec || spec.legacy || reduced()) return baseSuper.call(this, spec && spec.legacy ? spec.legacy : anim, actor, targets, ev);
     // Performance mode keeps every unit's own signature move, just lighter
     // (no rarity extras, no lingering embers).
-    this.liteSig = !!(root.Perf && root.Perf.simpleUlts);
+    // Also lighter at 3x speed, and on a device that couldn't keep up with an earlier ultimate this session.
+    this.liteSig = !!((root.Perf && root.Perf.simpleUlts) || this.speed >= 3 || (root.__ultSlow || 0) >= 1);
     try {
       await this.sig(actor, targets, ev);
     } catch (err) {
