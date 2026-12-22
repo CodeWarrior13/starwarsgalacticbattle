@@ -582,7 +582,8 @@
   }
   const kn = (k) => (k === 'mix' ? 'Mix' : k === 'ship' ? 'Fleet' : 'Ground');
   // cont: the next battle of a Mix or Best of 3 series (js/friendly26.js).
-  function start(uid, kind, cont) {
+  // fmO: a set mode (rivalry battles pick their own); otherwise the Friends mode.
+  function start(uid, kind, cont, fmO) {
     if (UI.App.battleActive) return toast('Finish your battle first.');
     if (!cont && HN.fr26) { if (kind === 'mix' || HN.fr26.isSeries(kind)) kind = HN.fr26.srNew(uid, kind, true); else HN.fr26.srDrop(uid); }
     if (kind === 'mix') kind = 'character';
@@ -593,12 +594,13 @@
     const bs = botSquad(uid, kind);
     const go = (mine, theirs, fm) => { if (UI.App.battleActive) return; HN.hnStart({ type: 'hn', hn: 'botfr', kind, uid, fm: fm || '' }, mine, theirs, { name: `${fm && HN.fr26 ? HN.fr26.NAME[fm] : 'Friendly'} · vs ${nameOf(uid)}`, kind, planet: kind === 'ship' ? 'coruscant' : 'geonosis', intro: fm && HN.fr26 ? HN.fr26.intro({ fm }) : 'A friendly battle: no rating, nothing to lose.' }); };
     // 2.6 friendly modes (js/friendly26.js): Mirror Match, Draft Duel, Triple Draft and Level Field work against bots too.
-    if (HN.fr26 && HN.fr26.mode() !== 'classic') { HN.fr26.local(uid, kind, bs).then((r) => { if (r) go(r.mine, r.theirs, r.fm); }); return; }
+    const fmU = fmO || (HN.fr26 ? HN.fr26.mode() : 'classic');
+    if (HN.fr26 && fmU !== 'classic') { HN.fr26.local(uid, kind, bs, fmU).then((r) => { if (r) go(r.mine, r.theirs, r.fm); }); return; }
     go(squad, bs, '');
   }
-  function done(uid, kind, won) {
+  function done(uid, kind, won, fm) {
     const rec = REC()[uid] = REC()[uid] || { w: 0, l: 0 }; if (won) rec.w++; else rec.l++; HN.save();
-    try { if (HN.rv27) HN.rv27.result(uid, won); } catch (e) { /* rivalry record is optional */ }
+    try { if (HN.rv27) HN.rv27.result(uid, won, { fm: fm || 'classic', kind }); } catch (e) { /* rivalry record is optional */ }
     if (HAGGLE() && haggleResult(uid, won)) { const back = () => { UI.App.go('holonet'); if (HN.friends && HN.friends.open) HN.friends.open(); }; back(); return; }
     const p = persOf(uid); const nm = nameOf(uid);
     let ser = false;
@@ -636,11 +638,11 @@
       for (const fn of (UI.hooks && UI.hooks.battleEnd) || []) { try { fn(this.battle, p, won); } catch (e) { /* ignore */ } }
       if (root.Sound) { root.Sound.play(won ? 'victory' : 'defeat'); root.Sound.music('menu'); }
       this.teardown();
-      done(p.uid, p.kind, won);
+      done(p.uid, p.kind, won, p.fm);
     };
     const P = root.Player; const baseComplete = P.completeEncounter;
     P.completeEncounter = function (params, won, r) {
-      if (params && params.type === 'hn' && params.hn === 'botfr') { if (HN.fr26) HN.fr26.srDrop(params.uid); const rec = REC()[params.uid] = REC()[params.uid] || { w: 0, l: 0 }; rec.l++; HN.save(); }
+      if (params && params.type === 'hn' && params.hn === 'botfr') { try { if (HN.rv27 && HN.rv27.quit) HN.rv27.quit(params.uid); } catch (e) { /* */ } if (HN.fr26) HN.fr26.srDrop(params.uid); const rec = REC()[params.uid] = REC()[params.uid] || { w: 0, l: 0 }; rec.l++; HN.save(); }
       return baseComplete.call(this, params, won, r);
     };
   }

@@ -399,7 +399,7 @@
   // If the HoloNet stopped responding last time (its black box never reached a resting step), file one report
   // about it on its own: just the step names, so the screen that hung can be found and fixed.
   setTimeout(async () => { try {
-    const bb = root.HN && root.HN.bb; const pv = bb && bb.prev; if (!pv || !pv.hn || ['away', 'back', 'ok'].includes(pv.s) || Date.now() - (pv.t || 0) > 12 * 36e5) return;
+    const bb = root.HN && root.HN.bb; const pv = bb && bb.prev; if (!pv || !pv.hn || ['away', 'back', 'ok', 'battle'].includes(pv.s) || Date.now() - (pv.t || 0) > 12 * 36e5) return;
     const K = 'hn-bb27-sent'; if (localStorage.getItem(K) === String(pv.t)) return; localStorage.setItem(K, String(pv.t));
     const text = `Auto freeze report: the HoloNet stopped at "${pv.s}". Last steps: ${(pv.tr || []).join(' > ')}`.slice(0, 600);
     await send({ area: 'holonet', often: 'always', play: 'restart', text, details: true, err: `counts ${JSON.stringify(pv.c || {})}`.slice(0, 400), scr: 'HoloNet', taps: [] });

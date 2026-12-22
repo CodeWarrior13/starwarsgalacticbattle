@@ -1052,12 +1052,17 @@
   // cards to the main game.
   const BETA = !!root.__hnBeta;
   const SLOT = BETA ? 'hnBeta' : 'hn';
+  // Called thousands of times a screen: once a save slot has every field, hand it straight back. A different slot
+  // object (a load, restore or reset) gets checked again.
+  let sDone = null;
   const S = () => {
     const s = Player.state;
+    if (s[SLOT] && s[SLOT] === sDone) return sDone;
     const base = { seen: false, beskar: 0, rating: 800, best: 800, streak: 0, wins: 0, losses: 0, cards: {}, squads: {}, divs: ['bronze1'], leagues: [], captured: {}, raids: {}, beaten: {}, seed: 1, board: null, stockDay: null, bought: {}, badges: {}, ...(BETA ? { kyber: 3000, loot: {} } : {}) };
     // Fill in missing fields in place: callers hold on to this object.
     if (!s[SLOT]) s[SLOT] = base;
     else for (const k of Object.keys(base)) if (!(k in s[SLOT])) s[SLOT][k] = base[k];
+    sDone = s[SLOT];
     return s[SLOT];
   };
   // Account XP from the HoloNet (none in tester sessions).
@@ -3361,6 +3366,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   HN.hnStart = (...a) => hnStart(...a);
   HN.ui = { ACKBAR, inspect: (id, after) => inspect(id, after || (() => {})), unlocked: () => unlocked(), head: (...a) => head(...a), mini: (id) => mini(id), go: (...a) => go(...a), bes: (n) => bes(n), kyb: (n) => kyb(n), award: (f) => award(f) };
   async function hnStart(params, squad, enemies, opts) {
+    BB.mark('battle'); // left the HoloNet screens for a fight: not a freeze if the app closes now
     const self = BUI;
     self.params = params;
     self.enc = { name: opts.name, kind: opts.kind, planet: opts.planet, type: 'hn', boss: opts.boss || null };
@@ -6395,10 +6401,14 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       return !(typeof a.ss === 'number' && Math.floor(a.ss / 1e5) === si.no && a.ss % 1e5 > 0);
     } catch (e) { return false; }
   }
+  let meProf = null;
+  // Any save (a changed tag, title, rating…) drops it at once.
+  if (Player.save && !Player.save.__mp) { const ps = Player.save; Player.save = function () { meProf = null; return ps.apply(this, arguments); }; Player.save.__mp = 1; }
   function prof(uid) {
     const me = !uid || uid === Net.me || uid === 'me';
     const PC = root.PlayerCollections;
-    if (me) { const h = S(); const p = myProfile(); return { uid: Net.me || 'me', me: true, ...p, ti: on25() && P2().prof.ti ? P2().prof.ti : null, rating: h.rating, level: Player.state.account.level, guild: h.guild || null, gpl: P2().soc.gpl, col: PC ? PC.encode() : '', use: PC ? PC.encodeUse() : '', ball: allBadges() }; }
+    // Your own profile is asked for many times while one screen draws; build it once per moment.
+    if (me) { if (meProf) return { ...meProf }; const h = S(); const p = myProfile(); meProf = { uid: Net.me || 'me', me: true, ...p, ti: on25() && P2().prof.ti ? P2().prof.ti : null, rating: h.rating, level: Player.state.account.level, guild: h.guild || null, gpl: P2().soc.gpl, col: PC ? PC.encode() : '', use: PC ? PC.encodeUse() : '', ball: allBadges() }; queueMicrotask(() => { meProf = null; }); return { ...meProf }; }
     if (HN.botProfile && (String(uid).startsWith('bot:') || NPC_ROWS.has(uid))) { const bp = HN.botProfile(uid); if (bp) return bp; }
     const a = Net.arena.find((x) => x.uid === uid) || Net.rows.get(uid) || (NPC_ROWS.has(uid) ? npcRow(uid) : null) || {};
     return { uid, me: false, col: a.col || '', use: a.use || '', ball: Array.isArray(a.ball) ? a.ball : null, tag: cleanTag(a.tag), av: a.av && D.UNIT_MAP[a.av] ? a.av : ((a.ground || [])[0] || {}).id || 'luke', frame: FRAMES[a.frame] ? a.frame : 'recruit', ban: typeof a.ban === 'string' && a.ban.length < 40 ? a.ban : '', ti: a.ti && typeof a.ti === 'object' && typeof a.ti.n === 'string' ? a.ti : null, badges: Array.isArray(a.badges) ? a.badges.slice(0, 6) : [], nb: a.nb || 0, st: a.st || {}, rating: a.rating || 800, level: a.level || 1, guild: a.guild || null, gpl: a.gpl || 0 };
@@ -8320,7 +8330,11 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // Screens
   // =====================================================================
   const V = HN.VIEWS;
-  const rerender = () => { if (App.current === 'holonet') { const n = document.querySelector('.view.hn'); if (n && n.__live) n.__live(); } };
+  // A burst of redraw requests (many chat lines or updates landing at once) collapses into one: the first draws right
+  // away, any more in the same moment wait for a single redraw just after.
+  let rrEnd = -1e9; let rrQ = null;
+  const rerenderNow = () => { if (App.current === 'holonet') { const n = document.querySelector('.view.hn'); if (n && n.__live) n.__live(); } rrEnd = performance.now(); };
+  const rerender = () => { if (App.current !== 'holonet') return; if (performance.now() - rrEnd < 40) { if (!rrQ) rrQ = setTimeout(() => { rrQ = null; rerenderNow(); }, 40); return; } clearTimeout(rrQ); rrQ = null; rerenderNow(); };
   let liveTimer = null;
   // Live guild updates arrive constantly in a busy guild. Redraw at most every 1.5s, and never while
   // the player is touching or scrolling (a redraw under a finger swallows the tap).

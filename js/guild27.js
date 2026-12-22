@@ -385,6 +385,8 @@
   // ---------- stage 3: rank chat, "[ELDER] Kira" then her title in its own colour ----------
   const RK = { leader: 'LEADER', co: 'CO-LEADER', elder: 'ELDER' };
   const TCOL = { silver: '#d6dde8', gold: '#ffd23f', kyber: '#8fe8ff', crimson: '#ff5a6a', aurora: '#b8a8ff', holo: '#ff9ad8', galactic: '#ffe08a' };
+  // The chat tab's page is parsed once: the mention pass reuses this one when the page hasn't changed in between.
+  let chatBox27 = null;
   function rankChat(html, gid) {
     const box = document.createElement('div'); box.innerHTML = html;
     box.querySelectorAll('.g-chat .msg .pf-chip[data-uid]').forEach((c) => {
@@ -394,7 +396,7 @@
       let ti = null; try { const p = HN.prof(uid); ti = p && p.ti && p.ti.n ? p.ti : null; } catch (e) { ti = null; }
       const cr = HN.g27tools && HN.g27tools.crOf(gid, uid); b.innerHTML = `${RK[r] ? `<span class="rk27">[${RK[r]}]</span> ` : ''}${cr ? `<span class="rk27 cr" style="color:${esc(cr.c)}">[<i class="sy27">${esc(cr.s)}</i> ${esc(cr.n.toUpperCase())}]</span> ` : ''}${esc(name)}${ti ? ` <span class="ti27" style="color:${TCOL[ti.t] || '#d6dde8'}">${esc(ti.n)}</span>` : ''}`;
     });
-    return box.innerHTML;
+    const out = box.innerHTML; chatBox27 = { html: out, box }; return out;
   }
 
 
@@ -858,7 +860,7 @@
   const mentionView = (html, gid) => { const names = SO.membersOf(gid).map((u) => (u === 'me' || u === Net.me ? myTag() : Net.name(u))).filter(Boolean); names.push('everyone');
     const uniq = [...new Set(names.map((n) => esc(n)))].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     if (!uniq.length) return html; const re = new RegExp(`@(${uniq.join('|')})(?![\\w])`, 'g'); const mine = esc(myTag());
-    const box = document.createElement('div'); box.innerHTML = html;
+    let box = chatBox27 && chatBox27.html === html ? chatBox27.box : null; chatBox27 = null; if (!box) { box = document.createElement('div'); box.innerHTML = html; }
     box.querySelectorAll('.g-chat .msg > p').forEach((p) => { const sm = p.querySelector('small'); const keep = []; Array.from(p.childNodes).forEach((n) => { if (n.nodeType === 3) keep.push(n); });
       let hit = false; keep.forEach((n) => { const raw = esc(n.textContent); if (!raw.includes('@')) return; const out = raw.replace(re, (m0, nm) => { const me2 = nm === mine || nm === 'everyone'; if (me2) hit = true; return `<b class="mn27 ${me2 ? 'me' : ''}">@${nm}</b>`; });
         if (out !== raw) { const s2 = document.createElement('span'); s2.innerHTML = out; n.replaceWith(s2); } });
@@ -1191,10 +1193,21 @@
   const hashS27 = (x) => [...String(x)].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) | 0, 7) >>> 0;
   const pickS27 = (a) => a[Math.floor(Math.random() * a.length)];
   // A friendly against a rival just ended (bot friendlies report here; player duels will too once this is live).
-  const rvResult = (uid, won) => { const r = RV()[uid]; if (!r) return; const before = rvLvl(r); if (won) r.w++; else r.l++; HN.save(); const after = rvLvl(r);
-    const gid = SO.myGuildId(); const g = gid ? gOf(gid) : {}; if (!gid || g.rvp === false) return;
-    const me = myTag(); const them = Net.name(uid); const rec = r.w === r.l ? `tied ${r.w}-${r.l}` : `${Math.max(r.w, r.l)}-${Math.min(r.w, r.l)} ${r.w > r.l ? me : them}`;
-    const txt = `${won ? `${me} beat ${them}` : `${them} beat ${me}`} · rivalry ${rec}`; const rx = { rv: { u: won ? Net.me : uid, to: won ? uid : Net.me, res: 1, lv: after, up: after !== before ? 1 : 0 } };
+  // Each rivalry keeps an overall record plus one series per battle type (Classic, Mirror Match, Draft Duel, Triple
+  // Draft, Level Field) and per side (Ground, Fleet). info: { fm, kind, bet } from the battle that just ended.
+  const RVM = ['classic', 'mirror', 'draft', 'triple', 'level'];
+  const mName = (fm) => (HN.fr26 && HN.fr26.NAME[fm]) || 'Classic';
+  const rvSer = (r, key) => { r.m = r.m || {}; return r.m[key] || { w: 0, l: 0 }; };
+  const rvResult = (uid, won, info) => { const r = RV()[uid]; if (!r) return; const before = rvLvl(r); if (won) r.w++; else r.l++;
+    const fm = RVM.includes(info && info.fm) ? info.fm : 'classic'; const side = info && info.kind === 'ship' ? 'fleet' : 'ground';
+    r.m = r.m || {}; [fm, side].forEach((k) => { const x = r.m[k] = r.m[k] || { w: 0, l: 0 }; if (won) x.w++; else x.l++; }); HN.save(); const after = rvLvl(r);
+    const bet = (info && info.bet) | 0; const gid = SO.myGuildId(); const g = gid ? gOf(gid) : {}; if (!gid || (g.rvp === false && !bet)) return;
+    // Against a real player only the winner posts, so the result shows once.
+    if (!won && !isBotU(uid) && !autoU(uid)) return;
+    const me = myTag(); const them = Net.name(uid); const x = r.m[fm]; const lead = r.w === r.l ? `tied ${r.w}-${r.l}` : `${r.w > r.l ? me : them} ${Math.max(r.w, r.l)}-${Math.min(r.w, r.l)}`;
+    const head = bet ? `${won ? me : them} won ${fmt(bet)} Beskar from ${won ? them : me}` : `${won ? `${me} beat ${them}` : `${them} beat ${me}`}`;
+    const sub = `${mName(fm)} ${Math.max(x.w, x.l)}-${Math.min(x.w, x.l)} · ${lead} ${RVNAME[after]} overall`;
+    const txt = `${head} · ${sub}`; const rx = { rv: { u: won ? Net.me : uid, to: won ? uid : Net.me, res: 1, lv: after, up: after !== before ? 1 : 0, fm, h: head, s: sub, ...(bet ? { bet } : {}) } };
     if (/^npc_/.test(gid)) npcLine(gid, uid, txt, rx, 1500); else send27(txt, rx, (m) => m.rv && m.rv.res && m.t === txt);
     rvTalk(gid, uid, r, before, after, me, them); };
   const weekTop = (gid) => { try { return SO.membersOf(gid).map((u) => ({ u: u === 'me' ? Net.me : u, w: SO.weekPoints ? SO.weekPoints(u) : 0 })).sort((a, b) => b.w - a.w).slice(0, 5).map((x) => x.u); } catch (e) { return []; } };
@@ -1211,7 +1224,7 @@
     const by = crew[Math.floor(Math.random() * crew.length)]; const pool = RV_TALK[big ? after : 'iconic'];
     const rec = `${Math.max(r.w, r.l)}-${Math.min(r.w, r.l)}`; const line = pickS27(pool).replace('{a}', me).replace('{b}', them).replace('{rec}', rec);
     otherLine(gid, by, line, null, 4500 + Math.random() * 5000); } catch (e) { /* */ } };
-  HN.rv27 = { result: rvResult, start: rvStart, challenge: rvChallenge, incoming: rvIncoming, pending: () => { const g = SO.myGuildId(); return g ? [...rvPend(g).keys()] : []; }, all: () => RV(), lvl: rvLvl };
+  HN.rv27 = { result: (u, w, i) => rvDone(u, w, i), quit: (u) => rvQuit(u), bets: () => BETS(), start: rvStart, challenge: rvChallenge, incoming: rvIncoming, pending: () => { const g = SO.myGuildId(); return g ? [...rvPend(g).keys()] : []; }, all: () => RV(), lvl: rvLvl };
   // Private cards: a challenge is seen only by the two pilots until it's accepted; a decline (or no answer in 24 hours)
   // is seen only by the challenger, then fades away for good.
   const RV_FADE = 9000;
@@ -1231,14 +1244,15 @@
       if (!mineSide || done || (v.to === Net.me && (old || (S().rvNo || {})[v.u] > l.ts))) { hideMsg(m); return false; }
       if (v.u === Net.me && old) { if (!rvGone(m, `${l.uid}|${l.ts}`)) return false; p.className = 'rv27 rv27-no'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry declined</span><b class="rv27-t">${esc(Net.name(v.to))} didn't answer within 24 hours</b><span class="rv27-s">Only you can see this.</span>`; return true; }
       if (v.u === Net.me) { p.className = 'rv27 rv27-ask'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry challenge · waiting</span><b class="rv27-t">You challenged ${esc(Net.name(v.to))}</b><span class="rv27-s">Only you two can see this. They have ${hrs(RV_TTL - (Date.now() - l.ts))} to answer.</span>`; return true; } }
-    if (v.res) { p.className = `rv27 rv27-${v.lv || 'friendly'}`; p.innerHTML = `<span class="rv27-ey">${RV_ICON[v.lv] || '⚔'} ${esc(RVNAME[v.lv] || 'Rivalry')}${v.up ? ' · level up!' : ''}</span><b class="rv27-t">${esc(l.t)}</b>`; return true; }
+    if (v.res) { p.className = `rv27 rv27-${v.lv || 'friendly'}${v.bet ? ' rv27-won' : ''}`; p.innerHTML = `<span class="rv27-ey">${v.bet ? `${IC_BSK} Beskar bet · ` : ''}${RV_ICON[v.lv] || '⚔'} ${esc(RVNAME[v.lv] || 'Rivalry')}${v.up ? ' · level up!' : ''}</span><b class="rv27-t">${esc(v.h || l.t)}</b>${v.s ? `<span class="rv27-s">${esc(v.s)}</span>` : ''}`; return true; }
     if (v.ok) { p.className = 'rv27 rv27-friendly'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry on</span><b class="rv27-t">${esc(a)} accepted ${v.to === Net.me ? 'your' : `${esc(b)}'s`} challenge</b><span class="rv27-s">${v.u === Net.me || v.to === Net.me ? 'Your friendlies against each other now keep score.' : 'Friendlies between them now keep score.'}</span>`; return true; }
     const forMe = v.to === Net.me && !RV()[v.u];
     p.className = 'rv27 rv27-ask'; p.innerHTML = `<span class="rv27-ey">⚔ Rivalry challenge</span><b class="rv27-t">${esc(a)} challenged ${esc(b)}</b>${forMe ? `<span class="rv27-s">Only you two can see this until you accept.</span><span class="rv27-b"><button type="button" class="hn-btn gold" data-rv27y="${esc(v.u)}">Accept</button><button type="button" class="hn-btn ghost" data-rv27n="${esc(v.u)}">Decline</button></span>` : ''}`; return true; };
   document.addEventListener('click', async (e) => { const t = e.target.closest && e.target.closest('[data-rv27c],[data-rv27y],[data-rv27n],[data-rv27e]'); if (!t) return; e.preventDefault(); e.stopPropagation();
+    if (t.dataset.rv27e && !t.hasAttribute('data-rv27end')) return rvSheet(t.dataset.rv27e);
     if (t.dataset.rv27e) { const u = t.dataset.rv27e; const r = RV()[u]; if (!r) return; const lv = rvLvl(r);
       const ok = await UI.confirmBox(`${RV_ICON[lv]} ${RVNAME[lv]}: ${Net.name(u)}`, `Your record: ${r.w} wins, ${r.l} losses. End this rivalry? The record is cleared and it frees a rival spot (you can have ${RV_MAX}).`, 'End rivalry');
-      if (ok) { delete RV()[u]; HN.save(); toast(`Rivalry with ${Net.name(u)} ended.`); SO.rerender(); } return; }
+      if (ok) { delete RV()[u]; Object.values(BETS()).forEach((b) => { if (b.u === u && (b.st === 'offer' || b.st === 'on')) pay(b, 'refund'); }); HN.save(); toast(`Rivalry with ${Net.name(u)} ended.`); SO.rerender(); } return; }
     if (t.dataset.rv27c) return rvChallenge(t.dataset.rv27c);
     if (t.dataset.rv27y) { const u = t.dataset.rv27y; if (Object.keys(RV()).length >= RV_MAX) return toast(`You already have ${RV_MAX} rivals. End one from the Members list first, or decline.`); rvStart(u); await send27(`accepted ${Net.name(u)}'s rivalry challenge`, { rv: { u: Net.me, to: u, ok: 1 } }, (m) => m.rv && m.rv.ok && m.rv.to === u); return; }
     if (t.dataset.rv27n) { const u = t.dataset.rv27n; const h = S(); h.rvNo = h.rvNo || {}; h.rvNo[u] = Date.now(); HN.save(); toast('Challenge declined. Only they will see it.'); SO.rerender(); const gid = SO.myGuildId();
@@ -1254,6 +1268,107 @@
   document.addEventListener('change', (e) => { const t = e.target.closest && e.target.closest('[data-rv27s],[data-rv27me]'); if (!t) return;
     if (t.dataset.rv27me != null) { S().norv = !t.checked; HN.save(); toast(t.checked ? 'Rivalries are on.' : 'Rivalries are off.'); return; }
     const gid = SO.myGuildId(); if (!gid || !SO.canManage(gid)) return; save27(gid, { [t.dataset.rv27s]: !!t.checked }, 'Saved.'); });
+  // ---- Rivalry battles and Beskar bets (2.7 test build until approved) ----
+  // Tap a rival's record on the Members list: the overall record, one row per battle type, a Battle button and End
+  // rivalry. A battle can carry a Beskar bet: the same amount from each pilot, taken out of both accounts when the bet
+  // is agreed, so if one leaves the other still gets paid. Leaving before the first turn refunds both. Bets need
+  // level 25, both pilots in the same guild, and at most 5 bet battles a day. Bots take bets or turn them down.
+  const BET_AMTS = [100, 250, 500, 1000, 2000]; const BET_DAY = 5; const BET_LVL = 25; const BET_TTL = 864e5;
+  const BETS = () => { const h = S(); h.rvBets = h.rvBets || {}; return h.rvBets; };
+  const myLvl = () => ((root.Player.state.account || {}).level | 0);
+  const bDay = () => Math.floor(Date.now() / 864e5);
+  const betsToday = () => { const b = S().rvBd; return b && b.d === bDay() ? b.n | 0 : 0; };
+  const betCount = (k) => { const h = S(); const d = bDay(); if (!h.rvBd || h.rvBd.d !== d) h.rvBd = { d, n: 0 }; h.rvBd.n = Math.max(0, (h.rvBd.n | 0) + k); };
+  const bskHave = () => S().beskar | 0;
+  const bskAdd = (n) => { const h = S(); h.beskar = (h.beskar | 0) + n; };
+  const isAuto = (u) => isBotU(u) || autoU(u);
+  const sameGuild = (u) => { const gid = SO.myGuildId(); try { return !!gid && SO.membersOf(gid).includes(u); } catch (e) { return false; } };
+  const betOk = (u, a) => { if (myLvl() < BET_LVL) return 'Bets unlock at level 25.'; if (!sameGuild(u)) return 'Bets are only between rivals in the same guild.';
+    if (betsToday() >= BET_DAY) return `That's ${BET_DAY} bet battles today. More tomorrow.`; if (bskHave() < a) return `You need ${fmt(a)} Beskar for that bet.`;
+    if (Object.values(BETS()).some((b) => b.st !== 'done' && b.u === u)) return `You already have a bet open with ${Net.name(u)}.`; return ''; };
+  const betOf = (u, sts) => Object.values(BETS()).find((b) => b.u === u && sts.includes(b.st));
+  const pay = (b, out) => { if (!b || b.st === 'done') return; b.st = 'done'; b.out = out; b.end = Date.now();
+    if (out === 'won') bskAdd(b.a * 2); else if (out === 'refund') { bskAdd(b.a); betCount(-1); }
+    const B = BETS(); Object.keys(B).forEach((k) => { if (B[k].st === 'done' && Date.now() - (B[k].end || 0) > 3 * 864e5) delete B[k]; }); HN.save(); };
+  let turns27 = 0; const turnsNow = () => { try { const b = root.BattleUI && root.BattleUI.battle; return b ? b.turnCount | 0 : 0; } catch (e) { return 0; } };
+  if (UI.hooks) (UI.hooks.battleEnd = UI.hooks.battleEnd || []).unshift((b) => { turns27 = b ? b.turnCount | 0 : 0; });
+  // A battle against a rival ended. Fewer than 2 turns (nobody acted) refunds the bet and leaves the record alone.
+  const rvDone = (u, won, info) => { const b = betOf(u, ['live', 'on']); if (b && turns27 < 2) { pay(b, 'refund'); toast(`Bet refunded: the battle ended before the first turn. ${fmt(b.a)} Beskar back.`); return; }
+    rvResult(u, won, { ...(info || {}), bet: b ? b.a : 0 }); if (b) { pay(b, won ? 'won' : 'lost'); if (won) toast(`You won ${fmt(b.a)} Beskar from ${Net.name(u)}!`); } };
+  // Left a bot battle early: before the first turn refunds, after it counts as a loss.
+  const rvQuit = (u) => { const b = betOf(u, ['live']); if (!b) return; const t = turnsNow(); turns27 = t; if (t < 2) { pay(b, 'refund'); toast(`Bet refunded. ${fmt(b.a)} Beskar back.`); return; } rvResult(u, false, { fm: b.fm, kind: b.k, bet: b.a }); pay(b, 'lost'); };
+  // Live friendlies against a rival (real players) count too.
+  if (HN.duelDone && !HN.duelDone.__rv27) { const base = HN.duelDone; HN.duelDone = function (p, won) { try { const M = HN.Duel && HN.Duel.match; if (RV_ON() && M && M.fr && M.by && RV()[M.by] && M.result !== 'draw') rvDone(M.by, won, { fm: M.fm || 'classic', kind: M.kind }); } catch (e) { /* */ } return base.apply(this, arguments); }; HN.duelDone.__rv27 = 1; }
+  // The page closed mid-battle: remember whether the first turn had happened, so the next visit settles it fairly.
+  addEventListener('pagehide', () => { try { const B = BETS(); const t = turnsNow(); let ch = false; Object.values(B).forEach((b) => { if ((b.st === 'live' || b.st === 'on') && t >= 2 && root.BattleUI && root.BattleUI.params) { const p = root.BattleUI.params; const opp = p.hn === 'botfr' ? p.uid : p.hn === 'duel' && HN.Duel && HN.Duel.match ? HN.Duel.match.by : null; if (opp === b.u) { b.started = 1; ch = true; } } }); if (ch) HN.save(); } catch (e) { /* */ } });
+  const betSweep = () => { if (!RV_ON()) return; try { if (UI.App.battleActive) return; const now = Date.now(); Object.values(BETS()).forEach((b) => { if (b.st === 'done') return;
+    if (b.started) { rvResult(b.u, false, { fm: b.fm, kind: b.k, bet: b.a }); pay(b, 'lost'); return; }
+    if (b.st === 'live' && now - (b.lt || b.at) > 30 * 60000) { pay(b, 'refund'); return; }
+    if ((b.st === 'offer' || b.st === 'on') && now - b.at > BET_TTL) pay(b, 'refund'); }); } catch (e) { /* */ } };
+  setTimeout(betSweep, 5000);
+  // Small drawn icons (no emoji): Ground trooper helmet, Fleet starfighter, a Beskar ingot.
+  const SVG27 = (d, vb) => `<svg class="ic27" viewBox="${vb || '0 0 24 24'}" aria-hidden="true">${d}</svg>`;
+  const IC_GROUND = SVG27('<path d="M12 3c-4.4 0-7.5 3.2-7.5 7.6V14l2 1.2V19l3 2h5l3-2v-3.8l2-1.2v-3.4C19.5 6.2 16.4 3 12 3z" fill="currentColor" opacity=".9"/><path d="M7 11.5h4l-1 3H8zM13 11.5h4l-1 3h-2z" fill="#0b1428"/>');
+  const IC_FLEET = SVG27('<path d="M12 2l2.2 7.5L21 13v2l-6.6-1.4L13 20l2.5 1.6V23L12 22l-3.5 1v-1.4L11 20l-1.4-6.4L3 15v-2l6.8-3.5z" fill="currentColor"/>');
+  const IC_BSK = SVG27('<path d="M5 9h14l3 8H2z" fill="#9fb2c6"/><path d="M5 9h14l-2 2H7z" fill="#e8f0f8"/><path d="M2 17h20l-1.5 2h-17z" fill="#5f7286"/>');
+  const MODE_ICON = { classic: '⚔', mirror: '⧉', draft: '◈', triple: '⚡', level: '⚖', ground: IC_GROUND, fleet: IC_FLEET };
+  const rowRec = (x) => (x.w + x.l ? `${x.w}-${x.l}` : '—');
+  const rvSheet = (u, pick) => { const r = RV()[u]; if (!r) return; const lv = rvLvl(r); const nm = Net.name(u);
+    const rows = [...RVM.map((k) => [k, mName(k)]), ['ground', 'Ground'], ['fleet', 'Fleet']].map(([k, n]) => { const x = rvSer(r, k); const tot = x.w + x.l; return `<div class="rv27s-row${tot ? '' : ' none'}"><i aria-hidden="true">${MODE_ICON[k]}</i><span>${esc(n)}</span><em><b style="width:${tot ? Math.round(100 * x.w / tot) : 0}%"></b></em><strong>${rowRec(x)}</strong></div>`; }).join('');
+    const lead = r.w === r.l ? 'All square' : r.w > r.l ? 'You lead' : `${esc(nm)} leads`;
+    const m = UI.openModal(`<div class="hn-result rv27s rv27-${lv}" data-noswipe><p class="rv27-ey" style="margin:0">${RV_ICON[lv]} ${esc(RVNAME[lv])}</p><h3 style="margin:2px 0 6px">You vs ${esc(nm)}</h3>
+      <div class="rv27s-big"><b>${r.w}</b><span>–</span><b>${r.l}</b></div><p class="rv27s-lead">${lead} · overall</p><div class="rv27s-rows">${rows}</div><div data-rv27pick></div>
+      <div class="modal-actions"><button type="button" class="btn" data-rv27e="${esc(u)}" data-rv27end>End rivalry</button><button type="button" class="btn btn-primary" data-rv27bat>⚔ Battle</button></div></div>`, { small: true });
+    const md = m.root; const st = { fm: 'classic', k: 'character', a: 0 };
+    const pickHtml = () => { const canBet = myLvl() >= BET_LVL && sameGuild(u); const left = BET_DAY - betsToday();
+      return `<div class="rv27p"><p class="rv27p-l">Battle type</p><div class="rv27p-c">${RVM.map((k) => `<button type="button" class="${st.fm === k ? 'on' : ''}" data-rv27fm="${k}">${MODE_ICON[k]} ${esc(mName(k))}</button>`).join('')}</div>
+        <p class="rv27p-l">Side</p><div class="rv27p-c">${[['character', 'Ground', IC_GROUND], ['ship', 'Fleet', IC_FLEET]].map(([k, n, ic]) => `<button type="button" class="${st.k === k ? 'on' : ''}" data-rv27k="${k}">${ic} ${n}</button>`).join('')}</div>
+        ${canBet ? `<p class="rv27p-l">Beskar bet <small>same from each of you · ${left > 0 ? `${left} of ${BET_DAY} left today` : 'none left today'} · you have ${fmt(bskHave())}</small></p><div class="rv27p-c">${[0, ...BET_AMTS].map((a) => `<button type="button" class="${st.a === a ? 'on' : ''}" data-rv27a="${a}" ${a && (a > bskHave() || left <= 0) ? 'disabled' : ''}>${a ? `${IC_BSK} ${fmt(a)}` : 'No bet'}</button>`).join('')}</div>${st.a ? `<p class="rv27p-n">Winner takes ${fmt(st.a * 2)} Beskar. Both stakes come out when the bet is agreed. Leaving before the first turn refunds both.</p>` : ''}` : ''}</div>`; };
+    const showPick = () => { md.querySelector('.rv27s-rows').hidden = true; md.querySelector('[data-rv27pick]').innerHTML = pickHtml(); const b = md.querySelector('[data-rv27bat]'); b.textContent = st.a ? `Offer bet · ${fmt(st.a)}` : 'Start battle'; b.dataset.go = '1'; };
+    md.addEventListener('click', (e) => { const t = e.target.closest('button'); if (!t || t.disabled) return;
+      if (t.dataset.rv27fm) { st.fm = t.dataset.rv27fm; showPick(); } else if (t.dataset.rv27k) { st.k = t.dataset.rv27k; showPick(); } else if (t.dataset.rv27a != null) { st.a = +t.dataset.rv27a | 0; showPick(); }
+      else if ('rv27bat' in t.dataset) { if (!t.dataset.go) { showPick(); return; } m.close(); rvBattle(u, st.fm, st.k, st.a); } });
+    if (pick) showPick(); };
+  const launch = (u, fm, k) => { if (UI.App.battleActive) return toast('Finish your battle first.');
+    if (isAuto(u)) { if (!HN.botBrain || !HN.botBrain.start) return toast('Battles are loading. Try again in a moment.'); if (HN.fr26) HN.fr26.srDrop(u); HN.botBrain.start(u, k, true, fm); return; }
+    const on = HN.Duel && (HN.Duel.peers || []).some((p) => p.by === u); if (!on || !HN.Duel.challengeFriend) return toast(`${Net.name(u)} isn't online right now. Try again when they are.`);
+    HN.Duel.challengeFriend({ peer: u, by: u, nm: Net.name(u) }, k, false, fm, null); };
+  // A bot looks at the stake, its mood and the record before it answers.
+  const botTakes = (u, a) => { const r = RV()[u] || { w: 0, l: 0 }; const base = { 100: 0.9, 250: 0.85, 500: 0.75, 1000: 0.6, 2000: 0.45 }[a] || 0.5;
+    const mood = ((hashS27(`${u}:bet:${bDay()}`) % 21) - 10) / 100; const grudge = r.w - r.l >= 3 ? 0.12 : r.l - r.w >= 3 ? -0.08 : 0; return Math.random() < Math.min(0.95, Math.max(0.1, base + mood + grudge)); };
+  const rvBattle = (u, fm, k, a) => { if (!RV()[u]) return; const nm = Net.name(u);
+    if (!a) return launch(u, fm, k);
+    const why = betOk(u, a); if (why) return toast(why);
+    if (isAuto(u)) { toast(`Offering ${nm} a ${fmt(a)} Beskar bet…`); setTimeout(() => {
+      if (!botTakes(u, a)) return toast(pickS27([`${nm} turned down the bet. Maybe a smaller one?`, `${nm}: "not today." Bet declined.`, `${nm} passed on the ${fmt(a)} Beskar bet.`]));
+      if (betOk(u, a)) return toast(betOk(u, a)); const id = `b${Date.now().toString(36)}`; bskAdd(-a); betCount(1); BETS()[id] = { id, u, a, fm, k, st: 'live', at: Date.now(), lt: Date.now() }; HN.save();
+      toast(`${nm} took the bet: ${fmt(a)} Beskar each. Winner takes ${fmt(a * 2)}.`); launch(u, fm, k); }, 1600 + Math.random() * 1400); return; }
+    const id = `b${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`; bskAdd(-a); betCount(1); BETS()[id] = { id, u, a, fm, k, st: 'offer', at: Date.now(), mine: 1 }; HN.save();
+    send27(`offered ${nm} a ${fmt(a)} Beskar bet battle`, { rb: { u: Net.me, to: u, id, a, fm, k } }, (x) => x.rb && x.rb.id === id);
+    toast(`Bet offered. ${fmt(a)} Beskar is held until ${nm} answers (24 hours). Declined or no answer gives it back.`); };
+  // Bet cards in chat (real players): only the two pilots ever see them.
+  const rbAns = (lines) => { const a = new Map(); lines.forEach((l) => { const v = l.rb; if (v && v.id && (v.ok || v.no)) a.set(v.id, v.ok ? 'ok' : 'no'); }); return a; };
+  const rbView = (p, l, m, ans) => { const v = l.rb; if (!v || !v.id) return false; const mine = v.u === Net.me; const forMe = v.to === Net.me; if (v.ok || v.no || (!mine && !forMe)) { hideMsg(m); return false; }
+    const B = BETS(); const b = B[v.id]; const an = ans.get(v.id); const old = Date.now() - l.ts > BET_TTL; const what = `${esc(mName(v.fm))} · ${v.k === 'ship' ? 'Fleet' : 'Ground'} · ${fmt(v.a | 0)} Beskar each`;
+    if (mine) { if (!b || b.st === 'done') { hideMsg(m); return false; }
+      if (an === 'no') { pay(b, 'refund'); hideMsg(m); toast(`${Net.name(v.to)} turned down your bet. ${fmt(b.a)} Beskar back.`); return false; }
+      if (an === 'ok' && b.st === 'offer') { b.st = 'on'; b.at = Date.now(); HN.save(); }
+      p.className = 'rv27 rv27-ask rb27'; p.innerHTML = `<span class="rv27-ey">${IC_BSK} Bet battle${b.st === 'offer' ? ' · waiting' : ' · on!'}</span><b class="rv27-t">You vs ${esc(Net.name(v.to))}</b><span class="rv27-s">${what}. Only you two can see this.</span>${b.st !== 'offer' ? `<span class="rv27-b"><button type="button" class="hn-btn gold" data-rb27go="${esc(v.id)}">Start battle</button></span>` : ''}`; return true; }
+    if (an || old || (B[v.id] && B[v.id].st === 'done')) { hideMsg(m); return false; }
+    if (myLvl() < BET_LVL) { hideMsg(m); if (!(S().rbAuto || {})[v.id]) { const h = S(); h.rbAuto = h.rbAuto || {}; h.rbAuto[v.id] = 1; HN.save(); send27('declined the bet', { rb: { u: Net.me, to: v.u, id: v.id, no: 1 } }, (x) => x.rb && x.rb.id === v.id && x.rb.no); } return false; }
+    const took = B[v.id] && B[v.id].st !== 'done';
+    p.className = 'rv27 rv27-ask rb27'; p.innerHTML = `<span class="rv27-ey">${IC_BSK} Bet battle</span><b class="rv27-t">${esc(Net.name(v.u))} bets you</b><span class="rv27-s">${what}. Winner takes ${fmt((v.a | 0) * 2)}. Only you two can see this.</span>${took ? `<span class="rv27-s">You're in. ${esc(Net.name(v.u))} starts the battle.</span>` : `<span class="rv27-b"><button type="button" class="hn-btn gold" data-rb27y="${esc(v.id)}">Accept</button><button type="button" class="hn-btn ghost" data-rb27n="${esc(v.id)}">Decline</button></span>`}`; return true; };
+  document.addEventListener('click', async (e) => { const t = e.target.closest && e.target.closest('[data-rb27y],[data-rb27n],[data-rb27go]'); if (!t) return; e.preventDefault(); e.stopPropagation(); const gid = SO.myGuildId(); if (!gid) return;
+    const id = t.dataset.rb27y || t.dataset.rb27n || t.dataset.rb27go; const L = SO.chatLines(gid).find((l) => l.rb && l.rb.id === id && !l.rb.ok && !l.rb.no); const v = L && L.rb; if (!v) return;
+    if (t.dataset.rb27go) { const b = BETS()[id]; if (!b || b.st === 'done') return; b.st = 'live'; b.lt = Date.now(); HN.save(); return launch(b.u, b.fm, b.k); }
+    if (t.dataset.rb27n) { const h = S(); h.rbAuto = h.rbAuto || {}; h.rbAuto[id] = 1; HN.save(); await send27('declined the bet', { rb: { u: Net.me, to: v.u, id, no: 1 } }, (x) => x.rb && x.rb.id === id && x.rb.no); toast('Bet declined.'); SO.rerender(); return; }
+    if (!RV()[v.u]) return toast(`You and ${Net.name(v.u)} aren't rivals any more.`); const why = betOk(v.u, v.a | 0); if (why) return toast(why);
+    bskAdd(-(v.a | 0)); betCount(1); BETS()[id] = { id, u: v.u, a: v.a | 0, fm: RVM.includes(v.fm) ? v.fm : 'classic', k: v.k === 'ship' ? 'ship' : 'character', st: 'on', at: Date.now() }; HN.save();
+    await send27('accepted the bet', { rb: { u: Net.me, to: v.u, id, ok: 1 } }, (x) => x.rb && x.rb.id === id && x.rb.ok); toast(`Bet on: ${fmt(v.a | 0)} Beskar each. ${Net.name(v.u)} starts the battle.`); SO.rerender(); }, true);
+  if (RV_ON()) { const st = document.createElement('style'); st.textContent = `.rv27s{text-align:left}.rv27s-big{display:flex;justify-content:center;align-items:baseline;gap:10px;font:800 40px Oxanium,sans-serif;line-height:1}.rv27s-big span{opacity:.5;font-size:28px}.rv27s-lead{text-align:center;margin:2px 0 10px;color:#a9b8d8;font-size:13px}
+.rv27s-rows{display:grid;gap:5px}.rv27s-row{display:grid;grid-template-columns:22px minmax(0,1fr) 70px 44px;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;background:#0b1428;border:1px solid #1e2c48;font-size:14px}.rv27s-row.none{opacity:.55}.rv27s-row i{font-style:normal;text-align:center}.rv27s-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rv27s-row em{height:6px;border-radius:3px;background:#3a1420;overflow:hidden}.rv27s-row em b{display:block;height:100%;background:#4ade80}.rv27s-row strong{text-align:right;font:800 14px Oxanium,sans-serif}
+.rv27p{margin-top:10px}.rv27p-l{margin:8px 0 4px;font:800 12px Oxanium,sans-serif;color:#ffb23f;letter-spacing:.03em}.rv27p-l small{font:500 12px system-ui,sans-serif;color:#a9b8d8;letter-spacing:0}.rv27p-c{display:flex;flex-wrap:wrap;gap:6px}.rv27p-c button{min-height:36px;padding:6px 10px;border-radius:10px;border:1px solid #2a3a5a;background:#0b1428;color:#dfe9f6;font:700 13px system-ui,sans-serif;cursor:pointer}.rv27p-c button.on{border-color:#ffb23f;background:#2a1e08;color:#fff}.rv27p-c button:disabled{opacity:.4;cursor:default}.rv27p-n{margin:6px 0 0;color:#a9b8d8;font-size:12.5px}
+.g-chat .msg>p.rv27-won{border-color:#ffd23f!important;background:linear-gradient(110deg,#1a1404,#2a2008)!important}.rv27-won .rv27-ey{color:#ffd23f}.ic27{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.rv27s-row i .ic27{color:#9fc4ff}.rv27p-c button{display:inline-flex;align-items:center;gap:5px}`; document.head.appendChild(st); }
   if (RV_ON()) { const st = document.createElement('style'); st.textContent = `.rv27-m{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:4px 9px;border-radius:999px;font:700 12px Oxanium,sans-serif;white-space:nowrap;border:1px solid #2a3a5a;background:#0b1428;color:#c8d4ea;vertical-align:middle}
 button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-go:focus-visible{border-color:#ffb23f;color:#fff}
 .rv27-friendly{border-color:#4ac0ff;color:#bfe6ff}.rv27-heated{border-color:#ff8a3a;color:#ffd0b0;background:#2a1408}.rv27-nemesis{border-color:#ff3a5a;color:#fff;background:#3a0a14}
@@ -1265,12 +1380,13 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
 .rv27-ey{font:800 11px Oxanium,sans-serif;letter-spacing:.04em;color:#ffb23f}.rv27-t{font-size:15px}.rv27-s{color:#a9b8d8;font-size:13px}.rv27-b{display:flex;gap:8px;margin-top:6px}`; document.head.appendChild(st); }
   const promoView = (body, gid) => { try {
     const lvls = new Set(SO.chatLines(gid).filter((l) => l.gx && l.gx.k === 'lvl').map((l) => l.gx.n | 0)); body.querySelectorAll('.g-chat p.sys').forEach((p) => { const m = /levelled the guild up to level (\d+)/.exec(p.textContent); if (m && lvls.has(+m[1])) p.remove(); });
-    const lines = SO.chatLines(gid).filter((l) => (l.pr && l.pr.u) || l.rc || l.gx || (l.pl && l.pl.id) || (l.rv && l.rv.u));
-    const plFresh = new Set(lines.filter((l) => l.pl && l.pl.id).slice(-3)); const rvAnsNow = rvAns(lines); const ALL27 = SO.chatLines(gid); const AGE27 = new Map(); ALL27.forEach((x, i) => AGE27.set(x, ALL27.length - 1 - i)); const stale27 = (l) => Date.now() - l.ts > 2 * 864e5 || (AGE27.get(l) | 0) > 40; if (RV_ON()) rvMarks(body); if (RV_ON()) lines.forEach((l) => { const v = l.rv; if (v && v.ok && !v.res && (v.u === Net.me || v.to === Net.me) && l.ts <= Date.now()) rvStart(v.u === Net.me ? v.to : v.u); });
+    const lines = SO.chatLines(gid).filter((l) => (l.pr && l.pr.u) || l.rc || l.gx || (l.pl && l.pl.id) || (l.rv && l.rv.u) || (l.rb && l.rb.id));
+    const plFresh = new Set(lines.filter((l) => l.pl && l.pl.id).slice(-3)); const rvAnsNow = rvAns(lines); const rbAnsNow = rbAns(lines); const ALL27 = SO.chatLines(gid); const AGE27 = new Map(); ALL27.forEach((x, i) => AGE27.set(x, ALL27.length - 1 - i)); const stale27 = (l) => Date.now() - l.ts > 2 * 864e5 || (AGE27.get(l) | 0) > 40; if (RV_ON()) rvMarks(body); if (RV_ON()) lines.forEach((l) => { const v = l.rv; if (v && v.ok && !v.res && (v.u === Net.me || v.to === Net.me) && l.ts <= Date.now()) rvStart(v.u === Net.me ? v.to : v.u); });
     lines.forEach((l) => { const btn = body.querySelector(`[data-hn="grx"][data-u="${CSS.escape(String(l.uid))}"][data-ts="${l.ts}"]`); const m = btn && btn.closest('.msg'); if (!m) return; const p = m.querySelector(':scope > p'); if (!p) return;
       const keep = p.querySelector('.g-rx'); const sm = p.querySelector('small');
       if (l.rv && (l.rv.ok || l.rv.res) && stale27(l)) { m.hidden = true; m.style.display = 'none'; return; }
-      if (l.rv) { if (rvView(p, l, m, rvAnsNow)) m.classList.add('pr27m'); if (l.rv.ok && (l.rv.u === Net.me || l.rv.to === Net.me)) rvStart(l.rv.u === Net.me ? l.rv.to : l.rv.u); }
+      if (l.rb) { if (!RV_ON()) { hideMsg(m); return; } if (rbView(p, l, m, rbAnsNow)) m.classList.add('pr27m'); }
+      else if (l.rv) { if (rvView(p, l, m, rvAnsNow)) m.classList.add('pr27m'); if (l.rv.ok && (l.rv.u === Net.me || l.rv.to === Net.me)) rvStart(l.rv.u === Net.me ? l.rv.to : l.rv.u); }
       else if (l.pl) { if (stale27(l)) { m.hidden = true; m.style.display = 'none'; return; } if (pullView(p, l, plFresh.has(l))) m.classList.add('pr27m', 'pl27m'); }
       else if (l.gx) { const v = gxView(p, l, gid); if (!v) return; m.classList.add('pr27m'); p.className = v[0]; p.innerHTML = v[1]; }
       else if (l.pr) { const col = /^#[0-9a-f]{3,8}$/i.test(l.pr.c || '') ? l.pr.c : '#ffd23f'; const note = l.pr.n ? (SO.SAFE.ok(String(l.pr.n)) ? String(l.pr.n) : '') : '';

@@ -215,8 +215,8 @@
 
   // ---------- Against a bot friend: the same modes, the bot picks for itself ----------
   // Resolves with { mine, theirs } (Level 30 ★5 entries), or null for Classic, or false if you left.
-  function local(uid, kind, botSq) {
-    const fm = mode(); const seed = 1 + Math.floor(Math.random() * 2e9); const who = (HN.botChatApi && HN.botChatApi.BF()[uid] && HN.botChatApi.BF()[uid].name) || 'Your friend';
+  function local(uid, kind, botSq, fmO) {
+    const fm = MODES.includes(fmO) ? fmO : mode(); const seed = 1 + Math.floor(Math.random() * 2e9); const who = (HN.botChatApi && HN.botChatApi.BF()[uid] && HN.botChatApi.BF()[uid].name) || 'Your friend';
     if (fm === 'classic') return Promise.resolve(null);
     if (fm === 'level') return Promise.resolve({ mine: (HN.squadEntries(kind) || []).map((e) => ({ ...e, ...LV })), theirs: botSq.map((e) => ({ ...e, ...LV })), fm });
     if (fm === 'mirror') { const sq = entries(mirrorSquad(seed, kind)); return new Promise((res) => { reveal({ mine: sq }, { live: () => true, fight: () => res({ mine: sq, theirs: sq.map((e) => ({ ...e })), fm }) }); }); }
