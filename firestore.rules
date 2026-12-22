@@ -419,23 +419,14 @@ service cloud.firestore {
       }
       match /blim/{uid} {
         allow read: if isMe(uid);
-        // Bug report sends per day ('d' = UTC day number). The older per-hour form ('h') still works for pages
-        // that haven't updated yet.
-        allow create, update: if isMe(uid) && (
-          (data().keys().hasOnly(['d', 'n'])
-            && data().d is int && data().n is int && data().n >= 1 && data().n <= 3
-            && data().d >= math.floor(request.time.toMillis() / 86400000) - 1
-            && data().d <= math.floor(request.time.toMillis() / 86400000) + 1
-            && ((resource == null && data().n == 1)
-              || (resource != null && resource.data.get('d', 0) != data().d && data().d > resource.data.get('d', 0) && data().n == 1)
-              || (resource != null && resource.data.get('d', 0) == data().d && data().n == resource.data.n + 1)))
-          || (data().keys().hasOnly(['h', 'n'])
-            && data().h is int && data().n is int && data().n >= 1 && data().n <= 2
-            && data().h >= math.floor(request.time.toMillis() / 3600000) - 1
-            && data().h <= math.floor(request.time.toMillis() / 3600000) + 1
-            && ((resource == null && data().n == 1)
-              || (resource != null && resource.data.get('h', 0) != data().h && data().h > resource.data.get('h', 0) && data().n == 1)
-              || (resource != null && resource.data.get('h', 0) == data().h && data().n == resource.data.n + 1))));
+        // Bug report sends per day ('d' = UTC day number), at most 3.
+        allow create, update: if isMe(uid) && data().keys().hasOnly(['d', 'n'])
+          && data().d is int && data().n is int && data().n >= 1 && data().n <= 3
+          && data().d >= math.floor(request.time.toMillis() / 86400000) - 1
+          && data().d <= math.floor(request.time.toMillis() / 86400000) + 1
+          && ((resource == null && data().n == 1)
+            || (resource != null && resource.data.get('d', 0) != data().d && data().d > resource.data.get('d', 0) && data().n == 1)
+            || (resource != null && resource.data.get('d', 0) == data().d && data().n == resource.data.n + 1));
       }
       match /acct/{uid} {
         function acctOk() {

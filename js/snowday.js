@@ -155,6 +155,24 @@
     if (changed) { save(); refresh(); badge(); }
   }
   const add = (h, i, n = 1) => { h.p[i] = (h.p[i] | 0) + n; };
+  // The "equip a holiday item" door counts as soon as any holiday item is actually worn, wherever it was equipped
+  // (cosmetics, profile, card skins): a holiday card skin, or a Snow Day / Life Day frame, banner, profile picture,
+  // win screen, card back, crate theme or attack colour. Checked when the game saves (equipping always saves) and
+  // when the Snow Day screen opens; it only looks while that door is still waiting.
+  const EQI = SD.DAYS.findIndex((x) => x.m && x.m.k === 'equip');
+  const holidayWorn = () => { try {
+    const st = Player.state || {}; const own = (st.sd26 && st.sd26.own) || {}; const sk = (st.skins26 && st.skins26.eq) || {};
+    if (Object.keys(sk).some((id) => sk[id] && own['skin:' + id])) return true;
+    const H = root.HN && root.HN.S ? root.HN.S() : null; const pr = (H && H.prof) || {}; const c = (H && H.cos) || {};
+    const worn = JSON.stringify([pr.av, pr.frame, pr.ban, c.eq && c.eq.wi, c.eq && c.eq.po, c.eq && c.eq.in, c.pk, c.cbk, st.b25 && st.b25.col]);
+    return /"(sd_|lib_sd_|pf25_ld_|lifeday)|:"(sd_|lib_sd_|pf25_ld_|lifeday)/.test(worn);
+  } catch (e) { return false; } };
+  let eqBusy = false;
+  function eqCheck() {
+    if (eqBusy || EQI < 0 || !live() || EQI > dayNo()) return; const h = S(); if (h.d[EQI] || (h.p[EQI] | 0) >= 1 || !holidayWorn()) return;
+    eqBusy = true; try { add(h, EQI); h.eq = 1; save(); refresh(); badge(); if (UI.toast) UI.toast('🎄 Holiday item equipped! A Snow Day door is ready to open.'); } finally { eqBusy = false; }
+  }
+  if (Player && Player.save && !Player.save.__sdeq) { const ps = Player.save; Player.save = function () { const r = ps.apply(this, arguments); if (!eqBusy) { try { eqCheck(); } catch (e) { /* */ } } return r; }; Player.save.__sdeq = 1; }
   const isWookiee = (id) => /chewbacca|wookiee|tarfful|krrsantan|zaalbar|lowbacca/.test(id);
   function onBattle(battle, params, won) {
     if (!params || params.type === 'tutorial' || params.type === 'preview') return;
@@ -402,6 +420,7 @@
   const loadUI = () => uiP || (uiP = (async () => { addFont(); await loadArt(); if (!root.SDX) await addScript('js/snowday-x.js'); if (!root.SnowDayUI) await addScript('js/snowday-ui.js'); })().catch(() => { uiP = null; }));
   let opening = false;
   function open(panel) {
+    try { eqCheck(); } catch (e) { /* */ }
     if (!on() || opening) return; opening = true;
     const sp = document.createElement('div'); sp.className = 'sd-wait'; sp.innerHTML = '<span></span>'; document.body.appendChild(sp);
     loadUI().then(() => { sp.remove(); opening = false; if (!root.SnowDayUI) { toast('Snow Day could not load. Check your connection and try again.'); return; } bump((i, m, h) => { if (m.k === 'login' && (i < N - 1 || dayNo() >= N - 1)) h.p[i] = 1; }); root.SnowDayUI.mount(panel); });
