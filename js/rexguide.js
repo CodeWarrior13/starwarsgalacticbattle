@@ -17,8 +17,14 @@
   const ui = () => root.UI;
   const U22 = () => root.Update22;
   const on = () => !!(U22() && (U22().on() || (U22().test && U22().test())));
-  const seen = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
-  const mark = (k) => { const s = seen(); s[k] = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ignore */ } };
+  // What Rex has already shown lives in the save too (so it follows the account to any device), and in this
+  // device's storage. A save from before that, from a pilot past level 15, counts the profile walk and the Friends
+  // lesson as seen.
+  const local = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const seen = () => { const P = root.Player; const st = P && P.state; const l = local(); if (!st) return l;
+    if (!st.rexSeen || typeof st.rexSeen !== 'object') { st.rexSeen = { ...l }; const lv = ((st.account || {}).level | 0); const tut = st.tutorial || {}; if (lv >= 15 && (tut.done || tut.badge || tut.skipped)) { if (!st.rexSeen.tour) st.rexSeen.tour = Date.now(); if (!st.rexSeen.fr5) st.rexSeen.fr5 = Date.now(); } }
+    return { ...st.rexSeen, ...l }; };
+  const mark = (k) => { const s = local(); s[k] = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* ignore */ } const P = root.Player; if (P && P.state) { P.state.rexSeen = { ...(P.state.rexSeen || {}), [k]: s[k] }; try { P.save(); } catch (e) { /* */ } } };
   const $ = (sel) => document.querySelector(sel);
   const frOn = () => !!(root.Friends && root.Friends.unlocked());
   const named = () => !!(root.Player && root.Player.state.hn && root.Player.state.hn.prof && root.Player.state.hn.prof.tag);

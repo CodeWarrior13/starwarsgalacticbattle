@@ -3203,23 +3203,23 @@
     at(REVEAL, () => reveal(false));
   }
 
-  // The first time a secret feat is earned it plays by itself.
-  function markFeatSeen(id) {
-    let seen = [];
-    try { seen = JSON.parse(localStorage.getItem('swcg-feats-seen') || '[]'); } catch (e) { seen = []; }
-    if (seen.includes(id)) return;
-    seen.push(id);
-    try { localStorage.setItem('swcg-feats-seen', JSON.stringify(seen)); } catch (e) { /* storage unavailable */ }
-  }
+  // The first time a feat is earned it plays by itself. Which ones have played lives in the save as well as on this
+  // device, so logging in on another device (or after clearing storage) never replays them. A save from before
+  // that counts everything it had already earned as seen, the first time it loads.
+  const featLocal = () => { try { return JSON.parse(localStorage.getItem('swcg-feats-seen') || '[]'); } catch (e) { return []; } };
+  function featSeenSet() { const st = Player.state; const l = featLocal(); return new Set([...l, ...(st && Array.isArray(st.featSeen) ? st.featSeen : [])]); }
+  function seedFeatSeen(but) { try { const st = Player.state; if (!st || Array.isArray(st.featSeen)) return; let earned = []; try { earned = achievements().filter((a) => a.id && a.id !== but && a.have >= a.need).map((a) => a.id); } catch (e) { earned = []; } st.featSeen = [...new Set([...featLocal(), ...earned])]; } catch (e) { /* */ } }
+  function addFeatSeen(id) { const l = featLocal(); if (!l.includes(id)) { l.push(id); try { localStorage.setItem('swcg-feats-seen', JSON.stringify(l)); } catch (e) { /* storage unavailable */ } }
+    const st = Player.state; if (st) { if (!Array.isArray(st.featSeen)) st.featSeen = []; if (!st.featSeen.includes(id)) { st.featSeen.push(id); try { Player.save(); } catch (e) { /* */ } } } }
+  if (Player && Player.load && !Player.load.__fs) { const pl = Player.load; Player.load = function () { const r = pl.apply(this, arguments); seedFeatSeen(); return r; }; Player.load.__fs = 1; }
+  function markFeatSeen(id) { if (featSeenSet().has(id)) return; addFeatSeen(id); }
 
   function celebrateFeat(id) {
-    let seen = [];
-    try { seen = JSON.parse(localStorage.getItem('swcg-feats-seen') || '[]'); } catch (e) { seen = []; }
-    if (seen.includes(id)) return;
+    seedFeatSeen(id);
+    if (featSeenSet().has(id)) return;
     const x = achievements().find((a) => a.id === id);
     if (!x) return;
-    seen.push(id);
-    try { localStorage.setItem('swcg-feats-seen', JSON.stringify(seen)); } catch (e) { /* storage unavailable */ }
+    addFeatSeen(id);
     setTimeout(() => playFeat(x), 700);
   }
 
