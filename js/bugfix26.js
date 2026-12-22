@@ -3,6 +3,10 @@
 //   status: 'l' looking into it, 'f' fixed, 'n' not a bug. First reporter: 1 pays the thank-you credits.
 window.BugFix = {
   b: {
+    '5BCXKAH6': ['f', 'Bendu missing after every boss', 1, 'Fixed: beat every boss and the Bendu joins your collection. If you already did, he arrives the next time you open the game.', 'm'],
+    '5DHLQW36': ['f', 'Boss rewards not opening', 1, 'Fixed: the Holocron from an optional boss and the last boss\'s Mythic spin open right after the results screen again. Any that got stuck open the next time you launch the game.', 'm'],
+    '576Z4C8F': ['f', 'Badge scenes won\'t replay', 1, 'Fixed: Watch again on a badge plays its scene right away, including Liberator of the Galaxy.', 'e'],
+    MGCUADCL: ['n', 'Raid freeze report', 0, 'The game sent this one by itself when it closed during a raid battle. Raids start and run fine in our tests, and the check no longer mistakes a battle for a freeze.', 'e'],
     P4QUFMTX: ['f', 'Laggy boss battles', 1, 'Fixed: boss battles run much smoother on phones (the turn chips are light pictures now and the battle does less work every frame).', 'm'],
     C9MN4TLW: ['f', 'Skin missing in ultimate', 1, 'Fixed: your card skin now shows in the ultimate scene too.', 'e'],
     BF6MYUAN: ['f', 'Stray } on Continue button', 1, 'Fixed: the Continue button label no longer gets an extra } added.'],

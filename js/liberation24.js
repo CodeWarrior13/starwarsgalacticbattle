@@ -532,33 +532,41 @@
         try { const r = UI.packReveal(q.cards, q.pack); if (r && r.finally) r.finally(() => { openHolo.busy = false; }); else openHolo.busy = false; } catch (e) { openHolo.busy = false; }
       });
     };
-    H.battleEnd.push((battle, params, won) => { if (won && params && params.type === 'boss') setTimeout(openHolo, 1500); });
-    setTimeout(openHolo, 4000);
     // The final main boss's Holocron spin plays once the results screen is closed.
-    H.battleEnd.push((battle, params, won) => {
-      if (!won || !params || params.type !== 'boss' || params.boss !== FINAL_BOSS) return;
-      setTimeout(() => { const sp = Player.state.lib24 && Player.state.lib24.spin; if (sp) whenFree(() => mythicSpin(sp)); }, 2000);
-    });
-    H.battleEnd.push((battle, params, won) => {
-      if (!won || !params || params.type !== 'boss') return;
-      setTimeout(() => {
-        const s = Player.state;
-        if (s.lib24 && s.lib24.bendu) return;
-        if (ALL_BOSSES.every((id) => s.bosses[id])) {
-          lib().bendu = 1;
-          Player.grantCard('bendu', false);
-          Player.save();
-          benduWaiting = true;
-          whenFree(() => {
-            let seen = [];
-            try { seen = JSON.parse(localStorage.getItem('swcg-feats-seen') || '[]'); } catch (e) { seen = []; }
-            if (!seen.includes('liberator')) return UI.celebrateFeat('liberator');
-            benduWaiting = false;
-            UI.walkout(D.UNIT_MAP.bendu, 'secret', false, { exclusive: true, isNew: true });
-          });
-        }
-      }, 2500);
-    });
+    const openSpin = () => {
+      const sp = Player.state && Player.state.lib24 && Player.state.lib24.spin;
+      if (!sp || openSpin.busy) return;
+      openSpin.busy = true;
+      whenFree(() => { openSpin.busy = false; const now = Player.state.lib24 && Player.state.lib24.spin; if (now) mythicSpin(now); });
+    };
+    // Every boss beaten: the Bendu joins, once.
+    const openBendu = () => {
+      const s = Player.state;
+      if (!s || !s.bosses || !s.units || !D.UNIT_MAP.bendu || !ALL_BOSSES.every((id) => s.bosses[id])) return;
+      if (s.units.bendu) { if (!lib().bendu) { lib().bendu = 1; Player.save(); } return; }
+      lib().bendu = 1;
+      Player.grantCard('bendu', false);
+      Player.save();
+      benduWaiting = true;
+      whenFree(() => {
+        let seen = [];
+        try { seen = JSON.parse(localStorage.getItem('swcg-feats-seen') || '[]'); } catch (e) { seen = []; }
+        if (!seen.includes('liberator')) return UI.celebrateFeat('liberator');
+        if (!benduWaiting) return;
+        benduWaiting = false;
+        UI.walkout(D.UNIT_MAP.bendu, 'secret', false, { exclusive: true, isNew: true });
+      });
+    };
+    // These run after the win is recorded (completeEncounter), not from battleEnd: the MVP pose and win screen
+    // play between the two for up to 9 seconds. They also run at launch, for a game closed too early.
+    const bossPaid = () => { openHolo(); openSpin(); openBendu(); };
+    const basePaid = Player.completeEncounter;
+    Player.completeEncounter = function (params, won, rng) {
+      const out = basePaid.call(this, params, won, rng);
+      if (won && params && params.type === 'boss') setTimeout(bossPaid, 1500);
+      return out;
+    };
+    setTimeout(bossPaid, 4000);
     H.scenes.liberator = (x) => liberatorScene(x);
   }
 

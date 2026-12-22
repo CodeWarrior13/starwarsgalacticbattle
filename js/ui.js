@@ -3086,7 +3086,7 @@
     const prog = !got && x.need ? `<i class="peek-bar"><i style="width:${Math.round((Math.min(x.have, x.need) / x.need) * 100)}%"></i></i><b class="peek-n">${fmt(Math.min(x.have, x.need))} / ${fmt(x.need)}</b>` : '';
     const m = openModal(`<div class="sec-peek ${x.secret ? 'is-sec' : ''} ${got ? '' : 'locked'}">${featBadge({ ...x, desc: '' }, 'pop')}<span class="fs-kicker">${kicker}</span><h3>${esc(x.name)}</h3><p class="muted small">${text}</p>${prog}
       <div class="modal-actions" style="justify-content:center">${got && !x.secret && x.have != null ? '<button type="button" class="btn btn-ghost" data-replay>Watch again</button>' : ''}<button type="button" class="btn btn-primary" data-close>Close</button></div></div>`, { small: true, cls: 'sec-peek-modal' });
-    m.root.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) m.close(); if (e.target.closest('[data-replay]')) { m.close(); playFeat(x); } });
+    m.root.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) m.close(); if (e.target.closest('[data-replay]')) { m.close(); playFeatNow(x); } }); // plays now, over the profile: the queue would wait for the profile to close
     return m;
   }
   const secretPeek = (x) => badgePeek({ ...x, secret: true });
