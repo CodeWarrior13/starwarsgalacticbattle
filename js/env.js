@@ -1760,7 +1760,11 @@
       // Battle backdrops are scenery behind the fight: 24 a second on every
       // device (20 in Performance mode) looks the same and leaves the work to the battle.
       // Behind a window (chat, Rex's intel, a pop-up) nobody is watching the scenery: 6 a second is plenty.
-      const fps = document.body.classList.contains('bt-cover') ? 6 : P().on ? 20 : 24;
+      // A phone that can't keep up (the whole page under ~35 frames a second for a couple of seconds) gets the
+      // backdrop at 10 a second for the rest of the visit, so the fight itself gets the time.
+      if (this.prevRaf) { const gap = now - this.prevRaf; if (gap < 250) { this.gapAvg = this.gapAvg == null ? gap : this.gapAvg * 0.96 + gap * 0.04; if (this.gapAvg > 28 && ++this.slowN > 60) root.__envSlow = true; else if (this.gapAvg <= 28) this.slowN = 0; } }
+      this.prevRaf = now; this.slowN = this.slowN || 0;
+      const fps = document.body.classList.contains('bt-cover') ? 6 : root.__envSlow ? 10 : P().on ? 20 : 24;
       if (fps < 60 && now - this.last < 1000 / fps - 4) return requestAnimationFrame(this.frame);
       this.dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now;
