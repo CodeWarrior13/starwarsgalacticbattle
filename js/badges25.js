@@ -38,7 +38,11 @@
     });
     return loading;
   };
-  const medal = (id, i, locked) => { const m = art && art.MED[id] && art.MED[id][Math.max(0, i)]; return m ? `<span class="bd-med${locked ? ' lock' : ''}">${m}</span>` : '<span class="bd-med blank"></span>'; };
+  // Each medal drawing becomes one cached picture (built once), so the badge wall is a few hundred elements, not
+  // thousands, and opens fast on slower phones.
+  const MEDP = new Map();
+  const medPic = (svg) => { let u = MEDP.get(svg); if (!u) { const x = /xmlns=/.test(svg) ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"'); u = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(x)}`; MEDP.set(svg, u); } return u; };
+  const medal = (id, i, locked) => { const m = art && art.MED[id] && art.MED[id][Math.max(0, i)]; return m ? `<span class="bd-med${locked ? ' lock' : ''}"><img class="bd-mp" src="${medPic(m)}" alt="" loading="lazy" decoding="async" draggable="false"></span>` : '<span class="bd-med blank"></span>'; };
   const chips = (id, i) => {
     const h = art && art.RW[id] ? art.RW[id][i] || '' : '';
     return h.replace(/@PF:(\w+)@/g, (m, pid) => (D.UNIT_MAP[pid] && root.Art ? root.Art.unitArt(D.UNIT_MAP[pid]) : ''));
@@ -164,7 +168,7 @@
 .bd-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
 .bd-cell{display:grid;justify-items:center;gap:2px;padding:8px 4px 10px;border-radius:12px;border:1px solid #1e2a40;background:#0b1020;color:#fff;cursor:pointer;text-align:center}.bd-cell:hover{border-color:#3a4a6a}.bd-cell.pin{border-color:#ffd23f}
 .bd-cell b{font:800 12px var(--font-display,Oxanium,sans-serif);line-height:1.2}.bd-cell small{font-size:11px;color:#9aa4ae}
-.bd-med{display:block;width:84px;height:84px}.bd-med svg{width:100%;height:100%;display:block}.bd-med.lock{filter:grayscale(1) brightness(.45)}.bd-med.blank{border-radius:50%;background:#141c2c}.bd-tm .bd-med svg{overflow:hidden;border-radius:50%}
+.bd-med{display:block;width:84px;height:84px}.bd-med svg{width:100%;height:100%;display:block}.bd-med .bd-mp{width:100%;height:100%;display:block;border-radius:50%;pointer-events:none;user-select:none}.bd-med.lock{filter:grayscale(1) brightness(.45)}.bd-med.blank{border-radius:50%;background:#141c2c}.bd-tm .bd-med svg{overflow:hidden;border-radius:50%}
 .bd-trk.at-home.inmap{position:absolute;bottom:auto;z-index:4;top:92px;left:28px}@media (max-width:720px){.bd-trk.at-home.inmap{top:56px;left:10px;bottom:auto}}
 .bd-bar{display:block;width:80%;height:4px;border-radius:2px;background:#1a2438;overflow:hidden;margin-top:3px}.bd-bar u{display:block;height:100%;background:#ffd23f}
 .bd-one{max-width:640px}.bd-top{display:flex;gap:16px;align-items:center}.bd-big{position:relative;flex:0 0 140px;width:140px;height:140px}.bd-big .bd-ring{position:absolute;inset:0;width:100%;height:100%}.bd-big .bd-med{position:absolute;left:18px;top:18px;width:104px;height:104px}
