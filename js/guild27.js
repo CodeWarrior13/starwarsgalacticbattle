@@ -824,7 +824,7 @@
   const acOptions = (q) => { const gid = SO.myGuildId(); if (!gid) return []; const ql = q.toLowerCase();
     let out = SO.membersOf(gid).filter((u) => u && u !== Net.me && u !== 'me').map((u) => ({ uid: u, name: Net.name(u) || '' })).filter((o) => o.name && o.name.toLowerCase().includes(ql));
     out.sort((a, b) => (a.name.toLowerCase().startsWith(ql) ? 0 : 1) - (b.name.toLowerCase().startsWith(ql) ? 0 : 1) || a.name.localeCompare(b.name));
-    out = out.slice(0, 8); if ('everyone'.startsWith(ql) && canPingAll(Net.me, gid)) out.unshift({ uid: '*', name: 'everyone' }); return out; };
+    out = out.slice(0, 8); if (['everyone', 'all', 'everything'].some((w) => w.startsWith(ql)) && canPingAll(Net.me, gid)) out.unshift({ uid: '*', name: 'everyone' }); return out; };
   const acDraw = (inp) => { const f = inp.closest('.g-say'); if (!f) return; const gid = SO.myGuildId(); if (!acList.length) { acHide(); return; } const b = acBox(f);
     b.innerHTML = acList.map((o, i) => `<button type="button" class="mn27-o ${i === acIdx ? 'on' : ''}" data-mn27="${i}" role="option" aria-selected="${i === acIdx}">${o.uid === '*' ? '<span class="mn27-all">@</span><span class="mn27-nm"><b>@everyone</b><small>Pings the whole guild</small></span>'
       : `${(() => { try { return SO.avatar(SO.prof(o.uid), 'sm'); } catch (e) { return ''; } })()}<span class="mn27-nm"><b>${esc(o.name)}</b><small>${RKN[SO.roleOf(o.uid, gid)] || 'Member'}${(() => { const a = (Net.arena || []).find((x) => x.uid === o.uid); return a && a.rating ? ` · ${fmt(a.rating | 0)} rating` : ''; })()}</small></span>`}</button>`).join(''); };
@@ -842,7 +842,7 @@
     if (!(e.target.closest && e.target.closest('.g-say'))) acHide(); });
   // On send: work out who was mentioned (picked names, or a typed name that matches exactly one member).
   document.addEventListener('submit', (e) => { const f = e.target.closest && e.target.closest('.g-say'); if (!f) return; const inp = f.querySelector('[data-chat]'); const t = (inp.value || '').trim(); const gid = SO.myGuildId(); if (!t || !gid) return;
-    acHide(); const all = /(^|\s)@everyone\b/i.test(t);
+    acHide(); const all = /(^|\s)@(everyone|all|everything)\b/i.test(t);
     if (all && !canPingAll(Net.me, gid)) { e.preventDefault(); e.stopImmediatePropagation(); toast("Your rank can't ping everyone in this guild."); return; }
     const uids = new Set(picks.filter((p) => t.includes(`@${p.name}`)).map((p) => p.uid));
     const mem = SO.membersOf(gid).filter((u) => u && u !== Net.me && u !== 'me'); const byName = {}; mem.forEach((u) => { const n = Net.name(u); if (n) (byName[n] = byName[n] || []).push(u); });
@@ -863,12 +863,12 @@
     try { if (root.Audio26 && root.Audio26.ping) root.Audio26.ping(); } catch (e) { /* */ } } catch (e) { /* */ } };
   setInterval(pingCheck, 2500);
   // Highlight @names in the chat, and the whole message when it pings you.
-  const mentionView = (html, gid) => { const names = SO.membersOf(gid).map((u) => (u === 'me' || u === Net.me ? myTag() : Net.name(u))).filter(Boolean); names.push('everyone');
+  const mentionView = (html, gid) => { const names = SO.membersOf(gid).map((u) => (u === 'me' || u === Net.me ? myTag() : Net.name(u))).filter(Boolean); names.push('everyone', 'everything', 'all');
     const uniq = [...new Set(names.map((n) => esc(n)))].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     if (!uniq.length) return html; const re = new RegExp(`@(${uniq.join('|')})(?![\\w])`, 'g'); const mine = esc(myTag());
     let box = chatBox27 && chatBox27.html === html ? chatBox27.box : null; chatBox27 = null; if (!box) { box = document.createElement('div'); box.innerHTML = html; }
     box.querySelectorAll('.g-chat .msg > p').forEach((p) => { const sm = p.querySelector('small'); const keep = []; Array.from(p.childNodes).forEach((n) => { if (n.nodeType === 3) keep.push(n); });
-      let hit = false; keep.forEach((n) => { const raw = esc(n.textContent); if (!raw.includes('@')) return; const out = raw.replace(re, (m0, nm) => { const me2 = nm === mine || nm === 'everyone'; if (me2) hit = true; return `<b class="mn27 ${me2 ? 'me' : ''}">@${nm}</b>`; });
+      let hit = false; keep.forEach((n) => { const raw = esc(n.textContent); if (!raw.includes('@')) return; const out = raw.replace(re, (m0, nm) => { const me2 = nm === mine || /^(everyone|everything|all)$/i.test(nm); if (me2) hit = true; return `<b class="mn27 ${me2 ? 'me' : ''}">@${nm}</b>`; });
         if (out !== raw) { const s2 = document.createElement('span'); s2.innerHTML = out; n.replaceWith(s2); } });
       if (hit && !p.closest('.msg').classList.contains('me')) p.closest('.msg').classList.add('ping27'); void sm; });
     const inp = box.querySelector('[data-chat]'); if (inp) inp.setAttribute('placeholder', 'Message your guild… type @ to mention');

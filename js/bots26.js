@@ -165,7 +165,7 @@
     if (p.id === 'hype' && k < 0.45 && !soft) t = t.toUpperCase();
     else if (rnd() < p.lower && !PROPER.has(t.split(/[\s,.!?']/)[0].toLowerCase())) t = t.charAt(0).toLowerCase() + t.slice(1);
     if (p.id === 'grinder') t = t.replace(/[!.]+$/, '');
-    if (p.id === 'nerd' && k > 0.7 && !/^ok so/i.test(t)) t = `ok so ${PROPER.has(t.split(/[\s,.!?']/)[0].toLowerCase()) ? t : t.charAt(0).toLowerCase() + t.slice(1)}`;
+    if (p.id === 'nerd' && k > 0.7 && t.length > 24 && !/^ok so/i.test(t)) t = `ok so ${PROPER.has(t.split(/[\s,.!?']/)[0].toLowerCase()) ? t : t.charAt(0).toLowerCase() + t.slice(1)}`;
     if (!soft && p.em.length && rnd() < p.emoji && !/\p{Extended_Pictographic}\s*$/u.test(t) && !/\b(?:bye|later|see ya|delete that|online|internet|careful|sorry|988|adult|trust)\b/i.test(t)) t += ` ${pick(p.em, hash(t))}`;
     return mirror(p, t).slice(0, 500);
   }
@@ -272,6 +272,7 @@
     return null;
   }
   function gameAnswer(t, p) {
+    { const b = bestAnswer(String(t || '').toLowerCase(), hash(t)); if (b) return b; }
     if (/how (?:do|can) (?:i|you|u) (?:get|earn|farm) (?:more )?kyber|need kyber/i.test(t)) return pick(['kyber comes from campaign stars, badges and events mostly. clear stages with all 3 stars', 'campaign 3-star clears and badge tiers are the steady kyber. events give a bunch too'], hash(t));
     if (/how (?:do|can) (?:i|you|u) (?:get|earn|farm) (?:more )?beskar|need beskar/i.test(t)) return pick(['beskar is arena wins, raids and guild rewards. hitting both raid fronts every day adds up fast', 'arena + raids. do your 3 raid runs a day and it stacks'], hash(t));
     if (/how (?:do|can) (?:i|you|u) (?:get|earn|farm) (?:more )?credits/i.test(t)) return 'credits come from pretty much every battle, campaign is the easiest farm';
@@ -655,30 +656,74 @@
 
   // ---------- Bot guilds: replies, nicknames, reactions ----------
   const npcTag = (uid) => { try { return Net.name(uid); } catch (e) { return ''; } };
-  // ---------- Pings: "@name" in guild chat ----------
-  // The pilot you @ answers you, starting with "@you": almost always and within seconds when they're online; about two
-  // times in three when they're not, after a short while (the ping brings them back). They answer what you said when
-  // they can (game questions, slang, cards, greetings), otherwise with a short reply that fits.
+  // ---------- Pings: "@name" (and @everyone / @all / @everything) in guild chat ----------
+  // The pilot you @ answers you: almost always and within seconds when they're online; about 4 times in 5 when they're
+  // not, a little later (the ping brings them back). Replies are mostly short and direct, sometimes with a tip; only some
+  // start with your @name (more often when they're catching up from offline). @everyone, @all and @everything ping the
+  // whole guild: one to three pilots answer, online ones first.
   const escRe = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const ALL_RE = /(^|\s)@(everyone|all|everything)\b/i;
   function pingedOf(crew, said) { const t = String(said || ''); if (!t.includes('@')) return null;
-    for (const u of crew) { const nm = String(npcTag(u) || '').replace(/\s*\(you\)$/, ''); if (nm && new RegExp(`@${escRe(nm)}(?![\\w])`, 'i').test(t)) return { u, nm }; } return null; }
-  function pingAnswer(u, rest, who, k) {
-    const t = norm(rest); const p = persOf(u); let line = null;
-    const sl = slangAsk(t); if (sl) line = `${sl} = ${GLOSS[sl]}`;
-    if (!line) line = gameAnswer(t, p);
-    if (!line) line = smallTalk(t, k);
-    if (!line) line = /\?\s*$/.test(rest.trim()) ? pick(['good question, not sure tbh', "hmm idk, i'd ask in the raid chat", 'no clue honestly lol', "depends on your squad i think", 'yes', 'nah', 'maybe? try it and see'], k)
-      : t.trim() ? pick(['lol true', 'facts', 'for real', 'haha yeah', 'W', 'say less', 'bet']) : pick(['yo, you called?', "here! what's up", 'whats up?', 'sup', 'hey hey']);
-    return `${who ? `@${who} ` : ''}${voice(p, line)}`.slice(0, 160);
+    for (const u of crew) { const nm = String(npcTag(u) || '').replace(/\s*\(you\)$/, ''); if (nm && new RegExp(`@${escRe(nm)}(?![\w])`, 'i').test(t)) return { u, nm }; } return null; }
+  // "Who's the best healer / tank / damage / support / ship / card?" answered from the real cards (never secret ones).
+  const ROLE_OF = { heal: 'healer', healer: 'healer', healers: 'healer', tank: 'tank', tanks: 'tank', attacker: 'attacker', attackers: 'attacker', dps: 'attacker', damage: 'attacker', dmg: 'attacker', support: 'support', supports: 'support', buffer: 'support' };
+  function bestAnswer(t, k) {
+    const m = t.match(/\b(?:best|strongest|top|op|goat|good|meta)\b[^?.!]{0,30}?\b(heal(?:er)?s?|tanks?|attackers?|dps|damage|dmg|supports?|buffer|ships?|fighters?|fleet|cards?|units?|characters?|team|squad)\b/i)
+      || t.match(/\b(heal(?:er)?s?|tanks?|attackers?|dps|supports?|ships?)\b[^?.!]{0,24}?\b(?:best|strongest|top|op|goat|meta)\b/i);
+    if (!m || !D || !D.UNITS) return null; const w = m[1].toLowerCase(); const ship = /^(ship|fighter|fleet)/.test(w); const role = ROLE_OF[w] || null;
+    if (/^(team|squad)/.test(w)) return pick(['a tank up front, a healer, and three hitters. speed matters more than people think', 'tank + healer + support + two attackers is the safe one. then swap for whatever the boss is weak to'], k);
+    const ok = (u) => !u.boss && !u.raid && !u.exclusive && u.rarity !== 'secret' && !/^hn_|^sd_|^pf25_/.test(u.id);
+    const pw = (u) => { try { return D.power(u, 30, 5); } catch (e) { return 0; } };
+    const list = D.UNITS.filter((u) => ok(u) && (ship ? u.kind === 'ship' : u.kind === 'character' && (!role || u.role === role))).sort((a, b) => pw(b) - pw(a));
+    if (list.length < 2) return null; const [a, b, c] = list; const what = ship ? 'ship' : role || 'card';
+    return pick([`${a.name} for sure. ${b.name} is solid too`, `${a.name} imo, then ${b.name}`, `honestly ${a.name}. if you don't have them, ${b.name}`, `${a.name}, easy. ${c ? `${c.name} isn't bad either` : ''}`.trim(), `${a.name} is the best ${what} right now. ${b.name} close second`], k);
   }
-  function pingReply(crew, said, who, r) { const hit = pingedOf(crew, said); if (!hit) return null; const on = !!((now(hit.u) || {}).on);
-    if (r() > (on ? 0.95 : 0.65)) return { skip: true }; const rest = String(said).replace(new RegExp(`@${escRe(hit.nm)}`, 'ig'), '').trim();
-    return { uid: hit.u, t: pingAnswer(hit.u, rest, who, Math.floor(r() * 1e6)), d: on ? 1500 + r() * 4500 : 20000 + r() * 70000 }; }
+  // Asked to do something in the guild: the pilot points to where it's done (they can't change guild settings themselves).
+  function askAnswer(t, k) {
+    if (/\b(change|edit|update|fix|write|set)\b[^.?!]{0,20}\b(description|desc|about|bio|motto)\b/.test(t)) return pick(["that's in Settings › About us. type it there and hit save", 'Settings › About us, then edit the description. only ranks with the About perm can change it'], k);
+    if (/\b(change|edit|set)\b[^.?!]{0,20}\b(tag|name|banner|crest|colour|color|picture)\b/.test(t)) return pick(['Settings › Name, tag and look. the name is permanent though, only the tag and look change', 'look stuff is in Settings › Name, tag and look'], k);
+    if (/\b(kick|remove|boot|ban)\b/.test(t)) return pick(['Members tab, tap the ✕ next to them. you can add a reason and a timer', 'from Members, the ✕ on their row. officers only'], k);
+    if (/\b(promote|rank ?up|make (?:me|him|her|them) (?:an? )?(?:elder|officer|co))\b/.test(t)) return pick(['Members tab, Manage on their row, then pick the rank', "that's Manage on the Members list. leader and co-leader can do it"], k);
+    if (/\b(start|make|host|run)\b[^.?!]{0,16}\b(event|tournament|contest)\b/.test(t)) return pick(['the + next to Send, then Guild event. pick the type and the prize', 'tap + by the chat box, Guild event'], k);
+    if (/\b(raid|event|war|meet|online|on|battle|duels?)\b[^?]{0,30}\b(tonight|today|tomorrow|later|at \d{1,2}|this weekend)\b/.test(t) && !/\?/.test(t)) return pick(["i'll be there", 'count me in', 'bet 👍', 'setting an alarm lol', "might be a bit late but i'm in", 'see you there'], k);
+    if (/\b(raid|attack)\b/.test(t) && /\b(now|go|join|hit it|everyone|asap|pls|please)\b/.test(t) && !/\b(how|what|why|which)\b|\?/.test(t)) return pick(['on it', 'omw', 'doing my runs now', 'already hit both fronts today 💪', 'give me 5 min'], k);
+    if (/\b(duel|battle|fight|1v1|friendly)\b[^.?!]{0,12}\b(me|you|now)\b/.test(t)) return pick(["send it, i'm around", 'bet. send a friendly', "after this battle, then i'm in"], k);
+    if (/^(help|help me|i need help|im stuck|i'm stuck|stuck)\b/.test(t.trim())) return pick(['what are you stuck on?', 'sure, what do you need?'], k);
+    return null;
+  }
+  const PTIPS = ['also upgrade your healer first, it carries every fight', "and don't skip the daily raid runs, that's where the beskar is", 'speed decides who goes first, check it before every boss', 'stars matter more than levels past 20 btw'];
+  function pingLine(u, rest, k) {
+    const t = norm(rest); const p = persOf(u); let line = null; let deep = false;
+    const sl = slangAsk(t); if (sl) line = `${sl} = ${GLOSS[sl]}`;
+    if (!line) line = askAnswer(String(rest || '').toLowerCase(), k) || askAnswer(t, k);
+    if (!line) { line = bestAnswer(t, k); deep = !!line; }
+    if (!line) { line = gameAnswer(t, p); deep = !!line; }
+    if (!line) line = smallTalk(t, k);
+    if (!line) line = /\?\s*$/.test(rest.trim()) ? pick(['good question, not sure tbh', 'no clue honestly lol', 'depends on your squad i think', 'yes', 'nah', 'maybe? try it and see'], k)
+      : t.trim() ? pick(['lol true', 'facts', 'for real', 'haha yeah', 'W', 'say less', 'bet']) : pick(['yo, you called?', "here! what's up", 'whats up?', 'sup', 'hey hey']);
+    // Mostly short; now and then a fuller answer with a tip.
+    if (deep && rnd() < 0.3) line = `${line}. ${pick(PTIPS, k + 3)}`;
+    return voice(p, line);
+  }
+  // Who it's addressed to: usually just the answer; sometimes your name or @name first or last.
+  function address(line, who, on, r) { if (!who) return line; const x = r(); const at = on ? 0.2 : 0.5;
+    if (x < at) return `@${who} ${line}`; if (x < at + 0.15) return `${who}, ${line}`; if (x < at + 0.25) return `${line} ${who}`; return line; }
+  function pingReply(crew, said, who, r) {
+    const raw = String(said || '');
+    if (ALL_RE.test(raw)) { const rest = raw.replace(new RegExp(ALL_RE.source, 'ig'), ' ').trim(); const onl = crew.filter((u) => (now(u) || {}).on); const off = crew.filter((u) => !(now(u) || {}).on);
+      const pool = onl.concat(off); const n = Math.min(pool.length, 1 + Math.floor(r() * 3)); const out = []; const used = new Set();
+      for (let i = 0; i < n; i++) { const u = (i < onl.length && r() < 0.85) ? onl[i] : pool[Math.floor(r() * pool.length)]; if (used.has(u)) continue; used.add(u); const on = onl.includes(u);
+        let ln = ''; for (let tries = 0; tries < 4; tries++) { ln = pingLine(u, rest, Math.floor(r() * 1e6)); if (!out.some((o) => o.base === ln)) break; } if (out.some((o) => o.base === ln)) continue;
+        out.push({ uid: u, base: ln, t: address(ln, who, on, r).slice(0, 220), d: (on ? 1500 + r() * 6000 : 12000 + r() * 40000) + i * 2500 }); }
+      return out.length ? { many: out } : null; }
+    const hit = pingedOf(crew, raw); if (!hit) return null; const on = !!((now(hit.u) || {}).on);
+    if (r() > (on ? 0.96 : 0.8)) return { skip: true }; const rest = raw.replace(new RegExp(`@${escRe(hit.nm)}`, 'ig'), ' ').replace(/\s+/g, ' ').trim();
+    return { uid: hit.u, t: address(pingLine(hit.u, rest, Math.floor(r() * 1e6)), who, on, r).slice(0, 220), d: on ? 1500 + r() * 4500 : 10000 + r() * 35000 }; }
   function guildReply(gid, crew, said) {
     if (!crew || !crew.length) return;
     { const pr = pingReply(crew, said, String((SO.prof('me') || {}).tag || '').replace(/\s*\(you\)$/, ''), rnd);
-      if (pr && !pr.skip) { const h0 = S(); h0.npcChat = (h0.npcChat || []).filter((m) => Date.now() - m.ts < 2 * 86400000).slice(-24); h0.npcChat.push({ g: gid, uid: pr.uid, t: pr.t, ts: Date.now() + pr.d }); HN.save();
-        setTimeout(() => { try { if (SO.gtabNow() === 'chat') SO.rerender(); } catch (e) { /* */ } }, pr.d + 300); return; }
+      if (pr && !pr.skip) { const h0 = S(); h0.npcChat = (h0.npcChat || []).filter((m) => Date.now() - m.ts < 2 * 86400000).slice(-24); const list = pr.many || [pr];
+        list.forEach((x) => { h0.npcChat.push({ g: gid, uid: x.uid, t: x.t, ts: Date.now() + x.d }); setTimeout(() => { try { if (SO.gtabNow() === 'chat') SO.rerender(); } catch (e) { /* */ } }, x.d + 300); }); HN.save(); return; }
       if (pr && pr.skip) return; }
     learnStyle(said); const h = S(); const t = norm(said);
     h.npcChat = (h.npcChat || []).filter((m) => Date.now() - m.ts < 2 * 86400000).slice(-24);
@@ -729,7 +774,7 @@
       const my = nick(who || '', crew.map(npcTag));
       const byP = (id) => crew.filter((u) => persOf(u).id === id);
       const choose = (pref) => { const list = pref.map(byP).flat(); return list.length ? list[Math.floor(rnd() * list.length)] : crew[Math.floor(rnd() * crew.length)]; };
-      { const pr = pingReply(crew, t, String(who || '').replace(/\s*\(you\)$/, ''), r); if (pr && pr.skip) return out; if (pr) { out.push({ uid: pr.uid, t: pr.t, d: pr.d }); return out; } }
+      { const pr = pingReply(crew, t, String(who || '').replace(/\s*\(you\)$/, ''), r); if (pr && pr.skip) return out; if (pr) { (pr.many || [pr]).forEach((x) => out.push({ uid: x.uid, t: x.t, d: x.d })); return out; } }
       let lead = null; let line = null; let must = false;
       { const pr = pullReact(t, hash(t)); if (pr && pr.skip) return out; if (pr) { const u1 = choose(pr.big ? ['hype', 'rookie', 'joker'] : ['helper', 'rookie', 'hype']); out.push({ uid: u1, t: voice(persOf(u1), pr.line), d: 3000 + rnd() * 6000 }); if (pr.second && rnd() < 0.7) { const u2 = choose(['rival', 'grinder', 'joker']); if (u2 !== u1) out.push({ uid: u2, t: voice(persOf(u2), pr.second), d: 10000 + rnd() * 8000 }); } return out; } }
       if (PERSONAL.some((re) => re.test(t))) { lead = choose(['helper', 'veteran']); line = `${my ? `${my}, ` : ''}${pick(PRIV, hash(t))}`; must = true; }
