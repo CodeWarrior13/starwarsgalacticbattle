@@ -1308,7 +1308,7 @@
   setTimeout(betSweep, 5000);
   // Small drawn icons (no emoji): Ground trooper helmet, Fleet starfighter, a Beskar ingot.
   const SVG27 = (d, vb) => `<svg class="ic27" viewBox="${vb || '0 0 24 24'}" aria-hidden="true">${d}</svg>`;
-  const IC_GROUND = SVG27('<path d="M12 3c-4.4 0-7.5 3.2-7.5 7.6V14l2 1.2V19l3 2h5l3-2v-3.8l2-1.2v-3.4C19.5 6.2 16.4 3 12 3z" fill="currentColor" opacity=".9"/><path d="M7 11.5h4l-1 3H8zM13 11.5h4l-1 3h-2z" fill="#0b1428"/>');
+  const IC_GROUND = SVG27('<path d="M2 20l6.5-10 3.5 5 2.5-3.5L22 20z" fill="currentColor"/><path d="M8.5 10l1.8 2.7-1.8-.9-1.6 1z" fill="#e8f0f8"/>');
   const IC_FLEET = SVG27('<path d="M12 2l2.2 7.5L21 13v2l-6.6-1.4L13 20l2.5 1.6V23L12 22l-3.5 1v-1.4L11 20l-1.4-6.4L3 15v-2l6.8-3.5z" fill="currentColor"/>');
   const IC_BSK = SVG27('<path d="M5 9h14l3 8H2z" fill="#9fb2c6"/><path d="M5 9h14l-2 2H7z" fill="#e8f0f8"/><path d="M2 17h20l-1.5 2h-17z" fill="#5f7286"/>');
   const MODE_ICON = { classic: '⚔', mirror: '⧉', draft: '◈', triple: '⚡', level: '⚖', ground: IC_GROUND, fleet: IC_FLEET };
@@ -1324,7 +1324,7 @@
       return `<div class="rv27p"><p class="rv27p-l">Battle type</p><div class="rv27p-c">${RVM.map((k) => `<button type="button" class="${st.fm === k ? 'on' : ''}" data-rv27fm="${k}">${MODE_ICON[k]} ${esc(mName(k))}</button>`).join('')}</div>
         <p class="rv27p-l">Side</p><div class="rv27p-c">${[['character', 'Ground', IC_GROUND], ['ship', 'Fleet', IC_FLEET]].map(([k, n, ic]) => `<button type="button" class="${st.k === k ? 'on' : ''}" data-rv27k="${k}">${ic} ${n}</button>`).join('')}</div>
         ${canBet ? `<p class="rv27p-l">Beskar bet <small>same from each of you · ${left > 0 ? `${left} of ${BET_DAY} left today` : 'none left today'} · you have ${fmt(bskHave())}</small></p><div class="rv27p-c">${[0, ...BET_AMTS].map((a) => `<button type="button" class="${st.a === a ? 'on' : ''}" data-rv27a="${a}" ${a && (a > bskHave() || left <= 0) ? 'disabled' : ''}>${a ? `${IC_BSK} ${fmt(a)}` : 'No bet'}</button>`).join('')}</div>${st.a ? `<p class="rv27p-n">Winner takes ${fmt(st.a * 2)} Beskar. Both stakes come out when the bet is agreed. Leaving before the first turn refunds both.</p>` : ''}` : ''}</div>`; };
-    const showPick = () => { md.querySelector('.rv27s-rows').hidden = true; md.querySelector('[data-rv27pick]').innerHTML = pickHtml(); const b = md.querySelector('[data-rv27bat]'); b.textContent = st.a ? `Offer bet · ${fmt(st.a)}` : 'Start battle'; b.dataset.go = '1'; };
+    const showPick = () => { md.querySelector('.rv27s-rows').style.display = 'none'; md.querySelector('[data-rv27pick]').innerHTML = pickHtml(); const b = md.querySelector('[data-rv27bat]'); b.textContent = st.a ? `Offer bet · ${fmt(st.a)}` : 'Start battle'; b.dataset.go = '1'; };
     md.addEventListener('click', (e) => { const t = e.target.closest('button'); if (!t || t.disabled) return;
       if (t.dataset.rv27fm) { st.fm = t.dataset.rv27fm; showPick(); } else if (t.dataset.rv27k) { st.k = t.dataset.rv27k; showPick(); } else if (t.dataset.rv27a != null) { st.a = +t.dataset.rv27a | 0; showPick(); }
       else if ('rv27bat' in t.dataset) { if (!t.dataset.go) { showPick(); return; } m.close(); rvBattle(u, st.fm, st.k, st.a); } });
