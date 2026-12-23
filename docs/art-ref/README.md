@@ -137,3 +137,6 @@ Source: `r14-art-source.js` (`Art14`).
 ## Round 15 (Dec 13)
 Approved: Chewbacca (`r14-chewbacca.png`), Grogu (`r14-grogu.png`), and the Grogu skins (`../skins/r14-grogu-cookie.png`, `../skins/r14-grogu-pram.png`).
 In the 2.7 test build (`js/art27b.js`): Boba Fett (Art11.boba4), Death Trooper (Art8.deathTrooper3), Chewbacca and Grogu (Art14).
+
+## Galactic New Year drafts (Dec 23, not approved yet)
+`newyear/`: the source for the New Year page's art (`art.js` scenes and items, `skins.js` eight party skins on the base cards in `base.json`, `hubr2.js` R2 with a tray). `hub-draft.jpg` and `skins-draft.jpg` show them.
