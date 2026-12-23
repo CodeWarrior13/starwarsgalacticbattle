@@ -9585,6 +9585,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
     return `${youCard(rows, num, unit)}${podium(shown, (x) => `<small class="pv">${right(x, true)}</small>`)}<div class="g-list">${list}</div>
       ${mine >= limit ? `<div class="g-list lb-mine">${rowOf(rows[mine], mine, right(rows[mine]), tr(rows[mine], mine))}</div>` : ''}`;
   }
+  HN.lbKit = { board, val, beskar: '<svg class="hn-bes" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 L12 4 L20 9 L18 18 L12 21 L6 18Z" fill="#9fb4c8" stroke="#e8f2ff" stroke-width="1.2"/><path d="M12 4 L12 21 M4 9 L20 9" stroke="#5a6a7e" stroke-width="1"/></svg>' };
   V.leaders = () => {
     const tabs = [['season', 'Season'], ['duels', 'Duel wins'], ['raid', 'Raid damage'], ['guilds', 'Guilds']];
     // The season board's pilots are the canonical ones: same picture, frame and profile on every board.
