@@ -8435,7 +8435,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       ${invited.length ? `<p class="muted small" style="margin:6px 0 0">Invited, not joined yet: ${invited.slice(0, 8).map((x) => esc(Net.name(x))).join(', ')}${invited.length > 8 ? ` and ${invited.length - 8} more` : ''}</p>` : ''}</div>`;
   };
   GP.members = (gid) => {
-    const members = membersOf(gid).map((uid) => ({ uid, pts: weekPoints(uid), p: prof(uid), r: roleOf(uid, gid) })).sort((a, b) => ['leader', 'co', 'elder', 'member'].indexOf(a.r) - ['leader', 'co', 'elder', 'member'].indexOf(b.r) || b.pts - a.pts || b.p.rating - a.p.rating);
+    const members = membersOf(gid).map((uid) => ({ uid, pts: weekPoints(uid), p: prof(uid), r: roleOf(uid, gid) })).sort((a, b) => (HN.rankPow27 ? HN.rankPow27(gid, b.uid) - HN.rankPow27(gid, a.uid) : ['leader', 'co', 'elder', 'member'].indexOf(a.r) - ['leader', 'co', 'elder', 'member'].indexOf(b.r)) || b.pts - a.pts || b.p.rating - a.p.rating);
     return `<div class="hn-sec"><h3>Members · ${members.length}/${maxMembers(gid)}</h3><div class="g-list">${members.map((x) => `<div class="g-row ${x.p.me ? 'me' : ''}">${chip(x.uid, ` · ${ROLE_NAME[x.r]}`)}${canManageMember(gid, x.uid) ? `<button type="button" class="hn-btn ghost g-mng" data-hn="gmanage" data-uid="${esc(x.uid)}" aria-label="Manage">Manage</button>` : ''}<span class="r">${A.badge(HN.divOf(x.p.rating).league, HN.divOf(x.p.rating).div)}<b>${fmt(x.pts)}</b><small>pts</small></span></div>`).join('')}</div></div>`;
   };
   GP.chat = (gid) => {
@@ -9623,7 +9623,8 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
       body = `<p class="muted small" style="margin:0">Damage on ${esc(HN.raidNow().name)} this week · ${t.fallen ? 'DEFEATED' : `${Math.round((t.left / t.pool) * 100)}% health left`}.</p>${board('raid', rows, (x) => x.dmg, 'damage', (x, pod) => (pod ? `${fmt(x.dmg)} dmg` : val(fmt(x.dmg), 'damage')))}`;
     } else {
       const rows = SO.G.guilds.slice().sort((a, b) => (b.xp || 0) - (a.xp || 0)).map((g) => ({ guild: g, xp: g.xp || 0 }));
-      body = `<p class="muted small" style="margin:0">Guilds by guild XP.</p>${rows.length ? board('guilds', rows, (x) => x.xp, 'XP', (x, pod) => (pod ? `${fmt(x.xp)} XP` : val(fmt(x.xp), 'guild XP')), 25) : '<div class="hn-free"><span class="grow">No guilds yet. Found the first one!</span></div>'}`;
+      const alt = HN.lbGuild27 ? HN.lbGuild27(board, val) : {};
+      body = alt.body ? `${alt.seg}${alt.body}` : `${alt.seg || ''}<p class="muted small" style="margin:0">Guilds by guild XP.</p>${rows.length ? board('guilds', rows, (x) => x.xp, 'XP', (x, pod) => (pod ? `${fmt(x.xp)} XP` : val(fmt(x.xp), 'guild XP')), 25) : '<div class="hn-free"><span class="grow">No guilds yet. Found the first one!</span></div>'}`;
     }
     return `${head('LEADERBOARDS', 'Tap any pilot or guild to see their profile.', true)}
       <div class="lb-wrap">
@@ -11103,6 +11104,8 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
     const c = BCH()[uid] || (BCH()[uid] = []);
     const now = Date.now();
     c.push({ me: 1, x: cl.text.trim(), t: now });
+    // 2.7: asked a guildmate to do something for the guild: they do it from here too (js/botact27.js).
+    if (HN.bact27 && HN.bact27.dm && HN.bact27.dm(uid, cl.text.trim())) { while (c.length > 40) c.shift(); HN.save(); return true; }
     const on2 = botNow(uid).on;
     const wait = on2 ? 2500 + (text.length % 5) * 900 : 45000 + (text.length % 7) * 20000;
     if (!c.some((m) => m.pend)) { c.push({ x: pickReply(uid, text, c.length), t: now + wait, pend: 1 }); setTimeout(() => redraw(), wait + 150); }

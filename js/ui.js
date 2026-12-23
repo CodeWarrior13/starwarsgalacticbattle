@@ -1910,7 +1910,7 @@
         <div class="upgrade">
           <b>Level ${u.level} / ${D.MAX_LEVEL}</b>
           <span class="muted">${maxLevel ? 'Max level reached.' : `Next level: Health ${fmt(nowS.hp)} → ${fmt(next.hp)}, Attack ${fmt(nowS.atk)} → ${fmt(next.atk)}`}</span>
-          <button class="btn btn-primary" type="button" data-level ${maxLevel || Player.state.credits < lvlCost ? 'disabled' : ''}>${maxLevel ? 'Maxed' : `Train · ${cur('credits', lvlCost)}`}</button>
+          <button class="btn btn-primary" type="button" data-level data-id="${id}" ${maxLevel || Player.state.credits < lvlCost ? 'disabled' : ''}>${maxLevel ? 'Maxed' : `Train · ${cur('credits', lvlCost)}`}</button>
         </div>
         <div class="upgrade">
           <b>${stars(u.stars)}</b>
@@ -2031,6 +2031,8 @@
       }, true);
     }
 
+    // Something outside changed this card (training it by holding the button): draw it again.
+    modal.addEventListener('inspect:refresh', () => { msg = null; render(); updateWallet(); });
     modal.addEventListener('click', (e) => {
       if (e.target.closest('[data-close]')) return m.close();
       if (e.target.closest('[data-watch]')) {
