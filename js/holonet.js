@@ -10167,7 +10167,7 @@ body.perf-on .gb > i { animation-duration: 12s !important; }
   const raidLine = (gid) => {
     const t = SO.graidTotals(gid);
     const g = SO.graidNow();
-    return `<button type="button" class="g-raidline" data-hn="gtab" data-t="raid" style="--rc:${g.color}"><span><small>GUILD RAID</small><b>${esc(g.name)}</b></span><span class="bars"><i style="width:${t.fallen ? 0 : (t.ground.left / t.ground.pool) * 100}%"></i><i style="width:${t.fallen ? 0 : (t.fleet.left / t.fleet.pool) * 100}%"></i></span><em>${t.fallen ? 'Beaten!' : 'Attack ›'}</em></button>`;
+    return `<button type="button" class="g-raidline" data-hn="gtab" data-t="raid" style="--rc:${g.color}"><span><small>GUILD RAID</small><b>${esc(g.name)}</b></span><span class="bars"><u><i style="width:${t.fallen ? 0 : (t.ground.left / t.ground.pool) * 100}%"></i></u><u><i style="width:${t.fallen ? 0 : (t.fleet.left / t.fleet.pool) * 100}%"></i></u></span><em>${t.fallen ? 'Beaten!' : 'Attack ›'}</em></button>`;
   };
   // Who leads, and what happens if they go quiet.
   const leadLine = (gid) => {
@@ -10324,6 +10324,7 @@ body.perf-on .gb > i { animation-duration: 12s !important; }
 .g-raidline { display: grid; grid-template-columns: minmax(0, 1fr) 90px auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--rc) 60%, transparent); background: linear-gradient(90deg, color-mix(in srgb, var(--rc) 18%, #06101c), #06101c); color: #e6f6ff; text-align: left; font: inherit; cursor: pointer; }
 .g-raidline small { display: block; font: 700 10px/1 var(--font-display); letter-spacing: .14em; color: #8fe8ff; }
 .g-raidline .bars { display: grid; gap: 4px; }
+.g-raidline .bars u { display: block; border-radius: 3px; background: #ffffff24; overflow: hidden; text-decoration: none; }
 .g-raidline .bars i { display: block; height: 6px; border-radius: 3px; background: var(--rc); min-width: 2px; }
 .g-raidline em { font-style: normal; font-weight: 700; color: #ffd23f; }
 .g-acts { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }

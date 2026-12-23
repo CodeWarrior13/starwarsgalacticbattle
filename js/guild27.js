@@ -474,7 +474,7 @@
   let sending = false;
   async function sendEntry() {
     const c = st4(); const gid = S().guild; const s = score();
-    if (sending || !gid || !Net.ready || s <= 0 || s === c.sent || Date.now() - (c.at | 0) < 25000) return;
+    if (sending || !gid || !Net.ready || s <= 0 || s === c.sent || Date.now() - (+c.at || 0) < 25000) return;
     sending = true;
     try { const F = await FB(); await F.fs.doc(`hn/${ENV}/gch/${c.w}_${Net.me}`).set({ w: c.w, c: c.c, g: gid, s, ...(c.c === 'speed' ? { tm: Math.min(600000, c.run.tm | 0) } : {}), t: stamp(F) }); c.sent = s; c.at = Date.now(); HN.save(); } catch (e) { /* next time */ }
     sending = false;
@@ -697,7 +697,7 @@
     const over = () => {
       const top = mem().sort((a, b) => b.w - a.w).slice(0, 3);
       const founded = g.created ? new Date(typeof g.created === 'number' ? g.created : (g.created.seconds || 0) * 1000) : null;
-      return `<div class="h27-stats"><div><b>${lv.lv}</b><span>Level</span></div><div><b>${n}/${max}</b><span>Members</span></div><div><b>${fmt(g.xp || 0)}</b><span>Guild XP</span></div><div><b>${esc(SO.MODES[SO.modeOf(g)] || 'Open')}</b><span>Joining</span></div></div>
+      return `<div class="h27-stats"><div><b>${lv.lv}</b><span>Level</span></div><div><b>${n}/${max}</b><span>Members</span></div><div><b>${fmt(Math.max(g.xp || 0, lv.xp || 0))}</b><span>Guild XP</span></div><div><b>${esc(SO.MODES[SO.modeOf(g)] || 'Open')}</b><span>Joining</span></div></div>
         <h4 class="h27-h">Requirements</h4><div class="r27s">${p && !mine ? chips(g, p) : R.length ? R.map((q) => `<span class="r27">${esc(TYPES[q.t].text(q))}</span>`).join('') : '<span class="r27 none">No requirements</span>'}</div>
         ${g.desc ? `<div class="h27-aboutc"><span>About us</span><p>${esc(g.desc)}</p></div>` : mine && officer ? '<div class="h27-aboutc empty"><span>About us</span><p>No description yet. Add one in Settings › About us so pilots know what your guild is about.</p></div>' : ''}
         ${PLQ[gid] && PLQ[gid][0] + PLQ[gid][1] + PLQ[gid][2] ? `<h4 class="h27-h">Plaques</h4><div class="h27-plq">${plaqueRow(gid)}</div>` : ''}
@@ -855,7 +855,7 @@
   // Pings: when someone mentions you (or pings everyone), you get a toast, and the message is highlighted.
   let seenPing = 0; try { seenPing = +localStorage.getItem('swcg-g27ping') || 0; } catch (e) { /* */ } if (!seenPing) { seenPing = Date.now(); try { localStorage.setItem('swcg-g27ping', String(seenPing)); } catch (e) { /* */ } }
   const pingCheck = () => { try { const gid = SO.myGuildId(); if (!gid || !SO.G || !SO.G.chat) return; let best = null;
-    SO.G.chat.forEach((c) => { if (c.uid === Net.me || c.g !== gid) return; (c.msgs || []).forEach((l) => { if ((l.ts | 0) > seenPing && !l.s && (l.e || (Array.isArray(l.m) && l.m.includes(Net.me)))) if (!best || l.ts > best.l.ts) best = { uid: c.uid, l }; }); });
+    SO.G.chat.forEach((c) => { if (c.uid === Net.me || c.g !== gid) return; (c.msgs || []).forEach((l) => { if ((+l.ts || 0) > seenPing && !l.s && (l.e || (Array.isArray(l.m) && l.m.includes(Net.me)))) if (!best || l.ts > best.l.ts) best = { uid: c.uid, l }; }); });
     if (!best) return; seenPing = best.l.ts; try { localStorage.setItem('swcg-g27ping', String(seenPing)); } catch (e) { /* */ }
     const inChat = root.App && root.App.current === 'holonet' && SO.gtabNow && SO.gtabNow() === 'chat';
     if (!inChat || document.visibilityState === 'hidden') toast(`📣 ${Net.name(best.uid)} ${best.l.e ? 'pinged everyone' : 'mentioned you'} in guild chat: “${String(best.l.t).slice(0, 60)}”`);
@@ -1832,7 +1832,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     if (x.k === 'lvl') return ['gx27 lvl', `<span class="pr27-ey">⬆ Guild level up</span><b class="gx27-big">${x.n | 0}</b><span class="pr27-is">Level ${x.n | 0} reached. New upgrades and banners unlock in the Vault.</span>${by}`];
     if (x.k === 'feat') return ['gx27 feat', `<span class="pr27-ey">🏅 Feat unlocked</span><b class="pr27-nm">${esc(x.n || '')}</b><span class="pr27-is">${esc(x.d || FDESC[x.n] || '')}</span><button type="button" class="hn-btn ghost" data-hn="gtab" data-t="feats">See all feats ›</button>${by}`];
     if (x.k === 'pod') { const pl = ['1st', '2nd', '3rd'][(x.p | 0) - 1] || ''; return [`gx27 pod p${x.p | 0}`, `<span class="pr27-ey">🏆 Top 3 unlocked</span><b class="gx27-big">${pl}</b><span class="pr27-is">place in the weekly guild challenge</span>${by}`]; }
-    if (x.k === 'evs') { const K = EVK[x.ek] || EVK.duel; const pz = prizeName(gid, x.pz); return ['gx27 evs', `<span class="pr27-ey">${K.i} Guild event</span><b class="pr27-nm">${esc(K.n)}</b><span class="pr27-is">${esc(K.d(Net.name(l.uid)))}${pz ? ` Winner becomes ${esc(pz)}.` : ''}${x.rw ? ` Prize pot: ${esc(potTxt(x.rw))}.` : ''} ${(x.end | 0) > Date.now() ? `${esc(left27((x.end | 0) - Date.now()))}.` : 'Finished.'}</span><button type="button" class="hn-btn gold" data-ev27lb>Leaderboard ›</button>${by}`]; }
+    if (x.k === 'evs') { const K = EVK[x.ek] || EVK.duel; const pz = prizeName(gid, x.pz); return ['gx27 evs', `<span class="pr27-ey">${K.i} Guild event</span><b class="pr27-nm">${esc(K.n)}</b><span class="pr27-is">${esc(K.d(Net.name(l.uid)))}${pz ? ` Winner becomes ${esc(pz)}.` : ''}${x.rw ? ` Prize pot: ${esc(potTxt(x.rw))}.` : ''} ${(+x.end || 0) > Date.now() ? `${esc(left27((+x.end || 0) - Date.now()))}.` : 'Finished.'}</span><button type="button" class="hn-btn gold" data-ev27lb>Leaderboard ›</button>${by}`]; }
     if (x.k === 'evw') { const K = EVK[x.ek] || EVK.duel; const C = x.cur && CURS[x.cur]; const top = Array.isArray(x.top) ? x.top.slice(0, 3) : x.u ? [{ u: x.u, v: x.v, p: 0 }] : [];
       const order = top.length === 3 ? [1, 0, 2] : top.length === 2 ? [1, 0] : [0];
       return ['gx27 evw', `<span class="pr27-ey">🏆 ${esc(K.n)} · results</span>${top.length ? `<div class="ev27-pod">${order.map((i) => { const r = top[i]; return `<div class="p${i + 1}"><i>${['🥇', '🥈', '🥉'][i]}</i><b>${esc(Net.name(r.u))}</b><small>${fmt(r.v | 0)} ${esc(K.u)}</small>${r.p && C ? `<em>+${fmt(r.p)} ${esc(C.n)}</em>` : ''}<span class="st"></span></div>`; }).join('')}</div>` : `<b class="pr27-nm">${esc(K.n)}</b><span class="pr27-is">ended with no winner</span>`}${by}`]; }
@@ -2441,7 +2441,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       let d = 0; const m = /Rating[^0-9+\-−]*([+\-−])\s?(\d+)/.exec(r.textContent || ''); if (m) d = (m[1] === '+' ? 1 : -1) * +m[2];
       const h = S(); h.rr27 = [{ m: P.hn, k: P.kind === 'ship' ? 's' : 'c', w: won ? 1 : lose ? 0 : 2, o: String(o).slice(0, 24), d, t: Date.now() }, ...(h.rr27 || [])].slice(0, 8);
       HN.save(); setTimeout(() => { try { HN.Net.publish(); } catch (e) { /* offline */ } }, 1500); } catch (e) { /* optional */ } };
-  { const basePub = HN.pub27; HN.pub27 = (body) => { if (basePub) basePub(body); const rr = S().rr27; if (Array.isArray(rr) && rr.length) body.rr = rr.slice(0, 6).map((x) => ({ m: x.m, k: x.k, w: x.w, o: String(x.o || '').slice(0, 24), d: x.d | 0, t: x.t | 0 })); }; }
+  { const basePub = HN.pub27; HN.pub27 = (body) => { if (basePub) basePub(body); const rr = S().rr27; if (Array.isArray(rr) && rr.length) body.rr = rr.slice(0, 6).map((x) => ({ m: x.m, k: x.k, w: x.w, o: String(x.o || '').slice(0, 24), d: x.d | 0, t: +x.t || 0 })); }; }
   // Pilots run by the HoloNet show a believable recent history, the same every time you look this hour.
   const rrFake = (uid, p) => { const st = (p && p.st) || {}; const w = (st.w | 0) + 1, l = (st.l | 0) + 1; const pw = w / (w + l); let s = h27(`${uid}:${Math.floor(Date.now() / 3600000)}`); const rnd = () => { s = (s * 1103515245 + 12345) >>> 0; return (s >>> 8) / 16777216; };
     const names = [...(HN.BOT_NAMES || []), ...(HN.BOT_NAMES_2 || [])]; const out = []; let t = Date.now() - Math.floor(rnd() * 3) * 3600000;

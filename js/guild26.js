@@ -48,9 +48,9 @@
     try {
       const gid = SO.myGuildId();
       const myDoc = SO.G.chat.find((c) => c.uid === Net.me);
-      let newest = s.ts | 0;
+      let newest = +s.ts || 0;
       for (const m of (myDoc && myDoc.msgs) || []) {
-        if (!m || !m.ts || m.ts <= (s.ts | 0) || m.g !== gid || m.s) continue;
+        if (!m || !m.ts || m.ts <= (+s.ts || 0) || m.g !== gid || m.s) continue;
         const i = 6 - (dayNo() - dayNo(m.ts));
         if (i >= 0 && i <= 6) a.ch[i] += 1;
         a.sc = (a.sc | 0) + 1;
@@ -185,7 +185,7 @@
     const members = sorted.map((x) => { const ban = banner(x); return `<div class="ga-m${ban ? ' has-ban' : ''}${x.active ? '' : ' idle'}">${ban ? `<span class="ga-ban" aria-hidden="true">${ban}</span>` : ''}
       <span class="ga-av">${avatar(x)}</span><span class="ga-nm"><b>${esc(Net.name(x.uid))}</b><small>${esc(SO.ROLE_NAME[x.r] || 'Member')} · ${agoTxt(x.seen)}</small></span>
       <span class="ga-days" aria-label="Last 7 days">${x.days.map((v, i) => `<span><b>${labels[i][0]}</b><i style="background:${heatC(v, mMax)}" title="${labels[i]}"></i></span>`).join('')}</span>
-      <span class="ga-st"><span><b>${fmt(x.pts)}</b><small>points</small></span><span><b>${fmt(x.raid)}</b><small>raid</small></span><span><b>${fmt(x.don)}</b><small>Beskar</small></span><span><b>${fmt(x.bt7)}</b><small>battles</small></span><span><b>${fmt(x.chats)}</b><small>chats</small></span></span></div>`; }).join('');
+      <span class="ga-st"><span><b>${fmt(x.pts)}</b><small>points</small></span><span><b title="${fmt(x.raid)}">${x.raid >= 1e6 ? `${(x.raid / 1e6).toFixed(1)}M` : x.raid >= 1e5 ? `${Math.round(x.raid / 1e3)}K` : fmt(x.raid)}</b><small>raid</small></span><span><b>${fmt(x.don)}</b><small>Beskar</small></span><span><b>${fmt(x.bt7)}</b><small>battles</small></span><span><b>${fmt(x.chats)}</b><small>chats</small></span></span></div>`; }).join('');
     const hs = hints(list, gid);
     const lead = roleNow(gid) === 'leader';
     let adv = '';
