@@ -139,4 +139,4 @@ Approved: Chewbacca (`r14-chewbacca.png`), Grogu (`r14-grogu.png`), and the Grog
 In the 2.7 test build (`js/art27b.js`): Boba Fett (Art11.boba4), Death Trooper (Art8.deathTrooper3), Chewbacca and Grogu (Art14).
 
 ## Galactic New Year drafts (Dec 23, not approved yet)
-`newyear/`: the source for the New Year page's art (`art.js` scenes and items, `skins.js` eight party skins on the base cards in `base.json`, `hubr2.js` R2 with a tray). `hub-draft.jpg` and `skins-draft.jpg` show them.
+`newyear/`: the source for the New Year page's art, round 2. `art.js` scenes and items, `skins2.js` eight party skins, `boss.js` three raid boss options, `map.js` the scrolling campaign map (The Drop), `frame.js` the Victory frame, `hubr2.js` the hub's figures. Drafts: `skins-draft-2.jpg`, `map-draft.jpg`, `bosses-draft.jpg`, `hub-draft.jpg`.
