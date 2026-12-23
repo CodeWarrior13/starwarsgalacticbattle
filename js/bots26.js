@@ -170,6 +170,10 @@
     return mirror(p, t).slice(0, 500);
   }
 
+  // The same way of typing without copying how this player types, for lines every member has to see the same. It never shouts
+  // or trims, so names, numbers and quotes stay as they are.
+  function voicePlain(p, text) { let t = String(text); const k = rnd(); const low = rnd() < Math.max(0.35, p.lower || 0); const w0 = t.split(/[\s,.!?']/)[0];
+    if (!low && /^[a-z]/.test(t) && !/^y'all/.test(t)) t = t.charAt(0).toUpperCase() + t.slice(1); void w0; if (!low && k < 0.5 && /[a-z0-9]$/i.test(t)) t += '.'; if (p.id === 'hype' && k > 0.6) t = t.replace(/[.!]?$/, '!').replace(/\?!$/, '?'); return t.slice(0, 500); }
   // ---------- Nicknames ----------
   const cleanTag = (t) => String(t || '').replace(/\s*\(you\)\s*$/, '').trim();
   function nick(tag, others) {
@@ -676,6 +680,7 @@
     const pw = (u) => { try { return D.power(u, 30, 5); } catch (e) { return 0; } };
     const list = D.UNITS.filter((u) => ok(u) && (ship ? u.kind === 'ship' : u.kind === 'character' && (!role || u.role === role))).sort((a, b) => pw(b) - pw(a));
     if (list.length < 2) return null; const [a, b, c] = list; const what = ship ? 'ship' : role || 'card';
+    if (/^why\b/i.test(t.trim())) return pick([`biggest overall numbers of any ${what} when maxed, and they stay useful in raids`, `${a.name}'s stats plus the kit. ${b.name} is close but falls off in long fights`, `just look at the power maxed out, no other ${what} is really near it`], k);
     return pick([`${a.name} for sure. ${b.name} is solid too`, `${a.name} imo, then ${b.name}`, `honestly ${a.name}. if you don't have them, ${b.name}`, `${a.name}, easy. ${c ? `${c.name} isn't bad either` : ''}`.trim(), `${a.name} is the best ${what} right now. ${b.name} close second`], k);
   }
   // Asked to do something in the guild: the pilot points to where it's done (they can't change guild settings themselves).
@@ -846,7 +851,7 @@
     } catch (e) { /* the guild isn't loaded yet */ }
   }
 
-  HN.botBrain = { now, dm, guildReply, replyFor, haggleResult, rx, topical, nick, persOf, start };
+  HN.botBrain = { voiceFor: (uid, line, r) => { const was = RNG; const s0 = soft; RNG = r; soft = false; try { return voicePlain(persOf(uid), line); } finally { RNG = was; soft = s0; } }, now, dm, guildReply, replyFor, haggleResult, rx, topical, nick, persOf, start };
   setInterval(() => { if (!document.hidden) { followUps(); promotions(); } }, 60000);
   setInterval(() => { if (!document.hidden) dueOffers(); }, 5000);
   setTimeout(() => { followUps(); promotions(); }, 8000);

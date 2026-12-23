@@ -960,7 +960,7 @@
         body.insertAdjacentHTML('beforeend', `<div class="sc27" role="tablist">${cats.map((c) => `<button type="button" role="tab" class="${c === setCat ? 'on' : ''}" aria-selected="${c === setCat}" data-sc27="${c}"><b>${NAMES[c][0]}</b><small>${NAMES[c][1]}</small></button>`).join('')}</div>`);
         (CAT[setCat] || []).forEach((x) => { if (typeof x === 'string') body.insertAdjacentHTML('beforeend', x); else body.appendChild(x); }); }
       if (t === 'members' && msQ) setTimeout(msApply, 0);
-      if (t === 'chat') { promoView(body, gid); pollView(body, gid); annView(body, gid); }
+      if (t === 'chat') { promoView(body, gid); pollView(body, gid); annView(body, gid); if (HN.bact27) HN.bact27.view(body, gid); }
       if (t === 'vault') vaultView(body, gid);
       if (t === 'home') {
         // Overview: the hall's own overview first; announcements are posted from the chat tools now, and the weekly
@@ -1550,7 +1550,10 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     m.root.addEventListener('click', (e) => { const b = e.target.closest('[data-rc27f]'); if (!b || b.disabled) return; f = b.dataset.rc27f; m.root.querySelector('[data-rc27fs]').innerHTML = opt('ground') + opt('fleet'); });
     m.root.querySelector('[data-rc27go]').addEventListener('click', async () => { const t = SO.cleanText(m.root.querySelector('[data-rc27in]').value, 80) || 'All hands to the raid!'; if (!SO.SAFE.ok(t)) return toast('Keep it friendly: change the message.'); m.close();
       await send27(t, { rc: 1, e: 1, f, rid: g ? g.id : '' }, (x) => x.rc); try { localStorage.setItem('swcg-rc27', String(Date.now())); } catch (e) { /* */ } toast('Raid call sent.'); setTimeout(() => SO.rerender(), 300); }); };
-  HN.g27tools = { promote: promoteModal, rally: rallyModal, canRally, canSet, crOf };
+  // The same raid call without the box, for when a pilot is asked to send one (js/botact27.js).
+  const rallyWait = () => { let last = 0; try { last = +localStorage.getItem('swcg-rc27') || 0; } catch (e) { /* */ } return Math.max(0, Math.ceil((last + RALLY_CD - Date.now()) / 60000)); };
+  const sendRally = async (gid, f, text) => { if (!canRally(gid) || rallyWait()) return false; const g = SO.graidNow(); const ok = await send27(text || 'All hands to the raid!', { rc: 1, e: 1, f: f === 'fleet' ? 'fleet' : 'ground', rid: g ? g.id : '' }, (x) => x.rc); if (ok) { try { localStorage.setItem('swcg-rc27', String(Date.now())); } catch (e) { /* */ } } return ok; };
+  HN.g27tools = { promote: promoteModal, rally: rallyModal, canRally, canSet, crOf, rallyWait, sendRally };
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-pm27],[data-rc27]'); if (!b) return; const tr = document.querySelector('.h27-tray'); if (tr) tr.remove();
     const gid = SO.myGuildId(); if (!gid) return; if ('pm27' in b.dataset) { if (SO.canManage(gid)) promoteModal(gid); } else if (canRally(gid)) rallyModal(gid); });
   // ---------- 2.7: guildmates answer the chat cards, and raid calls bring the crew online ----------
@@ -1737,7 +1740,12 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   setInterval(() => { if (document.visibilityState !== 'hidden') botHost(); }, 120000); setTimeout(botHost, 15000);
   HN.botHost27 = botHost;
   setTimeout(() => { evTick(); gxTick(); }, 9000); setInterval(() => { if (document.visibilityState !== 'hidden') { evTick(); gxTick(); } }, 30000);
-  HN.ev27 = { tick: () => evTick(true), gx: gxTick, board: evBoard, liveEv, panel: evPanel, modal: eventModal };
+  // Start an event with no prize pot, for when a pilot is asked to (js/botact27.js): 'ok', 'live', 'late' or 'fail'.
+  const evEnd = (k, ms) => Math.min(Date.now() + ms, EVK[k].week ? weekEnd() : Infinity);
+  const startEv = async (gid, k, ms) => { const K = EVK[k]; if (!K || !(SO.canManage(gid) || HN.permX(Net.me, gid, 'event'))) return 'fail'; if (liveEv(gid)) return 'live'; const at = Date.now(); const end = evEnd(k, ms); if (end - at < 10 * 60000) return 'late';
+    if (!(await SO.writeGuild(gid, { ev: { k, by: Net.me, at, end, pz: 'none', base: k === 'duel' ? {} : metric(gid, k), w: [], done: false } }))) return 'fail';
+    send27(`started a guild event: ${K.n}!`, { gx: { k: 'evs', ek: k, end, pz: 'none' }, e: 1 }, (x) => x.gx && x.gx.k === 'evs'); return 'ok'; };
+  HN.ev27 = { tick: () => evTick(true), gx: gxTick, board: evBoard, liveEv, panel: evPanel, modal: eventModal, start: startEv, cancel: cancelEv, hours: (k, ms) => Math.round((evEnd(k, ms) - Date.now()) / 36e5) };
   // Guild level-ups get their own card.
   { const prevWG = SO.writeGuild; SO.writeGuild = async (gid, change) => { const lv0 = (gOf(gid).lvl | 0) || 1; const ok = await prevWG(gid, change);
     try { if (ok && change && change.lvl && change.lvl > lv0) send27(`Our guild reached level ${change.lvl}!`, { gx: { k: 'lvl', n: change.lvl, key: `lvl:${change.lvl}` } }, (x) => x.gx && x.gx.k === 'lvl'); } catch (e) { /* */ } return ok; }; }
@@ -2167,8 +2175,9 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   const myVotes = (key) => { const mine = SO.G.chat.find((c) => c.uid === Net.me); const v = mine && mine.pv ? mine.pv[key] : undefined; return Array.isArray(v) ? v : typeof v === 'number' ? [v] : []; };
   const tally = (gid, l, n) => { const key = pollKey(l.uid, l.ts); const counts = Array(n).fill(0); let voters = 0;
     SO.G.chat.forEach((c) => { const v = c.pv && c.pv[key]; const arr = Array.isArray(v) ? v : typeof v === 'number' ? [v] : []; const ok = arr.filter((i) => i >= 0 && i < n); if (ok.length) { voters++; ok.forEach((i) => { counts[i]++; }); } });
-    const crew = crewOf(gid); const now = Date.now(); crew.forEach((u) => { const r = rng27(h27(`${u}:${l.ts}:poll`)); if (r() > 0.7 || now < l.ts + 30000 + r() * 540000) return; const picks = [Math.floor(r() * n)]; if (l.pm && r() < 0.4) picks.push(Math.floor(r() * n)); voters++; [...new Set(picks)].forEach((i) => { counts[i]++; }); });
+    const crew = npcG(gid) ? SO.membersOf(gid).filter((u) => /^npc:/.test(String(u))) : crewOf(gid); const now = Date.now(); crew.forEach((u) => { const r = rng27(h27(`${u}:${l.ts}:poll`)); if (r() > 0.7 || now < l.ts + 30000 + r() * 540000) return; const picks = [Math.floor(r() * n)]; if (l.pm && r() < 0.4) picks.push(Math.floor(r() * n)); voters++; [...new Set(picks)].forEach((i) => { counts[i]++; }); });
     return { counts, voters, mine: myVotes(key) }; };
+  HN.poll27 = { tally };
   const vote27 = async (uid, ts, i, multi) => { const gid = S().guild; if (!gid || !Net.ready) return; const mine = SO.G.chat.find((c) => c.uid === Net.me); const pv = { ...((mine && mine.g === gid && mine.pv) || {}) }; const key = pollKey(uid, ts);
     let cur = myVotes(key); if (multi) cur = cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i].sort(); else cur = cur.length === 1 && cur[0] === i ? [] : [i];
     if (cur.length) pv[key] = multi ? cur : cur[0]; else delete pv[key];
@@ -2181,7 +2190,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       const opts = l.p.slice(0, 6).map((o) => (SO.SAFE.clean ? SO.SAFE.clean(String(o).slice(0, 40)).text : String(o).slice(0, 40))); const T = tally(gid, l, opts.length); const tot = Math.max(1, T.counts.reduce((a, x) => a + x, 0)); const top = Math.max(...T.counts);
       node.className = 'msg pl27m'; node.innerHTML = `<div class="pl27"><span class="pr27-ey">📊 Poll${l.pm ? ' · pick as many as you like' : ' · one answer'}</span><b class="pl27-q">${esc(l.t)}</b><div class="pl27-o">${opts.map((o, i) => { const pct = Math.round((T.counts[i] / tot) * 100); const mine = T.mine.includes(i);
         return `<button type="button" class="${mine ? 'mine' : ''} ${T.counts[i] && T.counts[i] === top ? 'lead' : ''}" data-pl27v="${i}" data-u="${esc(String(l.uid))}" data-ts="${l.ts}" data-m="${l.pm ? 1 : 0}"><i style="width:${pct}%"></i><span>${l.pm ? `<em class="bx">${mine ? '☑' : '☐'}</em>` : `<em class="bx">${mine ? '◉' : '○'}</em>`}${esc(o)}</span><b>${pct}%</b></button>`; }).join('')}</div>
-        <span class="pr27-by">${T.voters} vote${T.voters === 1 ? '' : 's'} · asked by ${esc(Net.name(l.uid))} · ${esc(SO.ago(l.ts))}</span></div>`; }); } catch (e) { /* */ } };
+        <span class="pr27-by">${T.voters} vote${T.voters === 1 ? '' : 's'} · asked by ${esc(Net.name(l.uid))}${l.pb && crewOf(gid).includes(l.pb) ? ` with ${esc(Net.name(l.pb))}` : ''} · ${esc(SO.ago(l.ts))}</span></div>`; }); } catch (e) { /* */ } };
   if (CL.gpoll && !CL.gpoll.__27) { const basePoll = CL.gpoll; CL.gpoll = (...a) => { const gid = SO.myGuildId(); if (!gid || /^npc_/.test(gid)) return basePoll(...a); if (!(SO.canTools(Net.me, gid) || HN.permX(Net.me, gid, 'poll'))) return;
       let q = ''; let opts = ['', '']; let multi = false;
       const body = () => `<div class="pq27-h"><p class="eyebrow" style="margin:0">📊 New poll</p><h3 style="margin:2px 0 0">Ask the guild</h3></div><label class="pf-lbl pq27-q">Question<input class="pf-in" data-pq27 maxlength="100" value="${esc(q)}" placeholder="Which raid front first?"></label>

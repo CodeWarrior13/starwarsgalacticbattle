@@ -7387,11 +7387,17 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     for (const [u, at] of joinOf) if (now - at < 2 * 864e5 && at <= now) out.push({ g: gid, uid: u, t: 'joined the guild.', s: 1, ts: at });
     const said = G.chat.flatMap((c) => (c.msgs || []).filter((m) => m && m.g === gid && !m.s && typeof m.t === 'string' && now - m.ts < 2 * 864e5).map((m) => ({ ...m, uid: c.uid })));
     let next = 0;
+    const prevOf = new Map();
     for (const m of said) {
+      const pv = prevOf.get(m.uid); prevOf.set(m.uid, m);
+      // 2.7: what a pilot answered when they were asked to do something. While that's on its way, nobody chats over it.
+      if (HN.bact27 && (m.pr || m.rc || m.gx || m.p)) continue; // cards and votes have their own answers
+      if (HN.bact27 && !m.a) { if (Array.isArray(m.ba) && m.ba.length) { const L = HN.bact27.linesFor(gid, m); out.push(...L.out); if (L.next && (!next || L.next < next)) next = L.next; continue; }
+        const q = HN.bact27.asked(gid, m.t); if (q === 'react' || (q && now - m.ts < 15000)) continue; }
       const here = crew.filter((u) => joinOf.get(u) < m.ts); if (!here.length) continue;
       const mk = `${gid}|${m.uid}|${m.ts}|${here.length}`; let got = rgMemo.get(mk);
       if (!got) { const r = HN.rng(hashS(`${m.uid}:${m.ts}`));
-      got = HN.botBrain && HN.botBrain.replyFor ? HN.botBrain.replyFor(here, m.t, r, Net.name(m.uid)) : (r() < 0.4 ? [{ uid: here[Math.floor(r() * here.length)], t: replyTo(m.t, r), d: 4000 + r() * 20000 }] : []);
+      got = HN.botBrain && HN.botBrain.replyFor ? HN.botBrain.replyFor(here, HN.bact27 && pv ? HN.bact27.expand({ t: pv.t, ts: pv.ts, gap: m.ts - pv.ts }, m.t) : m.t, r, Net.name(m.uid)) : (r() < 0.4 ? [{ uid: here[Math.floor(r() * here.length)], t: replyTo(m.t, r), d: 4000 + r() * 20000 }] : []);
       if (rgMemo.size > 4000) rgMemo.clear(); rgMemo.set(mk, got); }
       for (const x of got) { const ts = Math.round(m.ts + x.d); if (ts <= now) out.push({ g: gid, uid: x.uid, t: x.t, ts }); else if (!next || ts < next) next = ts; }
     }
@@ -7400,7 +7406,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     return out;
   }
   HN.graidTotals = (gid) => graidTotals(gid); HN.gpool = (f, gid) => gpool(graidNow(), f, gid);
-  HN.rg26 = { sync: rgSync, tend: rgTend, applicant: rgApplicant, accept: rgAccept, chat: rgChat, want: rgWant, isPilot: (uid) => !!(NPC_ROWS.get(uid) || {}).rg };
+  HN.rg26 = { sync: rgSync, tend: rgTend, applicant: rgApplicant, accept: rgAccept, chat: rgChat, want: rgWant, joinAt: (uid) => { const x = NPC_ROWS.get(uid); return x && x.rid ? rgJoin(x.rid) : 0; }, isPilot: (uid) => !!(NPC_ROWS.get(uid) || {}).rg };
   setInterval(() => { const gid = myGuildId(); if (gid && document.visibilityState !== 'hidden') rgTend(gid); }, 10 * 60000);
   // Faces for the HoloNet: crew members show up as arena opponents and on the boards under their guild tag.
   HN.npcFace = (r) => { const ids = [...NPC_ROWS.keys()].filter((u) => !NPC_ROWS.get(u).rg); const row = NPC_ROWS.get(ids[Math.floor(r() * ids.length)]); const g = NPC_GUILDS.find((x) => x.id === row.guild); return { name: row.tag, av: row.av, frame: row.frame, gtag: g ? g.tag : '' }; };
@@ -7947,14 +7953,18 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (f.blocked && !system) return toast('That message breaks the HoloNet rules and wasn\'t sent.');
     const t = f.text;
     if (!system && Date.now() - lastSay < 1500) return toast('Easy there: one message every couple of seconds.');
-    lastSay = Date.now();
+    // A card the game posts for you (event, promotion, a vote a pilot set up) doesn't count, so it never eats your next message.
+    if (!(extra && Object.keys(extra).some((k) => !['m', 'e', 'pm'].includes(k)))) lastSay = Date.now();
     const mine = G.chat.find((c) => c.uid === Net.me);
     const msgs = ((mine && mine.msgs) || []).slice(-29);
     if (ann && !canAnnounce(Net.me, gid)) return toast('Your rank can\'t post announcements right now.');
     if (poll && !(canTools(Net.me, gid) || permX(Net.me, gid, 'poll'))) return toast('Your rank can\'t start polls right now.');
     msgs.push({ g: gid, t, ts: Date.now(), s: system ? 1 : 0, a: ann ? 1 : 0, ...(poll ? { p: poll } : {}), ...(extra && !system ? extra : {}) });
     try { await Net.db.doc(`gchat/${Net.me}`).set({ g: gid, msgs, rx: (mine && mine.g === gid && mine.rx) || {}, pv: (mine && mine.g === gid && mine.pv) || {} }); } catch (e) { toast('Message not sent.'); }
-    if (isNpcG(gid) && !system) { if (HN.botBrain && HN.botBrain.guildReply) HN.botBrain.guildReply(gid, npcCrew(gid), t); else if (Math.random() < 0.7) npcReply(gid); }
+    // 2.7: a request to the pilots ("start a vote", "promote Kix") is taken care of first (js/botact27.js).
+    const prevM = mine && mine.g === gid ? [...(mine.msgs || [])].reverse().find((m) => m.g === gid && !m.s) : null; const sentM = msgs[msgs.length - 1];
+    if (!system && !ann && !poll && HN.bact27 && !(extra && Object.keys(extra).some((k) => k !== 'm' && k !== 'e')) && !(extra && extra.gx) && HN.bact27.heard(gid, t, sentM.ts)) return;
+    if (isNpcG(gid) && !system) { if (HN.botBrain && HN.botBrain.guildReply) HN.botBrain.guildReply(gid, npcCrew(gid), HN.bact27 && prevM ? HN.bact27.expand({ t: prevM.t, ts: prevM.ts, gap: sentM.ts - prevM.ts }, t) : t); else if (Math.random() < 0.7) npcReply(gid); }
   }
   // 2.3: react to a guild message (one reaction each; tap it again to take it back).
   // Your reactions live in your own chat doc, so nobody can change anyone else's.
@@ -8014,6 +8024,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       if (c.uid === Net.me) mineE = e;
     }
     if (HN.botBrain && HN.botBrain.rx) { const e = HN.botBrain.rx(gid, uid, ts); if (e && REACTS.includes(e)) out[e] = (out[e] || 0) + 1; }
+    if (HN.bact27) { const x = HN.bact27.rx(gid, uid, ts); if (x) for (const e of Object.keys(x)) if (REACTS.includes(e)) out[e] = (out[e] || 0) + x[e]; }
     return { out, mineE };
   };
   // Everyone's lines for this guild, filtered again on screen (older or
@@ -8021,7 +8032,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // One redraw asks for the chat lines several times (chat, announcements, cards, polls): build them once per moment.
   let clMemo = { gid: null, at: 0, n: -1, v: null };
   const chatLines = (gid) => { const n = G.chat.reduce((a, c) => a + ((c.msgs || []).length), 0) + G.chat.length * 1000; const now = Date.now(); if (clMemo.gid === gid && clMemo.n === n && now - clMemo.at < 800 && clMemo.v) return clMemo.v; const v = chatLines0(gid); clMemo = { gid, at: now, n, v }; return v; };
-  const chatLines0 = (gid) => G.chat.filter((c) => !isMuted(c.uid)).flatMap((c) => (c.msgs || []).filter((m) => m && m.g === gid && typeof m.t === 'string').map((m) => ({ ...m, uid: c.uid }))).concat(isNpcG(gid) ? npcChat(gid) : HN.rg26 ? HN.rg26.chat(gid) : []).map((m) => {
+  const chatLines0 = (gid) => G.chat.filter((c) => !isMuted(c.uid)).flatMap((c) => (c.msgs || []).filter((m) => m && m.g === gid && typeof m.t === 'string').map((m) => ({ ...m, uid: c.uid }))).concat(isNpcG(gid) ? npcChat(gid) : HN.rg26 ? HN.rg26.chat(gid) : [], HN.bact27 ? HN.bact27.extra(gid) : []).map((m) => {
     const f = SAFE.clean(m.t);
     // An announcement only counts if the sender's rank may post them right now.
     return { ...m, t: f.blocked ? 'Message hidden' : f.text, hid: f.blocked, a: m.a && !f.blocked && canAnnounce(m.uid, gid) ? 1 : 0 };
