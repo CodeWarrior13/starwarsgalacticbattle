@@ -22,6 +22,7 @@
 
   let H = null; // the hold in progress
   const css = `.tr27{position:relative;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overflow:hidden;isolation:isolate}
+.tr27>span{display:inline-flex;align-items:center;gap:.4em}
 .tr27-f{position:absolute;inset:0;z-index:-1;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,#ffb52a,#ffe48a)}
 .tr27.go .tr27-f{transform:none;background:linear-gradient(90deg,#ff9a2a,#ffe48a,#ff9a2a);background-size:200% 100%}.tr27.go{color:#1a1000!important;border-color:#ffe48a!important}
 .tr27x{position:absolute;left:0;top:0;pointer-events:none;z-index:6}
