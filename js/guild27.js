@@ -400,7 +400,7 @@
       const i = b.querySelector('.g-rk'); if (i) i.remove();
       const name = b.textContent.trim();
       let ti = null; try { const p = HN.prof(uid); ti = p && p.ti && p.ti.n ? p.ti : null; } catch (e) { ti = null; }
-      const cr = HN.g27tools && HN.g27tools.crOf(gid, uid); b.innerHTML = `${RK[r] ? `<span class="rk27">[${RK[r]}]</span> ` : ''}${cr ? `<span class="rk27 cr" style="color:${esc(cr.c)}">[<i class="sy27">${esc(cr.s)}</i> ${esc(cr.n.toUpperCase())}]</span> ` : ''}${esc(name)}${ti ? ` <span class="ti27" style="color:${TCOL[ti.t] || '#d6dde8'}">${esc(ti.n)}</span>` : ''}`;
+      const cr = HN.g27tools && HN.g27tools.crOf(gid, uid); b.innerHTML = `${RK[r] ? `<span class="rk27">[${RK[r]}]</span> ` : ''}${cr ? (cr.st ? `${HN.g27tools.tag(cr, 'cr')} ` : `<span class="rk27 cr" style="color:${esc(cr.c)}"${cr.d ? ` title="${esc(cr.d)}"` : ''}>[<i class="sy27">${esc(cr.s)}</i> ${esc(cr.n.toUpperCase())}]</span> `) : ''}${cr && cr.nc ? `<span style="color:${esc(cr.c)}">${esc(name)}</span>` : esc(name)}${ti ? ` <span class="ti27" style="color:${TCOL[ti.t] || '#d6dde8'}">${esc(ti.n)}</span>` : ''}`;
     });
     const out = box.innerHTML; chatBox27 = { html: out, box }; return out;
   }
@@ -945,14 +945,14 @@
       tabsEl.classList.add('h27-tabs');
       if (t === 'feats') { body.dataset.tab = 'feats'; body.innerHTML = HP.feats(); }
       if (t === 'members') { body.querySelectorAll('.r27-ed, .g-set, .mn27-set').forEach((n) => n.remove());
-        { const list = body.querySelector('.g-list'); const sec = list && list.closest('.hn-sec'); if (sec) sec.insertAdjacentHTML('beforebegin', `<div class="ms27"><span class="ms27-i" aria-hidden="true">⌕</span><input class="pf-in" data-ms27 placeholder="Search members" autocomplete="off" aria-label="Search members" value="${esc(msQ)}"><div class="ms27-ac" hidden></div></div>`); }
+        { const list = body.querySelector('.g-list'); const sec = list && list.closest('.hn-sec'); if (sec) sec.insertAdjacentHTML('beforebegin', `<div class="ms27"><span class="ms27-i" aria-hidden="true">⌕</span><input class="pf-in" data-ms27 placeholder="Search members" autocomplete="off" aria-label="Search members" value="${esc(msQ)}"><div class="ms27-ac" hidden></div></div>${rankBar(gid)}`); }
         try { rvMembers(body, gid); } catch (e) { /* */ }
-        body.querySelectorAll('.g-row .pf-chip[data-uid]').forEach((c) => { const cr = crOf(gid, c.dataset.uid); const nm = c.querySelector('.nm'); if (cr && nm) nm.insertAdjacentHTML('beforeend', `<span class="cr27-mt" style="--rc:${esc(cr.c)}"><i class="sy27">${esc(cr.s)}</i> ${esc(cr.n)}</span>`); }); }
+        body.querySelectorAll('.g-row .pf-chip[data-uid]').forEach((c) => { const cr = crOf(gid, c.dataset.uid); const nm = c.querySelector('.nm'); if (cr && nm) nm.insertAdjacentHTML('beforeend', tag27(cr, 'cr27-mt')); }); }
       if (t === 'set') { body.dataset.tab = 'set'; const keep = [...body.querySelectorAll('.r27-ed, .g-set, .mn27-set')]; body.innerHTML = '';
         const pick = (sel) => keep.find((n) => n.matches(sel)); const CAT = { general: [], joining: [], chat: [], perms: [], ranks: [] }; const put = (c, x) => { if (x) CAT[c].push(x); };
         if (canMine('about', gid)) put('general', aboutSec(gid)); if (SO.canManage(gid)) put('general', identSec(gid));
         put('joining', pick('.r27-ed')); if (canMine('join', gid)) put('joining', minSec(gid)); if (!SO.canManage(gid) && canMine('join', gid)) put('joining', modeSec(gid));
-        put('perms', pick('.g-set')); put('perms', pick('.mn27-set'));
+        put('perms', pick('.g-set')); put('perms', pick('.mn27-set')); if (SO.roleOf(Net.me, gid) === 'leader') put('perms', botSec(gid));
         if (PULL_ON() && SO.canManage(gid)) put('chat', pullSec(gid)); if (RV_ON() && SO.canManage(gid)) put('chat', rvSec(gid));
         if (SO.roleOf(Net.me, gid) === 'leader') put('ranks', accessSec(gid)); if (SO.canManage(gid)) { put('ranks', ranksSec(gid)); put('ranks', autoSec(gid)); }
         const NAMES = { general: ['General', 'About us, name, tag and look'], joining: ['Joining', 'Requirements, rating, who can join'], chat: ['Chat', 'Card pulls and rivalries'], perms: ['Permissions', 'Who can announce, poll, ping and change the banner'], ranks: ['Ranks', 'Custom ranks, Settings access, auto-promote'] };
@@ -1054,7 +1054,21 @@
   const MAXCR = 6; const MAXCRM = 40; const DAY27 = 86400000;
   const gOf = (gid) => SO.gmap.get(gid) || {};
   const npcG = (gid) => /^npc_/.test(String(gid));
-  const crOf = (gid, uid, g0) => { const g = g0 || gOf(gid); const rid = (g.crm || {})[uid]; const r = rid && (g.cr || {})[rid]; return r ? { id: rid, n: String(r.n || 'Custom'), c: r.c || '#8fe8ff', s: r.s || '✦', p: Array.isArray(r.p) ? r.p : [] } : null; };
+  const HEX27 = /^#[0-9a-f]{6}$/i; const RST = [['', 'Classic'], ['solid', 'Solid'], ['outline', 'Outline'], ['glow', 'Glow'], ['fade', 'Two colours'], ['metal', 'Metal']];
+  // One rank, read safely: name, colours, tag style (st), symbol, coloured name (nc), what it's for (d), welcome line (w),
+  // most people (max), how many days it lasts (days, with each person's end in ex), and points in a week that earn it (au).
+  const crRead = (rid, r) => ({ id: rid, n: String(r.n || 'Custom').slice(0, 14), c: HEX27.test(r.c) ? r.c : '#8fe8ff', c2: HEX27.test(r.c2) ? r.c2 : r.c === '#3ad0ff' ? '#b8a8ff' : '#3ad0ff', st: RST.some(([k]) => k === r.st) ? r.st : '', s: String(r.s || '✦').slice(0, 2), nc: r.nc === true, d: String(r.d || '').slice(0, 60), w: String(r.w || '').slice(0, 60), max: r.max | 0, days: r.days | 0, au: r.au | 0, ex: r.ex || {}, no: Array.isArray(r.no) ? r.no : [], p: Array.isArray(r.p) ? r.p : [] });
+  const crOf = (gid, uid, g0) => { const g = g0 || gOf(gid); const rid = (g.crm || {})[uid]; const r = rid && (g.cr || {})[rid]; if (!r || (r.ex && r.ex[uid] && r.ex[uid] < Date.now())) return null; return crRead(rid, r); };
+  // Dark or white letters, whichever reads better on the colour.
+  const ink27 = (c) => { const n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) > 120 ? '#05080e' : '#ffffff'; };
+  const tag27 = (cr, cls) => `<span class="${cls || ''} rt27 rt-${cr.st || 'solid'}" style="--rc:${esc(cr.c)};--r2:${esc(cr.c2)};--ri:${ink27(cr.c)}"${cr.d ? ` title="${esc(cr.d)}"` : ''}><em class="sy27">${esc(cr.s)}</em> ${esc(cr.n.toUpperCase())}</span>`;
+  // Give people a rank: who ends up holding it, when it runs out, and whether there's room. null when it's full.
+  const crHold = (gid, rid) => { const g = gOf(gid); const mem = new Set(SO.membersOf(gid).map((u) => (u === 'me' ? Net.me : u))); return Object.keys(g.crm || {}).filter((u) => g.crm[u] === rid && mem.has(u) && crOf(gid, u)); };
+  const crAssign = (gid, us, rid) => { const g = gOf(gid); const r = (g.cr || {})[rid]; if (!r) return null; const hold = crHold(gid, rid); const add = us.filter((u) => !hold.includes(u)); if ((r.max | 0) && hold.length + add.length > (r.max | 0)) return null;
+    const crm = { ...(g.crm || {}) }; add.forEach((u) => { crm[u] = rid; }); if (Object.keys(crm).length > MAXCRM) return null; const out = { crm }; const no = (r.no || []).filter((u) => !add.includes(u));
+    if ((r.days | 0) || r.ex || no.length !== (r.no || []).length) { const ex = { ...(r.ex || {}) }; add.forEach((u) => { if (r.days | 0) ex[u] = Date.now() + (r.days | 0) * DAY27; else delete ex[u]; }); out.cr = { ...g.cr, [rid]: { ...r, ex, no } }; } return out; };
+  // Take it away. A rank people can earn remembers who had it taken, so it doesn't come straight back.
+  const crTake = (gid, us) => { const g = gOf(gid); const crm = { ...(g.crm || {}) }; let cr = null; us.forEach((u) => { const rid = crm[u]; const r = rid && ((cr || g.cr) || {})[rid]; delete crm[u]; if (r && ((r.au | 0) || (r.ex || {})[u])) { const ex = { ...(r.ex || {}) }; delete ex[u]; cr = { ...(cr || g.cr), [rid]: { ...r, ex, no: (r.au | 0) ? [...new Set([...(r.no || []), u])].slice(-40) : r.no || [] } }; } }); return cr ? { crm, cr } : { crm }; };
   HN.permX = (uid, gid, k) => { const id = uid === 'me' ? Net.me : uid; const g = gOf(gid); const r = SO.roleOf(id, gid);
     if ((k === 'about' || k === 'join') && r === 'elder' && (g.setPerm || {}).elder === true) return true;
     const c = crOf(gid, id); return !!(c && c.p.includes(k) && (r === 'member' || r === 'elder')); };
@@ -1070,7 +1084,7 @@
     const c = crOf(gid, uid, g); return c ? { r: c.n, c: c.c } : null; };
   // ---- promotion cards in chat ----
   let quietPromo = 0;
-  const postPromo = async (gid, uid, card, note, auto) => { if (!card) return;
+  const postPromo = async (gid, uid, card, note, auto) => { if (!card) return; if (!note) { const c0 = crOf(gid, uid); if (c0 && c0.w && String(card.r).includes(c0.n)) note = c0.w.replace(/\{name\}/gi, Net.name(uid)).slice(0, 60); }
     const t = `${auto ? 'auto-promoted' : 'promoted'} ${Net.name(uid)} to ${card.r}${note ? ` · ${note}` : ''}`;
     return send27(t, { pr: { u: uid, r: String(card.r).slice(0, 30), c: card.c, ...(auto ? { a: 1 } : {}), ...(note ? { n: String(note).slice(0, 60) } : {}) } }, (m) => m.pr && m.pr.u === uid); };
   // Cards go out one at a time (chat allows one message every couple of seconds), and each is checked before the next.
@@ -1430,21 +1444,68 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   let crd = null; // draft of the custom ranks: { gid, cr, crm }
   const crDraft = (gid) => { const g = gOf(gid); if (!crd || crd.gid !== gid) crd = { gid, cr: JSON.parse(JSON.stringify(g.cr || {})), crm: { ...(g.crm || {}) } }; return crd; };
   const COLS27 = ['#ff5a6a', '#ff9a3c', '#ffd23f', '#5fe08a', '#3ad0ff', '#6f8cff', '#b8a8ff', '#ff9ad8', '#e6f2fa', '#c8302a', '#ff6ad5', '#a0f05a', '#2fd4b4', '#1f8fff', '#8a5cff', '#d4a85a', '#9aa8ba', '#ffe9a8'];
-  const SYMS27 = ['✦', '★', '◆', '⚑', '✚', '⚔', '☄', '♛', '⬢', '☀', '☾', '⚡', '❄', '♞', '⚙', '✈', '☯', '♠', '♥', '✿', '⚓', '☠', '♜', '✪'];
+  const SYMS27 = ['✦', '★', '◆', '⚑', '✚', '⚔', '☄', '♛', '⬢', '☀', '☾', '⚡', '❄', '♞', '⚙', '✈', '☯', '♠', '♥', '✿', '⚓', '☠', '♜', '✪', '♚', '♝', '♟', '♣', '♦', '✖', '☢', '☣', '☮', '✧', '❖', '▲', '●', '♫', '✎', '☘'];
+  const PRE27 = [['Raid Captain', '#ff5a6a', '⚔', { st: 'solid', d: 'Calls the raids and gets everyone moving', p: ['rally', 'ann'] }], ['Event Host', '#ffd23f', '★', { st: 'solid', d: 'Runs guild events and votes', p: ['event', 'poll'] }], ['Recruiter', '#5fe08a', '✚', { st: 'solid', d: 'Finds new pilots and handles requests', p: ['apps', 'join'] }], ['Moderator', '#3ad0ff', '⚑', { st: 'outline', d: 'Keeps chat friendly and the page up to date', p: ['about', 'ann', 'poll'] }], ['MVP', '#ffd23f', '♚', { st: 'metal', nc: true, d: 'Pilot of the week', p: [], max: 1, days: 7 }], ['Grinder', '#b8a8ff', '⚡', { st: 'glow', d: 'Puts in the work every week', p: [], au: 500 }]];
+  const RMAX = [0, 1, 2, 3, 5, 10, 20]; const RDAYS = [0, 1, 3, 7, 14, 30]; const RAU = [0, 100, 250, 500, 1000, 2500, 5000];
+  // A rank ready to be saved: every field checked, nothing extra kept. A string back means what's wrong.
+  const crClean = (r) => { const n = SO.cleanText(String(r.n || ''), 14) || 'Custom'; const d = SO.cleanText(String(r.d || ''), 60); const w = SO.cleanText(String(r.w || ''), 60); if (!SO.SAFE.ok(n)) return `Keep rank names friendly: change "${n}".`; if ((d && !SO.SAFE.ok(d)) || (w && !SO.SAFE.ok(w))) return `Keep it friendly: change the text on ${n}.`; if (['leader', 'co-leader', 'coleader', 'elder', 'member'].includes(n.toLowerCase())) return `"${n}" is already a rank. Pick another name.`;
+    const o = { n, c: HEX27.test(r.c) ? r.c.toLowerCase() : COLS27[4], s: SYMS27.includes(r.s) ? r.s : SYMS27[0], p: (r.p || []).filter((k) => CPERMS.some(([x]) => x === k)) }; if (r.st && RST.some(([k]) => k === r.st)) o.st = r.st; if (HEX27.test(r.c2)) o.c2 = r.c2.toLowerCase(); if (r.nc === true) o.nc = true; if (d) o.d = d; if (w) o.w = w;
+    if (r.max > 0) o.max = Math.min(40, r.max | 0); if (r.days > 0) o.days = Math.min(90, r.days | 0); if (r.au > 0) o.au = Math.min(20000, r.au | 0); if (r.ex && Object.keys(r.ex).length) o.ex = r.ex; if (r.no && r.no.length) o.no = r.no.slice(-40); return o; };
+  let crOpen = ''; let crTab = 'look';
   const ranksSec = (gid) => { const d = crDraft(gid); const g = gOf(gid); const ids = Object.keys(d.cr).sort();
     const mem = SO.membersOf(gid).map((u) => (u === 'me' ? Net.me : u)).filter((u) => { const r = SO.roleOf(u, gid); return r === 'member' || r === 'elder'; });
     const same = JSON.stringify(d.cr) === JSON.stringify(g.cr || {}) && JSON.stringify(d.crm) === JSON.stringify(g.crm || {});
-    const card = (rid) => { const r = d.cr[rid]; const who = Object.keys(d.crm).filter((u) => d.crm[u] === rid); const free = mem.filter((u) => d.crm[u] !== rid);
-      return `<div class="cr27" style="--rc:${esc(r.c)}"><div class="cr27-top"><span class="cr27-tag"><i class="sy27">${esc(r.s)}</i> ${esc(String(r.n || '').toUpperCase())}</span><button type="button" class="hn-btn ghost" data-cr27del="${rid}">Delete rank</button></div>
-        <label class="pf-lbl">Name <small>up to 14 letters</small><input class="pf-in" data-cr27n="${rid}" maxlength="14" value="${esc(r.n || '')}"></label>
-        <div class="cr27-pick">${COLS27.map((c) => `<button type="button" class="g-c sm ${c === r.c ? 'on' : ''}" data-cr27c="${rid}" data-v="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</div>
-        <div class="cr27-pick">${SYMS27.map((x) => `<button type="button" class="cr27-sy sy27 ${x === r.s ? 'on' : ''}" data-cr27s="${rid}" data-v="${x}">${x}</button>`).join('')}</div>
-        <p class="eyebrow" style="margin:6px 0 4px">What they can do</p><div class="cr27-perms">${CPERMS.map(([k, n]) => sw27((r.p || []).includes(k), `data-cr27p="${rid}" data-k="${k}"`, n)).join('')}</div>
-        <p class="eyebrow" style="margin:6px 0 4px">Who has it (${who.length})</p><div class="cr27-who">${who.map((u) => `<span class="hn-chip">${esc(Net.name(u))}<button type="button" class="g-unbl" data-cr27x="${esc(u)}" aria-label="Remove">✕</button></span>`).join('')}
-        ${free.length ? `<select class="pf-in r27-sel" data-cr27a="${rid}"><option value="">+ Give this rank to…</option>${free.map((u) => `<option value="${esc(u)}">${esc(Net.name(u))} · ${esc(rankName(gid, u))}</option>`).join('')}</select>` : ''}</div></div>`; };
-    return `<div class="hn-sec cr27-sec" data-noswipe><h3>Custom ranks</h3><p class="muted small" style="margin:0 0 8px">Make your own ranks with their own name, colour and symbol, and pick exactly what each one can do. A custom rank can never do more than a co-leader. Elders can hold one too.</p>
+    const opt = (v, cur, n) => `<option value="${v}" ${+v === (cur | 0) ? 'selected' : ''}>${esc(n)}</option>`; const more = (L, v) => (L.includes(v | 0) ? L : [...L, v | 0].sort((a, b) => a - b));
+    const card = (rid) => { const r = d.cr[rid]; const R = crRead(rid, r); const who = Object.keys(d.crm).filter((u) => d.crm[u] === rid && mem.includes(u)); const free = mem.filter((u) => d.crm[u] !== rid); const open = crOpen === rid;
+      const head = `<button type="button" class="cr27-hd" data-cr27open="${rid}" aria-expanded="${open}">${tag27(R, 'cr27-tag')}<small>${who.length} ${who.length === 1 ? 'pilot' : 'pilots'} · ${R.p.length} ${R.p.length === 1 ? 'power' : 'powers'}</small><i class="cv">▾</i></button>`; if (!open) return `<div class="cr27" style="--rc:${esc(R.c)}">${head}</div>`;
+      const look = () => `<label class="pf-lbl">Name <small>up to 14 letters</small><input class="pf-in" data-cr27n="${rid}" maxlength="14" value="${esc(r.n || '')}"></label>
+        <p class="eyebrow cr27-l">Tag style</p><div class="cr27-st">${RST.map(([k, n]) => `<button type="button" class="${k === R.st ? 'on' : ''}" data-cr27st="${rid}" data-v="${k}">${tag27({ ...R, st: k, n, d: '' }, '')}</button>`).join('')}</div>
+        <p class="eyebrow cr27-l">Colour</p><div class="cr27-pick">${COLS27.map((c) => `<button type="button" class="g-c sm ${c === R.c ? 'on' : ''}" data-cr27c="${rid}" data-v="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}<label class="cr27-any ${COLS27.includes(R.c) ? '' : 'on'}">Any colour<input type="color" data-cr27any="c" data-r="${rid}" value="${R.c}"></label></div>
+        ${R.st === 'fade' ? `<p class="eyebrow cr27-l">Second colour</p><div class="cr27-pick">${COLS27.map((c) => `<button type="button" class="g-c sm ${c === R.c2 ? 'on' : ''}" data-cr27c2="${rid}" data-v="${c}" style="background:${c}" aria-label="Second colour"></button>`).join('')}<label class="cr27-any ${COLS27.includes(R.c2) ? '' : 'on'}">Any colour<input type="color" data-cr27any="c2" data-r="${rid}" value="${R.c2}"></label></div>` : ''}
+        <p class="eyebrow cr27-l">Symbol</p><div class="cr27-pick">${SYMS27.map((x) => `<button type="button" class="cr27-sy sy27 ${x === r.s ? 'on' : ''}" data-cr27s="${rid}" data-v="${x}">${x}</button>`).join('')}</div>
+        ${sw27(R.nc, `data-cr27f="nc" data-r="${rid}"`, 'Colour their name in chat too')}<div class="cr27-pv"><small>In chat</small><span>${R.st ? tag27(R, 'cr') : `<b style="color:${R.c}">[<i class="sy27">${esc(R.s)}</i> ${esc(R.n.toUpperCase())}]</b>`} <b${R.nc ? ` style="color:${R.c}"` : ''}>${esc(who[0] ? Net.name(who[0]) : 'Pilot')}</b></span></div>`;
+      const pow = () => `<div class="cr27-perms">${CPERMS.map(([k, n]) => sw27(R.p.includes(k), `data-cr27p="${rid}" data-k="${k}"`, n)).join('')}</div><div class="cr27-b2"><button type="button" class="hn-btn ghost" data-cr27all="${rid}" data-v="1">Turn all on</button><button type="button" class="hn-btn ghost" data-cr27all="${rid}" data-v="">Turn all off</button></div><p class="muted small" style="margin:0">A rank can have no powers at all and just be a title.</p>`;
+      const rul = () => `<label class="pf-lbl">What it's for <small>shown to the guild, up to 60 letters</small><input class="pf-in" data-cr27x2="d" data-r="${rid}" maxlength="60" value="${esc(R.d)}" placeholder="Calls the raids"></label>
+        <label class="pf-lbl">Welcome message <small>on the promotion card. {name} becomes their name</small><input class="pf-in" data-cr27x2="w" data-r="${rid}" maxlength="60" value="${esc(R.w)}" placeholder="Everybody say hi to {name}"></label>
+        <div class="cr27-sel"><label>Most people<select class="pf-in r27-sel" data-cr27f="max" data-r="${rid}">${more(RMAX, R.max).map((n) => opt(n, R.max, n ? `${n} ${n === 1 ? 'person' : 'people'}` : 'No limit')).join('')}</select></label>
+        <label>Lasts<select class="pf-in r27-sel" data-cr27f="days" data-r="${rid}">${more(RDAYS, R.days).map((n) => opt(n, R.days, n ? (n === 7 ? 'A week' : `${n} ${n === 1 ? 'day' : 'days'}`) : 'Forever')).join('')}</select></label>
+        <label>Earned by itself<select class="pf-in r27-sel" data-cr27f="au" data-r="${rid}">${more(RAU, R.au).map((n) => opt(n, R.au, n ? `${fmt(n)} guild points in a week` : 'No, given by hand')).join('')}</select></label></div>
+        <p class="muted small" style="margin:0">${R.au ? 'Members without a rank get it on their own when they reach the points, while the leader has the game open.' : 'Ranks that run out are taken off on their own, quietly.'}</p>`;
+      const ppl = () => `<div class="cr27-who">${who.map((u) => `<span class="hn-chip">${esc(Net.name(u))}${(r.ex || {})[u] ? ` <small>${esc(left27(r.ex[u] - Date.now()))}</small>` : ''}<button type="button" class="g-unbl" data-cr27x="${esc(u)}" aria-label="Remove">✕</button></span>`).join('') || '<span class="muted small">Nobody has it yet.</span>'}
+        ${free.length && !(R.max && who.length >= R.max) ? `<select class="pf-in r27-sel" data-cr27a="${rid}"><option value="">+ Give this rank to…</option>${free.map((u) => `<option value="${esc(u)}">${esc(Net.name(u))} · ${esc(rankName(gid, u))}</option>`).join('')}</select>` : R.max && who.length >= R.max ? '<span class="muted small">Full.</span>' : ''}</div>`;
+      return `<div class="cr27 open" style="--rc:${esc(R.c)}">${head}<div class="cr27-tb" role="tablist">${[['look', 'Look'], ['pow', 'Powers'], ['rul', 'Rules'], ['ppl', 'Pilots']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === crTab}" class="${k === crTab ? 'on' : ''}" data-cr27tab="${k}">${n}</button>`).join('')}</div><div class="cr27-in">${{ look, pow, rul, ppl }[crTab]()}</div><button type="button" class="hn-btn ghost cr27-dl" data-cr27del="${rid}">Delete this rank</button></div>`; };
+    const room = ids.length < MAXCR; const have = ids.map((x) => String(d.cr[x].n || '').toLowerCase());
+    return `<div class="hn-sec cr27-sec" data-noswipe><h3>Custom ranks</h3><p class="muted small" style="margin:0 0 8px">Up to ${MAXCR} ranks of your own: their look, what they can do, how long they last and how people get them. A custom rank can never do more than a co-leader. Elders can hold one too.</p>
       ${ids.map(card).join('') || '<p class="muted small">No custom ranks yet.</p>'}
-      <div class="r27-save">${ids.length < MAXCR ? '<button type="button" class="hn-btn" data-cr27new>+ New rank</button>' : ''}<button type="button" class="hn-btn gold" data-cr27save ${same ? 'disabled' : ''}>Save ranks</button>${same ? '' : '<button type="button" class="hn-btn ghost" data-cr27undo>Undo changes</button>'}</div></div>`; };
+      ${room ? `<p class="eyebrow cr27-l">Add a rank</p><div class="cr27-new"><button type="button" class="hn-btn" data-cr27new="">+ Blank rank</button>${PRE27.map((x, i) => [x, i]).filter(([x]) => !have.includes(x[0].toLowerCase())).map(([x, i]) => `<button type="button" class="cr27-pr" data-cr27new="${i}">${tag27(crRead('x', { n: x[0], c: x[1], s: x[2], ...x[3] }), '')}</button>`).join('')}</div>` : ''}
+      <div class="r27-save"><button type="button" class="hn-btn gold" data-cr27save ${same ? 'disabled' : ''}>Save ranks</button>${same ? '' : '<button type="button" class="hn-btn ghost" data-cr27undo>Undo changes</button>'}</div></div>`; };
+  // Members: the guild's ranks in a row. Tap one for what it's for, what it can do and how to get it.
+  const rankBar = (gid) => { const g = gOf(gid); const ids = Object.keys(g.cr || {}).sort(); return ids.length ? `<div class="rb27"><small>Guild ranks</small>${ids.map((rid) => `<button type="button" data-rb27="${rid}">${tag27(crRead(rid, g.cr[rid]), '')}</button>`).join('')}</div>` : ''; };
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-rb27]'); if (!b) return; const gid = SO.myGuildId(); const r0 = gid && (gOf(gid).cr || {})[b.dataset.rb27]; if (!r0) return; const R = crRead(b.dataset.rb27, r0); const who = crHold(gid, R.id);
+    const pts = SO.weekPoints(Net.me) | 0; const mine = who.includes(Net.me); const pc = R.au ? Math.min(100, Math.round((pts / R.au) * 100)) : 0; const pow = CPERMS.filter(([k]) => R.p.includes(k)).map(([, n]) => n);
+    UI.openModal(`<div class="hn-result rb27-m" data-noswipe style="--rc:${R.c}">${tag27(R, 'cr27-tag')}${R.d ? `<p>${esc(R.d)}</p>` : ''}<p class="eyebrow">What it can do</p>${pow.length ? `<ul>${pow.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : '<p class="muted small">Just for show.</p>'}
+      <p class="eyebrow">How to get it</p><p>${R.au ? `Score ${fmt(R.au)} guild points in a week.` : 'Given by the leader or co-leader.'}${R.max ? ` Up to ${R.max} ${R.max === 1 ? 'person' : 'people'}.` : ''}${R.days ? ` Lasts ${R.days === 1 ? 'a day' : R.days === 7 ? 'a week' : `${R.days} days`}.` : ''}</p>${R.au && !mine ? `<div class="v27-bar"><i style="width:${pc}%"></i><span>${fmt(pts)} / ${fmt(R.au)}</span></div>` : ''}
+      <p class="eyebrow">Who has it</p><p>${who.length ? who.map((u) => esc(Net.name(u))).join(', ') : 'Nobody yet.'}</p><div class="modal-actions"><button type="button" class="btn" data-close>Close</button></div></div>`, { small: true }); });
+  // Who the pilots take orders from. Kept with the leader-only settings, so only the leader can change it. Whoever asks
+  // still needs a rank that can do the thing itself.
+  const BOW = [['rank', 'Anyone whose rank can do it'], ['co', 'Leader and co-leader'], ['lead', 'Leader only'], ['pick', 'Leader + who I pick']];
+  const mayOrder = (uid, gid) => { const id = uid === 'me' ? Net.me : uid; const r = SO.roleOf(id, gid); if (r === 'leader') return true; const tp = gOf(gid).toolPerm || {}; const m = BOW.some(([k]) => k === tp.bo) ? tp.bo : 'rank'; if (m === 'rank') return true; if (m === 'co') return r === 'co'; if (m === 'lead') return false; const L = Array.isArray(tp.bw) ? tp.bw : []; const c = crOf(gid, id); return L.includes(id) || L.includes(r) || !!(c && L.includes(`cr:${c.id}`)); };
+  const botSec = (gid) => { const g = gOf(gid); const tp = g.toolPerm || {}; const m = BOW.some(([k]) => k === tp.bo) ? tp.bo : 'rank'; const L = tp.bw || []; const mem = SO.membersOf(gid).map((u) => (u === 'me' ? Net.me : u)).filter((u) => u !== Net.me && !(HN.rg26 && HN.rg26.isPilot(u)));
+    const row = (v, n) => `<label class="switch"><input type="checkbox" data-bo27w="${esc(v)}" ${L.includes(v) ? 'checked' : ''}><i></i> ${n}</label>`;
+    return `<div class="hn-sec mn27-set"><h3>Who can give orders in chat</h3><p class="muted small" style="margin:0 0 6px">Ask your guildmates in chat to start a vote, change the About us or promote someone, and they do it. Pick who they listen to. Anyone can still ask them questions.</p>
+      <label class="muted small">They take orders from <select class="pf-in r27-sel" data-bo27>${BOW.map(([k, n]) => `<option value="${k}" ${k === m ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      ${m === 'pick' ? `<div class="mn27-who">${row('co', 'Co-leader')}${row('elder', 'Elders')}${Object.keys(g.cr || {}).sort().map((rid) => row(`cr:${rid}`, tag27(crRead(rid, g.cr[rid]), ''))).join('')}${mem.map((u) => row(u, `${esc(Net.name(u))} <small class="muted">${esc(rankName(gid, u))}</small>`)).join('')}</div>` : ''}<p class="muted small" style="margin:6px 0 0">They never do more than the rank of whoever asks.</p></div>`; };
+  document.addEventListener('change', async (e) => { const t = e.target.closest && e.target.closest('[data-bo27],[data-bo27w]'); if (!t) return; const gid = SO.myGuildId(); if (!gid || SO.roleOf(Net.me, gid) !== 'leader') return; const tp = { co: true, elder: false, ...(gOf(gid).toolPerm || {}) };
+    if ('bo27' in t.dataset) tp.bo = t.value; else { const w = new Set(tp.bw || []); if (t.checked) w.add(t.dataset.bo27w); else w.delete(t.dataset.bo27w); tp.bw = [...w].slice(0, 40); } save27(gid, { toolPerm: tp }); });
+  { const st = document.createElement('style'); st.textContent = `.rt27{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:999px;font:800 10.5px/1.5 var(--font-display);letter-spacing:.08em;color:var(--ri);background:var(--rc);border:1px solid transparent;vertical-align:1px;box-sizing:border-box}
+.rt27.rt-outline{background:transparent;color:var(--rc);border-color:var(--rc)}.rt27.rt-glow{background:color-mix(in srgb,var(--rc) 22%,#060c18);color:var(--rc);border-color:var(--rc);box-shadow:0 0 10px -1px var(--rc)}.rt27.rt-fade{background:linear-gradient(90deg,var(--rc),var(--r2))}.rt27.rt-metal{color:#05080e;background:linear-gradient(180deg,#fff 0,color-mix(in srgb,var(--rc) 70%,#fff) 30%,var(--rc) 52%,color-mix(in srgb,var(--rc) 60%,#000) 54%,color-mix(in srgb,var(--rc) 80%,#fff) 100%);text-shadow:0 1px 0 #ffffff66}
+.rt27.cr27-tag{font-size:13px;padding:5px 12px;box-shadow:none}.rt27.cr27-tag.rt-glow{box-shadow:0 0 14px -2px var(--rc)}.rt27.cr27-mt{margin-left:6px;width:max-content;justify-self:start}.ms27-ac[hidden]{display:none!important}
+.cr27-hd{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;min-height:40px}.cr27-hd:focus-visible{outline:2px solid var(--rc);outline-offset:3px;border-radius:8px}.cr27-hd small{color:#a9b8d8;font-size:12px}.cr27-hd .cv{margin-left:auto;font-style:normal;color:#a9b8d8;transition:transform .2s}.cr27.open .cv{transform:rotate(180deg)}
+.cr27-tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:#060c18;border:1px solid #1e2c48}.cr27-tb button{all:unset;box-sizing:border-box;text-align:center;cursor:pointer;min-height:40px;display:grid;place-items:center;border-radius:9px;font:700 13px var(--font-display);color:#c8d4ea}.cr27-tb button.on{background:var(--rc);color:#05080e}.cr27-tb button:focus-visible{outline:2px solid #fff}
+.cr27-in{display:grid;gap:8px;padding:4px 0}.cr27-l{margin:6px 0 0!important}.cr27-st{display:flex;flex-wrap:wrap;gap:6px}.cr27-st button,.cr27-pr,.rb27 button{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;padding:0 8px;border-radius:10px;border:1px solid #2a3c5e;background:#0a1426}.cr27-st button.on{border-color:#fff}.cr27-st button:focus-visible,.cr27-pr:focus-visible,.rb27 button:focus-visible{outline:2px solid #5fd8ff}
+.cr27-any{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#c8d4ea;padding:0 8px;border-radius:10px;border:1px solid #2a3c5e;min-height:34px;cursor:pointer}.cr27-any.on{border-color:#fff}.cr27-any input{width:30px;height:24px;padding:0;border:0;background:none;cursor:pointer}
+.cr27-pv{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:#050a14;border:1px dashed #2a3c5e}.cr27-pv small{color:#8fa2c4;font-size:11px}.cr27-b2,.cr27-new{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.cr27-sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.cr27-sel label{display:grid;gap:4px;font-size:12.5px;color:#c8d4ea}.cr27-sel select{width:100%}.cr27-dl{justify-self:start;color:#ff9aa4}
+.rb27{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.rb27>small{color:#a9b8d8;font-size:12px;margin-right:2px}.rb27-m ul{margin:0 0 4px;padding-left:18px}.rb27-m p{margin:4px 0}.rb27-m .eyebrow{margin-top:12px}`; document.head.appendChild(st); }
   const AUD = [1, 3, 7, 14, 30]; const AUW = [0, 100, 250, 500, 1000];
   const autoSec = (gid) => { const g = gOf(gid); const a = g.aup || {}; const crs = Object.keys(g.cr || {}).sort();
     const opt = (v, cur, n) => `<option value="${esc(String(v))}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(n)}</option>`;
@@ -1457,7 +1518,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   // ---- Settings actions ----
   const save27 = async (gid, change, msg) => { if (await SO.writeGuild(gid, change)) { toast(msg || 'Saved.'); SO.rerender(); return true; } toast('Could not save. Try again.'); return false; };
   document.addEventListener('click', async (e) => {
-    const t = e.target.closest && e.target.closest('[data-s27],[data-s27mode],[data-pa27r],[data-cr27new],[data-cr27del],[data-cr27c],[data-cr27s],[data-cr27x],[data-cr27save],[data-cr27undo]'); if (!t) return;
+    const t = e.target.closest && e.target.closest('[data-s27],[data-s27mode],[data-pa27r],[data-cr27open],[data-cr27tab],[data-cr27st],[data-cr27c2],[data-cr27all],[data-cr27new],[data-cr27del],[data-cr27c],[data-cr27s],[data-cr27x],[data-cr27save],[data-cr27undo]'); if (!t) return;
     const gid = SO.myGuildId(); if (!gid) return; const ds = t.dataset;
     if (ds.s27 === 'about') { if (!canMine('about', gid)) return; const box = t.closest('.s27-about'); const de = SO.cleanText(box.querySelector('[data-s27desc]').value, 400); const mo = SO.cleanText(box.querySelector('[data-s27motto]').value, 70);
       if (!SO.SAFE.ok(de) || !SO.SAFE.ok(mo)) return toast('Keep it friendly: change the wording and try again.'); return save27(gid, { desc: de, motto: mo }, 'About us saved.'); }
@@ -1466,32 +1527,38 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       return save27(gid, { pa: { on: cur.on, r } }, r.length ? 'Saved.' : 'No rarities picked: nothing will show.'); }
     if (ds.s27mode) { if (!canMine('join', gid) || !SO.MODES[ds.s27mode]) return; return save27(gid, { mode: ds.s27mode }); }
     if (!SO.canManage(gid)) return; const d = crDraft(gid);
-    if ('cr27new' in ds) { const ids = Object.keys(d.cr); if (ids.length >= MAXCR) return; let i = 1; while (d.cr[`r${i}`]) i++; d.cr[`r${i}`] = { n: 'Moderator', c: COLS27[(i + 3) % COLS27.length], s: SYMS27[i % SYMS27.length], p: ['about'] }; return SO.rerender(); }
+    if ('cr27open' in ds) { crOpen = crOpen === ds.cr27open ? '' : ds.cr27open; crTab = 'look'; return SO.rerender(); } if (ds.cr27tab) { crTab = ds.cr27tab; return SO.rerender(); }
+    if ('cr27new' in ds) { const ids = Object.keys(d.cr); if (ids.length >= MAXCR) return; let i = 1; while (d.cr[`r${i}`]) i++; const x = ds.cr27new === '' ? null : PRE27[+ds.cr27new]; d.cr[`r${i}`] = x ? JSON.parse(JSON.stringify({ n: x[0], c: x[1], s: x[2], ...x[3] })) : { n: 'New rank', c: COLS27[(i + 3) % COLS27.length], s: SYMS27[i % 24], p: [] }; crOpen = `r${i}`; crTab = 'look'; return SO.rerender(); }
+    if ('cr27st' in ds && d.cr[ds.cr27st]) { const r = d.cr[ds.cr27st]; if (ds.v) r.st = ds.v; else delete r.st; return SO.rerender(); }
+    if (ds.cr27c2 && d.cr[ds.cr27c2]) { d.cr[ds.cr27c2].c2 = ds.v; return SO.rerender(); }
+    if (ds.cr27all && d.cr[ds.cr27all]) { d.cr[ds.cr27all].p = ds.v ? CPERMS.map(([k]) => k) : []; return SO.rerender(); }
     if (ds.cr27del) { delete d.cr[ds.cr27del]; Object.keys(d.crm).forEach((u) => { if (d.crm[u] === ds.cr27del) delete d.crm[u]; }); return SO.rerender(); }
     if (ds.cr27c && d.cr[ds.cr27c]) { d.cr[ds.cr27c].c = ds.v; return SO.rerender(); }
     if (ds.cr27s && d.cr[ds.cr27s]) { d.cr[ds.cr27s].s = ds.v; return SO.rerender(); }
     if (ds.cr27x) { delete d.crm[ds.cr27x]; return SO.rerender(); }
     if ('cr27undo' in ds) { crd = null; return SO.rerender(); }
-    if ('cr27save' in ds) { const cr = {};
-      for (const [rid, r] of Object.entries(d.cr)) { const n = SO.cleanText(String(r.n || ''), 14) || 'Custom'; if (!SO.SAFE.ok(n)) return toast(`Keep rank names friendly: change "${n}".`); if (['leader', 'co-leader', 'coleader', 'elder', 'member'].includes(n.toLowerCase())) return toast(`"${n}" is already a rank. Pick another name.`);
-        cr[rid] = { n, c: COLS27.includes(r.c) ? r.c : COLS27[4], s: SYMS27.includes(r.s) ? r.s : SYMS27[0], p: (r.p || []).filter((k) => CPERMS.some(([x]) => x === k)) }; }
-      const crm = {}; Object.entries(d.crm).forEach(([u, rid]) => { if (cr[rid] && Object.keys(crm).length < MAXCRM) crm[u] = rid; });
-      const g = gOf(gid); const aup = g.aup && g.aup.to && g.aup.to !== 'elder' && !cr[g.aup.to] ? { ...g.aup, on: false, to: 'elder' } : null;
+    if ('cr27save' in ds) { const g = gOf(gid); const cr = {}; const crm = {}; Object.entries(d.crm).forEach(([u, rid]) => { if (d.cr[rid] && Object.keys(crm).length < MAXCRM) crm[u] = rid; });
+      for (const [rid, r] of Object.entries(d.cr)) { const was = (g.cr || {})[rid] || {}; const mine = Object.keys(crm).filter((u) => crm[u] === rid); const had = Object.keys(g.crm || {}).filter((u) => g.crm[u] === rid); const n = r.days | 0;
+        const ex = {}; if (n) mine.forEach((u) => { ex[u] = had.includes(u) && (was.days | 0) === n && (was.ex || {})[u] ? was.ex[u] : Date.now() + n * DAY27; });
+        const no = (r.au | 0) ? [...new Set([...(was.no || []), ...had.filter((u) => !mine.includes(u))])].filter((u) => !mine.includes(u)) : []; const o = crClean({ ...r, ex, no }); if (typeof o === 'string') return toast(o); if (o.max && mine.length > o.max) return toast(`${o.n} has ${mine.length} people but its limit is ${o.max}.`); cr[rid] = o; }
+      const aup = g.aup && g.aup.to && g.aup.to !== 'elder' && !cr[g.aup.to] ? { ...g.aup, on: false, to: 'elder' } : null;
       if (await save27(gid, { cr, crm, ...(aup ? { aup } : {}) }, 'Ranks saved.')) crd = null; }
   });
   document.addEventListener('change', async (e) => {
-    const t = e.target.closest && e.target.closest('[data-s27="setperm"],[data-cr27p],[data-cr27a],[data-s27au]'); if (!t) return;
+    const t = e.target.closest && e.target.closest('[data-s27="setperm"],[data-cr27p],[data-cr27a],[data-cr27f],[data-cr27any],[data-s27au]'); if (!t) return;
     const gid = SO.myGuildId(); if (!gid || !SO.canManage(gid)) return; const ds = t.dataset;
     if (ds.s27 === 'setperm') { if (SO.roleOf(Net.me, gid) !== 'leader') { toast('Only the leader can change this.'); return SO.rerender(); } return save27(gid, { setPerm: { elder: !!t.checked } }); }
     const d = crDraft(gid);
     if (ds.cr27p && d.cr[ds.cr27p]) { const p = new Set(d.cr[ds.cr27p].p || []); if (t.checked) p.add(ds.k); else p.delete(ds.k); d.cr[ds.cr27p].p = [...p]; return SO.rerender(); }
+    if (ds.cr27any && d.cr[ds.r]) { d.cr[ds.r][ds.cr27any] = t.value; return SO.rerender(); }
+    if (ds.cr27f && d.cr[ds.r]) { const r = d.cr[ds.r]; if (ds.cr27f === 'nc') { if (t.checked) r.nc = true; else delete r.nc; } else if (+t.value) r[ds.cr27f] = +t.value; else delete r[ds.cr27f]; return SO.rerender(); }
     if (ds.cr27a && t.value) { d.crm[t.value] = ds.cr27a; return SO.rerender(); }
     if (ds.s27au) { const a = { on: false, to: 'elder', d: 7, w: 0, ...(gOf(gid).aup || {}) }; const k = ds.s27au;
       if (k === 'on') a.on = !!t.checked; else if (k === 'to') a.to = t.value === 'elder' || (gOf(gid).cr || {})[t.value] ? t.value : 'elder'; else if (k === 'd') a.d = AUD.includes(+t.value) ? +t.value : 7; else if (k === 'w') a.w = AUW.includes(+t.value) ? +t.value : 0;
       return save27(gid, { aup: a }, k === 'on' ? (a.on ? 'Auto-promote is on.' : 'Auto-promote is off.') : 'Saved.'); }
   });
-  document.addEventListener('input', (e) => { const t = e.target.closest && e.target.closest('[data-cr27n]'); if (!t || !crd || !crd.cr[t.dataset.cr27n]) return; crd.cr[t.dataset.cr27n].n = t.value;
-    const tag = t.closest('.cr27').querySelector('.cr27-tag'); if (tag) tag.innerHTML = `<i class="sy27">${esc(crd.cr[t.dataset.cr27n].s)}</i> ${esc(t.value.toUpperCase())}`; const sv = document.querySelector('[data-cr27save]'); if (sv) sv.disabled = false; });
+  document.addEventListener('input', (e) => { const t = e.target.closest && e.target.closest('[data-cr27n],[data-cr27x2]'); if (!t || !crd) return; const rid = t.dataset.cr27n || t.dataset.r; const r = crd.cr[rid]; if (!r) return;
+    if (t.dataset.cr27x2) { if (t.value) r[t.dataset.cr27x2] = t.value; else delete r[t.dataset.cr27x2]; } else { r.n = t.value; const tag = t.closest('.cr27').querySelector('.cr27-tag'); if (tag) tag.innerHTML = `<em class="sy27">${esc(r.s)}</em> ${esc(t.value.toUpperCase())}`; } const sv = document.querySelector('[data-cr27save]'); if (sv) sv.disabled = false; });
   // ---- auto-promote: runs on the leader's game (or the co-leader's while the leader is away) ----
   let aupAt = 0;
   const autoTick = async () => { try {
@@ -1502,12 +1569,22 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     const toE = (a.to || 'elder') === 'elder'; const rid = toE ? null : a.to; if (!toE && !(g.cr || {})[rid]) return;
     const ready = mem.filter((u) => { const r = SO.roleOf(u, gid); if (toE ? r !== 'member' : (r !== 'member' || crOf(gid, u))) return false; return Date.now() - jt[u] >= (a.d || 7) * DAY27 && (SO.weekPoints(u) | 0) >= (a.w | 0); });
     const change = {}; const ups = [];
-    if (toE) { const el = [...(g.elders || [])]; ready.forEach((u) => { if (el.length < SO.MAX_ELDERS) { el.push(u); ups.push(u); } }); if (ups.length) change.elders = el; }
-    else { const crm = { ...(g.crm || {}) }; ready.forEach((u) => { if (Object.keys(crm).length < MAXCRM) { crm[u] = rid; ups.push(u); } }); if (ups.length) change.crm = crm; }
+    if (!toE) { let us = []; ready.forEach((u) => { if (crAssign(gid, [...us, u], rid)) us.push(u); }); if (us.length) { Object.assign(change, crAssign(gid, us, rid)); ups.push(...us); } }
+    else { const el = [...(g.elders || [])]; ready.forEach((u) => { if (el.length < SO.MAX_ELDERS) { el.push(u); ups.push(u); } }); if (ups.length) change.elders = el; }
     if (jtCh) change.jt = jt; if (!Object.keys(change).length) return;
     quietPromo++; let ok = false; try { ok = await SO.writeGuild(gid, change); } finally { quietPromo--; }
     if (ok) { const after = gOf(gid); for (const u of ups) await postPromo(gid, u, cardFor(after, gid, u), '', true); if (ups.length) SO.rerender(); }
   } catch (e) { /* */ } };
+  // Ranks that run out are taken off, and ranks that are earned are given, one minute at a time, on the same game that
+  // runs auto-promote (the leader's, or the co-leader's while the leader is away).
+  const rankTick = async () => { try { const gid = SO.myGuildId(); if (!gid || !Net.ready || npcG(gid)) return; const g = gOf(gid); const crs = Object.entries(g.cr || {}); if (!crs.some(([, r]) => (r.days | 0) || (r.au | 0) || (r.ex && Object.keys(r.ex).length))) return;
+    const role = SO.roleOf(Net.me, gid); if (!(role === 'leader' || (role === 'co' && Date.now() - (g.leadSeen || g.created || 0) > DAY27))) return; const now = Date.now();
+    const gone = Object.entries(g.crm || {}).filter(([u, rid]) => { const x = (((g.cr || {})[rid] || {}).ex || {})[u]; return x && x < now; }).map(([u]) => u);
+    if (gone.length) { const crm = { ...g.crm }; const cr = JSON.parse(JSON.stringify(g.cr)); gone.forEach((u) => { delete cr[crm[u]].ex[u]; delete crm[u]; }); if (await SO.writeGuild(gid, { crm, cr })) SO.rerender(); return; }
+    const mem = SO.membersOf(gid).map((u) => (u === 'me' ? Net.me : u));
+    for (const [rid, r] of crs.filter(([, x]) => (x.au | 0) > 0).sort((a, b) => b[1].au - a[1].au)) { const us = []; mem.forEach((u) => { if (SO.roleOf(u, gid) === 'member' && !crOf(gid, u) && !(r.no || []).includes(u) && (SO.weekPoints(u) | 0) >= (r.au | 0) && us.length < 5 && crAssign(gid, [...us, u], rid)) us.push(u); }); if (!us.length) continue;
+      quietPromo++; let ok = false; try { ok = await SO.writeGuild(gid, crAssign(gid, us, rid)); } finally { quietPromo--; } if (ok) { for (const u of us) await postPromo(gid, u, cardFor(gOf(gid), gid, u), '', true); SO.rerender(); } return; } } catch (e) { /* */ } };
+  HN.rank27 = { tick: rankTick }; setTimeout(rankTick, 12000); setInterval(() => { if (document.visibilityState !== 'hidden') rankTick(); }, 60000);
   setTimeout(autoTick, 8000); setInterval(autoTick, 60000);
   HN.aup27 = { tick: () => { aupAt = 0; return autoTick(); } };
   // ---- chat tools: Promote and Raid call ----
@@ -1533,7 +1610,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       const g2 = gOf(gid); const el = (g2.elders || []).filter((x) => x !== uid); const change = {};
       if (to === 'elder') change.elders = [...el, uid].slice(0, SO.MAX_ELDERS);
       else if (to === 'co') { if (HN.rg26 && HN.rg26.isPilot && HN.rg26.isPilot(uid)) return toast(`${Net.name(uid)} said they'd rather not, maybe later.`); change.co = uid; change.elders = el; }
-      else if (to.startsWith('cr:')) { const crm = { ...(g2.crm || {}), [uid]: to.slice(3) }; if (Object.keys(crm).length > MAXCRM) return toast('Custom ranks are full (40 people).'); change.crm = crm; }
+      else if (to.startsWith('cr:')) { const ch = crAssign(gid, [uid], to.slice(3)); if (!ch) return toast('That rank is full. Raise its limit in Settings › Ranks, or free up a spot.'); Object.assign(change, ch); }
       m.close(); quietPromo++; let ok = false; try { ok = await SO.writeGuild(gid, change); } finally { quietPromo--; }
       if (!ok) return toast('Could not save. Try again.'); await postPromo(gid, uid, cardFor(gOf(gid), gid, uid), nt, false); toast(`${Net.name(uid)} was promoted.`); SO.rerender(); });
   };
@@ -1553,7 +1630,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   // The same raid call without the box, for when a pilot is asked to send one (js/botact27.js).
   const rallyWait = () => { let last = 0; try { last = +localStorage.getItem('swcg-rc27') || 0; } catch (e) { /* */ } return Math.max(0, Math.ceil((last + RALLY_CD - Date.now()) / 60000)); };
   const sendRally = async (gid, f, text) => { if (!canRally(gid) || rallyWait()) return false; const g = SO.graidNow(); const ok = await send27(text || 'All hands to the raid!', { rc: 1, e: 1, f: f === 'fleet' ? 'fleet' : 'ground', rid: g ? g.id : '' }, (x) => x.rc); if (ok) { try { localStorage.setItem('swcg-rc27', String(Date.now())); } catch (e) { /* */ } } return ok; };
-  HN.g27tools = { promote: promoteModal, rally: rallyModal, canRally, canSet, crOf, rallyWait, sendRally };
+  HN.g27tools = { tag: tag27, read: crRead, assign: crAssign, take: crTake, hold: crHold, clean: crClean, mayOrder, PERMS: CPERMS, MAXCR, promote: promoteModal, rally: rallyModal, canRally, canSet, crOf, rallyWait, sendRally };
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-pm27],[data-rc27]'); if (!b) return; const tr = document.querySelector('.h27-tray'); if (tr) tr.remove();
     const gid = SO.myGuildId(); if (!gid) return; if ('pm27' in b.dataset) { if (SO.canManage(gid)) promoteModal(gid); } else if (canRally(gid)) rallyModal(gid); });
   // ---------- 2.7: guildmates answer the chat cards, and raid calls bring the crew online ----------
@@ -1711,7 +1788,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     else if (ev.rw && !win) change.ev.cx = true;
     if (win && ev.pz && ev.pz !== 'none') { const r = SO.roleOf(win, gid);
       if (ev.pz === 'elder' && r === 'member' && (g.elders || []).length < SO.MAX_ELDERS) change.elders = [...(g.elders || []), win];
-      else if (ev.pz.startsWith('cr:') && (g.cr || {})[ev.pz.slice(3)] && (r === 'member' || r === 'elder') && !crOf(gid, win)) change.crm = { ...(g.crm || {}), [win]: ev.pz.slice(3) }; }
+      else if (ev.pz.startsWith('cr:') && (g.cr || {})[ev.pz.slice(3)] && (r === 'member' || r === 'elder') && !crOf(gid, win)) { const ch = crAssign(gid, [win], ev.pz.slice(3)); if (ch) Object.assign(change, ch); } }
     quietPromo++; let ok = false; try { ok = await SO.writeGuild(gid, change); } finally { quietPromo--; }
     if (!ok) return; await send27(win ? `${Net.name(win)} won the guild event: ${EVK[ev.k].n}!` : `The guild event ended: ${EVK[ev.k].n}.`, { gx: { k: 'evw', ek: ev.k, u: win, v: B[0] ? B[0].v : 0, top: B.slice(0, 3).filter((x) => x.v > 0).map((x) => ({ u: x.u, v: x.v, p: (change.ev.rw && change.ev.rw.pay && change.ev.rw.pay[x.u]) || 0 })), ...(ev.rw ? { cur: ev.rw.cur } : {}) } }, (x) => x.gx && x.gx.k === 'evw');
     if (change.elders || change.crm) await postPromo(gid, win, cardFor(gOf(gid), gid, win), 'Won the guild event', false); escrowTick(); SO.rerender();
@@ -2101,10 +2178,10 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     } catch (e) { /* the old screen still works */ } };
   new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.querySelector && n.querySelector('.modal.result-modal .hn-result .result-title, .result-modal .hn-result .result-title')) resultsUp(n); }).observe(document.getElementById('modal-root') || document.body, { childList: true });
   // Leaderboards: the reward lines become tidy chips (no item ever breaks across lines).
-  // Test build: the Guilds board opens with this week's guild challenge, your guild's place in it, and the prizes
+  // The Guilds board opens with this week's guild challenge, your guild's place in it, and the prizes
   // (tap to drop them down). Drawn from the challenge data the Home tab already loads; nothing extra runs.
   let lbcOpen = false;
-  const lbCh = () => { if (!root.__tbBuild || !S().guild) return ''; if (!card || Date.now() - cardAt > 60000) { loadCard().catch(() => {}); if (!card) return ''; }
+  const lbCh = () => { if (!S().guild) return ''; if (!card || Date.now() - cardAt > 60000) { loadCard().catch(() => {}); if (!card) return ''; }
     const k = card; const left = Math.max(0, weekEnds(k.w) - Date.now()); const d = Math.floor(left / 864e5); const hh = Math.floor((left % 864e5) / 36e5);
     const wc = weekCard(); const wcN = wc ? D.UNIT_MAP[wc].name : 'featured card';
     const P = [[0, '1st', ["Hero's Medal plaque", 'Gold guild name all week', `40 ${wcN} shards`, 'Holocron crate', '2,500 Beskar', '150 Kyber']], [1, '2nd', ['Kyber Star plaque', 'Holocron crate', '2,500 Beskar', '150 Kyber']], [2, '3rd', ['Beskar Signet plaque', '2,500 Beskar', '150 Kyber']]];
@@ -2114,7 +2191,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       <div class="lbc27-p"><div class="lbc27-in">${P.map(([i, n, items], j) => `<div class="lbc27-row p${i + 1}" style="--d:${j * 130}ms"><span class="lbc27-md">${MEDAL(i)}</span><b>${n}</b><span class="lbc27-its">${items.map((x) => `<i>${esc(x)}</i>`).join('')}</span></div>`).join('')}
       <p class="lbc27-all" style="--d:390ms">Every pilot who scores a point: <i>500 Beskar</i> <i>50 Kyber</i></p></div></div></div>`; };
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-lbc27]'); if (!b) return; const w = b.closest('.lbc27'); lbcOpen = !lbcOpen; w.classList.toggle('open', lbcOpen); b.setAttribute('aria-expanded', String(lbcOpen)); });
-  if (root.__tbBuild) { const st = document.createElement('style'); st.textContent = `.lbc27{margin:0 0 10px;border-radius:16px;border:1px solid #ffd23f66;background:linear-gradient(120deg,#2a1f04,#0c1528 60%);overflow:hidden}
+  { const st = document.createElement('style'); st.textContent = `.lbc27{margin:0 0 10px;border-radius:16px;border:1px solid #ffd23f66;background:linear-gradient(120deg,#2a1f04,#0c1528 60%);overflow:hidden}
 .lbc27-h{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px}.lbc27-h:focus-visible{outline:2px solid #ffd23f;outline-offset:-2px}
 .lbc27-ic svg{width:38px;height:38px;display:block}.lbc27-t{display:grid;gap:1px;min-width:0}.lbc27-t small{font:800 10.5px Oxanium,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f}.lbc27-t b{font:800 17px var(--font-display);color:#fff}.lbc27-t span{font-size:12.5px;color:#c8d4ea}
 .lbc27-me{display:grid;justify-items:end;text-align:right}.lbc27-me b{font:800 22px var(--font-display);color:#ffd23f;line-height:1}.lbc27-me small{font-size:11px;color:#a9b8d8;white-space:nowrap}
@@ -2128,7 +2205,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
 @media (prefers-reduced-motion:reduce){.lbc27 *{animation:none!important;transition:none!important}.lbc27.open .lbc27-row,.lbc27.open .lbc27-all{opacity:1;transform:none}}
 @media (max-width:420px){.lbc27-t b{font-size:15px}.lbc27-me b{font-size:19px}}`; document.head.appendChild(st); }
   if (V.leaders && !V.leaders.__f27) { const baseLb = V.leaders; V.leaders = (...a) => { const h0 = baseLb(...a); if (typeof h0 !== 'string') return h0; try {
-    const h = /Guilds by guild XP/.test(h0) && root.__tbBuild ? h0.replace('<div class="lb-you">', `${lbCh()}<div class="lb-you">`) : h0;
+    const h = /Guilds by guild XP/.test(h0) ? h0.replace('<div class="lb-you">', `${lbCh()}<div class="lb-you">`) : h0;
     return h.replace('data-k="raid">Raid damage</button>', 'data-k="raid"><span class="l27">Raid damage</span><span class="s27">Raid</span></button>').replace(/<div class="hv-rw">([\s\S]*?)<\/div><\/div>/, (blk) => blk.replace(/<small>([^<]*)<\/small>/g, (m, t) => `<span class="rw27">${t.split(' · ').map((x) => `<i>${x}</i>`).join('')}</span>`)); } catch (e) { return h; } }; V.leaders.__f27 = true; }
   // Leagues: one card per league, the reward as chips, the three divisions in a row underneath.
   if (V.leagues && !V.leagues.__f27) { const baseLg = V.leagues; V.leagues = (...a) => { const h = baseLg(...a); if (typeof h !== 'string') return h; try {

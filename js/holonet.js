@@ -7389,9 +7389,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     let next = 0;
     const prevOf = new Map();
     for (const m of said) {
-      const pv = prevOf.get(m.uid); prevOf.set(m.uid, m);
+      const pv = prevOf.get(m.uid); if (!m.h) prevOf.set(m.uid, m);
       // 2.7: what a pilot answered when they were asked to do something. While that's on its way, nobody chats over it.
       if (HN.bact27 && (m.pr || m.rc || m.gx || m.p)) continue; // cards and votes have their own answers
+      if (m.h && !HN.bact27) continue;
       if (HN.bact27 && !m.a) { if (Array.isArray(m.ba) && m.ba.length) { const L = HN.bact27.linesFor(gid, m); out.push(...L.out); if (L.next && (!next || L.next < next)) next = L.next; continue; }
         const q = HN.bact27.asked(gid, m.t); if (q === 'react' || (q && now - m.ts < 15000)) continue; }
       const here = crew.filter((u) => joinOf.get(u) < m.ts); if (!here.length) continue;
@@ -7879,7 +7880,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // They're body classes, so updating them never redraws a screen.
   let gtab = 'home';
   const gtabNow = () => { const v = (App.params || {}).view; return v === 'gchat' ? 'chat' : v === 'graid' ? 'raid' : gtab; };
-  const lastFrom = (gid, ann) => G.chat.filter((c) => c.uid !== Net.me && !isMuted(c.uid)).reduce((m, c) => Math.max(m, ...(c.msgs || []).filter((x) => x && x.g === gid && !x.s && (ann ? x.a && canAnnounce(c.uid, gid) : !x.a)).map((x) => x.ts || 0), 0), 0);
+  const lastFrom = (gid, ann) => G.chat.filter((c) => c.uid !== Net.me && !isMuted(c.uid)).reduce((m, c) => Math.max(m, ...(c.msgs || []).filter((x) => x && !x.h && x.g === gid && !x.s && (ann ? x.a && canAnnounce(c.uid, gid) : !x.a)).map((x) => x.ts || 0), 0), 0);
   function unread() {
     const gid = myGuildId();
     const seen = (P2().soc && P2().soc.seen) || {};
@@ -7962,7 +7963,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     msgs.push({ g: gid, t, ts: Date.now(), s: system ? 1 : 0, a: ann ? 1 : 0, ...(poll ? { p: poll } : {}), ...(extra && !system ? extra : {}) });
     try { await Net.db.doc(`gchat/${Net.me}`).set({ g: gid, msgs, rx: (mine && mine.g === gid && mine.rx) || {}, pv: (mine && mine.g === gid && mine.pv) || {} }); } catch (e) { toast('Message not sent.'); }
     // 2.7: a request to the pilots ("start a vote", "promote Kix") is taken care of first (js/botact27.js).
-    const prevM = mine && mine.g === gid ? [...(mine.msgs || [])].reverse().find((m) => m.g === gid && !m.s) : null; const sentM = msgs[msgs.length - 1];
+    const prevM = mine && mine.g === gid ? [...(mine.msgs || [])].reverse().find((m) => m.g === gid && !m.s && !m.h) : null; const sentM = msgs[msgs.length - 1];
     if (!system && !ann && !poll && HN.bact27 && !(extra && Object.keys(extra).some((k) => k !== 'm' && k !== 'e')) && !(extra && extra.gx) && HN.bact27.heard(gid, t, sentM.ts)) return;
     if (isNpcG(gid) && !system) { if (HN.botBrain && HN.botBrain.guildReply) HN.botBrain.guildReply(gid, npcCrew(gid), HN.bact27 && prevM ? HN.bact27.expand({ t: prevM.t, ts: prevM.ts, gap: sentM.ts - prevM.ts }, t) : t); else if (Math.random() < 0.7) npcReply(gid); }
   }
@@ -8032,7 +8033,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // One redraw asks for the chat lines several times (chat, announcements, cards, polls): build them once per moment.
   let clMemo = { gid: null, at: 0, n: -1, v: null };
   const chatLines = (gid) => { const n = G.chat.reduce((a, c) => a + ((c.msgs || []).length), 0) + G.chat.length * 1000; const now = Date.now(); if (clMemo.gid === gid && clMemo.n === n && now - clMemo.at < 800 && clMemo.v) return clMemo.v; const v = chatLines0(gid); clMemo = { gid, at: now, n, v }; return v; };
-  const chatLines0 = (gid) => G.chat.filter((c) => !isMuted(c.uid)).flatMap((c) => (c.msgs || []).filter((m) => m && m.g === gid && typeof m.t === 'string').map((m) => ({ ...m, uid: c.uid }))).concat(isNpcG(gid) ? npcChat(gid) : HN.rg26 ? HN.rg26.chat(gid) : [], HN.bact27 ? HN.bact27.extra(gid) : []).map((m) => {
+  const chatLines0 = (gid) => G.chat.filter((c) => !isMuted(c.uid)).flatMap((c) => (c.msgs || []).filter((m) => m && m.g === gid && !m.h && typeof m.t === 'string').map((m) => ({ ...m, uid: c.uid }))).concat(isNpcG(gid) ? npcChat(gid) : HN.rg26 ? HN.rg26.chat(gid) : [], HN.bact27 ? HN.bact27.extra(gid) : []).map((m) => {
     const f = SAFE.clean(m.t);
     // An announcement only counts if the sender's rank may post them right now.
     return { ...m, t: f.blocked ? 'Message hidden' : f.text, hid: f.blocked, a: m.a && !f.blocked && canAnnounce(m.uid, gid) ? 1 : 0 };
