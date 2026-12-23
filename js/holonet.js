@@ -10568,21 +10568,27 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
     unread(id) {
       const d = this.dms.get(id);
       if (!d || !this.rows.get(id) || !this.rows.get(id).ok) return 0;
-      const seen = dmSeen()[id] || 0;
-      return (d.msgs || []).filter((m) => m && m.by !== Net.me && (m.t || 0) > seen).length;
+      const seen = dmSeen()[id] || 0; const L = (d.msgs || []).filter(Boolean);
+      // Anything they sent before your own last answer has been read, whatever this device remembers.
+      let mine = -1; L.forEach((m, i) => { if (m.by === Net.me) mine = i; });
+      return L.filter((m, i) => i > mine && m.by !== Net.me && (m.t || 0) > seen).length;
     },
     badge() { return this.incoming().length + this.friends().reduce((n, r) => n + this.unread(r.id), 0); },
   };
-  // When you last read each chat, kept on this device.
+  // When you last read each chat. Kept in your save, so it follows the account: on this device only, switching accounts
+  // wiped it and old messages came back as a red number every time. Old saves start with anything over a day old as read.
   const SEEN_KEY = 'swcg-dm-seen';
-  function dmSeen() { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; } catch (e) { return {}; } }
+  function dmSeen() { const h = HN.S();
+    if (!h.dmSeen || typeof h.dmSeen !== 'object') { h.dmSeen = { all: Date.now() - 864e5 }; try { Object.assign(h.dmSeen, JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}); } catch (e) { /* nothing kept here */ } }
+    const all = +h.dmSeen.all || 0; const o = h.dmSeen; return new Proxy({}, { get: (_, k) => Math.max(+o[k] || 0, all) }); }
   function markSeen(id) {
     const d = F.dms.get(id);
-    const last = d && d.msgs && d.msgs.length ? d.msgs[d.msgs.length - 1].t || 0 : 0;
-    const all = dmSeen();
-    if ((all[id] || 0) >= last) return;
-    all[id] = last;
-    try { localStorage.setItem(SEEN_KEY, JSON.stringify(all)); } catch (e) { /* ignore */ }
+    // The newest time in the chat, not the last line's: a friend's clock can run ahead of yours.
+    const last = ((d && d.msgs) || []).reduce((a, m) => Math.max(a, (m && +m.t) || 0), 0);
+    if (dmSeen()[id] >= last) return;
+    const o = HN.S().dmSeen; o[id] = last;
+    const ids = Object.keys(o).filter((k) => k !== 'all'); if (ids.length > 80) ids.sort((a, b) => o[a] - o[b]).slice(0, ids.length - 80).forEach((k) => { delete o[k]; });
+    HN.save();
   }
   const DM_MAX = 500;
   const DM_KEEP = 40;
