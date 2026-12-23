@@ -1,4 +1,4 @@
-// Proposal, test game only (not loaded by the live game): hold Train to level a card as far as your credits go.
+// Hold Train to level a card as far as your credits go.
 // Tap Train: one level, like always. Hold it: a few credits trickle out while it gets going, then they spray for as long
 // as you hold and the levels tick up one by one, slow enough to stop on the level you want, until the card is maxed or
 // the credits run out.
@@ -10,7 +10,7 @@
   'use strict';
   const D = root.GameData; const Player = root.Player; const UI = root.UI; if (!D || !Player || !UI || root.Train27) return;
   const T = { hold: 1500, from: 2.2, to: 7 }; // ms to hold before it starts; levels a second at first and at most
-  try { T.hold = Math.max(500, +localStorage.getItem('tb-hold27b') || 1500); T.to = +localStorage.getItem('tb-spd27') || 7; } catch (e) { /* */ }
+  if (root.__tbBuild) try { T.hold = Math.max(500, +localStorage.getItem('tb-hold27b') || 1500); T.to = +localStorage.getItem('tb-spd27') || 7; } catch (e) { /* */ }
   const lite = () => !!((root.Perf && root.Perf.on) || root.__envSlow); const calm = () => !!(UI.motionOK && !UI.motionOK());
   const snd = (n) => { try { if (root.Sound) root.Sound.play(n); } catch (e) { /* */ } }; const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* */ } };
   const fmt = (n) => Math.round(n).toLocaleString('en-US');

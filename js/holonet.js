@@ -9574,7 +9574,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
     const me = rows[i];
     const ahead = i > 0 ? rows[i - 1] : null;
     const gap = ahead ? Math.max(1, num(ahead) - num(me) + 1) : 0;
-    return `<div class="lb-you"><span class="n"><small>${rows[i].guild ? 'YOUR GUILD' : 'YOU'}</small><b>#${i + 1}</b></span><span class="t"><b>${fmt(num(me))} ${unit}</b><small>${ahead ? `${fmt(gap)} more to pass ${esc(podName(ahead))} for #${i}` : 'Top of the board. Hold it.'}</small></span><span class="pct">${i === 0 ? '👑' : `Top ${Math.max(1, Math.ceil(((i + 1) / rows.length) * 100))}%`}</span></div>`;
+    return `<div class="lb-you"><span class="n"><small>${rows[i].guild ? 'YOUR GUILD' : 'YOU'}</small><b>#${i + 1}</b></span><span class="t"><b>${(HN.big27 || fmt)(num(me))} ${unit}</b><small>${ahead ? `${(HN.big27 || fmt)(gap)} more to pass ${esc(podName(ahead))} for #${i}` : 'Top of the board. Hold it.'}</small></span><span class="pct">${i === 0 ? '👑' : `Top ${Math.max(1, Math.ceil(((i + 1) / rows.length) * 100))}%`}</span></div>`;
   }
   // One board: podium, your spot, then everyone from 4th down.
   function board(tab, rows, num, unit, right, limit = 50) {
