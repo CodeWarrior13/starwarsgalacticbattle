@@ -3500,7 +3500,7 @@
               .map(([l, v, c], k) => `<div class="wo-stat" style="--k:${k};--c:${c}"><span>${l}</span><b data-count="${Math.round(v)}">0</b></div>`).join('')
               + `<div class="wo-stat power" style="--k:4;--c:var(--rc)"><span>Power</span><b data-count="${D.power(def, own.level, own.stars)}">0</b></div>`;
           })()}</div>
-          <div class="br-text"><span class="br-kicker">${ex ? (opts.isNew === false ? `+${opts.shards} shards · the Monolith grants more` : 'Found nowhere else in the galaxy') : hn ? 'HoloNet card · only on the HoloNet' : mythic ? 'You found something that should not exist' : ['New recruit', 'Rare recruit', 'Epic recruit', 'A legend joins your cause'][tier]}</span><b class="br-rarity" data-text="${ex ? 'EXCLUSIVE' : D.RARITIES[rarity].label.toUpperCase()}">${ex ? 'EXCLUSIVE' : D.RARITIES[rarity].label.toUpperCase()}</b><span class="br-name">${esc(def.name)}</span></div>
+          <div class="br-text"><span class="br-kicker">${ex ? (opts.isNew === false ? `+${opts.shards} shards${opts.why ? ` · ${opts.why}` : ' · the Monolith grants more'}` : opts.why || 'Found nowhere else in the galaxy') : hn ? 'HoloNet card · only on the HoloNet' : mythic ? 'You found something that should not exist' : ['New recruit', 'Rare recruit', 'Epic recruit', 'A legend joins your cause'][tier]}</span><b class="br-rarity" data-text="${ex ? 'EXCLUSIVE' : D.RARITIES[rarity].label.toUpperCase()}">${ex ? 'EXCLUSIVE' : D.RARITIES[rarity].label.toUpperCase()}</b><span class="br-name">${esc(def.name)}</span></div>
           ${Array.from({ length: ex ? 64 : 10 + tier * 8 }, (_, i) => `<i class="br-spark" style="--a:${(i * 137.5) % 360}deg;--d:${(Math.random() * 0.5).toFixed(2)}s;--r:${30 + Math.random() * 30}vmax"></i>`).join('')}
         </div>
         <span class="pc-skip">Tap to skip</span>
@@ -3596,6 +3596,14 @@
   const v22 = () => !!(root.Update22 && (root.Update22.content || root.Update22.on)());
   const NEW_CORNER = '<span class="new-corner" aria-label="New card"><b>NEW CARD</b></span>';
 
+  // The screen charging up for a secret card: edges glow and close in; returns a function that bursts it away.
+  function secretCharge() {
+    const n = el('<div class="sec-charge" aria-hidden="true"><i></i><i></i><b></b></div>');
+    document.body.appendChild(n);
+    if (root.Sound) { root.Sound.play('rumble', 2.3); [500, 1000, 1400, 1700, 1950, 2150].forEach((t) => setTimeout(() => n.isConnected && root.Sound.play('click'), t)); }
+    return () => { n.classList.add('burst'); if (root.Sound) root.Sound.play('burst'); setTimeout(() => n.remove(), 500); };
+  }
+
   async function packReveal(results, packId, opts = {}) {
     const auto = opts.auto || null;
     let doneAuto = null;
@@ -3679,7 +3687,10 @@
         // Rarer cards hold their breath before turning over.
         if (tier >= 1 && motionOK()) {
           f.classList.add('charging');
-          await new Promise((res) => setTimeout(res, [0, 250, 450, 750, 1100][tier]));
+          // A secret card charges the whole screen, its blue-white-red glow pulsing faster and faster.
+          const sec = def.rarity === 'secret' ? secretCharge() : null;
+          await new Promise((res) => setTimeout(res, sec ? 2300 : [0, 250, 450, 750, 1100][tier]));
+          if (sec) sec();
           f.classList.remove('charging');
         }
         f.classList.add('flipped');
@@ -3775,5 +3786,5 @@
     next.click();
   });
 
-  root.UI = { SORTS27: Object.entries(SORTS).map(([k, so]) => [k, so.label]), codeEntry: () => codeEntry(), hooks: HOOKS, achievements, featBadge, secretPeek, badgePeek, stillSvg, packReveal, motionOK, walkout, settings, profile, playFeat, celebrateFeat, markFeatSeen, soundSettings: settings, homeworldOf, $, $$, el, esc, fmt, cur, portrait, stars, unitCard, toast, openModal, confirmBox, updateWallet, inspect, synergyBanner, App, Screens };
+  root.UI = { SORTS27: Object.entries(SORTS).map(([k, so]) => [k, so.label]), codeEntry: () => codeEntry(), hooks: HOOKS, achievements, featBadge, secretPeek, badgePeek, stillSvg, packReveal, secretCharge, motionOK, walkout, settings, profile, playFeat, celebrateFeat, markFeatSeen, soundSettings: settings, homeworldOf, $, $$, el, esc, fmt, cur, portrait, stars, unitCard, toast, openModal, confirmBox, updateWallet, inspect, synergyBanner, App, Screens };
 })(window);

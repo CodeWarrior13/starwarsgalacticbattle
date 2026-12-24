@@ -336,8 +336,10 @@
           let svg = String(sk || root.Art.unitArt(u.def.p25 ? { ...u.def, portrait: '' } : u.def) || '');
           const a = svg.indexOf('<svg'); const z = svg.lastIndexOf('</svg>');
           if (a >= 0 && z > a) {
-            svg = svg.slice(a, z + 6);
-            if (!/^<svg[^>]*xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+            // Read the way the page reads it, then written out clean: a picture file is strict, and one doubled attribute in a
+            // drawing (Palpatine, a few skins) used to show a broken-picture icon on the Turn Meter.
+            const t = document.createElement('template'); t.innerHTML = svg.slice(a, z + 6); const kids = [...t.content.children].filter((n) => n.nodeName.toLowerCase() === 'svg'); const X = new XMLSerializer();
+            svg = kids.length > 1 ? `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${kids.map((n) => X.serializeToString(n)).join('')}</svg>` : X.serializeToString(kids[0]);
             html = `<div class="portrait chip-pic ${u.def.kind} ${u.def.faction}"><img alt="" decoding="async" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}"></div>`;
           }
         } catch (e) { html = ''; }
@@ -354,6 +356,8 @@
         let c = this.tmChips[u.uid];
         if (!c || !c.isConnected) {
           c = el(`<span class="tmt-chip ${u.side}" title="${esc(u.def.name)}">${this.chipPic(u)}</span>`);
+          // If a picture still can't load, the card's own drawing takes its place.
+          { const im = $('img', c); if (im) im.addEventListener('error', () => { try { c.innerHTML = portrait(u.def, { plate: false }); } catch (e) { im.remove(); } }, { once: true }); }
           c.addEventListener('animationend', (e) => { if (e.target === c) c.classList.remove('hop', 'warp'); });
           lane.appendChild(c);
           this.tmChips[u.uid] = c;

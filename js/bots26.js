@@ -696,16 +696,36 @@
     if (/^(help|help me|i need help|im stuck|i'm stuck|stuck)\b/.test(t.trim())) return pick(['what are you stuck on?', 'sure, what do you need?'], k);
     return null;
   }
+  // Someone rallies the guild ("yall rdy for arena", "who's on for the raid", "let's duel"): answer what was asked.
+  const RALLY = {
+    arena: ['ready, let me fix my squad first', 'yep, climbing tonight', "i'm in. what rank are you at?", 'ready when you are', 'been ready lol', 'give me 5 min then arena'],
+    raid: ["i'm in, doing my runs now", 'ready. ground or fleet first?', 'yep, saved all my runs for it', "ready, who's hitting fleet?", 'in. my healer is maxed this time'],
+    duel: ['ready, send it', "i'm down, friendly or ranked?", 'yep, invite me', 'ready. go easy lol'],
+    event: ["i'm in", 'ready, what do we have to do?', "yep, let's win it", 'in. how long do we have?'],
+    boss: ['ready, bringing a tank', "i'm in, which boss?", 'yep. stuns ready'],
+    game: ['ready', "i'm in", 'yep, let me finish this battle', 'here and ready', 'yeah, what are we doing first?'],
+  };
+  const topicOf = (t) => (/\barena\b|\branked\b|\bladder\b|\bclimb/.test(t) ? 'arena' : /\braid(?:s|ing)?\b|\bwampa\b/.test(t) ? 'raid' : /\bduels?\b|\b1v1\b|\bfriendl(?:y|ies)\b/.test(t) ? 'duel' : /\bevents?\b|\bchallenge\b|\btournament\b/.test(t) ? 'event' : /\bboss(?:es)?\b|\bendor\b/.test(t) ? 'boss' : '');
+  function rally(raw, k) {
+    const t = String(raw || '').toLowerCase().replace(/[’]/g, "'"); const top = topicOf(t);
+    if (/\b(?:rdy|ready|who(?:'?s| is) (?:on|in|up|down|here|online|playing)|anyone (?:on|up|down|here|wanna|want)|(?:you guys|y'?all|everyone|everybody) (?:on|in|up|down)|up for|down for|wanna|want to|let'?s (?:go|do|get|play|run|hit|win|duel|raid)|time (?:for|to)|join me)\b/.test(t) && !/\b(?:how|what|why|which|when|don'?t|not)\b/.test(t)) return pick(RALLY[top || 'game'], k);
+    if (/\b(?:good luck|gl|glhf)\b/.test(t)) return pick(['gl everyone', 'you too, good luck', "gl! let's get it"], k);
+    if (/\b(?:good job|great job|nice work|well done|proud of|we did it|we won|we'?re (?:first|1st|second|2nd|third|3rd))\b/.test(t)) return pick(['good work everyone', "let's gooo", 'team effort 💪', 'everyone showed up this week'], k);
+    if (/\b(?:donate|donations?|vault)\b/.test(t) && !/\?/.test(t)) return pick(['donating now', 'ok, putting some in the vault', "i'll drop some in after my runs"], k);
+    return null;
+  }
+  // A plain statement sent to a pilot: agree with an opinion, otherwise just say it's been seen.
+  const heard = (rest, k) => pick(/\b(?:i think|imo|honestly|so (?:good|bad|hard|easy)|(?:is|are) (?:the )?(?:best|worst)|hate|love)\b/.test(String(rest).toLowerCase()) ? ['for real', 'yeah i agree', 'same honestly', 'true'] : ['ok 👍', 'got it', 'sounds good', 'alright', 'ok cool'], k);
   const PTIPS = ['also upgrade your healer first, it carries every fight', "and don't skip the daily raid runs, that's where the beskar is", 'speed decides who goes first, check it before every boss', 'stars matter more than levels past 20 btw'];
   function pingLine(u, rest, k) {
     const t = norm(rest); const p = persOf(u); let line = null; let deep = false;
     const sl = slangAsk(t); if (sl) line = `${sl} = ${GLOSS[sl]}`;
-    if (!line) line = askAnswer(String(rest || '').toLowerCase(), k) || askAnswer(t, k);
+    if (!line) line = askAnswer(String(rest || '').toLowerCase(), k) || askAnswer(t, k) || rally(rest, k) || rally(t, k);
     if (!line) { line = bestAnswer(t, k); deep = !!line; }
     if (!line) { line = gameAnswer(t, p); deep = !!line; }
     if (!line) line = smallTalk(t, k);
     if (!line) line = /\?\s*$/.test(rest.trim()) ? pick(['good question, not sure tbh', 'no clue honestly lol', 'depends on your squad i think', 'yes', 'nah', 'maybe? try it and see'], k)
-      : t.trim() ? pick(['lol true', 'facts', 'for real', 'haha yeah', 'W', 'say less', 'bet']) : pick(['yo, you called?', "here! what's up", 'whats up?', 'sup', 'hey hey']);
+      : t.trim() ? heard(rest, k) : pick(['yo, you called?', "here! what's up", 'whats up?', 'sup', 'hey hey']);
     // Mostly short; now and then a fuller answer with a tip.
     if (deep && rnd() < 0.3) line = `${line}. ${pick(PTIPS, k + 3)}`;
     return voice(p, line);
@@ -751,6 +771,7 @@
     else if (ASK_PERSONAL.some((re) => re.test(t))) { lead = choose(['joker', 'helper']); line = pick(PRIV_ME, hash(t)); }
     else { const s = slangAsk(t); if (s) { lead = choose(['helper', 'rookie', 'nerd']); line = `${s} = ${GLOSS[s]}${my ? ` ${my}` : ''}`; } }
     if (!line) { const g = gameAnswer(t, persOf(crew[0])); if (g) { lead = choose(['veteran', 'nerd', 'helper']); line = g; } }
+    if (!line) { const g = rally(said, hash(t)) || rally(t, hash(t)); if (g) { lead = choose(['grinder', 'hype', 'veteran']); line = g; } }
     if (!line) { const sm = smallTalk(t, hash(t)); if (sm && rnd() < 0.85) { lead = choose(['rookie', 'joker', 'hype', 'helper']); line = /^(hey|yo|hi|sup)/i.test(sm) && my ? `${sm.replace(/!$/, '')} ${my}!` : sm; } }
     if (!line && !quiet && rnd() < 0.45) { lead = choose(['joker', 'rookie', 'hype', 'rival']); line = pick(['lol', 'facts', 'true', 'haha', 'real', 'same tbh', 'W'], hash(t)); }
     if (line && lead) { const p = persOf(lead); soft = quiet; const v = voice(p, line); soft = false; push(lead, v, 2500 + v.length * 80 + rnd() * 9000); }
@@ -787,6 +808,7 @@
       else if (WHO_RE.test(t)) { lead = choose(['joker', 'rival', 'hype']); line = pick(WHO, hash(t)); }
       else { const sl = slangAsk(t); if (sl) { lead = choose(['helper', 'rookie', 'nerd']); line = `${sl} = ${GLOSS[sl]}${my ? ` ${my}` : ''}`; } }
       if (!line) { const g = gameAnswer(t, persOf(crew[0])); if (g) { lead = choose(['veteran', 'nerd', 'helper']); line = g; } }
+      if (!line) { const g = rally(t, hash(t)); if (g) { lead = choose(['grinder', 'hype', 'veteran']); line = g; } }
       if (!line) { const sm = smallTalk(t, hash(t)); if (sm && rnd() < 0.6) { lead = choose(['rookie', 'joker', 'hype', 'helper']); line = /^(hey|yo|hi|sup)/i.test(sm) && my ? `${sm.replace(/!$/, '')} ${my}!` : sm; } }
       if (!line && rnd() < 0.25) { lead = choose(['joker', 'rookie', 'hype', 'rival']); line = pick(['lol', 'facts', 'true', 'haha', 'real', 'same tbh', 'W'], hash(t)); }
       // A small guild doesn't answer everything: most plain lines get no reply.

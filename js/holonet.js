@@ -2521,6 +2521,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 .hn-bounty .hb-stage.armed .hb-card { opacity: 1 !important; transform: none !important; animation: hb-armed 2.4s ease-in-out infinite !important; cursor: pointer; }
 .hn-bounty .hb-stage.armed .hb-card > :not(.hb-back25) { visibility: hidden; }
 .hn-bounty .hb-stage.armed .hb-back25 { animation: none; box-shadow: 0 0 22px var(--rc); }
+.hn-bounty .hb-stage.sec .hb-card::before { content: ''; position: absolute; inset: -16px; border-radius: 26px; background: linear-gradient(90deg, #2a8aff, #fff, #ff3a50); filter: blur(16px); animation: sec-pulse 1.1s ease-in-out infinite; }
+.hn-bounty .hb-stage.charge .hb-card::before { animation-duration: .28s; }
+.hn-bounty .hb-stage.charge .hb-back25 { animation: card-charge .12s linear infinite; }
 @keyframes hb-armed { 50% { transform: translateY(-6px) !important; } }
 .hn-bounty .hb-back25 { position: absolute; inset: 0; z-index: 6; border-radius: 12px; overflow: hidden; pointer-events: none; }
 .hn-bounty .hb-back25 svg { width: 100%; height: 100%; display: block; }
@@ -3717,7 +3720,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       const list = leaning.length && Math.random() < 0.45 ? leaning : base;
       return list[Math.floor(Math.random() * list.length)];
     };
-    const results = rars.map((rar) => { const u = pickOf(rar) || pickOf('rare'); return { ...HN.grantBase(u.id, Math.random() < 0.04), rarity: u.rarity, hn: false }; });
+    // Jar Jar turns up in one bounty puck in 3,000, the same as a crate. He takes the place of the puck's lowest card, never an extra one.
+    const jjHit = (Player.__nx || Math.random() < 1 / 3000) && D.UNIT_MAP.jar_jar; let jjAt = -1;
+    if (jjHit) { Player.__nx = false; const low = Math.min(...rars.map((x) => R_RANK[x] || 0)); const spots = rars.map((x, k) => k).filter((k) => (R_RANK[rars[k]] || 0) === low); jjAt = spots[Math.floor(Math.random() * spots.length)]; }
+    const results = rars.map((rar, k) => { if (k === jjAt) return { ...Player.grantCard('jar_jar', false), rarity: 'secret', hn: false, jj: true }; const u = pickOf(rar) || pickOf('rare'); return { ...HN.grantBase(u.id, Math.random() < 0.04), rarity: u.rarity, hn: false }; });
     // Reward-only cards never come out of pucks.
     const hnPool = HN.HN_IDS.filter((id) => !['hn_pre_vizsla', 'hn_gauntlet', 'hn_krrsantan', 'hn_dark_trooper', 'hn_nite_owl', 'hn_kelleran'].includes(id) && !(D.UNIT_MAP[id] || {}).rewardOnly);
     if (o.hn || (gold && Math.random() < 0.15)) {
@@ -3735,9 +3741,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (!h.capRows[rowTier] && row.every(([k]) => h.captured[k])) { h.capRows[rowTier] = true; rowPaid = CAP_ROWS.find((x) => x[0] === rowTier)[2]; h.beskar += rowPaid; }
     Player.state.stats.packsOpened += 1;
     Player.save();
-    // Jar Jar turns up in one bounty puck in 3,000, the same as a crate.
-    const jj = (Player.__nx || Math.random() < 1 / 3000) && D.UNIT_MAP.jar_jar ? Player.grantCard('jar_jar', false) : null; if (jj) { Player.__nx = false; Player.save(); }
-    return { results, rowPaid, target, jj, first: h.captured[target] === 1 };
+    return { results, rowPaid, target, first: h.captured[target] === 1 };
   }
   function capture(tier, target, norm) {
     return new Promise((resolve) => {
@@ -3760,7 +3764,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       setTimeout(() => sound('zap'), 2900);
       setTimeout(() => sound('explosion'), 4300);
       let done = false;
-      const end = () => { if (done) return; done = true; node.remove(); reveal(out, t).then(() => (out.jj && root.JJPuck ? root.JJPuck(out.jj) : null)).catch(() => {}).then(resolve); };
+      const end = () => { if (done) return; done = true; node.remove(); reveal(out, t).catch(() => {}).then(resolve); };
       node.addEventListener('click', end);
       setTimeout(end, motion() ? 4800 : 50);
     });
@@ -3788,7 +3792,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       if (UI.hooks && UI.hooks.cardBackRoll) UI.hooks.cardBackRoll('puck', res.length);
       const backAt = (k) => ((UI.hooks && UI.hooks.cardBack ? UI.hooks.cardBack('puck', k) : '') || (root.Art && root.Art.cardBack ? root.Art.cardBack('light') : ''));
       const back25 = backAt(0);
-      let armed = false;
+      let armed = false; let busyJJ = false;
       const puck = `<div class="hb-beam"></div><div class="hb-puck"><svg viewBox="0 0 100 100">${A.puck(tier, out.target || null, { bare: true })}</svg></div>`;
       document.body.appendChild(node);
       let i = -1;
@@ -3808,7 +3812,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
         const hv = rank >= 3;
         $('[data-stage]').innerHTML = `<div class="hb-card" style="--rc:${R_COL[def.rarity]};--dt:${dt}s">${back25 ? `<span class="hb-back25">${backAt(i)}</span>` : ''}<span class="glow"></span>${hv ? '<span class="hb-ring"></span>' : ''}${cardOf(def, r)}<span class="hb-tint"></span><span class="hb-sw"><i></i></span><span class="hb-stamp ${r.isNew ? '' : 'dup'}">${tagOf(r)}</span>${hv ? `<span class="hb-hv">${rank >= 4 ? 'MOST WANTED' : 'HIGH-VALUE TARGET'}</span>` : ''}</div>${puck}`;
         const stage = $('[data-stage]');
-        stage.className = 'hb-stage armed';
+        stage.className = `hb-stage armed${r.jj ? ' sec' : ''}`;
         stage.style.setProperty('--dt', `${dt}s`);
         stage.style.setProperty('--rc', R_COL[def.rarity]);
         armed = true;
@@ -3823,6 +3827,15 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
         const dt = 0.75 + rank * 0.22;
         const hv = rank >= 3;
         const stage = $('[data-stage]');
+        if (r.jj && root.JJPuck) {
+          // The screen charges, his glow pulses faster, then his own scene plays and the card lies face up.
+          $('[data-t]').textContent = 'Something is very wrong…'; $('[data-hint]').textContent = '';
+          const show2 = () => { stage.classList.remove('armed', 'sec', 'charge'); stage.classList.add('skip'); node.style.visibility = ''; ready = true; $('[data-t]').textContent = def.name; $('[data-hint]').textContent = i < res.length - 1 ? 'Tap the card for the next one' : 'Tap the card to finish'; };
+          if (!motion()) { root.JJPuck(r).catch(() => {}).then(show2); return; }
+          stage.classList.add('charge'); const burst = UI.secretCharge ? UI.secretCharge() : () => {}; busyJJ = true;
+          setTimeout(() => { burst(); node.style.visibility = 'hidden'; root.JJPuck(r).catch(() => {}).then(() => { busyJJ = false; show2(); }); }, 2300);
+          return;
+        }
         stage.classList.remove('armed');
         const settle = () => { ready = true; $('[data-t]').textContent = def.name; $('[data-hint]').textContent = i < res.length - 1 ? 'Tap the card for the next one' : 'Tap the card to finish'; };
         if (!motion()) { stage.classList.add('skip'); settle(); return; }
@@ -3858,7 +3871,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
           resolve();
           return;
         }
-        if (node.classList.contains('done') || !e.target.closest('[data-stage]')) return;
+        if (busyJJ || node.classList.contains('done') || !e.target.closest('[data-stage]')) return;
         if (armed) { run(); return; }
         // First tap mid-projection finishes it; the next tap moves on.
         if (!ready) { clearTimeout(timer); $('[data-stage]').classList.remove('go'); $('[data-stage]').classList.add('skip'); ready = true; $('[data-t]').textContent = D.UNIT_MAP[res[i].id].name; $('[data-hint]').textContent = i < res.length - 1 ? 'Tap the card for the next one' : 'Tap the card to finish'; return; }

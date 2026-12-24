@@ -43,11 +43,11 @@ const css = `
 .xq-dad .fc-text .fs-kicker { background: linear-gradient(90deg, #ff4a5a, #fff, #5ae07a); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .xq-dad .fc-text b { text-shadow: -4px 0 20px #ff2a3a, 4px 0 20px #46c46a; }
 
-.feat-cine.xq-jj { background: radial-gradient(circle at 50% 40%, #4a3208, #120a02 55%, #020308 80%); }
+.feat-cine.xq-jj { background: linear-gradient(90deg, #06204a, #0a0a16 40%, #0a0a16 60%, #3a0610); }
 .xq-rays { position: absolute; left: 50%; top: 40%; width: 160vmax; height: 160vmax; margin: -80vmax; background: repeating-conic-gradient(rgba(255, 210, 63, 0.18) 0 6deg, transparent 6deg 18deg); opacity: 0; animation: xq-rays-in 0.6s forwards, xq-rays-spin 20s linear infinite; }
 @keyframes xq-rays-in { to { opacity: 1; } }
 @keyframes xq-rays-spin { to { transform: rotate(360deg); } }
-.xq-ban { position: absolute; top: 12%; left: 50%; transform: translateX(-50%); opacity: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: 0.3em; font-size: clamp(24px, 7vw, 56px); color: #ffd23f; text-shadow: 0 0 30px rgba(255, 210, 63, 0.8); white-space: nowrap; animation: xq-ban 3s 0.15s forwards; }
+.xq-ban { position: absolute; top: 12%; left: 50%; transform: translateX(-50%); opacity: 0; font-family: var(--font-display); font-weight: 800; letter-spacing: 0.3em; font-size: clamp(24px, 7vw, 56px); color: #ffffff; text-shadow: -10px 0 26px #3a9aff, 10px 0 26px #ff4a5c; white-space: nowrap; animation: xq-ban 3s 0.15s forwards; }
 @keyframes xq-ban { 0% { opacity: 0; transform: translateX(-50%) scale(1.6); } 14% { opacity: 1; transform: translateX(-50%) scale(1); } 52% { transform: translateX(-50%); } 58% { transform: translateX(-50%) rotate(-10deg); } 66% { transform: translateX(-56%) translateY(14px) rotate(12deg); } 100% { opacity: 0; transform: translateX(-70%) translateY(70vh) rotate(48deg); } }
 .xq-jjcard { position: absolute; top: 24%; left: 50%; width: clamp(130px, 34vmin, 200px); margin-left: calc(clamp(130px, 34vmin, 200px) / -2); opacity: 0; animation: xq-tumble 2.2s 1s cubic-bezier(.3,.7,.4,1) forwards; }
 @keyframes xq-tumble { 0% { opacity: 1; transform: translate(-70vw, -30vh) rotate(-540deg) scale(.6); } 55% { transform: translate(0, 4vh) rotate(-20deg) scale(1); } 66% { transform: translate(0, 0) rotate(8deg) scaleY(.86) scaleX(1.08); } 78% { transform: translateY(-3vh) rotate(-3deg) scaleY(1.05) scaleX(.97); } 90% { transform: translateY(0) rotate(1deg); } 100% { opacity: 1; transform: none; } }
@@ -60,6 +60,7 @@ const css = `
 .xq-stats em { font-style: normal; font-size: 10px; letter-spacing: 0.16em; color: #ffd9a0; }
 .xq-stats b { font-family: var(--font-display); font-size: clamp(13px, 3.6vw, 18px); color: #fff; white-space: nowrap; }
 .xq-tag { position: absolute; top: calc(24% - 30px); left: 50%; transform: translateX(-50%); padding: 3px 12px; border-radius: 999px; background: linear-gradient(90deg, #5ab4ff, #ff4a5a); color: #fff; font-family: var(--font-display); font-size: 11px; letter-spacing: 0.24em; opacity: 0; animation: xq-pop 0.4s 3.3s forwards; }
+.xq-jj .xq-rays { filter: grayscale(1) brightness(1.5); opacity: .5; }
 .xq-jj .fc-text .fs-kicker { background: linear-gradient(90deg, #ffb347, #fff1c8, #ffb347); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .xq-jj .fc-text b { text-shadow: 0 0 22px #ff9a2a; }
 
@@ -409,8 +410,8 @@ const sceneJJ = (x) => {
   const own = Player.unit('jar_jar') || { level: 1, stars: 1 };
   const st = D.unitStats(def, own.level, own.stars);
   const chips = [['HP', st.hp], ['ATK', st.atk], ['DEF', st.def], ['SPD', st.spd || def.spd]].map(([k, v], i) => `<span style="--t:${3.6 + i * 0.25}s"><em>${k}</em><b>${UI.fmt(v)}</b></span>`).join('');
-  const stage = `<div class="xq-rays"></div><div class="xq-ban">LEGENDARY</div>
-    <span class="xq-tag">SECRET</span><div class="xq-jjcard">${tile(def, 'gold')}</div><div class="xq-bubble">Meesa sorry!</div>
+  const stage = `<div class="xq-rays"></div><div class="xq-ban">SECRET CARD</div>
+    <span class="xq-tag">1 IN 3,000</span><div class="xq-jjcard">${tile(def)}</div><div class="xq-bubble">Meesa sorry!</div>
     <div class="xq-stats">${chips}</div>`;
   return scene(x, 'xq-jj', stage, 6600, null, (S, at) => { S.play('reveal_legendary'); at(1000, () => S.play('whoosh')); at(1900, () => S.play('crack')); at(2300, () => S.play('hit')); at(3100, () => S.play('ko')); [0, 1, 2, 3].forEach((i) => at(3600 + i * 250, () => S.play('click'))); });
 };
@@ -510,22 +511,29 @@ const ceremonyCheck = () => {
 let pair = null;
 const openPack = Player.openPack.bind(Player);
 Player.openPack = function (id, rng, opts) {
+  const random = rng || Math.random;
+  // 1 in 3,000: Jar Jar takes the place of one of the crate's own cards (never an extra one). The card he
+  // replaces goes back to how it was.
+  const jjHit = Player.__nx || Math.random() < 1 / 3000;
+  const was = jjHit ? JSON.parse(JSON.stringify(Player.state.units)) : null;
   const out = openPack(id, rng, opts);
   if (!out) return out;
   const ids = out.map((r) => r.id);
   pair = ids.includes('vader') && ids.includes('luke') && !Z().f ? { seen: 0 } : null;
-  const random = rng || Math.random;
-  if (Player.__nx || random() < 1 / 3000) {
+  if (jjHit && out.length) {
     Player.__nx = false;
-    const r = Player.grantCard('jar_jar', false);
-    r.jj = true;
-    out.push(r);
+    const RK = ['common', 'rare', 'epic', 'legendary', 'mythic', 'secret']; const rk = (r) => RK.indexOf((D.UNIT_MAP[r.id] || {}).rarity) + (r.holo ? 10 : 0);
+    const low = Math.min(...out.map(rk)); const spots = out.map((r, i) => i).filter((i) => rk(out[i]) === low); const at = spots[Math.floor(random() * spots.length)]; const gone = out[at];
+    const u = Player.state.units[gone.id]; if (u) { u.shards = Math.max(0, u.shards - (gone.shards || 0)); if (gone.isNew && !was[gone.id] && !out.some((r, i) => i !== at && r.id === gone.id)) delete Player.state.units[gone.id]; }
+    if (gone.isNew) { const nx = out.find((r, i) => i > at && r.id === gone.id); if (nx) { nx.isNew = true; if (Player.state.units[gone.id]) Player.state.units[gone.id].shards = Math.max(0, Player.state.units[gone.id].shards - nx.shards); nx.shards = 0; } }
+    if (gone.holo) Player.state.stats.holos -= 1;
+    out[at] = { ...Player.grantCard('jar_jar', false), jj: true };
     Player.save();
   }
   return out;
 };
-// From a bounty puck: the same surprise, after the puck's own cards.
-root.JJPuck = (r) => { Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return sceneJJ(FEATS.jj).then(() => UI.walkout(D.UNIT_MAP.jar_jar, 'secret', false, { exclusive: true, isNew: r.isNew, shards: r.shards })); };
+// From a bounty puck: the same surprise, when his card is turned over.
+root.JJPuck = (r) => { Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return sceneJJ(FEATS.jj).then(() => UI.walkout(D.UNIT_MAP.jar_jar, 'secret', false, { exclusive: true, isNew: r.isNew, shards: r.shards, why: 'One pull in 3,000' })); };
 H.reveal = (r, def) => {
   if (r.jj) {
     Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj');

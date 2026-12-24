@@ -377,7 +377,7 @@
       if (tier >= 2) S.layer.insertAdjacentHTML('beforeend', '<div class="sig-bars"><i></i><i></i></div>');
       if (tier >= 3) S.layer.insertAdjacentHTML('beforeend', `<div class="sig-godrays" style="left:${from.x}px;top:${from.y}px;--c:${color}"></div>`);
       if (tier >= 3) {
-        const label = tier >= 4 ? 'MYTHIC ULTIMATE' : 'LEGENDARY ULTIMATE';
+        const label = actor.def.rarity === 'secret' ? 'SECRET ULTIMATE' : tier >= 4 ? 'MYTHIC ULTIMATE' : 'LEGENDARY ULTIMATE';
         S.layer.insertAdjacentHTML('beforeend', `<div class="sig-title ${tier >= 4 ? 'mythic' : ''}" style="--c:${color}"><b data-text="${label}">${label}</b></div>`);
       }
       if (tier >= 4) {
