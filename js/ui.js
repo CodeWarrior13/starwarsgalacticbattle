@@ -3597,12 +3597,15 @@
   const NEW_CORNER = '<span class="new-corner" aria-label="New card"><b>NEW CARD</b></span>';
 
   // The screen charging up for a secret card: edges glow and close in; returns a function that bursts it away.
-  function secretCharge() {
-    const n = el('<div class="sec-charge" aria-hidden="true"><i></i><i></i><b></b></div>');
+  function secretCharge(ms) {
+    const T = ms || 2300; const q = T / 2300;
+    const n = el(`<div class="sec-charge" style="--sec:${T}ms;--beats:${T > 3000 ? 5 : 3}" aria-hidden="true"><i></i><i></i><b></b></div>`);
     document.body.appendChild(n);
-    if (root.Sound) { root.Sound.play('rumble', 2.3); [500, 1000, 1400, 1700, 1950, 2150].forEach((t) => setTimeout(() => n.isConnected && root.Sound.play('click'), t)); }
+    if (root.Sound) { root.Sound.play('rumble', T / 1000); [500, 1000, 1400, 1700, 1950, 2150].forEach((t) => setTimeout(() => n.isConnected && root.Sound.play('click'), t * q)); }
     return () => { n.classList.add('burst'); if (root.Sound) root.Sound.play('burst'); setTimeout(() => n.remove(), 500); };
   }
+  // How long a secret card charges before it turns over (Jar Jar takes longer).
+  const chargeMs = (r) => (r && r.jj && root.JarJar27 && root.JarJar27.charge) || 2300;
 
   async function packReveal(results, packId, opts = {}) {
     const auto = opts.auto || null;
@@ -3688,8 +3691,8 @@
         if (tier >= 1 && motionOK()) {
           f.classList.add('charging');
           // A secret card charges the whole screen, its blue-white-red glow pulsing faster and faster.
-          const sec = def.rarity === 'secret' ? secretCharge() : null;
-          await new Promise((res) => setTimeout(res, sec ? 2300 : [0, 250, 450, 750, 1100][tier]));
+          const sec = def.rarity === 'secret' ? secretCharge(chargeMs(r)) : null;
+          await new Promise((res) => setTimeout(res, sec ? chargeMs(r) : [0, 250, 450, 750, 1100][tier]));
           if (sec) sec();
           f.classList.remove('charging');
         }
@@ -3786,5 +3789,5 @@
     next.click();
   });
 
-  root.UI = { SORTS27: Object.entries(SORTS).map(([k, so]) => [k, so.label]), codeEntry: () => codeEntry(), hooks: HOOKS, achievements, featBadge, secretPeek, badgePeek, stillSvg, packReveal, secretCharge, motionOK, walkout, settings, profile, playFeat, celebrateFeat, markFeatSeen, soundSettings: settings, homeworldOf, $, $$, el, esc, fmt, cur, portrait, stars, unitCard, toast, openModal, confirmBox, updateWallet, inspect, synergyBanner, App, Screens };
+  root.UI = { SORTS27: Object.entries(SORTS).map(([k, so]) => [k, so.label]), codeEntry: () => codeEntry(), hooks: HOOKS, achievements, featBadge, secretPeek, badgePeek, stillSvg, packReveal, secretCharge, chargeMs, motionOK, walkout, settings, profile, playFeat, celebrateFeat, markFeatSeen, soundSettings: settings, homeworldOf, $, $$, el, esc, fmt, cur, portrait, stars, unitCard, toast, openModal, confirmBox, updateWallet, inspect, synergyBanner, App, Screens };
 })(window);

@@ -527,15 +527,18 @@ Player.openPack = function (id, rng, opts) {
     const u = Player.state.units[gone.id]; if (u) { u.shards = Math.max(0, u.shards - (gone.shards || 0)); if (gone.isNew && !was[gone.id] && !out.some((r, i) => i !== at && r.id === gone.id)) delete Player.state.units[gone.id]; }
     if (gone.isNew) { const nx = out.find((r, i) => i > at && r.id === gone.id); if (nx) { nx.isNew = true; if (Player.state.units[gone.id]) Player.state.units[gone.id].shards = Math.max(0, Player.state.units[gone.id].shards - nx.shards); nx.shards = 0; } }
     if (gone.holo) Player.state.stats.holos -= 1;
-    out[at] = { ...Player.grantCard('jar_jar', false), jj: true };
+    // He can be the first card you turn over, the last, or any in between; the others keep their order.
+    out.splice(at, 1); out.splice(Math.floor(random() * (out.length + 1)), 0, { ...Player.grantCard('jar_jar', false), jj: true });
     Player.save();
   }
   return out;
 };
 // From a bounty puck: the same surprise, when his card is turned over.
-root.JJPuck = (r) => { Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return sceneJJ(FEATS.jj).then(() => UI.walkout(D.UNIT_MAP.jar_jar, 'secret', false, { exclusive: true, isNew: r.isNew, shards: r.shards, why: 'One pull in 3,000' })); };
+root.JJPuck = (r) => { const first = !Z().j; if (root.JarJar27 && root.JarJar27.pull) { Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return root.JarJar27.pull(r, first, FEATS.jj); } Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return sceneJJ(FEATS.jj).then(() => UI.walkout(D.UNIT_MAP.jar_jar, 'secret', false, { exclusive: true, isNew: r.isNew, shards: r.shards, why: 'One pull in 3,000' })); };
 H.reveal = (r, def) => {
   if (r.jj) {
+    const first = !Z().j;
+    if (root.JarJar27 && root.JarJar27.pull) { Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return root.JarJar27.pull(r, first, FEATS.jj); }
     Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj');
     return sceneJJ(FEATS.jj);
   }

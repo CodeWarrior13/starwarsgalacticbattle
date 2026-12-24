@@ -1733,9 +1733,9 @@ kbd { font-family: var(--font-display); font-size: 11px; padding: 1px 6px; borde
 @keyframes sec-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 .sec-charge { position: fixed; inset: 0; z-index: 9800; pointer-events: none; }
 .sec-charge i, .sec-charge b { position: absolute; inset: 0; opacity: 0; }
-.sec-charge i:nth-child(1) { background: radial-gradient(ellipse 105% 95% at 100% 50%, transparent 68%, rgba(42, 138, 255, 0.8)); animation: sec-in 2.3s ease-in forwards; }
-.sec-charge i:nth-child(2) { background: radial-gradient(ellipse 105% 95% at 0% 50%, transparent 68%, rgba(255, 58, 80, 0.8)); animation: sec-in 2.3s ease-in forwards; }
-.sec-charge b { background: radial-gradient(circle, transparent 55%, rgba(255, 255, 255, 0.45)); animation: sec-beat 0.5s ease-in-out 0.8s 3 alternate; }
+.sec-charge i:nth-child(1) { background: radial-gradient(ellipse 105% 95% at 100% 50%, transparent 68%, rgba(42, 138, 255, 0.8)); animation: sec-in var(--sec, 2.3s) ease-in forwards; }
+.sec-charge i:nth-child(2) { background: radial-gradient(ellipse 105% 95% at 0% 50%, transparent 68%, rgba(255, 58, 80, 0.8)); animation: sec-in var(--sec, 2.3s) ease-in forwards; }
+.sec-charge b { background: radial-gradient(circle, transparent 55%, rgba(255, 255, 255, 0.45)); animation: sec-beat 0.5s ease-in-out 0.8s var(--beats, 3) alternate; }
 .sec-charge.burst { background: #fff; animation: fade-out-sec 0.45s ease-out forwards; }
 @keyframes sec-in { 0% { opacity: 0; } 30% { opacity: 0.35; } 45% { opacity: 0.2; } 60% { opacity: 0.6; } 72% { opacity: 0.4; } 85% { opacity: 0.9; } 100% { opacity: 1; } }
 @keyframes sec-beat { to { opacity: 0.7; } }
@@ -2512,6 +2512,7 @@ body:has(.view.hub) .screen { padding-bottom: 16px; }
 .reveal-summary { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 6px 0; }
 .rs-card { width: clamp(92px, 26vw, 150px); display: grid; gap: 4px; justify-items: center; animation: rs-in 0.45s calc(var(--k) * 0.12s) cubic-bezier(.2,.9,.3,1.2) both; }
 .rs-card .ucard { width: 100%; }
+@media (max-width: 520px) { .rs-card .portrait .nameplate { font-size: clamp(8.5px, 2.5vw, 11px); letter-spacing: 0; gap: 4px; } .rs-card .portrait .nameplate i { flex: none; } }
 .rs-tag { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
 .rs-tag.new { color: var(--crawl); }
 @keyframes rs-in { from { opacity: 0; transform: translateY(24px) scale(0.85); } }

@@ -1272,8 +1272,25 @@
   function unitArt(def) {
     const key = `${def.id}|${def.kind}|${def.shape || ''}|${def.portrait || ''}`;
     let svg = ART_CACHE.get(key);
-    if (svg === undefined) { svg = drawUnitArt(def); ART_CACHE.set(key, svg); }
+    if (svg === undefined) { svg = drawUnitArt(def); ART_CACHE.set(key, svg); keepPaint(svg); }
     return svg;
+  }
+  // Two copies of a card on one screen share the ids of their gradients, and a browser paints from the first
+  // copy only. When that one gets hidden (a crate's deck behind its summary) the other loses those parts. One
+  // spare set of every card's paints lives at the top of the page, never hidden, so every copy always has them.
+  let paintBox = null; const painted = new Set();
+  function keepPaint(svg) {
+    if (typeof document === 'undefined' || !document.body || !document.createElementNS || svg.indexOf(' id="') < 0) return;
+    let out = '';
+    svg.replace(/<(linearGradient|radialGradient|clipPath|filter|pattern|mask)\b[^>]*?\bid="([^"]+)"[^>]*?(?:\/>|>[\s\S]*?<\/\1>)/g, (m, t, id) => { if (!painted.has(id)) { painted.add(id); out += m; } return m; });
+    if (!out) return;
+    if (!paintBox) {
+      paintBox = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      paintBox.setAttribute('width', '0'); paintBox.setAttribute('height', '0'); paintBox.setAttribute('aria-hidden', 'true');
+      paintBox.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+      document.body.insertBefore(paintBox, document.body.firstChild);
+    }
+    paintBox.insertAdjacentHTML('beforeend', `<defs>${out}</defs>`);
   }
 
   function drawUnitArt(def) {

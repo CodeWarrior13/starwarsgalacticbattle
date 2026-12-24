@@ -3731,6 +3731,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       const id = (unowned.length ? unowned : hnPool)[Math.floor(Math.random() * (unowned.length || hnPool.length))];
       results.unshift({ ...HN.grant(id), rarity: D.UNIT_MAP[id].rarity, hn: true });
     }
+    // He can be the first card you turn over, the last, or any in between.
+    if (jjHit) { const k = results.findIndex((r) => r.jj); if (k >= 0) { const [jj] = results.splice(k, 1); results.splice(Math.floor(Math.random() * (results.length + 1)), 0, jj); } }
     // Log the capture; a finished row pays out once.
     const h = S();
     h.captured[target] = (h.captured[target] || 0) + 1;
@@ -3832,8 +3834,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
           $('[data-t]').textContent = 'Something is very wrong…'; $('[data-hint]').textContent = '';
           const show2 = () => { stage.classList.remove('armed', 'sec', 'charge'); stage.classList.add('skip'); node.style.visibility = ''; ready = true; $('[data-t]').textContent = def.name; $('[data-hint]').textContent = i < res.length - 1 ? 'Tap the card for the next one' : 'Tap the card to finish'; };
           if (!motion()) { root.JJPuck(r).catch(() => {}).then(show2); return; }
-          stage.classList.add('charge'); const burst = UI.secretCharge ? UI.secretCharge() : () => {}; busyJJ = true;
-          setTimeout(() => { burst(); node.style.visibility = 'hidden'; root.JJPuck(r).catch(() => {}).then(() => { busyJJ = false; show2(); }); }, 2300);
+          stage.classList.add('charge'); const cms = UI.chargeMs ? UI.chargeMs(r) : 2300; const burst = UI.secretCharge ? UI.secretCharge(cms) : () => {}; busyJJ = true;
+          setTimeout(() => { burst(); node.style.visibility = 'hidden'; root.JJPuck(r).catch(() => {}).then(() => { busyJJ = false; show2(); }); }, cms);
           return;
         }
         stage.classList.remove('armed');
