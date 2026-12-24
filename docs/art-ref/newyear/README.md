@@ -1,0 +1,1 @@
+- `drop-enemies.png`: the nine opponents for The Drop and the ogre raid. Code: `js/drop27.js` (test game only).

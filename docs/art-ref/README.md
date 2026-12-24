@@ -140,3 +140,6 @@ In the 2.7 test build (`js/art27b.js`): Boba Fett (Art11.boba4), Death Trooper (
 
 ## Galactic New Year drafts (Dec 23, not approved yet)
 `newyear/`: the source for the New Year page's art, round 3. `art.js` the rooftop and scenes, `hubr2.js` its people, `skins2.js` eight party skins (approved: Midnight Padmé, Black Tie Mando, Master of Ceremonies 3PO, Pop Rocket R2), `ogre.js` the Coruscani Ogre raid boss, `map.js` The Drop, `items2.js` frames, card backs, pictures, badge and banners, `frame.js` the Victory frame, `fwsim.js` the moving fireworks. `boss.js` holds the three bosses that were turned down.
+
+## Dec 24: Jar Jar Binks rework
+- `jarjar-v2-sheet.png`: the new portrait, the Gungan battle wagon with its falumpaset, and the "Meesa Sorry" badge. Code: `js/jarjar27.js` (test game until approved).
