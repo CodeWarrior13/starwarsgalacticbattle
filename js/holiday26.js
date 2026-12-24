@@ -8,8 +8,8 @@
   const FROM = Date.UTC(2026, 11, 12, 6), TO = Date.UTC(2026, 11, 30, 6);
   const test = () => { try { return localStorage.getItem('swcg-hol26-test') === '1'; } catch (e) { return false; } };
   const on = () => test() || (APPROVED && Date.now() >= FROM && Date.now() < TO);
-  // The Echo Base banner shows whenever Snow Day is running (and through Dec 29); it replaces the snow globe.
-  const bannerOn = () => on() || (Date.now() < TO && !!(root.SnowDay && root.SnowDay.on && root.SnowDay.on()));
+  // The Echo Base banner shows whenever Snow Day is running (and through Dec 30, while Echo Base packs away); it replaces the snow globe.
+  const bannerOn = () => on() || (Date.now() < Date.UTC(2026, 11, 31, 6) && !!(root.SnowDay && root.SnowDay.on && root.SnowDay.on()));
   root.Holiday26 = { on, bannerOn, from: FROM, to: TO };
 
   const css = `
@@ -65,10 +65,11 @@ body.perf-on .h26-snow::before,body.perf-on .h26-snow::after,body.perf-lite .h26
     try {
       for (let i = 0; i < 27; i++) { const o = !!(S && S.state && S.state(i) === 'done'); const r = !o && S && S.ready && S.ready(i); if (o) opened++; if (r) ready++; cells += `<i class="${o ? 'on' : r ? 'rd' : ''}"></i>`; }
     } catch (e) { /* Snow Day not ready yet */ }
-    const left = Math.max(0, Math.ceil((Date.UTC(2026, 11, 26, 6) - Date.now()) / 864e5));
+    const left = Math.max(0, Math.ceil((Date.UTC(2026, 11, 25, 6) - Date.now()) / 864e5));
     b.querySelector('small').textContent = `${opened} of 27 doors opened${ready ? ` · ${ready} ready to open` : ''}${left ? ` · Christmas in ${left} day${left === 1 ? '' : 's'}` : ' · Merry Christmas!'}`;
+    const pk = root.SnowPack && root.SnowPack.stage ? root.SnowPack.stage() : null; if (pk) b.querySelector('small').textContent = `Echo Base is packing away · ${root.SnowPack.giftReady() ? 'a gift from Rex is waiting' : 'see how it looks today'}`;
     b.querySelector('.h26-dots').innerHTML = cells;
-    b.classList.toggle('dot', ready > 0);
+    b.classList.toggle('dot', pk ? root.SnowPack.giftReady() : ready > 0);
   }
   function banner() {
     if (!bannerOn()) { document.body.classList.remove('h26b'); return; }
