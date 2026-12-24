@@ -29,5 +29,12 @@ for (const f of fs.readdirSync(path.join(root, 'js'))) {
 const table = `<script id="ver">window.__V=${JSON.stringify(later)};window.__ver=function(p){return window.__V[p]?p+'?v='+window.__V[p]:p};</script>`;
 if (/<script id="ver">[\s\S]*?<\/script>/.test(html)) html = html.replace(/<script id="ver">[\s\S]*?<\/script>/, table);
 else html = html.replace('<script src="js/loading.js', `${table}\n  <script src="js/loading.js`);
+// The page's build time. A device whose clock is set earlier than this has the wrong date, which would
+// switch released updates off (the game would look like an old version), so the page corrects it.
+const clock = (t) => `<script id="clk">/* Wrong device clock: never earlier than this build. */(function(){var B=${t},R=Date,d=B-R.now();if(d<1296e5)return;function D(a,b,c,e,f,g,h){var n=arguments.length;if(!(this instanceof D))return new R(R.now()+d).toString();return Reflect.construct(R,n?[].slice.call(arguments):[R.now()+d],new.target||D);}D.prototype=R.prototype;D.UTC=R.UTC;D.parse=R.parse;D.now=function(){return R.now()+d;};window.Date=D;window.__clockFix=d;})();</script>`;
+const CLK = /<script id="clk">[\s\S]*?<\/script>/;
+const before = fs.readFileSync(file, 'utf8');
+if (!CLK.test(html)) html = html.replace('<script id="ver">', `${clock(Date.now())}\n  <script id="ver">`);
+else if (html !== before) html = html.replace(CLK, clock(Date.now()));
 fs.writeFileSync(file, html);
 console.log(`index.html: ${changed} file version${changed === 1 ? '' : 's'} updated`);

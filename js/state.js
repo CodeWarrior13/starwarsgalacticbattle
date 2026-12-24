@@ -124,6 +124,7 @@
       // Squads grew to 5: hand out any missing starter units and fill the gaps.
       // A new recruit gets theirs from the tutorial instead.
       if (!this.awaitingStarter()) this.grantStarterUnits();
+      this.healUnits(loaded);
       for (const id of Object.keys(this.state.units)) if (!D.UNIT_MAP[id] || D.UNIT_MAP[id].boss) delete this.state.units[id];
       // Captain Rex is earned only by maxing the tutorial badge.
       if (this.state.units.captain_rex && !((this.state.tutorial.replays || 0) >= 9)) {
@@ -137,11 +138,32 @@
       const store = storage();
       // Never write before the save has loaded: an empty state here would wipe the player's progress.
       if (!this.state || typeof this.state !== 'object') return;
+      this.keepUnits();
       try {
         if (store) store.setItem(SAVE_KEY, JSON.stringify(this.state));
       } catch (e) {
         // Storage full or blocked: keep playing without saving.
       }
+    },
+
+    // A second list of every card travels with the save (Dec 24, 2026). An old copy of the game drops cards
+    // it doesn't know, but it leaves this list alone, so the next launch of a current one puts them back.
+    // Cards this copy doesn't know either stay on the list for a newer one.
+    keepUnits() {
+      const s = this.state; const was = (s.um && s.um.u) || {}; const extra = {};
+      for (const id of Object.keys(was)) if (!D.UNIT_MAP[id] && !s.units[id]) extra[id] = was[id];
+      s.um = { v: 1, u: Object.keys(extra).length ? { ...extra, ...s.units } : s.units };
+    },
+    healUnits(loaded) {
+      const um = loaded && loaded.um && loaded.um.u;
+      if (!um || typeof um !== 'object') return 0;
+      let n = 0;
+      for (const id of Object.keys(um)) {
+        if (id === 'captain_rex' || this.state.units[id] || !D.UNIT_MAP[id] || D.UNIT_MAP[id].boss || !um[id] || !(um[id].level >= 1)) continue;
+        this.state.units[id] = { ...um[id] };
+        n += 1;
+      }
+      return n;
     },
 
     reset() {

@@ -131,6 +131,20 @@
   // Offline helper. Only on a real web address (not opened as a file).
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    // A slow connection opened the copy saved on this device and a newer version has arrived since: switch
+    // to it as soon as nothing is being played (never in a battle or with a window open).
+    let waiting = false;
+    navigator.serviceWorker.addEventListener('message', (e) => {
+      if (!e.data || e.data.type !== 'gcb-new' || waiting) return;
+      waiting = true;
+      const go = () => {
+        const A = (root.UI && root.UI.App) || {};
+        if (A.battleActive || A.current === 'battle' || document.querySelector('.modal-backdrop, .feat-cine, .feat-show, .tut-intro, .tut-coach')) return setTimeout(go, 3000);
+        try { if (root.Player && root.Player.state) root.Player.save(); } catch (x) { /* nothing to save */ }
+        location.reload();
+      };
+      setTimeout(go, 600);
+    });
   }
 
   // Loading screen: warms fonts, card art and the galaxy map behind a
