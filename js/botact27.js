@@ -280,7 +280,7 @@
 
   // ---------- Doing it ----------
   const canAbout = (g) => SO.canManage(g) || HN.permX(Net.me, g, 'about'); const canJoin = (g) => SO.canManage(g) || HN.permX(Net.me, g, 'join');
-  const CAN = { text: canAbout, mode: canJoin, rank: (g) => SO.canManage(g), event: (g) => SO.canManage(g) || HN.permX(Net.me, g, 'event'), evend: (g) => SO.canManage(g), rally: (g) => HN.g27tools.canRally(g), ann: (g) => SO.canAnnounce(Net.me, g), poll: (g) => npcG(g) || SO.canTools(Net.me, g) || HN.permX(Net.me, g, 'poll') };
+  const CAN = { text: canAbout, mode: canJoin, rank: (g) => SO.canManage(g), event: (g) => SO.canManage(g) || HN.permX(Net.me, g, 'event'), evend: (g) => SO.canManage(g) || HN.permX(Net.me, g, 'event'), rally: (g) => HN.g27tools.canRally(g), ann: (g) => SO.canAnnounce(Net.me, g), poll: (g) => npcG(g) || SO.canTools(Net.me, g) || HN.permX(Net.me, g, 'poll') };
   const bosses = (gid) => [SO.leaderOf(gid), gOf(gid).co].filter((u) => u && u !== Net.me);
   const LIM = { desc: 400, motto: 70 }; let P = null; let lastF = null; let done = null; // P: what a pilot is waiting on; done: the last change, for "undo"
   const wait4 = (c, step, k, d, line, ld) => { const at = say(c, line, ld); P = { ...c, by: Net.me, step, k, d, line: at, till: Date.now() + 10 * 60000 }; return true; };

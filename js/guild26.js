@@ -68,7 +68,7 @@
   // ---------- Who may look ----------
   const roleNow = (gid) => SO.roleOf(Net.me, gid);
   const eldersOk = (gid) => ((SO.gmap.get(gid) || {}).anaPerm) === true;
-  const canSee = (gid) => { const r = roleNow(gid); return r === 'leader' || r === 'co' || (r === 'elder' && eldersOk(gid)); };
+  const canSee = (gid) => { const r = roleNow(gid); return r === 'leader' || r === 'co' || (r === 'elder' && eldersOk(gid)) || !!(HN.permX && HN.permX(Net.me, gid, 'ana')); };
   const canAdvise = (gid) => { const r = roleNow(gid); return r === 'leader' || r === 'co'; };
 
   // ---------- Reading each member ----------

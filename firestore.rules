@@ -135,13 +135,62 @@ service cloud.firestore {
           && ch.hasOnly(['lead', 'elders', 'leadSeen'])
           && !(me() in data().get('elders', []));
       }
-      // 2.7 custom ranks: a member given a custom rank may change only what its powers cover (never more than a co-leader).
+      // 2.7 custom ranks: every power a co-leader has can be given to a custom rank, one by one. A rank can change only
+      // what its powers cover. Someone who can give or edit ranks can never hand out a power they don't have, touch a
+      // rank stronger than theirs, or change their own; and only leaders and co-leaders can remove an Elder.
       function aboutF() { return ['desc', 'motto']; }
       function joinF() { return ['reqs', 'mode', 'min', 'ap', 'apE', 'part']; }
+      function myRid() { return resource.data.get('crm', {}).get(me(), '_'); }
+      function myRank() { return resource.data.get('cr', {}).get(myRid(), {}); }
+      function myP() { return myRank().get('ex', {}).get(me(), nowMs() + 1) > nowMs() ? myRank().get('p', []) : []; }
+      function subP(r, p) { return p.hasAll(r.get('p', [])); }
+      function rank0(k) { return resource.data.get('cr', {}).get(k, {}); }
+      function rank1(k) { return data().get('cr', {}).get(k, {}); }
+      function safeP(gid) { return resource.data.get('elders', []).concat([lead(gid), resource.data.get('co', ''), me()]); }
+      function newIn(k) { return data().get(k, []).toSet().difference(resource.data.get(k, []).toSet()); }
+      function outOk(gid, ch) {
+        let s = safeP(gid);
+        return !newIn('kicked').hasAny(s)
+          && (!('bl' in ch) || !newIn('bl').hasAny(s))
+          && (!('tk' in ch) || !data().get('tk', {}).diff(resource.data.get('tk', {})).affectedKeys().hasAny(s));
+      }
+      // One person at a time (crl), and one rank at a time (crk).
+      function giveOk(gid, ch, p) {
+        let u = data().get('crl', '');
+        let o = resource.data.get('crm', {}).get(u, '_');
+        let n = data().get('crm', {}).get(u, '_');
+        return data().crm.diff(resource.data.get('crm', {})).affectedKeys().hasOnly([u])
+          && !(u in [me(), lead(gid), resource.data.get('co', '')])
+          && subP(rank0(o), p) && subP(rank0(n), p)
+          && (!('cr' in ch) || (data().cr.diff(resource.data.get('cr', {})).affectedKeys().hasOnly([o, n])
+            && rank1(o).diff(rank0(o)).affectedKeys().hasOnly(['ex', 'no']) && rank1(n).diff(rank0(n)).affectedKeys().hasOnly(['ex', 'no'])));
+      }
+      function rankOk(p) {
+        let k = data().get('crk', '');
+        return data().cr.diff(resource.data.get('cr', {})).affectedKeys().hasOnly([k])
+          && k != myRid() && subP(rank0(k), p) && subP(rank1(k), p);
+      }
+      function autoOk(p) { return data().aup.get('to', 'elder') == 'elder' || subP(rank1(data().aup.to), p); }
+      function crDo(gid, ch, p) {
+        return ('about' in p && ch.hasOnly(aboutF()))
+          || ('join' in p && ch.hasOnly(joinF()))
+          || ('apps' in p && ch.hasOnly(['ok', 'no', 'kicked', 'bots', 'botAt']) && newIn('kicked').size() == 0)
+          || ('event' in p && ch.hasOnly(['ev']))
+          || ('rally' in p && ch.hasOnly(['fo']))
+          || ('look' in p && ch.hasOnly(['tag', 'color', 'emblem', 'pic', 'banner', 'bown', 'motto', 'dons', 'spent']))
+          || ('vault' in p && ch.hasOnly(['lvl', 'perks', 'dons', 'spent']))
+          || ('chat' in p && ch.hasOnly(['pa', 'rv', 'rvp']))
+          || ('elperm' in p && ch.hasOnly(['annPerm', 'appPerm']))
+          || ('kick' in p && ch.hasOnly(['kicked', 'tk', 'kr', 'ok']) && outOk(gid, ch))
+          || ('bl' in p && ch.hasOnly(['bl', 'kicked', 'ok']) && outOk(gid, ch))
+          || ('auto' in p && ch.hasOnly(['aup']) && autoOk(p))
+          || ('promo' in p && ch.hasOnly(['elders']) && !newIn('elders').hasAny([me(), lead(gid)]))
+          || ('ranks' in p && ch.hasOnly(['cr', 'crk']) && rankOk(p))
+          || (p.hasAny(['promo', 'ranks']) && 'crm' in ch && ch.hasOnly(['crm', 'crl', 'cr']) && giveOk(gid, ch, p));
+      }
       function crEdit(gid, ch) {
-        let p = resource.data.get('cr', {}).get(resource.data.get('crm', {}).get(me(), '_'), {}).get('p', []);
-        return p.size() > 0
-          && ((p.hasAny(['about']) && ch.hasOnly(aboutF())) || (p.hasAny(['join']) && ch.hasOnly(joinF())) || (p.hasAny(['apps']) && ch.hasOnly(['ok', 'no'])) || (p.hasAny(['event']) && ch.hasOnly(['ev'])))
+        let p = myP();
+        return p.size() > 0 && crDo(gid, ch, p)
           && !(me() in resource.data.get('kicked', []))
           && get(/databases/$(database)/documents/hn/$(env)/arena/$(request.auth.uid)).data.get('guild', null) == gid;
       }
@@ -266,7 +315,8 @@ service cloud.firestore {
       function officerOf(gid, elders) {
         return exists(guildPath(gid)) && (me() == gd(gid).get('lead', gid)
           || (gd(gid).get('co', '') != '' && me() == gd(gid).get('co', ''))
-          || (elders && gd(gid).get('apE', false) == true && me() in gd(gid).get('elders', [])));
+          || (elders && gd(gid).get('apE', false) == true && me() in gd(gid).get('elders', []))
+          || (elders && gd(gid).get('cr', {}).get(gd(gid).get('crm', {}).get(me(), '_'), {}).get('p', []).hasAny(['apps'])));
       }
       function apPath(aid) { return /databases/$(database)/documents/hn/$(env)/appeals/$(aid); }
       function ap(aid) { return get(apPath(aid)).data; }

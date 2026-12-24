@@ -6217,6 +6217,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   }
   // Who may change the guild's banner: the leader, plus co-leader and elders if the leader allows.
   function canBanner(gid) {
+    if (root.HN && root.HN.permX && gid && root.HN.permX(Net.me, gid, 'look')) return true;
     if (!gid) return false;
     const r = roleOf(Net.me, gid);
     const perm = (gmap.get(gid) || {}).banPerm || {};
@@ -8454,6 +8455,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const me = roleOf(Net.me, gid); const them = roleOf(uid, gid);
     if (uid === Net.me || uid === 'me' || (NPC_ROWS.has(uid) && !NPC_ROWS.get(uid).rg)) return false; // the crew of a HoloNet guild is fixed; everyone in a player guild can be managed
     if (me === 'elder' && them === 'member' && canTools(Net.me, gid)) return true;
+    if (root.HN && root.HN.mng27 && root.HN.mng27(gid, uid)) return true;
     return canManage(gid) && them !== 'leader' && !(me === 'co' && them === 'co');
   };
   // Join requests: the applicant's profile at a glance (rating, arena and duel
@@ -9774,7 +9776,9 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
   // Leader spends from the bank (only the leader can write the guild doc).
   async function spend(gid, cost, change, what) {
     const raw = SO.gmap.get(gid);
-    if (!raw || !SO.canManage(gid)) return false;
+    // Leaders and co-leaders, or a custom rank with the power for exactly this kind of change.
+    const only = (l) => Object.keys(change).every((k) => l.includes(k));
+    if (!raw || !(SO.canManage(gid) || (HN.permX && ((only(['lvl', 'perks']) && HN.permX(Net.me, gid, 'vault')) || (only(['motto', 'pic', 'emblem', 'color', 'banner', 'bown']) && HN.permX(Net.me, gid, 'look')))))) return false;
     if (SO.bankOf(gid) < cost) { toast('Not enough Beskar in the Beskar Vault.'); return false; }
     if (cost && !(await UI.confirmBox('Spend from the Beskar Vault?', `${what || 'This'} costs ${fmt(cost)} Beskar from the Vault (it has ${fmt(SO.bankOf(gid))}).`, `Spend ${fmt(cost)}`))) return false;
     const ok = await SO.writeGuild(gid, { ...change, dons: SO.donors(gid), spent: (raw.spent | 0) + cost });
@@ -9867,7 +9871,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
   // 2.3: buy the next guild level from the Vault.
   CL.glvl = async (b, render) => {
     const gid = SO.myGuildId();
-    if (!gid || !SO.canManage(gid) || !SO.G23()) return;
+    if (!gid || !(SO.canManage(gid) || (HN.permX && HN.permX(Net.me, gid, 'vault'))) || !SO.G23()) return;
     const L = SO.guildLevel(gid);
     if (!L.cost) return;
     if (await spend(gid, L.cost, { lvl: L.lv + 1 }, `Guild level ${L.lv + 1}`)) {
@@ -9898,7 +9902,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
   CL.gedit = () => {
     const gid = SO.myGuildId();
     const g = gid && SO.gmap.get(gid);
-    if (!g || !SO.canManage(gid)) return;
+    if (!g || !(SO.canManage(gid) || (HN.permX && HN.permX(Net.me, gid, 'look')))) return;
     let pic = g.pic || '';
     let emblemI = g.emblem | 0;
     let color = g.color;
@@ -10284,7 +10288,7 @@ body.perf-on .gb > i { animation-duration: 12s !important; }
   };
   CL.gunbl = async (b, render) => {
     const gid = SO.myGuildId();
-    if (!gid || !SO.canTools(Net.me, gid)) return;
+    if (!gid || !(SO.canTools(Net.me, gid) || (HN.permX && HN.permX(Net.me, gid, 'bl')))) return;
     const raw = SO.gmap.get(gid) || {};
     const uid = b.dataset.uid;
     if (await SO.writeGuild(gid, { bl: (raw.bl || []).filter((x) => x !== uid), kicked: (raw.kicked || []).filter((x) => x !== uid) })) { toast(`${Net.name(uid)} can join again.`); render(); } else toast('Could not save. Try again.');
