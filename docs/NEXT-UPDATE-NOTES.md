@@ -23,8 +23,10 @@ move it into js/changelog.js when the owner picks the release day. Nothing here 
 - FIXED | Missing pictures on the raid Turn Meter.
 
 ## Everything else
+- FIXED | A slow connection can no longer open an old version of the game, and any cards an old version dropped come back by themselves.
+- FIXED | Detailed cards (Jar Jar, Droideka, C-3PO and more) no longer lose parts of their art on the crate summary.
 - FIXED | Phone notifications show the right icon and the pilot's current name.
 
 ## Waiting on approval (add when they go live)
-- Jar Jar Binks rework: new art, badge, tongue attack and ultimate; 1,500 Kyber in total to max.
+- Jar Jar Binks rework: new art, badge, tongue attack and ultimate; 1,500 Kyber in total to max; can be any card in the crate or puck; longer reveal, and the badge waits until the crate is closed.
 - Galactic New Year: rooftop, seven lanterns, Hondo's Fireworks, the midnight show, hourly gifts, The Drop, Your Year, new skins and cosmetics.
