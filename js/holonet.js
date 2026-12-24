@@ -8478,7 +8478,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   };
   GP.members = (gid) => {
     const members = membersOf(gid).map((uid) => ({ uid, pts: weekPoints(uid), p: prof(uid), r: roleOf(uid, gid) })).sort((a, b) => (HN.rankPow27 ? HN.rankPow27(gid, b.uid) - HN.rankPow27(gid, a.uid) : ['leader', 'co', 'elder', 'member'].indexOf(a.r) - ['leader', 'co', 'elder', 'member'].indexOf(b.r)) || b.pts - a.pts || b.p.rating - a.p.rating);
-    return `<div class="hn-sec"><h3>Members · ${members.length}/${maxMembers(gid)}</h3><div class="g-list">${members.map((x) => `<div class="g-row ${x.p.me ? 'me' : ''}">${chip(x.uid, ` · ${ROLE_NAME[x.r]}`)}${canManageMember(gid, x.uid) ? `<button type="button" class="hn-btn ghost g-mng" data-hn="gmanage" data-uid="${esc(x.uid)}" aria-label="Manage">Manage</button>` : ''}<span class="r">${A.badge(HN.divOf(x.p.rating).league, HN.divOf(x.p.rating).div)}<b>${fmt(x.pts)}</b><small>pts</small></span></div>`).join('')}</div></div>`;
+    return `<div class="hn-sec"><h3>Members · ${members.length}/${maxMembers(gid)}</h3><div class="g-list">${members.map((x) => `<div class="g-row ${x.p.me ? 'me' : ''}">${chip(x.uid, ` · ${ROLE_NAME[x.r]}`)}${canManageMember(gid, x.uid) ? `<button type="button" class="hn-btn ghost g-mng" data-hn="gmanage" data-uid="${esc(x.uid)}" aria-label="Manage">Manage</button>` : ''}<span class="r">${A.badge(HN.divOf(x.p.rating).league, HN.divOf(x.p.rating).div)}<b>${fmt(x.pts)}</b><small>guild pts</small></span></div>`).join('')}</div></div>`;
   };
   GP.chat = (gid) => {
     const lines = chatLines(gid);
