@@ -6504,7 +6504,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   HN.avatarFor = (uid, bot) => { try { if (uid) return avatar(prof(uid), 'sm'); if (bot) return avatar({ av: bot.av, frame: bot.frame }, 'sm'); } catch (e) { /* ignore */ } return ''; };
 
   // Leaders and co-leaders (and elders, if allowed) can invite players with no guild.
-  const canInvite = (p) => { const gid = myGuildId(); return !!gid && !p.me && !p.guild && canReview(gid) && Net.ready; };
+  const canInvite = (p) => { const gid = myGuildId(); return !!gid && !p.me && !p.guild && canReview(gid) && Net.ready && !(HN.noinvNow && HN.noinvNow(p.uid)); };
   function openProfile(uid) {
     if (root.PlayerCollections && root.PlayerCollections.on()) return openProfileTabs(uid);
     const p = prof(uid);
@@ -7289,7 +7289,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const sf = (() => { try { const si = HN.seasonInfo(); return clampN(1 - si.ends / si.length, 0, 1); } catch (e) { return 0.5; } })();
     const rating = Math.round(clampN(rp.rating + row.off + 140 * sf * (0.6 + pace * 0.4), 700, root.HN && root.HN.rank24 && root.HN.rank24() ? 2800 : 2350));
     const level = Math.round(clampN(rp.level + row.loff + weeksLive() * 0.4, 20, 50));
-    const gp = Math.round(rp.gp * pace * share * Math.pow(weekFrac(), 0.9) * (row.rg ? 0.7 : 1));
+    const gp = Math.round(rp.gp * pace * share * Math.pow(weekFrac(), 0.9) * (row.plus ? 1.2 : row.rg ? 0.7 : 1));
     const sr = HN.rng(hashS(uid) + wk * 13);
     const live = { ...row, rating, level, gp, gpw: wk, gpl: row.gpl + Math.round(weeksLive() * rp.gp * 0.8), nb: row.nb + Math.floor(weeksLive() * 0.6),
       ground: HN.botSquad('character', rating, sr, true), fleet: HN.botSquad('ship', rating, sr, true), st: { ws: Math.floor(r() * r() * 9) } };
@@ -7315,7 +7315,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const tot = w.reduce((a, x) => a + x, 0) || 1;
     let mine = w[crew.indexOf(uid)] / tot;
     // In a real guild they do a little under their share, so the real players' hits decide it.
-    if (row.rg) mine *= (crew.length / Math.max(crew.length, membersOf(row.guild).length)) * 0.8;
+    if (row.rg) mine *= (crew.length / Math.max(crew.length, membersOf(row.guild).length)) * (row.plus ? 1.15 : 0.8);
     const days = weekFrac() * 7;
     const F = (k) => Math.min(1.03, pace * k * Math.pow(days / 5.2, 1.15));
     return { w: wk, b: g.id, d: Math.round(gpool(g, 'ground', row.guild) * F(1) * mine), f: Math.round(gpool(g, 'fleet', row.guild) * F(0.93) * mine) };
@@ -7337,6 +7337,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // on every member's screen, from the guild, the day and the real messages.
   const on26 = () => !!(root.Update26 && root.Update26.on && root.Update26.on());
   const RG_MAX = 12;
+  // A guild with a full, experienced crew: up to 11 pilots, arriving a few a day.
+  const rgPlus = (gid) => hashS(gid) === 46570216 || (root.__tbBuild && root.__tbPlus === gid);
   const rgOk = (x) => typeof x === 'string' && /^[a-z0-9]{5,9}$/.test(x);
   const rgUid = (gid, id) => `npc:${gid}:${id}`;
   const rgJoin = (id) => parseInt(id.slice(0, -2), 36) * 60000;
@@ -7351,6 +7353,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     for (let t = 1; t < 40 && taken.has(name); t += 1) name = names[(seed + t * 7) % names.length];
     taken.add(name);
     NPC_ROWS.set(uid, { uid, rid: id, rg: true, tag: name, av: avs[Math.floor(r() * avs.length)], frame: frames[Math.floor(r() * frames.length)], rating: 1200, off: Math.round((r() - 0.6) * 520), loff: Math.round((r() - 0.5) * 12), guild: gid, gpl: Math.round(r() * 1500), gp: 0, nb: 2 + Math.floor(r() * 9), bot: true });
+    if (rgPlus(gid)) { const x = NPC_ROWS.get(uid); x.plus = true; x.off = 60 + Math.round(r() * 330); x.loff = 3 + Math.round(r() * 9); x.gpl += 1200; x.nb += 6; }
     Net.names[uid] = name;
     return uid;
   }
@@ -7374,9 +7377,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   const rgReal = (gid) => membersOf(gid).filter((u) => !(NPC_ROWS.get(u) || {}).rg).length;
   // 2.7 launch day: a short wave of extra pilots (HN.rgSurge, js/guild27.js).
   const rgSurge = (gid) => { try { return HN.rgSurge ? HN.rgSurge(gid) : null; } catch (e) { return null; } };
-  const rgWant = (gid) => { const real = rgReal(gid); const sg = rgSurge(gid); return real < 1 ? 0 : Math.max(0, Math.min(RG_MAX, rgTarget(gid) + (sg ? sg.extra : 0) - real)); };
+  const rgWant = (gid) => { const real = rgReal(gid); const sg = rgSurge(gid); if (real > 0 && rgPlus(gid)) return Math.max(0, Math.min(11, maxMembers(gid) - real)); return real < 1 ? 0 : Math.max(0, Math.min(RG_MAX, rgTarget(gid) + (sg ? sg.extra : 0) - real)); };
   // Hours between one pilot coming or going and the next: the first comes sooner.
-  const rgGap = (gid, g, n) => { const base = (n ? 3 + (hashS(`${gid}:${g.botAt | 0}`) % 8) : 1 + (hashS(gid) % 3)) * 3600000; const sg = rgSurge(gid); return sg ? Math.min(base, sg.gap) : base; };
+  const rgGap = (gid, g, n) => { const base = (n ? 3 + (hashS(`${gid}:${g.botAt | 0}`) % 8) : 1 + (hashS(gid) % 3)) * 3600000; const sg = rgSurge(gid); const b2 = rgPlus(gid) ? (5 + (hashS(`${gid}:${g.botAt | 0}`) % 6)) * 3600000 : base; return sg ? Math.min(b2, sg.gap) : b2; };
   const rgNewId = (gid, at, salt) => `${Math.floor(at / 60000).toString(36)}${(hashS(`${gid}:${salt}`) % 1296).toString(36).padStart(2, '0')}`;
   // The leader's or co-leader's game moves things along.
   let rgBusy = false;
@@ -7444,7 +7447,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     return out;
   }
   HN.graidTotals = (gid) => graidTotals(gid); HN.gpool = (f, gid) => gpool(graidNow(), f, gid);
-  HN.rg26 = { sync: rgSync, tend: rgTend, applicant: rgApplicant, accept: rgAccept, chat: rgChat, want: rgWant, joinAt: (uid) => { const x = NPC_ROWS.get(uid); return x && x.rid ? rgJoin(x.rid) : 0; }, isPilot: (uid) => !!(NPC_ROWS.get(uid) || {}).rg };
+  HN.rg26 = { sync: rgSync, tend: rgTend, applicant: rgApplicant, accept: rgAccept, chat: rgChat, want: rgWant, joinAt: (uid) => { const x = NPC_ROWS.get(uid); return x && x.rid ? rgJoin(x.rid) : 0; }, isPilot: (uid) => !!(NPC_ROWS.get(uid) || {}).rg, plus: rgPlus };
   setInterval(() => { const gid = myGuildId(); if (gid && document.visibilityState !== 'hidden') rgTend(gid); }, 10 * 60000);
   // Faces for the HoloNet: crew members show up as arena opponents and on the boards under their guild tag.
   HN.npcFace = (r) => { const ids = [...NPC_ROWS.keys()].filter((u) => !NPC_ROWS.get(u).rg); const row = NPC_ROWS.get(ids[Math.floor(r() * ids.length)]); const g = NPC_GUILDS.find((x) => x.id === row.guild); return { name: row.tag, av: row.av, frame: row.frame, gtag: g ? g.tag : '' }; };
@@ -10969,8 +10972,9 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
           : stt === 'friends' ? '<span class="fr-sug-tag">Friends</span>'
             : stt === 'sent' ? '<span class="fr-sug-sent" title="Friend request sent" aria-label="Friend request sent"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.6" fill="currentColor"/><path d="M3 19.5c.6-3.7 3.4-5.8 7-5.8s6.4 2.1 7 5.8z" fill="currentColor"/><path d="M15.5 10.5l2.2 2.2 4.3-4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><small>Sent</small></span>'
               : `<button type="button" class="fr-sug-add" data-sugadd="${esc(r.uid)}" data-sugnm="${esc(r.key)}" aria-label="Add ${esc(r.key)}" title="${stt === 'incoming' ? 'Accept' : 'Add friend'}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="3.6" fill="currentColor"/><path d="M3 19.5c.6-3.7 3.4-5.8 7-5.8s6.4 2.1 7 5.8z" fill="currentColor"/><path d="M19 7v6M16 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>`;
-        return `<div class="fr-sug-row ${r.key === key ? 'exact' : ''}"><span class="fr-av">${esc(r.key.slice(0, 2).toUpperCase())}</span><span class="fr-who"><b>${esc(r.key)}</b><small>${r.key === key ? 'Exact match' : 'Pilot'}</small></span>${btn}</div>`;
+        return `<div class="fr-sug-row ${r.key === key ? 'exact' : ''}"><span class="fr-av">${esc(r.key.slice(0, 2).toUpperCase())}</span><span class="fr-who"><b>${esc(r.key)}</b><small>${r.key === key ? 'Exact match' : 'Pilot'}</small></span><span data-ivu="${esc(r.uid)}"></span>${btn}</div>`;
       }).join('');
+      if (HN.ivFill) HN.ivFill(box);
     };
     host.addEventListener('click', async (e) => {
       const b = e.target.closest('[data-sugadd]');
@@ -11180,7 +11184,7 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
 .frp { display: grid; gap: 10px; }
 .fr-sug { display: grid; gap: 4px; max-height: min(42vh, 320px); overflow-y: auto; padding: 6px; border-radius: 12px; border: 1px solid rgba(95, 216, 255, 0.3); background: rgba(4, 12, 20, 0.95); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45); animation: frSug .18s ease-out; }
 @keyframes frSug { from { opacity: 0; transform: translateY(-6px); } }
-.fr-sug-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; }
+.fr-sug-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 10px; }
 .fr-sug-row:hover, .fr-sug-row.exact { background: rgba(95, 216, 255, 0.08); }
 .fr-sug-row .fr-av { width: 32px; height: 32px; }
 .fr-sug-add { width: 38px; height: 38px; border-radius: 50%; border: 1px solid #5fd8ff; background: rgba(95, 216, 255, 0.15); color: #bfefff; display: grid; place-items: center; cursor: pointer; }
