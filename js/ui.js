@@ -1902,6 +1902,7 @@
       const lvlCost = D.levelCost(u.level);
       const starNeed = maxStars ? 0 : D.STAR_COSTS[u.stars - 1];
       const starAur = Player.starTopUpCost(id);
+      const kyb = root.JarJar27 ? root.JarJar27.kyber(id) : 0; // Jar Jar is promoted with Kyber
       const next = D.unitStats(def, Math.min(D.MAX_LEVEL, u.level + 1), u.stars, u.elite);
       const nowS = D.unitStats(def, u.level, u.stars, u.elite);
       return `<div class="ipage-inner">
@@ -1917,6 +1918,8 @@
           <span class="muted">${maxStars ? 'Max stars reached.' : `Shards ${u.shards}/${starNeed}. ${Player.ingotLocked(id) ? (id === 'falcon_kessel' ? 'Make the Kessel Run again (12 Tower floors in a row in under 12 minutes) for more shards.' : 'Win its Monolith trial again for more shards.') : 'Duplicates and Hot Stock give shards.'}`}</span>
           ${maxStars ? '' : `<div class="shardbar ${u.shards >= starNeed ? 'ready' : ''}"><i style="width:${Math.min(100, (u.shards / starNeed) * 100)}%"></i></div>`}
           ${maxStars || !starAur ? `<button class="btn" type="button" data-star ${maxStars ? 'disabled' : ''}>${maxStars ? 'Maxed' : `Promote to ${u.stars + 1}★`}</button>`
+            : kyb ? `<button class="btn btn-gold" type="button" data-star-ky ${Player.state.crystals < kyb ? 'disabled' : ''}>Promote to ${u.stars + 1}★ · ${cur('crystals', kyb)}</button>
+          <span class="muted small">The only card in the galaxy you can promote with Kyber. ${u.shards ? `Uses your ${u.shards} shards; Kyber covers the rest.` : 'Extra copies bring the price down.'}</span>`
             : `<button class="btn btn-gold" type="button" data-star-aur ${Player.state.aurodium < starAur ? 'disabled' : ''}>Promote to ${u.stars + 1}★ · ${cur('aurodium', starAur)}</button>
           <span class="muted small">${u.shards ? `Uses your ${u.shards} shards; ingots cover the missing ${starNeed - u.shards}.` : 'No shards yet: ingots cover the whole promotion.'} Ingots come from bosses, new tower boss floors and the daily streak.</span>`}
         </div>
@@ -2057,6 +2060,7 @@
       };
       if (e.target.closest('[data-level]') && Player.levelUp(id)) say('level', `Level ${Player.unit(id).level}!`);
       else if (e.target.closest('[data-star]') && Player.starUp(id)) say('star', `Promoted to ${Player.unit(id).stars}★!`);
+      else if (e.target.closest('[data-star-ky]') && root.JarJar27 && root.JarJar27.kyberUp(id)) say('star', `Promoted to ${Player.unit(id).stars}★!`);
       else if (e.target.closest('[data-star-aur]') && Player.starUpAurodium(id)) say('star', `Promoted to ${Player.unit(id).stars}★!`);
       else if (e.target.closest('[data-elite]') && Player.eliteUp(id)) say('star', `${def.name} is now Elite!`);
       else if (e.target.closest('[data-sell-shards]') && root.QoL24) {

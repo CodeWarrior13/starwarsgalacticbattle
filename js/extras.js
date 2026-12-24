@@ -524,6 +524,8 @@ Player.openPack = function (id, rng, opts) {
   }
   return out;
 };
+// From a bounty puck: the same surprise, after the puck's own cards.
+root.JJPuck = (r) => { Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return sceneJJ(FEATS.jj).then(() => UI.walkout(D.UNIT_MAP.jar_jar, 'secret', false, { exclusive: true, isNew: r.isNew, shards: r.shards })); };
 H.reveal = (r, def) => {
   if (r.jj) {
     Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj');

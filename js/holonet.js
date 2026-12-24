@@ -3731,7 +3731,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (!h.capRows[rowTier] && row.every(([k]) => h.captured[k])) { h.capRows[rowTier] = true; rowPaid = CAP_ROWS.find((x) => x[0] === rowTier)[2]; h.beskar += rowPaid; }
     Player.state.stats.packsOpened += 1;
     Player.save();
-    return { results, rowPaid, target, first: h.captured[target] === 1 };
+    // Jar Jar turns up in one bounty puck in 3,000, the same as a crate.
+    const jj = (Player.__nx || Math.random() < 1 / 3000) && D.UNIT_MAP.jar_jar ? Player.grantCard('jar_jar', false) : null; if (jj) { Player.__nx = false; Player.save(); }
+    return { results, rowPaid, target, jj, first: h.captured[target] === 1 };
   }
   function capture(tier, target, norm) {
     return new Promise((resolve) => {
@@ -3754,7 +3756,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       setTimeout(() => sound('zap'), 2900);
       setTimeout(() => sound('explosion'), 4300);
       let done = false;
-      const end = () => { if (done) return; done = true; node.remove(); reveal(out, t).then(resolve); };
+      const end = () => { if (done) return; done = true; node.remove(); reveal(out, t).then(() => (out.jj && root.JJPuck ? root.JJPuck(out.jj) : null)).catch(() => {}).then(resolve); };
       node.addEventListener('click', end);
       setTimeout(end, motion() ? 4800 : 50);
     });
