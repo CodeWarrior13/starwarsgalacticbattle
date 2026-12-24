@@ -879,7 +879,7 @@
     if (!best) return; seenPing = best.l.ts; try { localStorage.setItem('swcg-g27ping', String(seenPing)); } catch (e) { /* */ }
     const inChat = root.App && root.App.current === 'holonet' && SO.gtabNow && SO.gtabNow() === 'chat';
     if (!inChat || document.visibilityState === 'hidden') toast(`📣 ${Net.name(best.uid)} ${best.l.e ? 'pinged everyone' : 'mentioned you'} in guild chat: “${String(best.l.t).slice(0, 60)}”`);
-    if (document.visibilityState === 'hidden' || !document.hasFocus() || !inChat) HN.notify27(`${Net.name(best.uid)} ${best.l.e ? 'pinged everyone' : 'mentioned you'}`, String(best.l.t).slice(0, 120));
+    if (document.visibilityState === 'hidden' || !document.hasFocus() || !inChat) HN.nameNow(best.uid).then((nm) => HN.notify27(`${nm} ${best.l.e ? 'pinged everyone' : 'mentioned you'}`, String(best.l.t).slice(0, 120)));
     try { if (root.Audio26 && root.Audio26.ping) root.Audio26.ping(); } catch (e) { /* */ } } catch (e) { /* */ } };
   setInterval(pingCheck, 2500);
   // Highlight @names in the chat, and the whole message when it pings you.
@@ -919,7 +919,7 @@
     if (root.Notification.permission === 'denied') { toast('Notifications are blocked for this site: allow them in your browser settings.'); return false; }
     try { const r = await root.Notification.requestPermission(); if (r === 'granted') { toast("Notifications are on. You'll get one when someone pings you."); return true; } } catch (e) { /* */ } return false; };
   HN.notify27 = (title, body) => { try { if (S().ntf === false || !canNtf() || root.Notification.permission !== 'granted') return;
-    const opt = { body, icon: 'icons/icon-192.png', badge: 'icons/favicon-64.png', tag: 'g27ping', renotify: true, data: { url: location.href.split('#')[0] } };
+    const opt = { body, icon: 'icons/icon-192.png', badge: 'icons/badge-96.png', tag: 'g27ping', renotify: true, data: { url: location.href.split('#')[0] } };
     if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then((r) => r.showNotification(title, opt)).catch(() => { try { new root.Notification(title, opt); } catch (e) { /* */ } });
     else new root.Notification(title, opt); } catch (e) { /* */ } };
   document.addEventListener('change', async (e) => { const t = e.target.closest && e.target.closest('[data-ntf27]'); if (!t) return;

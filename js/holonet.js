@@ -6478,6 +6478,15 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       if (t && Net.names[uid] !== t) { Net.names[uid] = t; clearTimeout(nameRedraw); nameRedraw = setTimeout(() => { if (!document.querySelector('.modal-backdrop')) rerender(); }, 400); }
     } catch (e) { /* names are optional */ }
   }
+  // A pilot's name read fresh from their profile (so a changed name shows as the new one); used by phone notifications.
+  // Never the "Pilot AB12" code: if the name can't be read in time, `other` is used instead.
+  HN.nameNow = async (uid, other = 'A guildmate') => {
+    if (!uid) return other; if (uid === Net.me) return 'You';
+    const real = () => { const n = String(Net.names[uid] || ''); return n && !/^Pilot [A-Z0-9]{1,4}$/.test(n) ? n : ''; };
+    if (/^(npc|bot|gbot)/.test(String(uid)) || !Net.db) return real() || other;
+    try { const d = await Promise.race([Net.db.doc(`arena/${uid}`).get(), new Promise((r) => setTimeout(() => r(null), 4000))]); const t = d && d.exists && cleanTag((d.data() || {}).tag); if (t) { Net.names[uid] = t; return t; } } catch (e) { /* the saved name */ }
+    return real() || other;
+  };
   const avatar = (p, size = 'sm') => {
     const g = p.guild && guildOf(p.guild);
     return `<span class="pf-av ${size}"><span class="pic">${root.Art.unitArt(D.UNIT_MAP[p.av] || D.UNIT_MAP.luke)}</span>${frameSvg(p.frame, g && g.color)}</span>`;
@@ -10650,10 +10659,10 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
           // A new request while you play: a small note that doesn't cover the screen.
           if (loaded[side] && !v.ok && v.by !== Net.me && !had && !F.view) toast(`${F.otherName({ ...v, id: d.id })} sent you a friend request. Tap the Friends button to answer.`);
           // 2.7: the same as a device notification (Settings › Account › HoloNet), if it's on.
-          if (loaded[side] && !v.ok && v.by !== Net.me && !had && root.HN && root.HN.notify27) root.HN.notify27('New friend request', `${F.otherName({ ...v, id: d.id })} wants to be your friend.`);
+          if (loaded[side] && !v.ok && v.by !== Net.me && !had && root.HN && root.HN.notify27) root.HN.nameNow(v.by, 'A pilot').then((nm) => root.HN.notify27('New friend request', `${nm} wants to be your friend.`));
           // They accepted yours.
           if (loaded[side] && v.ok && had && !had.ok && v.by === Net.me) toast(`${F.otherName({ ...v, id: d.id })} accepted your friend request!`);
-          if (loaded[side] && v.ok && had && !had.ok && v.by === Net.me && root.HN && root.HN.notify27) root.HN.notify27('Friend request accepted', `${F.otherName({ ...v, id: d.id })} accepted your friend request!`);
+          if (loaded[side] && v.ok && had && !had.ok && v.by === Net.me && root.HN && root.HN.notify27) root.HN.nameNow((v.a === Net.me ? v.b : v.a), 'A pilot').then((nm) => root.HN.notify27('Friend request accepted', `${nm} accepted your friend request!`));
         }
         loaded[side] = true;
         dot(); redraw();
