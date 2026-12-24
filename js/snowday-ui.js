@@ -133,15 +133,16 @@
     return `<div class="lay ${cls}"><img class="lay-base" src="${hit.base}" alt=""><img class="lay-a" src="${hit.a}" alt=""><img class="lay-b" src="${hit.b}" alt="">${hit.h ? `<img class="lay-h" src="${hit.h}" alt="">` : ''}</div>`;
   }
   function hub() {
+    const PK = root.SnowPack ? root.SnowPack.stage() : null; // packing up after Christmas
     const t = today(); const x = SD.DAYS[t];
     const cal = `<svg x="200" y="62" width="100" height="86" viewBox="0 0 420 320" preserveAspectRatio="none">${mosaic(false)}</svg>`;
     const tday = isXmas() ? `<div class="today xmas"><div><p class="eyebrow">December 25</p><b>Merry Christmas!</b><p>Rex says to look under the tree.</p></div><button type="button" class="btn primary" data-act="tree">Go to the tree</button></div>`
       : `<div class="today"><button type="button" class="today-rex" data-act="rex" aria-label="Talk to Rex">${X.REX({ full: 1 })}</button><div class="today-c"><p class="eyebrow">Door ${t + 1} · ${esc(x.d)} · ${esc(x.t)}</p><p>${esc(missionText(t))}</p><div class="bar"><i style="width:${S.d[t] ? 100 : Math.round(prog(t) / need(t) * 100)}%"></i></div><small>${S.d[t] ? 'Opened ✓' : ready(t) ? 'Done! Tap the door to open it.' : `${prog(t)} / ${need(t)}`}</small></div><button type="button" class="btn primary" data-door="${t}">${S.d[t] ? 'Opened ✓' : ready(t) ? 'Open the door' : 'View door'}</button></div>`;
     return `<section class="hub">
       <header class="hub-head"><button type="button" class="btn ghost" data-act="galaxy">← Galaxy</button><div><h1>Snow Day at Echo Base</h1><p>${opened()} of 27 doors opened</p></div>${wallet()}</header>
-      <div class="stage-w"><div class="stage zoom" data-stage-z><div class="stz">${layered(X.HUB({ cal }), "hubl")}<div class="hubsnow" aria-hidden="true"></div><div class="hubsnow s2" aria-hidden="true"></div>${HOT.map(([k, n, x1, y1, x2, y2, c]) => `<button type="button" class="hot ${c || ''}" data-act="${k}" style="left:${x1 / 4.8}%;top:${y1 / 2.7}%;width:${(x2 - x1) / 4.8}%;height:${(y2 - y1) / 2.7}%" aria-label="${esc(n)}"><span>${esc(n)}</span></button>`).join('')}</div></div><span class="stz-arr l" aria-hidden="true">‹</span><span class="stz-arr r" aria-hidden="true">›</span><span class="stz-tip"><b class="z-in">👆 Swipe to look around · double-tap to see it all</b><b class="z-out">Double-tap to zoom in</b></span></div>
-      ${tday}
-      <p class="catch">Missed a door? Claim it any day until Christmas Day, 11:59 PM Central.</p>
+      <div class="stage-w"><div class="stage zoom" data-stage-z><div class="stz">${layered(PK == null ? X.HUB({ cal }) : root.SnowPack.hub(X.HUB({ cal }), PK), "hubl")}<div class="hubsnow" aria-hidden="true"></div><div class="hubsnow s2" aria-hidden="true"></div>${HOT.filter(([k]) => PK == null || root.SnowPack.has(k, PK)).map(([k, n, x1, y1, x2, y2, c]) => `<button type="button" class="hot ${c || ''}" data-act="${k}" style="left:${x1 / 4.8}%;top:${y1 / 2.7}%;width:${(x2 - x1) / 4.8}%;height:${(y2 - y1) / 2.7}%" aria-label="${esc(n)}"><span>${esc(n)}</span></button>`).join('')}</div></div><span class="stz-arr l" aria-hidden="true">‹</span><span class="stz-arr r" aria-hidden="true">›</span><span class="stz-tip"><b class="z-in">👆 Swipe to look around · double-tap to see it all</b><b class="z-out">Double-tap to zoom in</b></span></div>
+      ${PK == null ? tday : `<style>${root.SnowPack.css}</style>${root.SnowPack.card(X.REX({ full: 1 }))}`}
+      <p class="catch" ${PK ? 'hidden' : ''}>Missed a door? Claim it any day until Christmas Day, 11:59 PM Central.</p>
     </section>`;
   }
 
@@ -516,7 +517,8 @@
     if (k === 'buy-go') { return buyGo(a.dataset.key); }
     if (k === 'galaxy') return API.close();
     if (k === 'close') { PANEL = null; render(); top0(); return; }
-    if (['cal', 'rex', 'stall', 'cave', 'frost', 'wish', 'tree'].includes(k)) return go(k);
+    if (/^pk-/.test(k)) { root.SnowPack.act(k); return render(); }
+    if (['cal', 'rex', 'stall', 'cave', 'frost', 'wish', 'tree'].includes(k)) { if (root.SnowPack && (k === 'tree' || k === 'stall')) root.SnowPack.bye(); return go(k); }
     if (k === 'next-line') { const b = t.closest('.bubble'); if (b && b._next) b._next(); return; }
     if (k === 'practice') return API.practice();
     if (k === 'boss') { closeModal(); return API.fightBoss(); }
@@ -565,14 +567,14 @@
     b.hidden = false;
     if (!b.dataset.on) {
       b.dataset.on = '1';
-      b.innerHTML = `<b>Tester</b><label>Day <select data-t="day">${SD.DAYS.map((x, i) => `<option value="${i}">Door ${i + 1} · ${esc(x.d)}</option>`).join('')}<option value="${N}">After Christmas</option></select></label><button type="button" class="btn small" data-t="done">Finish today's mission</button><button type="button" class="btn small" data-t="all">Open doors 1 to 26</button><button type="button" class="btn small ghost" data-t="reset">Reset Snow Day</button>`;
-      b.addEventListener('change', (e) => { if (e.target.dataset.t === 'day') { API.setTestDay(+e.target.value); render(); if (isXmas()) setTimeout(christmas, 300); } });
+      b.innerHTML = `<b>Tester</b><label>Day <select data-t="day">${SD.DAYS.map((x, i) => `<option value="${i}">Door ${i + 1} · ${esc(x.d)}</option>`).join('')}${['Dec 26', 'Dec 27', 'Dec 28', 'Dec 29', 'Dec 30', 'Dec 31'].map((x, i) => `<option value="${N + i}">Packing up · ${x}</option>`).join('')}</select></label><button type="button" class="btn small" data-t="done">Finish today's mission</button><button type="button" class="btn small" data-t="all">Open doors 1 to 26</button><button type="button" class="btn small ghost" data-t="reset">Reset Snow Day</button>`;
+      b.addEventListener('change', (e) => { if (e.target.dataset.t === 'day') { API.setTestDay(+e.target.value); render(); if (isXmas() && +e.target.value === N - 1) setTimeout(christmas, 300); } });
       b.addEventListener('click', (e) => { const k = (e.target.closest('[data-t]') || {}).dataset; if (!k) return;
         if (k.t === 'done') { if (isXmas()) return; API.cheatDone(today()); toast(`Door ${today() + 1}'s mission is done.`); render(); }
         if (k.t === 'all') { API.cheatAll(); toast('Tester: doors 1 to 26 opened.'); render(); }
         if (k.t === 'reset') { API.reset(); wishStep = 0; PANEL = null; render(); toast('Snow Day reset for this account.'); } });
     }
-    const d = b.querySelector('[data-t="day"]'); const v = String(Math.min(API.dayNo(), N)); if (d && d.value !== v) d.value = v;
+    const d = b.querySelector('[data-t="day"]'); const v = String(Math.min(API.dayNo(), N + 5)); if (d && d.value !== v) d.value = v;
   }
 
   let HOST = null; let bodyOverflow = '';

@@ -513,6 +513,7 @@
     },
     spendCredits: (n) => { if ((Player.state.credits | 0) < n) return false; Player.state.credits -= n; save(); if (UI.updateWallet) UI.updateWallet(); return true; },
     grantOwn: (key) => { grant(key.split(/:(.+)/)); },
+    grantOwn27: (ref) => grant(ref),
     secretGen: (pick) => { const h = S(); h.gen = { pick }; save(); },
     genDone: () => { setTimeout(() => { if (UI.celebrateFeat) UI.celebrateFeat('sd26_gen'); }, 350); },
     wishes: () => (S().wish || []).filter((w) => w.day === dayKey()),

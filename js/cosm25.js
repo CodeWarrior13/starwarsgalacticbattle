@@ -65,6 +65,7 @@
     ['collector', 'Collector', 'Own 25 frames', () => [frames().length, 25]],
     ['high_roller', 'High Roller', "Play 25 Sabacc hands at Watto's", () => [root.Col25 ? root.Col25.B().sab | 0 : 0, 25]],
     ['guardian', 'Guardian', 'Heal 1,000,000 health in battles', () => [Math.round(C().heal || 0), 1000000]],
+    ...(root.SnowPack && root.SnowPack.enabled() ? [['clean_sweep', 'Clean Sweep', 'Finish Rex\'s five clean-up jobs at Echo Base', () => [root.SnowPack.done() ? 1 : 0, 1]]] : []),
   ];
   const SHOP_T = ['Smuggler', 'Scoundrel', 'Bounty Hunter', 'Rebel Ace', 'Imperial Officer', 'Mandalorian', 'Sith Apprentice', 'Jedi Master', 'Clone Commander', 'Droid Whisperer', 'Cantina Regular', 'Sabacc Shark', 'Spice Runner', 'Moisture Farmer', 'Holo Star', 'Kyber Seeker', 'Outer Rim Legend', 'Nerf Herder', 'Lucky Star', 'The Chosen One'];
   const TITLES = [
@@ -72,7 +73,7 @@
     ...SHOP_T.map((n) => ({ id: n.toLowerCase().replace(/[^a-z]+/g, '_'), n, how: "Luthen's Gallery · 800 Beskar", cost: { beskar: 800 } })),
   ];
   // Rare and exclusive titles come in one fixed colour; the rest start Silver and can be upgraded.
-  const FIXED = { rookie: 'silver', legend: 'aurora', raid_breaker: 'crimson', streak_master: 'gold', season_veteran: 'kyber', liberator: 'holo', monster_hunter: 'crimson', collector: 'kyber', high_roller: 'gold', guardian: 'kyber', the_chosen_one: 'holo', outer_rim_legend: 'aurora' };
+  const FIXED = { clean_sweep: 'holo', rookie: 'silver', legend: 'aurora', raid_breaker: 'crimson', streak_master: 'gold', season_veteran: 'kyber', liberator: 'holo', monster_hunter: 'crimson', collector: 'kyber', high_roller: 'gold', guardian: 'kyber', the_chosen_one: 'holo', outer_rim_legend: 'aurora' };
   for (const t of TITLES) if (FIXED[t.id]) { t.fix = FIXED[t.id]; if (t.cost) { t.cost = { ...TIERS.find((x) => x[0] === t.fix)[3] }; t.how = "Luthen's Gallery · " + (t.cost.kyber ? t.cost.kyber + ' Kyber' : t.cost.beskar.toLocaleString('en-US') + ' Beskar'); } }
   const baseTier = (t) => t.fix || 'silver';
   // Two titles also bring a badge, with their own scene the moment you earn them.
@@ -144,6 +145,7 @@
     ['sd_cb_wrapping_paper_red', 'Wrapping Paper (red)', '#c8102e', 'event', 'Snow Day at Echo Base'], ['sd_cb_wrapping_paper_green', 'Wrapping Paper (green)', '#1f7a3e', 'event', 'Snow Day at Echo Base'],
     ['sd_cb_wrapping_paper_red_and_green', 'Wrapping Paper (red and green)', '#c8102e', 'event', 'Snow Day at Echo Base'], ['sd_cb_r2_d2_wrapping_paper', 'R2-D2 Wrapping Paper', '#2a62c8', 'event', 'Snow Day at Echo Base'],
     ['sd_cb_c_3po_wrapping_paper', 'C-3PO Wrapping Paper', '#e8c14a', 'event', 'Snow Day at Echo Base'], ['sd_cb_droid_pair_wrapping_paper', 'Droid Pair Wrapping Paper', '#5ab4ff', 'event', 'Snow Day at Echo Base'],
+    ...(root.SnowPack && root.SnowPack.enabled() ? [['sd_cb_packed_away', 'Packed Away', '#a8743f', 'event', 'Snow Day at Echo Base']] : []),
     ['twinsuns', 'Twin Suns', '#ffb35a', { beskar: 1200 }, "Luthen's Gallery · 1,200 Beskar"],
     ['hyperspace', 'Hyperspace', '#8fd0ff', { beskar: 1500 }, "Luthen's Gallery · 1,500 Beskar"],
     ['kyber', 'Kyber Crystal', '#c8a0ff', { kyber: 180 }, "Luthen's Gallery · 180 Kyber"],

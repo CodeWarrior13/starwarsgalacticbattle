@@ -1547,6 +1547,8 @@
   // The raid board's week: the return gets its own (week + 0.5), so its damage and claims start fresh.
   const raidWk = () => { const cr = curRet(); return cr ? week() + (cr.bw || 0.5) : week(); };
   // The last Snow Day week (Wed Dec 23 to Wed Dec 30, 6 p.m. Central): three times the health, so he lasts the week.
+  // His last attack closes Tue Dec 29, 6 p.m. Central; the last week's globes still pay out a day later, when the raid week ends.
+  const sdFled = () => Date.now() >= Date.UTC(2026, 11, 30) && raidNow().id === 'raid_sdwampa' && !S().weekShift;
   let sdLastRaid = null;
   const sdLast = () => { if (sdLastRaid) return sdLastRaid; const base = RAIDS.find((r) => r.id === 'raid_sdwampa'); sdLastRaid = Object.create(base); Object.defineProperty(sdLastRaid, 'pool', { enumerable: true, get: () => base.pool * 3 }); return sdLastRaid; };
   const raidNow = () => { const w = week(); if (sdWeek(w)) return sdReturn() ? sdRet() : w === SD_WK1 ? sdLast() : RAIDS.find((r) => r.id === 'raid_sdwampa'); if (nunaWeek(w)) return RAIDS.find((r) => r.id === 'raid_nuna'); const list = raidList(w); return list[w % list.length]; };
@@ -1869,7 +1871,7 @@
   }
 
   const divOf23 = (rating) => [...DIVS_23].reverse().find((d) => rating >= d.min) || DIVS_23[0];
-  root.HN = { sdWeek, sdReturn, sdNoRank, raidWk, raidRank, rank24, divOf23, BETA, v22, bigRaid, raidRunsLeft, useRaidRun, get RAID_DAY_RUNS() { return dayRuns(); }, raidToughen, toughPool, xp, grantBase, HN_IDS, HOW, RAIDS, LEAGUES, DIVS, toNewR, toOldR, syncLadder, LEAGUE_REWARD, S, save, owns, card, grant, entry, pool, squad, squadEntries, squadPower, powerOf, avgLevel, divOf, opponents, payout, arenaResult, claimDivisions, week, raidNow, raidTotals, bankRaid, claimRaid, Net, rng, botSquad, BOT_NAMES, BOT_AVS, BOT_NAMES_2, BOT_NAMES_X };
+  root.HN = { sdFled, sdWeek, sdReturn, sdNoRank, raidWk, raidRank, rank24, divOf23, BETA, v22, bigRaid, raidRunsLeft, useRaidRun, get RAID_DAY_RUNS() { return dayRuns(); }, raidToughen, toughPool, xp, grantBase, HN_IDS, HOW, RAIDS, LEAGUES, DIVS, toNewR, toOldR, syncLadder, LEAGUE_REWARD, S, save, owns, card, grant, entry, pool, squad, squadEntries, squadPower, powerOf, avgLevel, divOf, opponents, payout, arenaResult, claimDivisions, week, raidNow, raidTotals, bankRaid, claimRaid, Net, rng, botSquad, BOT_NAMES, BOT_AVS, BOT_NAMES_2, BOT_NAMES_X };
   // Revivers: cards that can bring a fallen ally back. Boss raids are the one place
   // two of them may share a squad (never more than two).
   const REV_CAP = 2;
@@ -3162,7 +3164,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       ${r.id === 'raid_sdwampa' && !(HN.sdNoRank && HN.sdNoRank(HN.raidWk())) ? `<div class="hn-free"><span class="grow"><b>Snow Day rewards.</b> When each raid week ends, your place on this board earns Snow Globe frames: everyone who hits him gets the Hoth Snow Globe, the Wampa in a Santa Hat picture and the Snowspeeder Victory Lap win screen. Top 100, top 25 and top 3 earn more. ${HN.raidRank().rank ? `You're #${HN.raidRank().rank} right now.` : ''}</span></div>` : ''}
       ${squadBox(HN.raidSquad(kind), kind, HN.squadPower(HN.raidEntries(kind)), kind === 'ship' ? 'Your raid fleet' : 'Your raid squad', true)}
       <div class="hn-sec"><h3>Fight alongside</h3><div class="hn-allies">${al.map((a) => `<button type="button" class="hn-ally ${a.id === allyPick ? 'on' : ''}" data-hn="ally" data-id="${a.id}"><b>${esc(a.name)} ${a.real ? '<span class="hn-chip">player</span>' : ''}</b><div class="minis">${a.squad.map((e) => mini(e.id)).join('')}</div></button>`).join('')}</div></div>
-      ${(() => { const big = HN.bigRaid(); const left = big ? HN.raidRunsLeft() : 1; const out = big && left <= 0; return `<button type="button" class="hn-btn gold" data-hn="raidgo" style="justify-self:center;padding:12px 28px" ${t.fallen || !ids.length || out ? 'disabled' : ''}>${t.fallen ? 'Boss defeated' : out ? 'No runs left today' : 'Start raid'}</button>${big && !t.fallen ? `<small class="muted" style="display:block;text-align:center;margin-top:4px">${Math.max(0, left)} of ${HN.RAID_DAY_RUNS} runs left today · 5 minutes each</small>` : ''}`; })()}`;
+      ${(() => { const big = HN.bigRaid(); const left = big ? HN.raidRunsLeft() : 1; const fled = HN.sdFled && HN.sdFled(); const out = fled || big && left <= 0; return `<button type="button" class="hn-btn gold" data-hn="raidgo" style="justify-self:center;padding:12px 28px" ${t.fallen || !ids.length || out ? 'disabled' : ''}>${t.fallen ? 'Boss defeated' : fled ? 'The Wampa has fled the cave' : out ? 'No runs left today' : 'Start raid'}</button>${big && !t.fallen && !fled ? `<small class="muted" style="display:block;text-align:center;margin-top:4px">${Math.max(0, left)} of ${HN.RAID_DAY_RUNS} runs left today · 5 minutes each</small>` : ''}`; })()}`;
   };
 
   // ---------- forge ----------
@@ -3443,6 +3445,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const kind = raidKind(r);
     const mine = HN.raidEntries(kind);
     if (!mine.length) return toast(kind === 'ship' ? 'You need ships for a fleet raid. Pick your fleet first.' : 'Pick a squad first.');
+    if (HN.sdFled && HN.sdFled()) return toast('The Wampa King has fled the cave. Rewards for the last week pay out Wednesday at 6 PM Central.');
     if (HN.bigRaid() && HN.raidRunsLeft() <= 0) return toast(`No raid runs left today. You get ${HN.RAID_DAY_RUNS} a day: they come back at midnight Central.`);
     if (HN.bigRaid()) HN.useRaidRun();
     const al = allies(kind);
