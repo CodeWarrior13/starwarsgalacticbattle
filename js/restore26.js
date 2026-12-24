@@ -293,7 +293,7 @@
     P.save();
     ls(`swcg-topup26f-${m.uid}`, 'done');
   }
-  setInterval(() => { try { topup(); topup2(); topup3().catch(() => { busy3 = false; }); topup4().catch(() => { busy4 = false; }); topup5(); } catch (e) { /* */ } }, 4000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { try { topup(); topup2(); topup3().catch(() => { busy3 = false; }); topup4().catch(() => { busy4 = false; }); topup5(); } catch (e) { /* */ } }, 4000);
   const start = () => { if (!root.Player || !root.Player.state || !root.UI || !root.UI.confirmBox) return setTimeout(start, 1500); setTimeout(() => { run().catch(() => {}); }, 2500); };
   start();
   root.Restore26 = { run, decodeCol };

@@ -221,7 +221,7 @@ st.querySelectorAll('.sb-card').forEach((c)=>{c.style.cursor='pointer';c.onclick
     const close = () => { o.classList.add('out'); setTimeout(() => o.remove(), 350); };
     o.addEventListener('click', (e) => { if (e.target.closest('.wp25-btn') || !e.target.closest('.wp25-card')) close(); });
   }
-  setInterval(() => {
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => {
     if (!on()) return;
     const slot = Math.floor(Date.now() / EVERY);
     if (slot !== lastSlot) {

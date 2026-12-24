@@ -7449,7 +7449,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   }
   HN.graidTotals = (gid) => graidTotals(gid); HN.gpool = (f, gid) => gpool(graidNow(), f, gid);
   HN.rg26 = { sync: rgSync, tend: rgTend, applicant: rgApplicant, accept: rgAccept, chat: rgChat, want: rgWant, joinAt: (uid) => { const x = NPC_ROWS.get(uid); return x && x.rid ? rgJoin(x.rid) : 0; }, isPilot: (uid) => !!(NPC_ROWS.get(uid) || {}).rg, plus: rgPlus };
-  setInterval(() => { const gid = myGuildId(); if (gid && document.visibilityState !== 'hidden') rgTend(gid); }, 10 * 60000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { const gid = myGuildId(); if (gid && document.visibilityState !== 'hidden') rgTend(gid); }, 10 * 60000);
   // Faces for the HoloNet: crew members show up as arena opponents and on the boards under their guild tag.
   HN.npcFace = (r) => { const ids = [...NPC_ROWS.keys()].filter((u) => !NPC_ROWS.get(u).rg); const row = NPC_ROWS.get(ids[Math.floor(r() * ids.length)]); const g = NPC_GUILDS.find((x) => x.id === row.guild); return { name: row.tag, av: row.av, frame: row.frame, gtag: g ? g.tag : '' }; };
   HN.npcTagOf = (name) => { for (const row of NPC_ROWS.values()) if (row.tag === name) { const g = NPC_GUILDS.find((x) => x.id === row.guild); return g ? g.tag : ''; } return ''; };

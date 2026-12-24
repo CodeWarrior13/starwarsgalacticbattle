@@ -279,7 +279,7 @@
       root.sigOpen = (root.sigOpen || 0) + 1;
       const cv = layer.querySelector('canvas');
       // The trail canvas is soft glow, so it never needs more than 1x resolution.
-      const dpr = Math.min(1, root.Perf ? root.Perf.dpr : 1, window.devicePixelRatio || 1);
+      const dpr = Math.min(root.Perf && root.Perf.saver && root.Perf.saver() ? 0.5 : 1, root.Perf ? root.Perf.dpr : 1, window.devicePixelRatio || 1);
       cv.width = W * dpr;
       cv.height = H * dpr;
       const ctx = cv.getContext('2d');
@@ -1180,7 +1180,7 @@
     // Performance mode keeps every unit's own signature move, just lighter
     // (no rarity extras, no lingering embers).
     // Also lighter at 3x speed, and on a device that couldn't keep up with an earlier ultimate this session.
-    this.liteSig = !!((root.Perf && root.Perf.simpleUlts) || this.speed >= 3 || (root.__ultSlow || 0) >= 1);
+    this.liteSig = !!((root.Perf && (root.Perf.simpleUlts || root.Perf.slow)) || this.speed >= 3 || (root.__ultSlow || 0) >= 1);
     try {
       await this.sig(actor, targets, ev);
     } catch (err) {

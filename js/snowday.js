@@ -241,7 +241,7 @@
         base = t; seenS = 0; seenL = 0;
       } catch (e) { /* */ }
     };
-    setTimeout(watch, 1500); setInterval(() => { if (!document.hidden) watch(); }, 4000);
+    setTimeout(watch, 1500); ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (!document.hidden) watch(); }, 4000);
     // One-time repair (Dec 6): the first version of the upgrade door missed promotions paid with ingots,
     // Promote all, Elite and HoloNet cards. Anyone who has done the level-ups gets the promotion counted.
     const fix7 = () => { if (!Player.state) return setTimeout(fix7, 1000); try { const h = S(); if (!h.fix7) { SD.DAYS.forEach((x, i) => { const pp = h.p[i]; if (x.m.k === 'upgrade' && !h.d[i] && pp && typeof pp === 'object' && (pp.l | 0) >= 5 && !(pp.s | 0)) pp.s = 1; }); h.fix7 = 1; save(); } } catch (e) { /* */ } };
@@ -563,7 +563,7 @@
     g.style.left = Math.round(left) + 'px'; g.style.top = Math.round(top) + 'px';
   }
   addEventListener('resize', () => requestAnimationFrame(placeGlobe));
-  setInterval(placeGlobe, 2000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(placeGlobe, 2000);
   function gallerySign() {
     if (!on()) return; const hero = document.querySelector('.lu25-hero'); if (!hero || hero.querySelector('.sd-sign')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sd-sign'; b.innerHTML = '<span>❄</span> Snow Day at Echo Base <span>→</span>'; b.onclick = () => open(); hero.appendChild(b);
@@ -573,7 +573,7 @@
     A.__sd26 = true; const go = A.go.bind(A);
     A.go = function (screen, params, opts) { const r = go(screen, params, opts); try { if (screen === 'holonet' && wampaLive()) loadRaidArt(); if (screen === 'home') setTimeout(globe, 60); if (back && screen !== 'battle' && screen !== 'squad' && !A.battleActive) { back = false; const to = backTo; backTo = null; setTimeout(() => open(to), 250); } } catch (e) { /* decoration only */ } return r; };
   }
-  setInterval(() => { try { if (!on()) return; globe(); gallerySign(); flush(); } catch (e) { /* */ } }, 1500);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { try { if (!on()) return; globe(); gallerySign(); flush(); } catch (e) { /* */ } }, 1500);
   [4000, 15000, 45000].forEach((ms) => setTimeout(mirror, ms));
   const flush = () => { mirror(); const h = S(); if (h.pendB && root.HN && root.HN.S) { const n = h.pendB; h.pendB = 0; addBeskar(n); save(); } if (h.wishQ && h.wishQ.length) { const q = h.wishQ.splice(0); save(); q.forEach((t) => wishSend(t).catch(() => { (h.wishQ = h.wishQ || []).push(t); save(); })); } };
   // Login doors open their mission automatically; Christmas morning plays instead of the galaxy.

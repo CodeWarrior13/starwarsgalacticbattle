@@ -38,7 +38,25 @@
     return { device: 'auto', mode: (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 2 || /CrOS/.test(ua) };
   }
 
+  // Battle saver: while a battle is on screen in Performance mode (or on a phone that has shown it can't keep up),
+  // everything that isn't the fight stops: the backdrop holds still, nothing pulses, and the page behind sleeps.
+  const inBattle = () => !!document.body && document.body.classList.contains('in-battle');
+  const missed = new Set();
+
   const Perf = {
+    slow: false,
+    // The battle saver is wanted on this device.
+    lite() { return !!(this.on || this.slow); },
+    // ...and a battle is on right now.
+    saver() { return this.lite() && inBattle(); },
+    // A phone that keeps dropping frames gets the battle saver for the rest of the visit.
+    struggling() { if (this.slow || this.device() === 'pc') return; this.slow = true; this.apply(); },
+    // Like setInterval, for page chores (countdowns, banners, mail, guild checks). They sleep during a battle and
+    // catch up one at a time once it's over. soft: only sleeps when the battle saver is on.
+    idle(fn, ms, soft) {
+      const job = () => { try { fn(); } catch (e) { /* a chore never breaks the page */ } };
+      return setInterval(() => { if (soft ? this.saver() : inBattle()) { missed.add(job); return; } missed.delete(job); job(); }, ms);
+    },
     detected: detect(),
     DEVICES,
     prefs: load(),
@@ -58,6 +76,7 @@
         b.classList.toggle('perf-on', this.on);
         // Newer screens (Snow Day, skins, Cosmetics, HoloNet, casino) check this name.
         b.classList.toggle('perf-lite', this.on);
+        b.classList.toggle('bt-lite', this.lite());
         Object.keys(DEVICES).forEach((k) => b.classList.toggle(`dev-${k}`, k === this.device()));
       }
     },
@@ -188,6 +207,7 @@
       batch.add(t); if (!queued) { queued = true; requestAnimationFrame(run); }
     }, true);
     function step(t) {
+      if (Perf.saver()) return; // loops are already off there
       // Still thumbnails (Cosmetics grid, resting shop pieces) are paused: nothing to step.
       if (t.closest && t.closest('.c25-grid, .lu25-rest')) return;
       for (const a of t.getAnimations()) {
@@ -236,8 +256,48 @@
     const mr = document.getElementById('modal-root');
     if (mr) mo.observe(mr, { childList: true });
   }
+  // The battle saver's look. Loops play once and stop, blurs and glows are off, and nothing keeps its own graphics
+  // layer: on a phone with little graphics memory those layers are what makes the screen blank out.
+  (function saverCss() {
+    const st = document.createElement('style');
+    st.id = 'bt-lite-css';
+    const B = 'body.bt-lite.in-battle';
+    st.textContent = `body.in-battle .inst-banner{display:none!important}
+${B}{background:#05070d}
+${B} .starfield,${B} .turn-fx,${B} .sq-lights,${B} .sq-flakes,${B} .h26-rule{display:none!important}
+${B} .battle,${B} .battle :not(.float,.ability-banner,.hazard-banner,.bd-med),${B} .battle *::before,${B} .battle *::after,${B} .topbar *,${B} .topbar *::before,${B} .topbar *::after,${B}>button,${B} .xq-kyc{animation:none!important;will-change:auto!important}
+${B} .battle :not(.float,.bd-med),${B} .battle :not(.float,.bd-med)::before,${B} .battle :not(.float,.bd-med)::after{filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important}
+${B} .battle .bcard,${B} .battle .bcard .portrait,${B} .battle .tmt-chip,${B} .battle .bar,${B} .battle .bar i,${B} .battle .abtn,${B} .battle .btn,${B} .topbar *{box-shadow:none!important}
+${B} .battle .bcard.targetable::after{animation:none!important;opacity:1!important;box-shadow:inset 0 0 0 2px #ff4b4b!important}
+${B} .battle .bcard.targetable.friendly::after{box-shadow:inset 0 0 0 2px #52e08a!important}
+${B} .battle .bcard.active{box-shadow:0 0 0 3px #ffd23f!important}
+${B} .battle .bcard.ko{opacity:.28!important}
+${B} .battle .bcard .bar i,${B} .battle .tmt-chip,${B} .battle .abtn{transition:none!important}
+${B} .battle .bcard .bar.hp i.fill{transition:transform .2s linear!important}
+${B} .battle .bcard .bar.hp i.lag{display:none!important}
+${B} .cutscene.calm{animation:none!important;background:rgba(3,5,11,.72)!important}
+${B} .cutscene.calm .cs-bar{display:none!important}
+${B} .cutscene.calm .cs-portrait{box-shadow:none!important}
+${B} .cutscene.calm .cs-name{text-shadow:none!important}
+${B} .sig-layer .sig-tint{display:none!important}
+${B} .sig-layer *,${B} .cine *,${B} .hn-cine *,${B} .cutscene *{filter:none!important;mix-blend-mode:normal!important}
+${B} .battle .bcard.flash-hit .portrait::after{background:rgba(255,255,255,.38)!important;opacity:1!important}
+${B} .battle .bcard.flash-heal .portrait::after{background:rgba(82,224,138,.38)!important;opacity:1!important}
+${B} .fx-layer .spark,${B} .fx-layer .trail{display:none!important}`;
+    (document.head || document.documentElement).appendChild(st);
+  })();
+  // When a battle ends, the chores that slept run one by one.
+  function watchBattle() {
+    let was = inBattle();
+    new MutationObserver(() => {
+      const now = inBattle(); if (now === was) return; was = now;
+      if (now || !missed.size) return;
+      const jobs = [...missed]; missed.clear();
+      jobs.forEach((j, i) => setTimeout(() => { if (inBattle()) missed.add(j); else j(); }, 1500 + i * 250));
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
   Perf.apply();
-  const boot = () => { watchOffscreen(); watchOverlays(); };
+  const boot = () => { watchBattle(); watchOffscreen(); watchOverlays(); };
   stepGlows();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   if (!document.body) document.addEventListener('DOMContentLoaded', () => Perf.apply());

@@ -1672,6 +1672,7 @@
 
     // ---------- Reactions ----------
     jolt(power) {
+      if (this.stillK) return;
       if (this.reduced) return;
       const a = rand(0, TAU);
       this.J.vx += Math.cos(a) * power * 60;
@@ -1679,15 +1680,18 @@
     }
 
     light(x, y, color, radius, dur) {
+      if (this.stillK) return;
       this.lights.push({ x, y, color, r: radius || 120, life: 0, max: dur || 0.35 });
     }
 
     flash(color, a) {
+      if (this.stillK) return;
       this.flashC = { color, a: a || 0.5 };
     }
 
     // Push weather particles away from a blast.
     push(x, y, power) {
+      if (this.stillK) return;
       const R = 160 * power;
       for (const p of this.weatherP) {
         const dx = p.x - x;
@@ -1702,6 +1706,7 @@
     }
 
     impact(x, y, opts = {}) {
+      if (this.stillK) return;
       const power = opts.power || 1;
       const color = opts.color || '#ffb24a';
       const n = P().count(Math.round(10 * power));
@@ -1720,6 +1725,7 @@
     }
 
     blast(x, y, color, power) {
+      if (this.stillK) return;
       const p = power || 1.5;
       this.impact(x, y, { power: p, color });
       this.rings.push({ x, y, life: 0, max: 0.7, r: 30 + 60 * p, color: color || '#ffb24a' });
@@ -1754,6 +1760,14 @@
     frame(now) {
       if (!this.running) return;
       if (!this.canvas.isConnected) return this.stop();
+      // Battle saver: the backdrop is painted once and then holds still (repainted only if its size changes).
+      if (P().saver && P().saver()) {
+        const k = `${this.canvas.width}x${this.canvas.height}`;
+        if (this.stillK !== k) { this.stillK = k; this.fx = []; this.lights = []; this.rings = []; this.decals = []; this.beam = this.flashC = this.overlay = null; this.chargeA = 0; this.J.x = this.J.y = 0; this.draw(); }
+        this.prevRaf = 0; this.last = now;
+        return setTimeout(() => this.frame(performance.now()), 500);
+      }
+      if (this.stillK) { this.stillK = null; this.fx = []; this.lights = []; this.rings = []; }
       // Performance mode draws the scene at a lower frame rate.
       // Weather and drifting scenery read the same at 30-40 frames a second as at
       // 60, so the backdrop never takes more (30 on phones and tablets).
@@ -1762,7 +1776,8 @@
       // Behind a window (chat, Rex's intel, a pop-up) nobody is watching the scenery: 6 a second is plenty.
       // A phone that can't keep up (the whole page under ~35 frames a second for a couple of seconds) gets the
       // backdrop at 10 a second for the rest of the visit, so the fight itself gets the time.
-      if (this.prevRaf) { const gap = now - this.prevRaf; if (gap < 250) { this.gapAvg = this.gapAvg == null ? gap : this.gapAvg * 0.96 + gap * 0.04; if (this.gapAvg > 28 && ++this.slowN > 60) root.__envSlow = true; else if (this.gapAvg <= 28) this.slowN = 0; } }
+      // Very long frames count too (that's the phone that needs it most); a pause of over two seconds was just a hidden tab.
+      if (this.prevRaf) { const gap = now - this.prevRaf; if (gap < 2000) { this.gapAvg = this.gapAvg == null ? gap : this.gapAvg * 0.96 + Math.min(gap, 400) * 0.04; if (this.gapAvg > 28) { this.slowN += Math.min(gap, 400); if (this.slowN > 2000) { root.__envSlow = true; if (P().struggling) P().struggling(); } } else this.slowN = 0; } }
       this.prevRaf = now; this.slowN = this.slowN || 0;
       const fps = document.body.classList.contains('bt-cover') ? 6 : root.__envSlow ? 10 : P().on ? 20 : 24;
       if (fps < 60 && now - this.last < 1000 / fps - 4) return requestAnimationFrame(this.frame);

@@ -87,7 +87,7 @@
   }
   hook();
   apply();
-  setInterval(() => { hook(); if (on()) { apply(); chip(); } }, 3000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { hook(); if (on()) { apply(); chip(); } }, 3000);
 
   const st = document.createElement('style');
   st.textContent = `.tb22 .topbar .account { position: relative; gap: 6px; padding: 3px 10px 3px 3px; }

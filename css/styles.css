@@ -891,11 +891,12 @@ body.in-battle .main-nav, body.in-battle .brand { pointer-events: none; opacity:
 @keyframes cs-bg { 0% { background: rgba(0, 0, 0, 0); } 10% { background: rgba(0, 0, 0, 0.8); } 88% { background: rgba(0, 0, 0, 0.8); } 100% { background: rgba(0, 0, 0, 0); } }
 .cs-rays {
   position: absolute;
-  inset: -50%;
+  /* Just big enough to cover the corners while it turns (it used to be four screens in size). */
+  left: 50%; top: 50%; width: 118vmax; height: 118vmax; margin: -59vmax 0 0 -59vmax;
   background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--cc) 40%, transparent) 0deg 4deg, transparent 4deg 14deg);
   animation: cs-spin calc(2.6s / var(--speed)) linear forwards, cs-rays calc(2.6s / var(--speed)) ease-in-out forwards;
-  mask-image: radial-gradient(circle, transparent 12%, #000 45%);
-  -webkit-mask-image: radial-gradient(circle, transparent 12%, #000 45%);
+  mask-image: radial-gradient(circle, transparent 16.5%, #000 62%);
+  -webkit-mask-image: radial-gradient(circle, transparent 16.5%, #000 62%);
 }
 @keyframes cs-spin { to { transform: rotate(40deg); } }
 @keyframes cs-rays { 0% { opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }

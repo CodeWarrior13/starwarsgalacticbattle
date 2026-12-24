@@ -352,6 +352,7 @@
       const lane = this.view && $('[data-tmtrack] .tmt-lane', this.view);
       if (!lane || !this.battle) return;
       this.tmChips = this.tmChips || {};
+      const calm = root.Perf && root.Perf.saver && root.Perf.saver();
       for (const u of this.battle.units) {
         let c = this.tmChips[u.uid];
         if (!c || !c.isConnected) {
@@ -368,6 +369,8 @@
         // Reaching GO: a quick hop over the pack to the front. Taking the
         // turn: it warps back to the start. Plain CSS transforms; Performance
         // mode turns both off.
+        if (calm) { if (c.tmPct !== pct) { c.tmPct = pct; c.style.left = `${pct}%`; } c.classList.toggle('ko', !u.alive); c.classList.toggle('soon', u.alive && pct >= 85); continue; }
+        c.tmPct = null;
         if (u.alive && pct >= 99.5 && prev < 99.5) {
           c.classList.remove('hop', 'warp');
           void c.offsetWidth;
@@ -400,7 +403,7 @@
     // Small class-flavored pop when a unit's turn comes up (never covers the screen).
     turnFlourish(u) {
       const card = this.cards[u.uid];
-      if (!card || reducedMotion()) return;
+      if (!card || reducedMotion() || (root.Perf && root.Perf.saver && root.Perf.saver())) return;
       const cls = D.classesOf(u.def);
       let type = 'default';
       let color = u.side === 'player' ? '#ffd23f' : '#ff5a5a';
@@ -939,7 +942,7 @@
     // measurement made the browser lay the whole battle out again.
     center(uid) {
       const now = performance.now();
-      if (!this.__cc || now - this.__ccT > 250) { this.__cc = {}; this.__ccT = now; }
+      if (!this.__cc || now - this.__ccT > (root.Perf && root.Perf.saver && root.Perf.saver() ? 4000 : 250)) { this.__cc = {}; this.__ccT = now; }
       const key = this.cards[uid] ? uid : '__field';
       if (this.__cc[key]) return this.__cc[key];
       const fr = this.field.getBoundingClientRect();
@@ -1143,7 +1146,8 @@
         const dx = to.x - from.x;
         const dy = to.y - from.y;
         const bend = opts.bend != null ? opts.bend : (Math.random() - 0.5) * 60;
-        const trail = setInterval(() => {
+        const still = root.Perf && root.Perf.saver && root.Perf.saver();
+        const trail = still ? 0 : setInterval(() => {
           const r = t.getBoundingClientRect();
           const fr = this.field.getBoundingClientRect();
           const puff = el('<div class="trail"></div>');
@@ -1177,7 +1181,7 @@
     },
 
     sparks(pos, color, count) {
-      if (reducedMotion()) return;
+      if (reducedMotion() || (root.Perf && root.Perf.saver && root.Perf.saver())) return;
       for (let i = 0; i < count; i++) {
         const s = el('<div class="spark"></div>');
         s.style.left = pos.x + 'px';
@@ -2221,10 +2225,12 @@
     // ---------- Cinematics ----------
     cutscene(actor, ab, opts = {}) {
       return new Promise((resolve) => {
-        const speed = Math.min(this.speed, 2);
+        // Battle saver: a shorter, flatter card with no full-screen rays, flash or bars.
+        const calm = !!(root.Perf && root.Perf.saver && root.Perf.saver());
+        const speed = Math.min(this.speed, 2) * (calm ? 1.6 : 1);
         const who = opts.who || `${actor.side === 'player' ? 'Ally' : 'Enemy'} ultimate · ${actor.def.name}`;
-        const node = el(`<div class="cutscene ${actor.side || 'enemy'} ${opts.cls || ''}" style="--speed:${speed}" role="presentation">
-          <div class="cs-rays"></div>
+        const node = el(`<div class="cutscene ${calm ? 'calm' : ''} ${actor.side || 'enemy'} ${opts.cls || ''}" style="--speed:${speed}" role="presentation">
+          ${calm ? '' : '<div class="cs-rays"></div>'}
           <div class="cs-stripe"></div>
           <div class="cs-bar top"></div>
           <div class="cs-bar bottom"></div>
@@ -2236,7 +2242,7 @@
               ${ab.quote ? `<div class="cs-quote">“${esc(ab.quote)}”</div>` : ''}
             </div>
           </div>
-          <div class="cs-flash"></div>
+          ${calm ? '' : '<div class="cs-flash"></div>'}
           <div class="cs-skip">Tap to skip</div>
         </div>`);
         let done = false;
@@ -2258,7 +2264,8 @@
 
     hyperspace() {
       return new Promise((resolve) => {
-        if (reducedMotion()) return resolve();
+        // The battle saver goes straight to the fight: this is a full-screen black canvas.
+        if (reducedMotion() || (root.Perf && root.Perf.saver && root.Perf.saver())) return resolve();
         const wrap = el('<div class="hyperspace"><canvas></canvas></div>');
         document.body.appendChild(wrap);
         const canvas = wrap.firstElementChild;

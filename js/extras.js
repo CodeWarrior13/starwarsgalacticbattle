@@ -686,7 +686,7 @@ function placeFrags() {
   });
 }
 let fragTick = null;
-new MutationObserver(() => { if (fragTick) return; fragTick = setTimeout(() => { fragTick = null; placeFrags(); }, 250); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => { if (fragTick) return; fragTick = setTimeout(() => { fragTick = null; placeFrags(); }, root.Perf && root.Perf.saver && root.Perf.saver() ? 3000 : 250); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
 
 FEATS.hp = { id: 'xq_hp', secret: true, tier: 6, icon: 'holocron', name: 'Holocron Puzzler', desc: 'Found the hidden fragments and opened the Gatekeeper\'s holocron', have: 1, need: 1 };
 H.feats.push((s) => ((s.z || {}).hp ? [FEATS.hp] : []));
@@ -1409,7 +1409,7 @@ function placeJournal() {
 }
 let chipTick = null;
 // Throttled, not debounced: screens with constant small changes still get a pass.
-new MutationObserver(() => { if (chipTick) return; chipTick = setTimeout(() => { chipTick = null; placeChips(); placeKy(); placeJournal(); }, 260); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+new MutationObserver(() => { if (chipTick) return; chipTick = setTimeout(() => { chipTick = null; placeChips(); placeKy(); placeJournal(); }, root.Perf && root.Perf.saver && root.Perf.saver() ? 3000 : 260); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
 root.__xq.chips = () => { delete Z().cf; delete Z().ca; Player.save(); placeChips(); };
 root.__xq.journal = () => journal();
 // The profile shows a Codex button once there's anything in it (same rule as Settings).

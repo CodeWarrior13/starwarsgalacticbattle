@@ -877,8 +877,8 @@
   }
 
   HN.botBrain = { voiceFor: (uid, line, r) => { const was = RNG; const s0 = soft; RNG = r; soft = false; try { return voicePlain(persOf(uid), line); } finally { RNG = was; soft = s0; } }, now, dm, guildReply, replyFor, haggleResult, rx, topical, nick, persOf, start };
-  setInterval(() => { if (!document.hidden) { followUps(); promotions(); } }, 60000);
-  setInterval(() => { if (!document.hidden) dueOffers(); }, 5000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (!document.hidden) { followUps(); promotions(); } }, 60000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (!document.hidden) dueOffers(); }, 5000);
   setTimeout(() => { followUps(); promotions(); }, 8000);
   const st = document.createElement('style');
   st.textContent = '.bf26-r .w{color:#7af0a0}.bf26-r .l{color:#ff7a7a}';

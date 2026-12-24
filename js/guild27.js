@@ -265,7 +265,7 @@
       <p class="muted small" style="margin:0">There are plenty of other guilds looking for pilots.</p>
       <div class="modal-actions"><button type="button" class="btn" data-close>OK</button><button type="button" class="btn btn-primary" data-k27find>Find a guild</button></div></div>`, { small: true }).root.addEventListener('click', (e) => { if (e.target.closest('[data-k27find]')) { const bd = e.target.closest('.modal-backdrop'); if (bd) bd.remove(); HN.ui.go('guilds'); } });
   }
-  setInterval(() => { try { prune(); watchKick(); } catch (e) { /* */ } }, 3000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { try { prune(); watchKick(); } catch (e) { /* */ } }, 3000);
 
   // ---------- stage 2: the friend-request switch (Settings › Account) ----------
   root.HNSettings27 = () => (HN.hasProfile && HN.hasProfile() ? `<section class="set-sec"><h3>${root.Icons ? root.Icons.svg('holocron') : ''} HoloNet</h3>
@@ -515,7 +515,7 @@
     try { const F = await FB(); await F.fs.doc(`hn/${ENV}/gch/${c.w}_${Net.me}`).set({ w: c.w, c: c.c, g: gid, s, ...(c.c === 'speed' ? { tm: Math.min(600000, c.run.tm | 0) } : {}), t: stamp(F) }); c.sent = s; c.at = Date.now(); HN.save(); } catch (e) { /* next time */ }
     sending = false;
   }
-  setInterval(() => { try { sendEntry(); } catch (e) { /* */ } }, 60000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { try { sendEntry(); } catch (e) { /* */ } }, 60000);
   // The board for a week, cached a minute.
   const boards = {};
   // Real entries, or null when they couldn't be read.
@@ -682,7 +682,7 @@
     if (add.length) HN.npcAdd(add); else SO.setGuilds();
   };
   try { growNpc(); } catch (e) { /* */ }
-  setInterval(() => { try { if (NEW.some((x) => x[7] <= waveNow() && !HN.npcGuilds().some((g) => g.id === `npc_${x[0]}`))) { growNpc(); if (SO.rerender) SO.rerender(); } } catch (e) { /* */ } }, 600000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { try { if (NEW.some((x) => x[7] <= waveNow() && !HN.npcGuilds().some((g) => g.id === `npc_${x[0]}`))) { growNpc(); if (SO.rerender) SO.rerender(); } } catch (e) { /* */ } }, 600000);
 
   // ---------- the guild hall: a pop-up for any guild ----------
   // Visitors see Overview and Members; your own guild adds Chat, Raid and, for officers, Settings.
@@ -926,7 +926,7 @@
     if (!inChat || document.visibilityState === 'hidden') toast(`📣 ${Net.name(best.uid)} ${best.l.e ? 'pinged everyone' : 'mentioned you'} in guild chat: “${String(best.l.t).slice(0, 60)}”`);
     if (document.visibilityState === 'hidden' || !document.hasFocus() || !inChat) HN.nameNow(best.uid).then((nm) => HN.notify27(`${nm} ${best.l.e ? 'pinged everyone' : 'mentioned you'}`, String(best.l.t).slice(0, 120)));
     try { if (root.Audio26 && root.Audio26.ping) root.Audio26.ping(); } catch (e) { /* */ } } catch (e) { /* */ } };
-  setInterval(pingCheck, 2500);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle(pingCheck, 2500, true) : setInterval(pingCheck, 2500));
   // Highlight @names in the chat, and the whole message when it pings you.
   const mentionView = (html, gid) => { const names = SO.membersOf(gid).map((u) => (u === 'me' || u === Net.me ? myTag() : Net.name(u))).filter(Boolean); names.push('everyone', 'everything', 'all');
     const uniq = [...new Set(names.map((n) => esc(n)))].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -1687,8 +1687,8 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     const mem = SO.membersOf(gid).map((u) => (u === 'me' ? Net.me : u));
     for (const [rid, r] of crs.filter(([, x]) => (x.au | 0) > 0).sort((a, b) => b[1].au - a[1].au)) { const us = []; mem.forEach((u) => { if (SO.roleOf(u, gid) === 'member' && !crOf(gid, u) && !(r.no || []).includes(u) && (SO.weekPoints(u) | 0) >= (r.au | 0) && us.length < 5 && crAssign(gid, [...us, u], rid)) us.push(u); }); if (!us.length) continue;
       quietPromo++; let ok = false; try { ok = await SO.writeGuild(gid, crAssign(gid, us, rid)); } finally { quietPromo--; } if (ok) { for (const u of us) await postPromo(gid, u, cardFor(gOf(gid), gid, u), '', true); SO.rerender(); } return; } } catch (e) { /* */ } };
-  HN.rank27 = { tick: rankTick }; setTimeout(rankTick, 12000); setInterval(() => { if (document.visibilityState !== 'hidden') rankTick(); }, 60000);
-  setTimeout(autoTick, 8000); setInterval(autoTick, 60000);
+  HN.rank27 = { tick: rankTick }; setTimeout(rankTick, 12000); ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (document.visibilityState !== 'hidden') rankTick(); }, 60000);
+  setTimeout(autoTick, 8000); ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(autoTick, 60000);
   HN.aup27 = { tick: () => { aupAt = 0; return autoTick(); } };
   // ---- chat tools: Promote and Raid call ----
   const promoteModal = (gid) => { const g = gOf(gid); const lead = SO.roleOf(Net.me, gid) === 'leader';
@@ -1929,9 +1929,9 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     const at0 = slot * 3 * 864e5 + Math.floor(r() * 2 * 864e5); if (Date.now() < at0) return; if (g.ev && g.ev.at >= at0) return; const host = hosts[Math.floor(r() * hosts.length)];
     const k = ['duel', 'points', 'raid'][Math.floor(r() * 3)]; const K = EVK[k]; const at = Date.now(); const end = Math.min(at + 864e5, K.week ? weekEnd() : Infinity); if (end - at < 3600000) return;
     const ev = { k, by: host, at, end, pz: 'none', base: k === 'duel' ? {} : metric(gid, k), w: [], done: false, bot: true }; await SO.writeGuild(gid, { ev }); SO.rerender(); } catch (e) { /* */ } };
-  setInterval(() => { if (document.visibilityState !== 'hidden') botHost(); }, 120000); setTimeout(botHost, 15000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (document.visibilityState !== 'hidden') botHost(); }, 120000); setTimeout(botHost, 15000);
   HN.botHost27 = botHost;
-  setTimeout(() => { evTick(); gxTick(); }, 9000); setInterval(() => { if (document.visibilityState !== 'hidden') { evTick(); gxTick(); } }, 30000);
+  setTimeout(() => { evTick(); gxTick(); }, 9000); ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (document.visibilityState !== 'hidden') { evTick(); gxTick(); } }, 30000);
   // Start an event with no prize pot, for when a pilot is asked to (js/botact27.js): 'ok', 'live', 'late' or 'fail'.
   const evEnd = (k, ms) => Math.min(Date.now() + ms, EVK[k].week ? weekEnd() : Infinity);
   const startEv = async (gid, k, ms) => { const K = EVK[k]; if (!K || !(SO.canManage(gid) || HN.permX(Net.me, gid, 'event'))) return 'fail'; if (liveEv(gid)) return 'live'; const at = Date.now(); const end = evEnd(k, ms); if (end - at < 10 * 60000) return 'late';
@@ -2279,7 +2279,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     const m = UI.openModal(`<div class="hn-result gb27" data-noswipe data-gb27b>${body()}</div>`, {}); m.root.addEventListener('click', (e) => { if (e.target.closest('[data-gq27r]')) { m.close(); quizModal(browseModal); return; } const t = e.target.closest('[data-gb27t]'); if (t) { gbTab = t.dataset.gb27t; m.root.querySelector('[data-gb27b]').innerHTML = body(); return; } const r = e.target.closest('[data-gb27]'); if (r) { m.close(); openHall(r.dataset.gb27); } }); };
   HN.hall27 = (gid) => openHall(gid); HN.browse27 = browseModal; HN.mail27 = openMail;
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-mb27],[data-gb27open]'); if (!b) return; if ('mb27' in b.dataset) openMail(); else browseModal(); });
-  setTimeout(() => loadMail(true), 7000); setInterval(() => { if (document.visibilityState !== 'hidden') loadMail(); }, 120000);
+  setTimeout(() => loadMail(true), 7000); ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (document.visibilityState !== 'hidden') loadMail(); }, 120000);
   new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && n.querySelector && (n.matches('.g-row, .h27-row, .g-chat, .fp27-r, .fp27-list') || n.querySelector('.g-row, .h27-row, .g-chat .msg, .fp27-r'))) { banRow(n.parentNode || n); return; } }).observe(document.body, { childList: true, subtree: true });
   const mailBar = () => { const u = unreadMail(); return `<div class="mb27-bar"><button type="button" class="hn-btn" data-mb27>✉ Guild mailbox <b class="n" ${u ? '' : 'hidden'}>${u || ''}</b></button><button type="button" class="hn-btn ghost" data-gb27open>🧭 Explore guilds</button></div>`; };
   // ---------- 2.7: Varka's Forge, tidier: a short intro, then Claim (free rewards) and Shop (bounties, goods) ----------

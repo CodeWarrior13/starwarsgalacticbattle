@@ -138,7 +138,7 @@
   if (UI.hooks && UI.hooks.battleEnd) UI.hooks.battleEnd.push(() => setTimeout(() => { cache = null; try { check(); } catch (e) { /* ignore */ } }, 2500));
   const boot = () => { if (!Player.state) return setTimeout(boot, 500); try { check(); } catch (e) { /* ignore */ } };
   setTimeout(boot, 3500);
-  setInterval(() => { try { cache = null; check(); } catch (e) { /* ignore */ } }, 20000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { try { cache = null; check(); } catch (e) { /* ignore */ } }, 20000);
 
   const MXCSS = `.mx-cut{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#05030f;opacity:0;transition:opacity .4s}.mx-cut.in{opacity:1}
 .mx-stage{width:min(96vw,900px);margin:0 auto}.mx-stage .r42-cut{width:100%;max-width:none;height:auto;display:block;margin:0 auto;overflow:visible;border-radius:0}.mx-cut.hold *{animation-play-state:paused!important}

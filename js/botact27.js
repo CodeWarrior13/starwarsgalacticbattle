@@ -349,7 +349,7 @@
     const mine = SO.G.chat.find((c) => c.uid === Net.me); if (!mine || !L || !L.length) return false; const nb = { u: L[0][0], s: L[0][1] }; const msgs = mine.msgs.some((m) => m.ts === ts && m.g === gid) ? mine.msgs.map((m) => (m.ts === ts && m.g === gid ? { ...m, nb } : m)) : [...mine.msgs.slice(-29), { g: gid, t: '', h: 1, ts: now, nb }]; mine.msgs = msgs; try { await Net.db.doc(`gchat/${Net.me}`).set({ g: gid, msgs, rx: mine.rx || {}, pv: mine.pv || {} }); } catch (e) { return false; } wMemo.k = ''; return true; };
   // The leader's (or co-leader's) game files words that are only in chat, so they outlast the message.
   const fileWords = async () => { try { const gid = SO.myGuildId(); if (!gid || !Net.ready || npcG(gid) || document.visibilityState === 'hidden' || !SO.canManage(gid)) return; const have = gOf(gid).bt || {}; const all = words(gid); const add = Object.entries(all).filter(([u, w]) => w.by !== Net.me && (!have[u] || (+have[u].at || 0) < w.at) && canSay(gid, w.by, u)); if (!add.length) return; await SO.writeGuild(gid, { bt: { ...have, ...Object.fromEntries(add) } }); } catch (e) { /* next time */ } };
-  setInterval(fileWords, 4 * 60000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(fileWords, 4 * 60000);
   const orderNames = (gid) => HN.g27tools.order(gid).filter((x) => x.id === 'lead' || (x.id === 'co' ? !!gOf(gid).co : x.id === 'elder' ? (gOf(gid).elders || []).length : HN.g27tools.hold(gid, x.id.slice(3)).length)).map((x) => x.id);
   const offList = (gid) => SO.membersOf(gid).map(idOf).filter((u) => { const w = words(gid)[u]; return w && w.s === 'no' && canSay(gid, w.by, u); }).slice(0, 6);
   const nowLine = (gid) => { const a = words(gid)['*']; const only = a && a.s === 'no' && canSay(gid, a.by, '*'); return { r: orderNames(gid), n: offList(gid), only: only ? SO.membersOf(gid).map(idOf).filter((u) => !((wordOn(gid, u) || {}).s === 'no')).slice(0, 6) : [] }; };
@@ -515,7 +515,7 @@
     const msgs = [...(((mine && mine.g === gid && mine.msgs) || []).slice(-29)), { g: gid, t: '', h: 1, ts, ba: [line] }]; await Net.db.doc(`gchat/${Net.me}`).set({ g: gid, msgs, rx: (mine && mine.g === gid && mine.rx) || {}, pv: (mine && mine.g === gid && mine.pv) || {} });
     said[what.id] = ts; try { localStorage.setItem('swcg-bn27', JSON.stringify({ at: ts, said })); } catch (e) { /* */ } P = { gid, u, ts, by: Net.me, ...what.p, line: at, till: ts + 864e5 }; keepP(); poke(1900);
     setTimeout(() => { try { if (!(root.App && root.App.current === 'holonet' && SO.gtabNow() === 'chat')) UI.toast(`📣 ${nameOf(u)} asked you something in guild chat`); } catch (e) { /* */ } }, 1700); return what.id; } catch (e) { return ''; } finally { nBusy = false; } }
-  setTimeout(nudge, 50000); setInterval(() => nudge(), 5 * 60000);
+  setTimeout(nudge, 50000); ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => nudge(), 5 * 60000);
 
   // ---------- Quick answers under the question ----------
   const chips = (gid, p) => { if (p.step === 'yes') return [['y', p.k === 'text' && p.d.gen ? 'Use it' : 'Yes, do it', 1], ...(p.k === 'text' && p.d.gen ? [['s:another one', 'Another one']] : []), ['n', 'No']]; if (p.step === 'ekind') return [['s:raid damage', 'Raid damage'], ['s:duels', 'Duels'], ['s:guild points', 'Guild points'], ['s:donations', 'Donations'], ['n', 'Never mind']];

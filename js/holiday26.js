@@ -93,6 +93,6 @@ body.perf-on .h26-snow::before,body.perf-on .h26-snow::after,body.perf-lite .h26
     const map = box.querySelector('.home-galaxy');
     if (on() && map && !map.querySelector('.h26-snow')) { const sn = document.createElement('div'); sn.className = 'h26-snow'; sn.setAttribute('aria-hidden', 'true'); map.appendChild(sn); }
   }
-  setInterval(banner, 1500);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(banner, 1500);
   setTimeout(banner, 600);
 })(window);

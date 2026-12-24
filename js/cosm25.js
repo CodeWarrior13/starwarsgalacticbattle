@@ -702,10 +702,10 @@
       });
     });
   }
-  setInterval(() => { if (!ready()) return; const c = C(); if (c.fxq && c.fxq.length && clearScreen()) { const id = c.fxq.shift(); save(); titleScene(id); } }, 2500);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (!ready()) return; const c = C(); if (c.fxq && c.fxq.length && clearScreen()) { const id = c.fxq.shift(); save(); titleScene(id); } }, 2500);
   // If the tour's window ever vanishes (a reload of the screen, another pop-up), it starts again later.
   let lost = 0;
-  setInterval(() => { if (touring && !root.Player.state.cos25tour && !qs('.tut-intro, .tut-coach, .c25, .c25-pop')) { if (++lost > 5) { touring = false; lost = 0; } } else lost = 0; }, 2000);
+  ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (touring && !root.Player.state.cos25tour && !qs('.tut-intro, .tut-coach, .c25, .c25-pop')) { if (++lost > 5) { touring = false; lost = 0; } } else lost = 0; }, 2000);
   // Dec 2: Captain Rex's Cosmetics tour no longer plays by itself, for anyone (it came back after switching accounts).
   // Every save is marked as having had it, so nothing waits on it either.
   { const mark = () => { try { const P = root.Player; if (P && P.state && !P.state.cos25tour) { P.state.cos25tour = 1; P.save(); } } catch (e) { /* later */ } }; mark(); setInterval(mark, 5000); }
