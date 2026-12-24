@@ -1,0 +1,26 @@
+# Notes saved for the next update (goes out with New Year's)
+
+Player-facing wording, kept in the update log's style (NEW | IMPROVED | FIXED). Add to this list as things go in;
+move it into js/changelog.js when the owner picks the release day. Nothing here is shown in the game yet.
+
+## Guilds
+- NEW | Guild call: ping everyone and pick what to focus on. The ground raid, the fleet raid, or one card that follows whatever is on: this week's challenge or your guild event.
+- NEW | Tell your guild what to focus on in chat ("everyone focus the challenge") and your HoloNet pilots get to work on it.
+- NEW | Custom ranks can have every power a co-leader has, one switch each: join requests, removing members, promotions, making ranks, the Vault, the guild's look, events and more. Nobody can hand out a power they don't have.
+- NEW | Invite button next to pilots when you search in Find a pilot and Friends.
+- NEW | Settings: turn guild invites off.
+- IMPROVED | The guild challenge board says what the challenge is and how to get points.
+- FIXED | Co-leaders can manage every member below them.
+- FIXED | HoloNet pilots answer @everyone about what you actually asked.
+
+## Cards and battles
+- NEW | Hold to train: hold Train and watch the levels fly up. Let go to stop.
+- NEW | Secret Card Rework: secret cards take the place of a card instead of being an extra one, with their own glow while the crate charges and their own reveal.
+- FIXED | Missing pictures on the raid Turn Meter.
+
+## Everything else
+- FIXED | Phone notifications show the right icon and the pilot's current name.
+
+## Waiting on approval (add when they go live)
+- Jar Jar Binks rework: new art, badge, tongue attack and ultimate; 1,500 Kyber in total to max.
+- Galactic New Year: rooftop, seven lanterns, Hondo's Fireworks, the midnight show, hourly gifts, The Drop, Your Year, new skins and cosmetics.

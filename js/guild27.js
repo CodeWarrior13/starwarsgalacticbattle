@@ -1100,8 +1100,8 @@
     ['promo', 'Promote and demote members', 'Ranks'], ['ranks', 'Create, edit and delete custom ranks', 'Ranks'], ['auto', 'Set up auto-promote', 'Ranks'], ['elperm', 'Choose what Elders can do', 'Ranks'],
     ['about', 'Edit About us and motto', 'Guild'], ['look', 'Change the tag, picture, colour and banner', 'Guild'], ['vault', 'Spend the Vault on levels and upgrades', 'Guild'], ['event', 'Start and end guild events', 'Guild'], ['ana', 'See Analytics', 'Guild'],
     ['ann', 'Post announcements', 'Chat'], ['poll', 'Start polls', 'Chat'], ['ping', 'Ping @everyone', 'Chat'], ['rally', 'Send guild calls', 'Chat'], ['chat', 'Change chat settings (card pulls, rivalries)', 'Chat']];
-  // The newer ones need the matching database rules; until those are published only the first eight show.
-  const CRX = () => !!(root.__tbBuild || root.__crx27); const CNEW = new Set(['kick', 'bl', 'promo', 'ranks', 'auto', 'elperm', 'look', 'vault', 'ana', 'chat']);
+  // The newer ones (CNEW) need the Dec 24 database rules.
+  const CRX = () => root.__crx27 !== false; const CNEW = new Set(['kick', 'bl', 'promo', 'ranks', 'auto', 'elperm', 'look', 'vault', 'ana', 'chat']);
   const cperms = () => CPALL.filter(([k]) => CRX() || !CNEW.has(k));
   const MAXCR = 6; const MAXCRM = 40; const DAY27 = 86400000;
   const gOf = (gid) => SO.gmap.get(gid) || {};
