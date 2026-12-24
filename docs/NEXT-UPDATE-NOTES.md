@@ -13,6 +13,7 @@ move it into js/changelog.js when the owner picks the release day. Nothing here 
 - NEW | Open any guild from the challenge board to see who earned its points. Your own guild's Overview shows it too.
 - IMPROVED | Challenge points and guild points have their own names, so the numbers always match up. Your own points count straight away.
 - IMPROVED | Weekly guild challenge: much tougher competition, with the biggest guilds pushing into the thousands. In Campaign Sweep, boss battles count double.
+- IMPROVED | Battles run far smoother on older phones: in Performance mode the background holds still, everything behind the fight sleeps, and ultimates are lighter. Phones that struggle switch to it by themselves.
 - FIXED | Co-leaders can manage every member below them.
 - FIXED | HoloNet pilots answer @everyone about what you actually asked.
 
@@ -27,4 +28,3 @@ move it into js/changelog.js when the owner picks the release day. Nothing here 
 ## Waiting on approval (add when they go live)
 - Jar Jar Binks rework: new art, badge, tongue attack and ultimate; 1,500 Kyber in total to max.
 - Galactic New Year: rooftop, seven lanterns, Hondo's Fireworks, the midnight show, hourly gifts, The Drop, Your Year, new skins and cosmetics.
-IMPROVED | Battles run far smoother on older phones: in Performance mode the background holds still, everything behind the fight sleeps, and ultimates are lighter. Phones that struggle switch to it by themselves.
