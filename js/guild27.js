@@ -499,8 +499,8 @@
   const CHS = { maxout: 50, promo: 50, levels: 50, bosses: 50, hands: 50, forge: 50 };
   const rngB = (s) => { let a = 2166136261; for (const c of String(s)) { a ^= c.charCodeAt(0); a = Math.imul(a, 16777619); } a >>>= 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const crewRows = (w) => { const out = []; const c = chOf(w)[0]; const base = CHB[c] || 10; const step = CHS[c] || 1; const t0 = weekEnds(w) - WK; const f = root.__tbBuild && root.__tbWeekEnd ? 1 : Math.max(0, Math.min(1, (Date.now() - t0) / WK)); if (!f) return out;
-    const one = (u, g, p, k) => { const r = rngB(`${u}:${w}:ch`); if (r() > p) return; const all = base * k * (0.35 + 1.3 * r() * r()); const late = r() * 0.45; const s = Math.floor((all * Math.max(0, (f - late) / (1 - late))) / step) * step; if (s > 0) out.push({ uid: u, g, s, w, c, ...(c === 'speed' ? { tm: 300000 + Math.floor(r() * 290000) } : {}) }); };
-    for (const g of SO.G.guilds) { const crew = SO.membersOf(g.id).filter((u) => /^npc:/.test(String(u))); if (!crew.length) continue; if (/^npc_/.test(g.id)) { const r = rngB(`${g.id}:${w}:chg`); const n = (2.5 + 7 * r()) * (0.6 + Math.min(10, g.lvl | 0) / 22); crew.forEach((u) => one(u, g.id, Math.min(0.9, n / crew.length), 1)); } else crew.forEach((u) => { if (!HN.rg26 || !HN.rg26.joinAt || HN.rg26.joinAt(u) < t0 + WK) one(u, g.id, 0.6, 0.75); }); }
+    const one = (u, g, p, k, fo = 0) => { const r = rngB(`${u}:${w}:ch`); const plays = r() <= p; if (!plays && !fo) return; const all = base * k * (0.35 + 1.3 * r() * r()); const late = r() * 0.45; const s = Math.floor(((plays ? all * Math.max(0, (f - late) / (1 - late)) : 0) + base * k * Math.min(0.6, fo * 0.12)) / step) * step; if (s > 0) out.push({ uid: u, g, s, w, c, ...(c === 'speed' ? { tm: 300000 + Math.floor(r() * 290000) } : {}) }); };
+    for (const g of SO.G.guilds) { const crew = SO.membersOf(g.id).filter((u) => /^npc:/.test(String(u))); if (!crew.length) continue; if (/^npc_/.test(g.id)) { const r = rngB(`${g.id}:${w}:chg`); const n = (2.5 + 7 * r()) * (0.6 + Math.min(10, g.lvl | 0) / 22); crew.forEach((u) => one(u, g.id, Math.min(0.9, n / crew.length), 1)); } else crew.forEach((u) => { if (!HN.rg26 || !HN.rg26.joinAt || HN.rg26.joinAt(u) < t0 + WK) one(u, g.id, 0.6, 0.75, HN.focus27 ? HN.focus27.sum(u, g.id, (x) => x.k === 'ch' && x.t >= t0 && x.t < t0 + WK, Math.min(Date.now(), t0 + WK)) : 0); }); }
     return out; };
   let crewMemo = { k: '', v: [] };
   async function board(w) { const real = (await entries(w)) || []; const k = `${w}:${Math.floor(Date.now() / 60000)}:${SO.G.guilds.length}:${root.__tbWeekEnd ? 1 : 0}`; if (crewMemo.k !== k) crewMemo = { k, v: crewRows(w) }; return real.concat(crewMemo.v); }
@@ -1693,7 +1693,8 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     HN.rg26.chat = (gid) => { const out = baseRg(gid) || []; try { return out.concat(cardReplies(gid)); } catch (e) { return out; } }; }
   // Raid calls: each pilot who answers adds a run to the named front a few minutes after the call (2 calls a day count).
   HN.rallyBoost = (uid, gid, gr) => { const g = SO.graidNow(); if (!g || gr.b !== g.id) return gr; const now = Date.now(); const perDay = {};
-    const calls = rawCards(gid, 7).filter((m) => m.rc && m.rid === g.id && now - m.ts < 7 * 864e5).sort((a, b) => a.ts - b.ts).filter((m) => { const d = Math.floor((m.ts - 6 * 3600000) / 864e5); perDay[d] = (perDay[d] || 0) + 1; return perDay[d] <= 2; });
+    const fo = HN.focus27 ? HN.focus27.list(gid).filter((x) => (x.k === 'raid' && x.r === g.id || x.k === 'ev' && x.e === 'raid') && now - x.t < 7 * 864e5 && (!x.u || x.u.includes(uid))).map((x) => ({ rc: 1, rid: g.id, ts: x.t, f: x.f || (h27(`${uid}:${x.t}`) % 2 ? 'fleet' : 'ground') })) : [];
+    const calls = rawCards(gid, 7).filter((m) => m.rc && m.rid === g.id && now - m.ts < 7 * 864e5).concat(fo).sort((a, b) => a.ts - b.ts).filter((m) => { const d = Math.floor((m.ts - 6 * 3600000) / 864e5); perDay[d] = (perDay[d] || 0) + 1; return perDay[d] <= 2; });
     if (!calls.length) return gr; const out = { ...gr };
     for (const m of calls) { const a = rcAnswer(uid, m.ts); if (!a.yes || now < m.ts + a.delay) continue; const f = m.f === 'fleet' ? 'fleet' : 'ground'; const pool = HN.gpool ? HN.gpool(f, gid) : 0; const add = Math.round(pool * 0.006 * a.amt);
       if (f === 'fleet') out.f = (out.f | 0) + add; else out.d = (out.d | 0) + add; }
@@ -2103,6 +2104,36 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   // Tell your HoloNet pilots to bring friends: a few more pilots arrive over the next two hours.
   if (HN.rgSurge && !HN.rgSurge.__f) { const baseSurge = HN.rgSurge; HN.rgSurge = (gid) => { const a = baseSurge(gid); let until = 0; try { until = +localStorage.getItem(`swcg-rgf27-${gid}`) || 0; } catch (e) { /* */ } if (Date.now() < until) return { extra: Math.max(a ? a.extra : 0, 3), gap: Math.min(a ? a.gap : 9e9, 15 * 60000) }; return a; }; HN.rgSurge.__f = true; }
   { const baseSay = SO.sayLine; SO.sayLine = async (t, system, ...rest) => { const r = await baseSay(t, system, ...rest); try { const gid = SO.myGuildId(); if (!system && gid && /invite/i.test(t) && /friend/i.test(t) && crewOf(gid).length && SO.canManage(gid)) { localStorage.setItem(`swcg-rgf27-${gid}`, String(Date.now() + 2 * 3600000)); setTimeout(() => toast('📨 Your HoloNet pilots are inviting their friends: new pilots will turn up over the next couple of hours.'), 4000); } } catch (e) { /* */ } return r; }; }
+  // ---------- 2.7: tell the crew what to focus on ----------
+  // The leader, co-leader or an elder says it in chat ("everyone focus the challenge", "yall push the raid", "let's win the
+  // guild war") and the crew plays for it: extra runs over the next hours, two calls a day at most. It's kept on the guild
+  // (fo), so every player sees the same scores. challenge / leaderboard / clan war = the weekly guild challenge.
+  const FO_DO = /\b(?:focus(?:ing)?|foucus|foucos|focous|foucous|fokus|push|grind|prioriti[sz]e|concentrate|work on|go (?:hard|for|all in|all out)|all in on|lock in|hit|attack|help (?:with|on|out)|play|do|win|climb|carry|get (?:on|to|points|us))\b/i;
+  const FO_ASK = /\b(?:every(?:one|body)|y'?all|you guys|guys|team|crew|all of you|i (?:need|want)|we (?:need|have|gotta|should)|let'?s|lets|please|pls|plz)\b|@/i;
+  const FO_NO = /\b(?:don'?t|dont|do not|stop|no need|never|how|what|why|when|who|which|did|was|were|won|lost|won'?t|if|can i|should i|do i|i(?:'?m| am| was| will|'ll| just| did| have| think| hate| love| like))\b/i;
+  const foRead = (gid, text) => { const t = String(text || '').replace(/[’]/g, "'"); if (t.length > 160 || t.length < 6 || FO_NO.test(t) || !FO_DO.test(t)) return null;
+    if (!FO_ASK.test(t) && !/^\s*(?:focus|foucus|foucos|push|grind|prioriti[sz]e|lock in|all in)\b/i.test(t)) return null;
+    const ch = /\b(?:leader ?boards?|challenge|weekly|(?:guild|clan) ?wars?|wars?|(?:first|1st|top) (?:place|spot|\d))\b/i.test(t); const ev = /\bevents?\b/i.test(t); const raid = /\braid(?:s|ing)?\b/i.test(t); const live = liveEv(gid);
+    // "the raid event" is the live raid event when there is one, otherwise the raid itself.
+    const k = ev && live ? 'ev' : raid ? 'raid' : ch || ev ? 'ch' : null; if (!k) return null;
+    const at = crewOf(gid).filter((u) => { const n = Net.name(u); return n && t.toLowerCase().includes(`@${String(n).toLowerCase()}`); });
+    return { k, ...(k === 'raid' ? { f: /\bfleet|ships?\b/i.test(t) ? 'fleet' : /\bground|characters?\b/i.test(t) ? 'ground' : '' } : {}), ...(k === 'ev' ? { e: live.k, a: live.at } : {}), ...(at.length ? { u: at.slice(0, 4) } : {}) }; };
+  const foDay = (ts) => Math.floor((ts - 6 * 3600000) / 864e5);
+  // The calls that count: two a day for each thing.
+  const foList = (gid) => { const per = {}; const L = gOf(gid).fo; return (Array.isArray(L) ? L : []).filter((x) => x && typeof x.t === 'number' && /^(ch|raid|ev)$/.test(x.k)).slice(-30).sort((a, b) => a.t - b.t).filter((x) => { const d = `${x.k}:${foDay(x.t)}`; per[d] = (per[d] || 0) + 1; return per[d] <= 2; }); };
+  // How far one pilot has got with a call: 0 before they start (1 to 6 minutes), 1 about 8 hours later.
+  const foDone = (uid, x, now) => { if (x.u && !x.u.includes(uid)) return 0; const a = rcAnswer(uid, x.t); if (!a.yes) return 0; return Math.max(0, Math.min(1, 0.25 + (now - x.t - a.delay) / (8 * 3600000))) * (now < x.t + a.delay ? 0 : 1) * a.amt; };
+  const foSum = (uid, gid, ok, now = Date.now()) => foList(gid).reduce((s, x) => (ok(x) ? s + foDone(uid, x, now) : s), 0);
+  async function foSave(gid, text) { const x = foRead(gid, text); if (!x || /^npc_/.test(gid) || !crewOf(gid).length || !['leader', 'co', 'elder'].includes(SO.roleOf(Net.me, gid))) return null;
+    if (x.k !== 'ch' && x.k !== 'ev' && HN.bact27 && HN.bact27.asked && HN.bact27.asked(gid, text) === 'rally') return null; // that's a raid call, which asks first
+    const now = Date.now(); const cur = (Array.isArray(gOf(gid).fo) ? gOf(gid).fo : []).filter((y) => y && now - y.t < 9 * 864e5).slice(-29);
+    if (cur.filter((y) => y.k === x.k && foDay(y.t) === foDay(now)).length >= 2) return 'full';
+    if (x.k === 'raid') { const g = SO.graidNow(); x.r = g ? g.id : ''; }
+    return (await SO.writeGuild(gid, { fo: [...cur, { ...x, t: now }] })) ? x.k : null; }
+  { const baseSay = SO.sayLine; SO.sayLine = async (t, system, ...rest) => { const r = await baseSay(t, system, ...rest); try { const gid = SO.myGuildId(); if (!system && gid && !(rest || []).some((z) => z)) { const k = await foSave(gid, t); if (k) { cardAt = 0; crewMemo.k = ''; SO.rerender(); } } } catch (e) { /* chat always goes through */ } return r; }; }
+  // Guild points, for a "most guild points" event.
+  HN.focusGp = (uid, row) => { try { if (!row || !row.rg) return 0; const from = weekEnd() - WEEK27; return Math.round(4 * Math.min(6, foSum(uid, row.guild, (x) => x.k === 'ev' && x.e === 'points' && x.t >= from))); } catch (e) { return 0; } };
+  HN.focus27 = { read: foRead, save: foSave, list: foList, sum: foSum, rows: () => crewRows(chWeek()) };
   // ---------- 2.7: Explore guilds starts with a quick questionnaire ----------
   // Four taps (style, how often you play, size, skill) and it lines up the guilds that suit you and that you can join
   // or apply to. "Top guilds" shows up for competitive pilots. Answers are kept on this device; retake any time.

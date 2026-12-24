@@ -7174,7 +7174,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const set = ((gmap.get(gid) || {}).ranks || {})[r] || {};
     return { r, s: RANK_SYMBOLS.includes(set.s) ? set.s : RANK_DEF[r].s, c: RANK_COLORS.includes(set.c) ? set.c : RANK_DEF[r].c };
   };
-  const weekPoints = (uid) => { if (uid === Net.me || uid === 'me') return P2().soc.gp; if (NPC_ROWS.has(uid)) return npcRow(uid).gp; const a = Net.arena.find((x) => x.uid === uid); return a && a.gpw === week() ? a.gp || 0 : 0; };
+  const weekPoints = (uid) => { if (uid === Net.me || uid === 'me') return P2().soc.gp; if (NPC_ROWS.has(uid)) return npcRow(uid).gp + (HN.focusGp ? HN.focusGp(uid, NPC_ROWS.get(uid)) : 0); const a = Net.arena.find((x) => x.uid === uid); return a && a.gpw === week() ? a.gp || 0 : 0; };
   const guildWeekPoints = (gid) => membersOf(gid).reduce((a, uid) => a + weekPoints(uid), 0);
   const MILESTONES = G23() ? [
     { pts: 250, beskar: 200, label: '200 Beskar' },
@@ -8449,7 +8449,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   };
   const canManageMember = (gid, uid) => {
     const me = roleOf(Net.me, gid); const them = roleOf(uid, gid);
-    if (uid === Net.me || uid === 'me' || NPC_ROWS.has(uid)) return false;
+    if (uid === Net.me || uid === 'me' || (NPC_ROWS.has(uid) && !NPC_ROWS.get(uid).rg)) return false; // the crew of a HoloNet guild is fixed; everyone in a player guild can be managed
     if (me === 'elder' && them === 'member' && canTools(Net.me, gid)) return true;
     return canManage(gid) && them !== 'leader' && !(me === 'co' && them === 'co');
   };

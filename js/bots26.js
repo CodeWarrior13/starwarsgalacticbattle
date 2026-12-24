@@ -703,12 +703,15 @@
     duel: ['ready, send it', "i'm down, friendly or ranked?", 'yep, invite me', 'ready. go easy lol'],
     event: ["i'm in", 'ready, what do we have to do?', "yep, let's win it", 'in. how long do we have?'],
     boss: ['ready, bringing a tank', "i'm in, which boss?", 'yep. stuns ready'],
+    war: ['on it, going for the board', 'ok, challenge first then', "i'm in, let's get first", 'grinding it now', 'bet. switching to the challenge'],
     game: ['ready', "i'm in", 'yep, let me finish this battle', 'here and ready', 'yeah, what are we doing first?'],
   };
-  const topicOf = (t) => (/\barena\b|\branked\b|\bladder\b|\bclimb/.test(t) ? 'arena' : /\braid(?:s|ing)?\b|\bwampa\b/.test(t) ? 'raid' : /\bduels?\b|\b1v1\b|\bfriendl(?:y|ies)\b/.test(t) ? 'duel' : /\bevents?\b|\bchallenge\b|\btournament\b/.test(t) ? 'event' : /\bboss(?:es)?\b|\bendor\b/.test(t) ? 'boss' : '');
+  const topicOf = (t) => (/\bleader ?boards?\b|\b(?:guild|clan) ?wars?\b|\b(?:first|1st) place\b|\bweekly\b|\bchallenge\b/.test(t) ? 'war' : /\barena\b|\branked\b|\bladder\b|\bclimb/.test(t) ? 'arena' : /\braid(?:s|ing)?\b|\bwampa\b/.test(t) ? 'raid' : /\bduels?\b|\b1v1\b|\bfriendl(?:y|ies)\b/.test(t) ? 'duel' : /\bevents?\b|\btournament\b/.test(t) ? 'event' : /\bboss(?:es)?\b|\bendor\b/.test(t) ? 'boss' : '');
   function rally(raw, k) {
     const t = String(raw || '').toLowerCase().replace(/[’]/g, "'"); const top = topicOf(t);
     if (/\b(?:rdy|ready|who(?:'?s| is) (?:on|in|up|down|here|online|playing)|anyone (?:on|up|down|here|wanna|want)|(?:you guys|y'?all|everyone|everybody) (?:on|in|up|down)|up for|down for|wanna|want to|let'?s (?:go|do|get|play|run|hit|win|duel|raid)|time (?:for|to)|join me)\b/.test(t) && !/\b(?:how|what|why|which|when|don'?t|not)\b/.test(t)) return pick(RALLY[top || 'game'], k);
+    // "everyone focus the challenge": the crew says yes to what was asked.
+    if (top && /\b(?:focus(?:ing)?|foucus|foucos|focous|foucous|push|grind|prioriti[sz]e|lock in|all in|go hard|work on)\b/.test(t) && !/\b(?:how|what|why|which|when|who|don'?t|stop|not)\b|\?/.test(t)) return pick({ raid: ['on it, hitting the raid now', 'ok, raid first', 'doing my runs now', 'bet. raid it is'], event: ['on it', "ok, let's win it", 'going for the event now', "i'm in"], arena: ['on it, climbing now', 'ok, arena first'], duel: ['on it, send me one', 'ok, duels first'], boss: ['on it, bringing a tank', 'ok, boss first'] }[top] || RALLY.war, k);
     if (/\b(?:good luck|gl|glhf)\b/.test(t)) return pick(['gl everyone', 'you too, good luck', "gl! let's get it"], k);
     if (/\b(?:good job|great job|nice work|well done|proud of|we did it|we won|we'?re (?:first|1st|second|2nd|third|3rd))\b/.test(t)) return pick(['good work everyone', "let's gooo", 'team effort 💪', 'everyone showed up this week'], k);
     if (/\b(?:donate|donations?|vault)\b/.test(t) && !/\?/.test(t)) return pick(['donating now', 'ok, putting some in the vault', "i'll drop some in after my runs"], k);
@@ -808,7 +811,7 @@
       else if (WHO_RE.test(t)) { lead = choose(['joker', 'rival', 'hype']); line = pick(WHO, hash(t)); }
       else { const sl = slangAsk(t); if (sl) { lead = choose(['helper', 'rookie', 'nerd']); line = `${sl} = ${GLOSS[sl]}${my ? ` ${my}` : ''}`; } }
       if (!line) { const g = gameAnswer(t, persOf(crew[0])); if (g) { lead = choose(['veteran', 'nerd', 'helper']); line = g; } }
-      if (!line) { const g = rally(t, hash(t)); if (g) { lead = choose(['grinder', 'hype', 'veteran']); line = g; } }
+      if (!line) { const g = rally(t, hash(t)); if (g) { lead = choose(['grinder', 'hype', 'veteran']); line = g; if (/\b(?:focus|foucus|foucos|push|grind|prioriti[sz]e|lock in|all in)\b/.test(t)) must = true; } }
       if (!line) { const sm = smallTalk(t, hash(t)); if (sm && rnd() < 0.6) { lead = choose(['rookie', 'joker', 'hype', 'helper']); line = /^(hey|yo|hi|sup)/i.test(sm) && my ? `${sm.replace(/!$/, '')} ${my}!` : sm; } }
       if (!line && rnd() < 0.25) { lead = choose(['joker', 'rookie', 'hype', 'rival']); line = pick(['lol', 'facts', 'true', 'haha', 'real', 'same tbh', 'W'], hash(t)); }
       // A small guild doesn't answer everything: most plain lines get no reply.
