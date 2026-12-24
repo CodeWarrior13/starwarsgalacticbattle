@@ -1151,7 +1151,8 @@
   function squad(kind) {
     const saved = (S().squads[kind] || []).filter((id) => D.UNIT_MAP[id] && D.UNIT_MAP[id].kind === kind && entry(id));
     if (saved.length) return D.keepApart(saved).slice(0, 5);
-    return D.keepApart(pool(kind).sort((a, b) => powerOf(b.id) - powerOf(a.id)).map((u) => u.id)).slice(0, 5);
+    // Each card's power is worked out once, not on every comparison: this runs on every HoloNet redraw.
+    return D.keepApart(pool(kind).map((u) => [u.id, powerOf(u.id)]).sort((a, b) => b[1] - a[1]).map((x) => x[0])).slice(0, 5);
   }
   // Entries carry each HoloNet card's Beskar Forge tier (2.4), so opponents fight your forged cards too.
   const squadEntries = (kind) => squad(kind).map(entry).filter(Boolean).map((e) => { const t = root.HNBonus && root.HNBonus.on() ? root.HNBonus.tierOf(e.id) : 0; return t ? { ...e, forge: t } : e; });
@@ -4987,7 +4988,16 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   const stars = (n) => '\u2605'.repeat(Math.max(3, Math.min(6, n)));
 
   // Filter a message. Returns { text, blocked, changed }.
+  // Every guild redraw filters the whole chat (over 1,000 lines in a full guild), and the answer for a line never
+  // changes, so each line is only worked out once. Without this, redraws in a busy guild locked up phones.
+  const seen = new Map();
   function clean(input) {
+    const k = String(input || '');
+    let r = seen.get(k);
+    if (!r) { r = clean0(k); if (seen.size >= 4000) { let n = 1000; for (const x of seen.keys()) { seen.delete(x); if (!(n -= 1)) break; } } seen.set(k, r); }
+    return { ...r };
+  }
+  function clean0(input) {
     let text = String(input || '').replace(/[\u200b-\u200f\u2060\ufeff]/g, '');
     for (const re of PII) text = text.replace(re, (m) => stars(m.length));
     // Tokens: runs of letters/digits/symbol stand-ins, with the gaps kept.

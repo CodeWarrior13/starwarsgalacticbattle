@@ -3,6 +3,7 @@
 //   status: 'l' looking into it, 'f' fixed, 'n' not a bug. First reporter: 1 pays the thank-you credits.
 window.BugFix = {
   b: {
+    SX2VCQFG: ['f', 'Guild screen freeze', 1, 'Fixed: guilds with a busy chat no longer lock up the screen when you switch between Overview and Chat. The game sent this report by itself when it stopped responding.', 'm'],
     '5BCXKAH6': ['f', 'Bendu missing after every boss', 1, 'Fixed: beat every boss and the Bendu joins your collection. If you already did, he arrives the next time you open the game.', 'm'],
     '5DHLQW36': ['f', 'Boss rewards not opening', 1, 'Fixed: the Holocron from an optional boss and the last boss\'s Mythic spin open right after the results screen again. Any that got stuck open the next time you launch the game.', 'm'],
     '576Z4C8F': ['f', 'Badge scenes won\'t replay', 1, 'Fixed: Watch again on a badge plays its scene right away, including Liberator of the Galaxy.', 'e'],
