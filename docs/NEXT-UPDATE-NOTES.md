@@ -12,7 +12,7 @@ move it into js/changelog.js when the owner picks the release day. Nothing here 
 - IMPROVED | The guild challenge board says what the challenge is and how to get points.
 - NEW | Open any guild from the challenge board to see who earned its points. Your own guild's Overview shows it too.
 - IMPROVED | Challenge points and guild points have their own names, so the numbers always match up. Your own points count straight away.
-- IMPROVED | Tougher competition in the weekly guild challenge.
+- IMPROVED | Weekly guild challenge: much tougher competition, with the biggest guilds pushing into the thousands. In Campaign Sweep, boss battles count double.
 - FIXED | Co-leaders can manage every member below them.
 - FIXED | HoloNet pilots answer @everyone about what you actually asked.
 

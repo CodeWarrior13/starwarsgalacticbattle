@@ -436,7 +436,7 @@
   // earn plaques and rewards, and everyone who scores gets 500 Beskar and 50 Kyber.
   const CH = [
     ['raid', 'Raid Rush', '1 point per 100 raid damage'], ['maxout', 'Max Out Race', 'Cards at level 50 and 7★ (50 each)'],
-    ['camp', 'Campaign Sweep', 'Campaign stages won this week'], ['endor', 'Endor Hunt', 'Endor boss wins'],
+    ['camp', 'Campaign Sweep', 'Campaign wins this week, boss battles count double'], ['endor', 'Endor Hunt', 'Endor boss wins (2 each)'],
     ['crates', 'Crate Crackers', 'Crates opened'], ['arena', 'Arena Blitz', 'Ranked arena wins'],
     ['fleet', 'Fleet Week', 'All-ship battles won'], ['promo', 'Promotion Party', 'Stars gained (50 each)'],
     ['levels', 'Level Up Week', 'Account levels gained (50 each)'], ['flawless', 'Flawless', 'Wins without losing a single card'],
@@ -446,7 +446,12 @@
     ['forge', 'Beskar Forge', 'Forges at the Beskar forge (50 each)'], ['speed', 'Speed Run', 'Tower floors cleared in one 10-minute run'],
   ];
   // How to get points, in one plain line, for the top of the board and the guild card.
-  const CHH = { raid: "Hit this week's guild raid. Every 100 damage you deal is 1 point.", maxout: 'Max out your cards. Every card at level 50 and 7 stars is 50 points.', camp: 'Win Campaign stages. Every win is 1 point.', endor: 'Beat the Endor bosses. Every win is 1 point.', crates: 'Open crates. Every crate is 1 point.', arena: 'Win ranked arena battles. Every win is 1 point.', fleet: 'Win battles with a squad of only ships. Every win is 1 point.', promo: 'Promote your cards. Every star gained is 50 points.', levels: 'Level up your account. Every level is 50 points.', flawless: 'Win battles without losing a card. Every one is 1 point.', bosses: 'Beat different bosses. Each new boss is 50 points.', duels: 'Win HoloNet duels. Every win is 1 point.', hands: 'Claim your daily gift and win a battle on the same day. Each day is 50 points.', ults: 'Use ultimates in any battle. Every one is 1 point.', bounty: 'Capture new bounty targets. Each one you catch for the first time is 1 point.', under: 'Win with only Common and Rare cards. Every win is 1 point.', forge: 'Forge at the Beskar forge. Every forge is 50 points.', speed: 'Start a 10-minute run on your guild page and clear Tower floors. Every floor is 1 point; your best run counts.' };
+  const CHH = { raid: "Hit this week's guild raid. Every 100 damage you deal is 1 point.", maxout: 'Max out your cards. Every card at level 50 and 7 stars is 50 points.', camp: "Win Campaign stages: 1 point each. Boss battles and the last stage of each planet are worth 2.", endor: 'Beat the Endor bosses. Every win is 2 points.', crates: 'Open crates. Every crate is 1 point.', arena: 'Win ranked arena battles. Every win is 1 point.', fleet: 'Win battles with a squad of only ships. Every win is 1 point.', promo: 'Promote your cards. Every star gained is 50 points.', levels: 'Level up your account. Every level is 50 points.', flawless: 'Win battles without losing a card. Every one is 1 point.', bosses: 'Beat different bosses. Each new boss is 50 points.', duels: 'Win HoloNet duels. Every win is 1 point.', hands: 'Claim your daily gift and win a battle on the same day. Each day is 50 points.', ults: 'Use ultimates in any battle. Every one is 1 point.', bounty: 'Capture new bounty targets. Each one you catch for the first time is 1 point.', under: 'Win with only Common and Rare cards. Every win is 1 point.', forge: 'Forge at the Beskar forge. Every forge is 50 points.', speed: 'Start a 10-minute run on your guild page and clear Tower floors. Every floor is 1 point; your best run counts.' };
+  // From the week of Dec 21, 2026 the HoloNet guilds really grind: how much an active pilot scores in a week (CWEEK), and
+  // the most one pilot could honestly have by now (CTOP), so nobody shows a score a player couldn't reach.
+  const W2 = 2972;
+  const CWEEK = { raid: 20000, maxout: 250, camp: 220, endor: 110, crates: 60, arena: 170, fleet: 140, promo: 450, levels: 200, flawless: 180, bosses: 350, duels: 45, hands: 230, ults: 500, bounty: 24, under: 130, forge: 300, speed: 17 };
+  const CTOP = { hands: (f) => 50 * Math.ceil(f * 7), bosses: () => 600, speed: () => 34, bounty: () => 40, levels: () => 500, maxout: () => 1000 };
   // Scores can run to billions: full up to 999,999, then 1.25M, 3.4B, 2T.
   const big = (n) => { n = +n || 0; if (n < 1e6) return fmt(n); for (const [v, u] of [[1e12, 'T'], [1e9, 'B'], [1e6, 'M']]) if (n >= v) { const x = n / v; return `${(Math.floor(x * (x < 10 ? 100 : x < 100 ? 10 : 1)) / (x < 10 ? 100 : x < 100 ? 10 : 1)).toLocaleString('en-US')}${u}`; } return fmt(n); };
   HN.big27 = big;
@@ -466,7 +471,7 @@
       case 'raid': return Math.floor((+n.raid || 0) / 100);
       case 'maxout': return r.maxed * 50;
       case 'camp': return n.camp | 0;
-      case 'endor': return Math.max(0, r.endor - b.endor);
+      case 'endor': return Math.max(0, r.endor - b.endor) * 2;
       case 'crates': return Math.max(0, r.crates - b.crates);
       case 'arena': return Math.max(0, r.arena - b.arena);
       case 'fleet': return Math.max(0, r.fleet - b.fleet);
@@ -490,7 +495,8 @@
     const c = st4(); const mine = battle.side ? battle.side('player') : [];
     if (params.type === 'hn' && /raid/.test(params.hn || '')) bump4('raid', battle.side('enemy').reduce((a, u) => a + Math.max(0, (+u.maxHp || 0) - Math.max(0, +u.hp || 0)), 0));
     if (!won) return;
-    if (params.type === 'stage') bump4('camp');
+    // Campaign Sweep: a stage is 1 point; a planet's last stage (its boss) and any boss battle are 2.
+    if (params.type === 'stage') { const pl = D.PLANET_MAP && D.PLANET_MAP[params.planet]; bump4('camp', pl && params.stage === pl.stages.length - 1 ? 2 : 1); } else if (params.type === 'boss' || params.type === 'secret') bump4('camp', 2);
     if (mine.length && mine.every((u) => u.alive)) bump4('flaw');
     if (mine.length && mine.every((u) => /^(common|rare)$/.test((u.def && u.def.rarity) || ''))) bump4('under');
     const P = root.Player.state; for (const [k, v] of Object.entries(P.bosses || {})) if ((v | 0) > ((c.base.bosses || {})[k] | 0) && !c.boss.includes(k)) c.boss.push(k);
@@ -523,9 +529,9 @@
   const CHB = { raid: 9000, maxout: 100, camp: 14, endor: 4, crates: 12, arena: 14, fleet: 10, promo: 150, levels: 100, flawless: 8, bosses: 200, duels: 5, hands: 250, ults: 45, bounty: 4, under: 5, forge: 100, speed: 14 };
   const CHS = { maxout: 50, promo: 50, levels: 50, bosses: 50, hands: 50, forge: 50 };
   const rngB = (s) => { let a = 2166136261; for (const c of String(s)) { a ^= c.charCodeAt(0); a = Math.imul(a, 16777619); } a >>>= 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-  const crewRows = (w) => { const out = []; const c = chOf(w)[0]; const base = CHB[c] || 10; const step = CHS[c] || 1; const t0 = weekEnds(w) - WK; const f = root.__tbBuild && root.__tbWeekEnd ? 1 : Math.max(0, Math.min(1, (Date.now() - t0) / WK)); if (!f) return out;
-    const one = (u, g, p, k, fo = 0) => { const r = rngB(`${u}:${w}:ch`); const plays = r() <= p; if (!plays && !fo) return; const all = base * k * (0.35 + 1.3 * r() * r()); const late = r() * 0.45; const s = Math.floor(((plays ? all * Math.max(0, (f - late) / (1 - late)) : 0) + base * k * Math.min(0.4, fo * 0.055)) / step) * step; if (s > 0) out.push({ uid: u, g, s, w, c, ...(c === 'speed' ? { tm: 300000 + Math.floor(r() * 290000) } : {}) }); };
-    for (const g of SO.G.guilds) { const crew = SO.membersOf(g.id).filter((u) => /^npc:/.test(String(u))); if (!crew.length) continue; if (/^npc_/.test(g.id)) { const r = rngB(`${g.id}:${w}:chg`); const n = (w >= 2973 ? 5 + 9 * r() : 2.5 + 7 * r()) * (0.6 + Math.min(10, g.lvl | 0) / 22); const form = w >= 2973 ? 1 + 1.3 * r() * r() : 1; crew.forEach((u) => one(u, g.id, Math.min(0.9, n / crew.length), form)); } else crew.forEach((u) => { if (!HN.rg26 || !HN.rg26.joinAt || HN.rg26.joinAt(u) < t0 + WK) one(u, g.id, HN.rg26 && HN.rg26.plus(g.id) ? (w >= 2973 ? 0.95 : 0.8) : w >= 2973 ? 0.85 : 0.6, HN.rg26 && HN.rg26.plus(g.id) ? (w >= 2973 ? 1 : 0.9) : w >= 2973 ? 0.85 : 0.75, HN.focus27 ? HN.focus27.sum(u, g.id, (x) => (x.k === 'ch' || (c === 'raid' && x.k === 'raid')) && x.t >= t0 && x.t < t0 + WK, Math.min(Date.now(), t0 + WK)) : 0); }); }
+  const crewRows = (w) => { const out = []; const c = chOf(w)[0]; const N = w >= W2; const base = N ? CWEEK[c] || 100 : CHB[c] || 10; const step = CHS[c] || (N && c === 'endor' ? 2 : 1); const top = N && CTOP[c]; const t0 = weekEnds(w) - WK; const f = root.__tbBuild && root.__tbWeekEnd ? 1 : Math.max(0, Math.min(1, (Date.now() - t0) / WK)); if (!f) return out;
+    const one = (u, g, p, k, fo = 0) => { const r = rngB(`${u}:${w}:ch`); const plays = r() <= p; if (!plays && !fo) return; const all = base * k * (0.35 + 1.3 * r() * r()); const late = r() * (N ? 0.3 : 0.45); let s = Math.floor(((plays ? all * Math.max(0, (f - late) / (1 - late)) : 0) + base * k * Math.min(0.4, fo * 0.055)) / step) * step; if (top) s = Math.min(s, top(f)); if (s > 0) out.push({ uid: u, g, s, w, c, ...(c === 'speed' ? { tm: 300000 + Math.floor(r() * 290000) } : {}) }); };
+    for (const g of SO.G.guilds) { const crew = SO.membersOf(g.id).filter((u) => /^npc:/.test(String(u))); if (!crew.length) continue; if (/^npc_/.test(g.id)) { const r = rngB(`${g.id}:${w}:chg`); const lv = Math.max(1, Math.min(10, g.lvl | 0)); if (N) { const p = Math.min(0.92, 0.34 + 0.05 * lv + 0.16 * r()) * Math.min(1, (16 / Math.max(1, crew.length)) ** 0.6); const k = (0.6 + 0.07 * lv) * (0.8 + 0.5 * r()); crew.forEach((u) => one(u, g.id, p, k)); } /* bigger, higher-level guilds score more (more pilots, each doing more), but not in step with their size, so a small guild that works at it can catch them; every guild has better and worse weeks */ else { const n = (2.5 + 7 * r()) * (0.6 + lv / 22); crew.forEach((u) => one(u, g.id, Math.min(0.9, n / crew.length), 1)); } } else crew.forEach((u) => { if (!HN.rg26 || !HN.rg26.joinAt || HN.rg26.joinAt(u) < t0 + WK) one(u, g.id, HN.rg26 && HN.rg26.plus(g.id) ? (N ? 0.88 : 0.8) : N ? 0.75 : 0.6, HN.rg26 && HN.rg26.plus(g.id) ? (N ? 1.05 : 0.9) : N ? 0.8 : 0.75, HN.focus27 ? HN.focus27.sum(u, g.id, (x) => (x.k === 'ch' || (c === 'raid' && x.k === 'raid')) && x.t >= t0 && x.t < t0 + WK, Math.min(Date.now(), t0 + WK)) : 0); }); }
     return out; };
   let crewMemo = { k: '', v: [] };
   async function board(w) { const real = (await entries(w)) || []; const k = `${w}:${Math.floor(Date.now() / 60000)}:${SO.G.guilds.length}:${S().guild ? SO.membersOf(S().guild).length : 0}:${root.__tbWeekEnd ? 1 : 0}`; if (crewMemo.k !== k) crewMemo = { k, v: crewRows(w) }; 
