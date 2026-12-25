@@ -1,10 +1,10 @@
-// Jar Jar rework (test game only until it's approved): his own kit, attacks and ultimate scene, promoted with Kyber.
+// Jar Jar rework: his own kit, attacks and ultimate scene, promoted with Kyber.
 //  - Booma Toss: a glowing Gungan energy ball lobbed in an arc. - Tongue Lash: his tongue shoots out, sticks and yanks.
 //  - Bombad General: he trips, the booma wagon tips over and every ball rolls through the enemy line.
 //  - Clumsy (passive): sometimes he falls over just as he's about to be hit, and his squad gets moving.
 (function (root) {
   'use strict';
-  const D = root.GameData; if (!D || !(root.__tbBuild || root.__jjTest) || !D.UNIT_MAP.jar_jar || root.JarJar27) return;
+  const D = root.GameData; if (!D || !D.UNIT_MAP.jar_jar || root.JarJar27) return;
   const U = D.UNIT_MAP.jar_jar; const BL = '#5fd8ff';
   const dmg = (mult, hits) => ({ type: 'damage', mult, hits: hits || 1 }); const st = (status, turns, chance) => ({ type: 'status', status, turns, chance: chance == null ? 1 : chance }); const tm = (amount) => ({ type: 'tm', amount });
   U.spd = 158;

@@ -7,6 +7,7 @@ service cloud.firestore {
     function me() { return request.auth.uid; }
     function small() { return data().size() <= 200; }
     function shortText(k, n) { return !(k in data()) || (data()[k] is string && data()[k].size() <= n); }
+    function okText(k, n) { return !(k in data()) || data()[k] == null || (data()[k] is string && data()[k].size() <= n); }
     function nowMs() { return request.time.toMillis(); }
     function today() { return math.floor(nowMs() / 86400000); }
     function changed() { return data().diff(resource.data).affectedKeys(); }
@@ -75,44 +76,74 @@ service cloud.firestore {
 
       match /arena/{uid} {
         allow read: if signedIn();
-        allow create, update: if isMe(uid) && small()
-          && (!('rating' in data()) || data().rating is number)
-          && guildJoinOk();
+        // The numbers other players see have ceilings, so an edited save can't sit on top of the boards forever.
+        function boardOk() {
+          return (!('rating' in data()) || (data().rating is number && data().rating >= 0 && data().rating <= 20000))
+            && (!('level' in data()) || (data().level is number && data().level >= 1 && data().level <= 100))
+            && (!('ss' in data()) || (data().ss is number && data().ss >= 0 && data().ss % 100000 <= 20000
+              && data().ss < (748 + math.floor((week() - 2970) / 2)) * 100000))
+            && (!('dw' in data()) || (data().dw is number && data().dw >= 0 && data().dw <= 100000))
+            && okText('tag', 40) && okText('av', 60) && okText('frame', 60) && okText('ban', 60)
+            && okText('col', 12000) && okText('use', 6000);
+        }
+        allow create, update: if isMe(uid) && small() && boardOk() && guildJoinOk();
         allow delete: if isMe(uid);
       }
       match /raid/{uid} {
         allow read: if signedIn();
-        allow create, update: if isMe(uid) && data().dmg is number && data().dmg >= 0;
+        allow create, update: if isMe(uid)
+          && data().keys().hasOnly(['week', 'boss', 'dmg', 'best', 'score', 'updated'])
+          && data().dmg is number && data().dmg >= 0 && data().dmg < 1000000000000
+          && data().best is number && data().best >= 0 && data().best <= data().dmg
+          && data().week is number && data().week >= week() - 2 && data().week <= week() + 2
+          && data().score is number && data().score >= data().week * 1000000000000 && data().score < (data().week + 1) * 1000000000000
+          && data().boss is string && data().boss.size() <= 60;
         allow delete: if isMe(uid);
       }
       match /names/{key} {
         allow read: if signedIn();
-        allow create: if signedIn() && data().uid == me();
-        allow update: if signedIn() && resource.data.uid == me() && data().uid == me();
+        allow create: if signedIn() && data().uid == me() && data().keys().hasOnly(['uid', 't']) && key.matches('^[a-z0-9]{1,40}$');
+        allow update: if signedIn() && resource.data.uid == me() && data().uid == me() && data().keys().hasOnly(['uid', 't']);
         allow delete: if signedIn() && resource.data.uid == me();
       }
       match /cards/{uid} {
         allow read: if signedIn();
-        allow create, update: if isMe(uid) && small();
+        allow create, update: if isMe(uid) && small() && okText('tag', 40) && okText('g', 80)
+          && okText('col', 12000) && okText('use', 6000)
+          && (!('lv' in data()) || (data().lv is number && data().lv >= 0 && data().lv <= 100));
         allow delete: if isMe(uid);
       }
       match /lobby/{uid} {
         allow read: if signedIn();
-        allow create, update: if isMe(uid);
+        // Nobody can pin themselves to the top of the lobby with a time in the future.
+        allow create, update: if isMe(uid) && data().keys().hasOnly(['p', 't', 'ts'])
+          && data().p is map && data().p.size() <= 40
+          && data().t is number && data().t <= nowMs() + 86400000 && data().ts == request.time;
         allow delete: if isMe(uid);
       }
       match /challenges/{id} {
         allow read: if signedIn() && (resource.data.to == me() || resource.data.from == me());
-        allow create: if signedIn() && data().from == me() && data().to is string;
+        allow create: if signedIn() && data().from == me() && data().to is string && data().to != me()
+          && data().keys().hasOnly(['from', 'to', 'topic', 'data', 't'])
+          && data().topic is string && data().topic.size() <= 40
+          && data().data is map && data().data.size() <= 60;
         allow delete: if signedIn() && (resource.data.to == me() || resource.data.from == me());
       }
       match /duels/{id} {
         allow read: if signedIn() && me() in resource.data.players;
-        allow create: if signedIn() && data().players is list && data().players.size() == 2 && me() in data().players;
-        allow update: if signedIn() && me() in resource.data.players && me() in data().players;
+        allow create: if signedIn() && data().players is list && data().players.size() == 2 && me() in data().players
+          && duelKeys();
+        // The two players of a match can never be swapped for somebody else.
+        allow update: if signedIn() && me() in resource.data.players
+          && data().players is list && data().players.size() == 2 && data().players.toSet() == resource.data.players.toSet()
+          && duelKeys();
+        function duelKeys() { return data().keys().hasOnly(['players', 't', 'hb_' + data().players[0], 'hb_' + data().players[1]]); }
         match /moves/{mid} {
           allow read: if signedIn() && me() in get(/databases/$(database)/documents/hn/$(env)/duels/$(id)).data.players;
-          allow create, update: if signedIn() && data().by == me()
+          // A move belongs to whoever made it: the other player can't write over it.
+          allow create, update: if signedIn() && data().by == me() && (resource == null || resource.data.by == me())
+            && data().keys().hasOnly(['by', 'topic', 'data', 't'])
+            && data().topic is string && data().topic.size() <= 40 && data().data is map
             && me() in get(/databases/$(database)/documents/hn/$(env)/duels/$(id)).data.players;
         }
       }
@@ -308,7 +339,10 @@ service cloud.firestore {
       }
       match /gchat/{uid} {
         allow read: if signedIn();
-        allow create, update: if isMe(uid) && data().g is string && data().msgs is list && data().msgs.size() <= 60;
+        // Only the guild's own pilots (or someone joining it right now) can post in its chat.
+        allow create, update: if isMe(uid) && data().keys().hasOnly(['g', 'msgs', 'rx', 'pv'])
+          && data().g is string && data().msgs is list && data().msgs.size() <= 60
+          && (get(/databases/$(database)/documents/hn/$(env)/arena/$(request.auth.uid)).data.get('guild', '') == data().g || canJoin(data().g));
         allow delete: if isMe(uid);
       }
 
@@ -399,7 +433,8 @@ service cloud.firestore {
           && data().g == get(/databases/$(database)/documents/hn/$(env)/arena/$(request.auth.uid)).data.get('guild', '')
           && data().s is number && data().s >= 0 && data().s <= 1000000000000
           && (!('tm' in data()) || (data().tm is int && data().tm >= 0 && data().tm <= 600000))
-          && data().t == request.time;
+          && data().t == request.time
+          && (data().c != 'nyfw' || data().s == 0 || data().s <= getAfter(nyPath(me())).data.p);
       }
       match /gch/{eid} {
         allow read: if signedIn();
@@ -426,25 +461,50 @@ service cloud.firestore {
       }
       match /friends/{id} {
         allow read: if signedIn() && (resource.data.a == me() || resource.data.b == me());
-        allow create: if signedIn() && data().by == me() && data().a != data().b
+        allow create: if signedIn() && data().by == me() && data().a != data().b && friendOk() && data().ok == false
+          && id == data().a + '_' + data().b
           && ((data().a == me() && takesRequests(data().b)) || (data().b == me() && takesRequests(data().a)));
         allow update: if signedIn() && (resource.data.a == me() || resource.data.b == me())
-          && data().a == resource.data.a && data().b == resource.data.b;
+          && data().a == resource.data.a && data().b == resource.data.b && data().by == resource.data.by && friendOk()
+          && (data().ok == resource.data.ok || (data().ok == true && resource.data.by != me()));
+        // Only the pilot who was asked can say yes.
+        function friendOk() {
+          return data().keys().hasOnly(['a', 'b', 'by', 'ok', 'na', 'nb', 't']) && data().ok is bool
+            && okText('na', 40) && okText('nb', 40);
+        }
         allow delete: if signedIn() && (resource.data.a == me() || resource.data.b == me());
+      }
+      function dmFriends(id) {
+        let f = get(/databases/$(database)/documents/hn/$(env)/friends/$(id)).data;
+        return f.ok == true && f.a == data().a && f.b == data().b;
       }
       match /dms/{id} {
         allow read: if signedIn() && (resource.data.a == me() || resource.data.b == me());
         allow create, update: if signedIn() && (data().a == me() || data().b == me())
-          && data().msgs is list && data().msgs.size() <= 80;
+          && data().keys().hasOnly(['a', 'b', 'msgs', 't'])
+          && data().msgs is list && data().msgs.size() >= 1 && data().msgs.size() <= 80
+          && data().msgs[data().msgs.size() - 1].by == me()
+          && (resource == null || (data().a == resource.data.a && data().b == resource.data.b))
+          && dmFriends(id);
         allow delete: if signedIn() && (resource.data.a == me() || resource.data.b == me());
       }
       match /suggestions/{id} {
         allow read: if signedIn();
         allow create: if signedIn() && data().keys().hasOnly(['text', 't', 'lvl'])
-          && data().text is string && data().text.size() > 0 && data().text.size() <= 600;
+          && data().text is string && data().text.size() > 0 && data().text.size() <= 600
+          && data().t == request.time && data().lvl is int && data().lvl >= 0 && data().lvl <= 100
+          && existsAfter(limPath()) && (!exists(limPath()) || getAfter(limPath()).data != get(limPath()).data);
       }
+      // Suggestions sent per day ('day' = UTC day number), at most 2.
+      function limPath() { return /databases/$(database)/documents/hn/$(env)/limits/$(request.auth.uid); }
       match /limits/{uid} {
-        allow read, write: if isMe(uid);
+        allow read: if isMe(uid);
+        allow create, update: if isMe(uid) && data().keys().hasOnly(['day', 'n'])
+          && data().day is int && data().n is int && data().n >= 1 && data().n <= 2
+          && data().day >= today() - 1 && data().day <= today() + 1
+          && ((resource == null && data().n == 1)
+            || (resource != null && data().day > resource.data.get('day', 0) && data().n == 1)
+            || (resource != null && resource.data.get('day', 0) == data().day && data().n == resource.data.get('n', 0) + 1));
       }
       match /bugs/{id} {
         allow read: if signedIn();
@@ -500,14 +560,60 @@ service cloud.firestore {
         allow read: if signedIn();
         allow create, update: if isMe(uid)
           && data().keys().hasOnly(['day', 'lvl', 'g', 'f', 't'])
+          && shortText('day', 12) && data().lvl is number && data().lvl >= 0 && data().lvl <= 100
           && data().g is list && data().g.size() <= 5
-          && data().f is list && data().f.size() <= 5;
+          && data().f is list && data().f.size() <= 5
+          && data().t == request.time;
       }
       match /champion/{uid} {
         allow read: if signedIn();
         allow create, update: if isMe(uid)
           && data().keys().hasOnly(['season', 'name', 'answers', 'status', 'note', 'rev', 't'])
-          && data().status in ['pending', 'tweaks', 'approved'];
+          && data().status in ['pending', 'tweaks', 'approved']
+          && okText('name', 40) && okText('note', 1000)
+          && (!('answers' in data()) || data().answers == null || (data().answers is map && data().answers.size() <= 40));
+      }
+
+      // ---------- Galactic New Year: Hondo's Fireworks ----------
+      // ny/{uid}: one pilot's fireworks. b = how many of each firework they bought, p = the points that earned (each
+      // is worth its price list value, or double on its deal day). It only goes up, and only while the stall is open
+      // (December 31, 12:01 AM to January 7, 7 PM Central), so the final board is frozen by itself.
+      // nyt/all: the galaxy's total. It can only grow by exactly what the same write added to the pilot's own points.
+      function nyPath(uid) { return /databases/$(database)/documents/hn/$(env)/ny/$(uid); }
+      function nytPath() { return /databases/$(database)/documents/hn/$(env)/nyt/all; }
+      function nyOpen() { return env != 'live' || (nowMs() >= 1798696860000 && nowMs() < 1799370120000); }
+      function nyWas(uid) { return exists(nyPath(uid)) ? get(nyPath(uid)).data.p : 0; }
+      function nyCount(b) { return b[0] * 2 + b[1] * 10 + b[2] * 20 + b[3] * 40 + b[4] * 60 + b[5] * 50 + b[6] * 150; }
+      function nyList(b) {
+        return b is list && b.size() == 7 && b[0] is int && b[1] is int && b[2] is int && b[3] is int && b[4] is int && b[5] is int && b[6] is int
+          && b[0] >= 0 && b[1] >= 0 && b[2] >= 0 && b[3] >= 0 && b[4] >= 0 && b[5] >= 0 && b[6] >= 0;
+      }
+      function nyOk() {
+        return nyOpen() && data().keys().hasOnly(['p', 'b', 'n', 'av', 'fr', 'bn', 'g', 't'])
+          && nyList(data().b) && data().p is int
+          && data().p >= nyCount(data().b) && data().p <= nyCount(data().b) * 2 && data().p >= 1 && data().p <= 5000000
+          && okText('n', 40) && okText('av', 60) && okText('fr', 60) && okText('bn', 60) && okText('g', 80)
+          && data().t == request.time;
+      }
+      match /ny/{uid} {
+        allow read: if signedIn();
+        allow create: if isMe(uid) && nyOk() && data().p <= 60000 && nyTotalMoved(uid);
+        allow update: if isMe(uid) && nyOk() && data().p > resource.data.p && data().p <= resource.data.p + 60000
+          && data().b[0] >= resource.data.b[0] && data().b[1] >= resource.data.b[1] && data().b[2] >= resource.data.b[2]
+          && data().b[3] >= resource.data.b[3] && data().b[4] >= resource.data.b[4] && data().b[5] >= resource.data.b[5]
+          && data().b[6] >= resource.data.b[6]
+          && request.time > resource.data.t + duration.value(10, 's') && nyTotalMoved(uid);
+        allow delete: if false;
+      }
+      function nytWas() { return exists(nytPath()) ? get(nytPath()).data.p : 0; }
+      function nyTotalMoved(uid) { return getAfter(nytPath()).data.p - nytWas() == data().p - nyWas(uid); }
+      match /nyt/{id} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && id == 'all' && nyOpen()
+          && data().keys().hasOnly(['p', 't']) && data().p is int && data().t == request.time
+          && data().p > nytWas()
+          && data().p - nytWas() == getAfter(nyPath(me())).data.p - nyWas(me());
+        allow delete: if false;
       }
     }
     match /{document=**} {

@@ -2,6 +2,7 @@
 
 Player-facing wording, kept in the update log's style (NEW | IMPROVED | FIXED). Add to this list as things go in;
 move it into js/changelog.js when the owner picks the release day. Nothing here is shown in the game yet.
+Jar Jar's rework is live since Dec 25 but stays OUT of these notes (owner's call: "He will wait").
 
 ## Guilds
 - NEW | Guild call: ping everyone and pick what to focus on. The ground raid, the fleet raid, or one card that follows whatever is on: this week's challenge or your guild event.
@@ -24,11 +25,10 @@ move it into js/changelog.js when the owner picks the release day. Nothing here 
 
 ## Everything else
 - FIXED | A slow connection can no longer open an old version of the game, and any cards an old version dropped come back by themselves.
-- FIXED | Detailed cards (Jar Jar, Droideka, C-3PO and more) no longer lose parts of their art on the crate summary.
+- FIXED | Detailed cards (Droideka, C-3PO and more) no longer lose parts of their art on the crate summary.
 - FIXED | Phone notifications show the right icon and the pilot's current name.
 
 ## Waiting on approval (add when they go live)
-- Jar Jar Binks rework: new art, badge, tongue attack and ultimate; 1,500 Kyber in total to max; can be any card in the crate or puck; longer reveal, and the badge waits until the crate is closed. He can be pulled as a holo (1 in 6,000), or turn holo when he's fully promoted. Two secret badges: one for pulling him, one for pulling him as a holo.
 - Galactic New Year: rooftop, seven lanterns, Hondo's Fireworks, a big surprise, live, on January 7 at 7 PM Central (community points decide how long it lasts; don't say what it is in the notes), 25 hourly gifts, The Drop, the Heavy Bruiser on January 7, the New Year's Eve countdown, the Captain's Log, new skins and cosmetics.
 - Double credits: every battle pays ×2 credits from December 31 until January 8 at 12:01 AM Central, shown on the results screen.
 - Hondo's deal of the day: one firework a day is worth double points. It changes at midnight Central.
