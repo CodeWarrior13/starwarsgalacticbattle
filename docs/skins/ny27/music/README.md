@@ -1,0 +1,5 @@
+# Galactic New Year music and sound effects
+Everything here is original and made by script. Instruments: VSCO 2 Community Edition recordings (CC0, github.com/sgossner/VSCO-2-CE);
+choir, celesta and vibraphone: MuseScore_General soundfont (MIT). Needs numpy, scipy, fluidsynth and ffmpeg.
+`run.sh <cue...>` renders music (cues.py), `sfx.py <name...>` renders effects, then ffmpeg makes mp3s (128k music, 96k effects).
+Looping cues: the loop starts 0.5 s in and is `len` seconds long (out/<cue>.json). Waiting on the owner's votes before it goes in the game.
