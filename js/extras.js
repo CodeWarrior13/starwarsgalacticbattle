@@ -268,7 +268,8 @@ H.feats.push((s) => {
     { id: 'xq_m5', tier: 4, icon: 'sith', name: 'Revenge of the Fifth', desc: 'Win a battle on May the 5th', have: z.m5 ? 1 : 0, need: 1 },
   ];
   if (z.f) out.push(FEATS.dad);
-  if (z.j) out.push(jjFeat());
+  if (z.j) out.push(jjFeat(false));
+  if (z.jh && root.JarJar27 && root.JarJar27.feat) out.push(jjFeat(true));
   if (z.k) out.push(FEATS.kr);
   return out;
 });
@@ -535,9 +536,9 @@ Player.openPack = function (id, rng, opts) {
 };
 // Half of the time he turns up as a holo, so a holo Jar Jar is 1 in 6,000 (arrives with his rework).
 root.JJHolo = () => { const on = !!(root.JarJar27 && root.JarJar27.pull) && (Player.__nxh != null ? !!Player.__nxh : Math.random() < 0.5); Player.__nxh = null; return on; };
-// The badge for pulling him; pulling him as a holo turns the badge holo too, even if it was already earned.
-const jjFeat = () => (root.JarJar27 && root.JarJar27.feat ? root.JarJar27.feat(!!Z().jh) : FEATS.jj);
-const jjPull = (r) => { const news = !Z().j || (r.holo && !Z().jh); const up = !!Z().j; Z().j = 1; if (r.holo) Z().jh = 1; Player.save(); UI.markFeatSeen('xq_jj'); return root.JarJar27.pull(r, news, { ...jjFeat(), up: up && news }); };
+// Two badges: one for pulling him, one for pulling him as a holo. A holo is still Jar Jar, so a first pull that's holo earns both.
+const jjFeat = (holo) => (root.JarJar27 && root.JarJar27.feat ? root.JarJar27.feat(!!holo) : FEATS.jj);
+const jjPull = (r) => { const show = []; if (r.holo && (!Z().jh || root.__tbBuild)) show.push(jjFeat(true)); if (!Z().j || (root.__tbBuild && !r.holo)) show.push(jjFeat(false)); Z().j = 1; if (r.holo) { Z().jh = 1; UI.markFeatSeen('xq_jjh'); } Player.save(); UI.markFeatSeen('xq_jj'); return root.JarJar27.pull(r, show); };
 // From a bounty puck: the same surprise, when his card is turned over.
 root.JJPuck = (r) => { if (root.JarJar27 && root.JarJar27.pull) return jjPull(r); Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return sceneJJ(FEATS.jj).then(() => UI.walkout(D.UNIT_MAP.jar_jar, 'secret', false, { exclusive: true, isNew: r.isNew, shards: r.shards, why: 'One pull in 3,000' })); };
 H.reveal = (r, def) => {

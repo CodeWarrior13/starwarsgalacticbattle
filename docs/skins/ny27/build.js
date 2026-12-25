@@ -1,7 +1,7 @@
 // Builds js/newyear27.js (logic) and js/newyear27-art.js (pictures) from the sources beside this file.
 // node build.js <sources folder> <game's js folder>
 const fs=require('fs'),path=require('path');const S=path.resolve(process.argv[2]),OUT=path.resolve(process.argv[3]);process.chdir(S);
-const rq=f=>require(path.join(S,f));const A=rq('art.js'),K=rq('skins2.js'),I=rq('items2.js'),R2=rq('hubr2.js'),X=rq('extra4.js'),MP=rq('map.js'),SIM=rq('fwsim.js'),P5=JSON.parse(fs.readFileSync('show6.json','utf8'));const page=fs.readFileSync('page5.js','utf8');
+const rq=f=>require(path.join(S,f));const A=rq('art.js'),K=rq('skins2.js'),I=rq('items2.js'),R2=rq('hubr2.js'),X=rq('extra4.js'),NY=rq('nye.js'),MP=rq('map.js'),SIM=rq('fwsim.js'),P5=JSON.parse(fs.readFileSync('show6.json','utf8'));const page=fs.readFileSync('page5.js','utf8');
 const grab=(a,b)=>{const i=page.indexOf(a);return page.slice(i,page.indexOf(b,i))};
 // decimals to one place where it can't be seen: the pictures are drawn small
 const slim=s=>s.replace(/\n\s*/g,' ').replace(/(\d+\.\d{2})\d+/g,'$1');
@@ -19,11 +19,11 @@ const pageCss=page.slice(page.indexOf('.vf .vcrown'),page.indexOf('</style>'));c
 const xc=X.css;const keep=xc.slice(xc.indexOf('.yr{'),xc.indexOf('.trk{'))+xc.slice(xc.indexOf('@media(prefers-reduced-motion:no-preference)'),xc.indexOf('@media(max-width:600px)'));
 const hubAnim='@media(prefers-reduced-motion:no-preference){.hub .fw{animation:twh 4s ease-in-out var(--o) infinite}@keyframes twh{0%,70%,100%{opacity:1}85%{opacity:.35}}}.crown .tw5{transform-box:fill-box;transform-origin:center;animation:tw2 2.2s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.crown .tw5{animation:none}}';
 // real currency pictures from the game itself
-const ART={GI:X.GI,HUB:R2(A.HUB()),SHR,NIGHT:night(440,250,33,.3),IC,LN:lantern(30,32,.95,'#ffcf4a',{t:7}),LIFT:MP.HATCH(10,true).replace('<svg','<svg class="art"'),RKT:A.rocket(20,28,.95,'#ff5d8f'),REX:rex,ACK:fs.readFileSync('ackbar.svg','utf8'),ALTAR:altar,MAP:MP.html(),
+const ART={NYE:{face:NY.face,string:NY.string},GI:X.GI,HUB:R2(A.HUB()),SHR,NIGHT:night(440,250,33,.3),IC,LN:lantern(30,32,.95,'#ffcf4a',{t:7}),LIFT:MP.HATCH(10,true).replace('<svg','<svg class="art"'),RKT:A.rocket(20,28,.95,'#ff5d8f'),REX:rex,ACK:fs.readFileSync('ackbar.svg','utf8'),ALTAR:altar,MAP:MP.html(),
 LAN:days.map((d,i)=>svg(250,150,`${sky('ls'+i+'_',250,150)}${stars(30,250,90)}${skyline(250,150,40,30+i)}<g class="ln">${lantern(88,112,1.5,d[6],{t:i+1})}</g>`,'art')),
 FR,FRI,CB:{launch:I.BACKS.launch(),twelve:I.BACKS.twelve(),lant:I.BACKS.lant()},PF:{jawa:I.PF.jawa(),porg:A.PF.porg()},BN:{corus:A.BN.corus(),theed:A.BN.theed(),canto:I.BN.canto(),ogre:I.BN.ogre()},SH:{spark:`<svg class="art" viewBox="0 0 60 60">${A.burst(38,30,17,'#ffcf4a',3,16)}${A.L('M4 30H34','#fff1b8',3,'stroke-linecap="round"')}</svg>`},WI:{sky:svg(120,120,`${sky('wsk',120,120)}${stars(30,120,60)}${skyline(120,120,34,12)}${A.burst(28,30,20,'#ff5d8f',3,18)}${A.burst(92,26,17,'#4de0d0',7,16)}<text x="60" y="64" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="25" fill="#ffcf4a">Victory</text>`,'art')},
 SK:Object.fromEntries(K.S.map(([id,,f])=>[id,f().replace(/^<svg[^>]*>/,'<svg viewBox="0 0 100 100" aria-hidden="true">')])),SKF:Object.fromEntries(K.S.map(([id])=>[id,K.fig(id)])),CSS:''};
-ART.CSS=fs.readFileSync(path.join(__dirname,'game.css'),'utf8').replace(/\/\*.*?\*\/\n?/g,'').replace(/\n/g,'')+anim+keep+MP.css+hubAnim;
+ART.CSS=fs.readFileSync(path.join(__dirname,'game.css'),'utf8').replace(/\/\*.*?\*\/\n?/g,'').replace(/\n/g,'')+anim+keep+MP.css+hubAnim+NY.css;
 for(const k in ART)if(k!=='CSS')ART[k]=JSON.parse(JSON.stringify(ART[k]),(q,v)=>typeof v==='string'?slim(v):v);
 fs.writeFileSync(path.join(OUT,'newyear27-art.js'),'// Pictures for the Galactic New Year event, loaded when it is opened. Built from docs/skins/ny27/build.js.\nwindow.NY27ART='+JSON.stringify(ART)+';\n');
 // ---- the engine
@@ -34,5 +34,5 @@ show=show.replace(/^\/\/[^\n]*\n/,'const showRun=(g,CFG)=>{\n')+'\nreturn{play:p
 const mj=MP.js.replace(/^\{/,'const mapRun=(Q)=>{const DR={};').replace(/document\.querySelector\('#drop'\)/,"Q.querySelector('#drop')").replace(/window\./g,'DR.').replace(/size\(\)\}\s*$/,'size();return DR};');if(!/return DR/.test(mj))throw Error('map');
 const eng=['const R=Math.random;',sim,smoke,rk,city,tier,show,mj].join('\n');
 const stops=stages.map((s,i)=>i===9?['The Heavy Bruiser','The bottom','The ogre, full size, and two guards','He swings an engine block. Stay behind shields when he winds up.','','Every light on the map turns on, all the way back up.']:[s[0],s[1],s[2],s[3],s[4],s[6]]);
-let src=fs.readFileSync(path.join(__dirname,'src.js'),'utf8').replace('__ENGINE__',()=>eng.split('\n').map(l=>'  '+l).join('\n')).replace('__STOPS__',()=>JSON.stringify(stops));
+let src=fs.readFileSync(path.join(__dirname,'src.js'),'utf8').replace('__ENGINE__',()=>eng.split('\n').map(l=>'  '+l).join('\n')).replace('__NYE__',()=>'const NYE={mid:'+String(NY.mid)+',soon:'+String(NY.soon)+'};\n'+NY.js.split('\n').map(l=>'  '+l).join('\n')).replace('__STOPS__',()=>JSON.stringify(stops));
 fs.writeFileSync(path.join(OUT,'newyear27.js'),src);for(const f of ['newyear27.js','newyear27-art.js'])console.log(f,(fs.statSync(path.join(OUT,f)).size/1024|0)+'KB');

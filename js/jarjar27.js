@@ -38,8 +38,8 @@
   const ballBody = () => { const i = `jjo${aid += 1}_`; return `<defs><radialGradient id="${i}" cx=".36" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".28" stop-color="#bff4ff"/><stop offset=".62" stop-color="#39b8ff"/><stop offset="1" stop-color="#1246c0"/></radialGradient></defs>${c(20, 20, 19, '#5fd8ff', 'opacity=".28"')}${c(20, 20, 14.500, `url(#${i})`)}${l('M8 17q6 5 12 1t12 3M10 26q6-4 11 0t9-1', '#e8fbff', 1.500, 'opacity=".9"')}${v(14.500, 12, 4, 2.400, '#fff', 'opacity=".85" transform="rotate(-30 14.500 12)"')}`; };
   const portrait = () => { const u = `jja${aid += 1}_`; return defs(u) + back(u) + body(u) + head(u, 0) + hand(u); };
   const cut = (open) => { const u = `jja${aid += 1}_`; return `<svg viewBox="0 0 100 100" width="100%" height="100%" style="display:block;overflow:visible" aria-hidden="true">${defs(u)}${open ? '' : body(u)}${head(u, open)}</svg>`; };
-  // The secret badge: his grin on a booma, mid-trip, ringed in engraved Gungan bronze. It never says what it's for: people can show it off without giving it away. Pull him as a holo
-  // and the badge is remade in holo foil: rainbow rim, violet booma, light bands and a second ring of points.
+  // The secret badge: his grin on a booma, mid-trip, ringed in engraved Gungan bronze. It never says what it's for: people can show it off without giving it away. Pulling him as a holo
+  // earns a second badge in holo foil: rainbow rim, violet booma, light bands and a second ring of points.
   const badge = (x) => { const H = !!(x && (x.holo || /Holo/.test(x.name || ''))); const u = `jja${aid += 1}_`; const pt = (r, a) => `${N(50 + r * Math.cos(a))} ${N(50 + r * Math.sin(a))}`; const ink = H ? '#1c1050' : '#4a2808';
     const RB = ['#ff5ad0', '#ffd23f', '#5affa0', '#5ad0ff', '#b06aff']; const st = (a) => a.map(([k, q]) => `<stop offset="${k}" stop-color="${q}"/>`).join('');
     const rim = H ? st([[0, '#ff7ad8'], [.2, '#ffe27a'], [.42, '#8affc0'], [.62, '#7ad8ff'], [.82, '#b88aff'], [1, '#ff7ad8']]) : st([[0, '#ffe9a8'], [.45, '#d8962e'], [1, '#8a5218']]);
@@ -48,7 +48,7 @@
 ${Array.from({ length: 40 }, (_, i) => { const a = i * Math.PI / 20 + 0.08; const w = i % 2; return a > 0.95 && a < 2.2 ? '' : w ? c(N(50 + 38.700 * Math.cos(a)), N(50 + 38.700 * Math.sin(a)), 1.150, ink, 'opacity=".55"') : l(`M${pt(36.300, a - 0.05)}Q${pt(38.700, a + 0.05)} ${pt(41, a - 0.05)}`, ink, 1.100, 'opacity=".6"'); }).join('')}
     <g clip-path="url(#${u}c)"><g transform="translate(13 11) scale(.74)">${head(u, 0)}</g>${H ? `<g class="jjh-band">${[[8, '#ff5ad0'], [16, '#ffd23f'], [24, '#5affa0'], [32, '#5ad0ff'], [40, '#b06aff']].map(([q, k]) => o(`M${q + 14} 10H${q + 21}L${q - 9} 90H${q - 16}Z`, k, 'opacity=".34" style="mix-blend-mode:screen"')).join('')}</g>` : ''}</g>${v(36, 27, 8, 3.600, '#fff', 'opacity=".5" transform="rotate(-32 36 27)"')}
     ${o('M12 80L21 76H79L88 80L82 86L88 93L78 92H22L12 93L18 86Z', H ? '#3a1a90' : '#7e3d1c', `stroke="${ink}" stroke-width=".8"`)}${o('M22 76H78V92H22Z', H ? `url(#${u}r)` : '#c8782e', `stroke="${ink}" stroke-width=".8"`)}<text x="50" y="${H ? 86.800 : 87.500}" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="8.500" textLength="50" lengthAdjust="spacingAndGlyphs" fill="${H ? '#160a40' : '#fff4d0'}">MEESA SORRY</text>${H ? [[17, 20, 4], [84, 24, 5], [90, 66, 3.400], [9, 62, 3.400]].map(([x1, y1, z]) => o(`M${x1} ${y1 - z}L${x1 + z * .22} ${y1 - z * .22}L${x1 + z} ${y1}L${x1 + z * .22} ${y1 + z * .22}L${x1} ${y1 + z}L${x1 - z * .22} ${y1 + z * .22}L${x1 - z} ${y1}L${x1 - z * .22} ${y1 - z * .22}Z`, '#fff')).join('') : ''}</svg>`; };
-  const feat = (holo) => ({ id: 'xq_jj', secret: true, tier: 5, icon: 'spark', name: holo ? 'Meesa Sorry · Holo' : 'Meesa Sorry', desc: holo ? 'Rarest card in the game · Holo version' : 'Rarest card in the game', have: 1, need: 1, ...(holo ? { holo: 1 } : {}) });
+  const feat = (holo) => ({ id: holo ? 'xq_jjh' : 'xq_jj', secret: true, tier: 5, icon: 'spark', name: holo ? 'Meesa Sorry · Holo' : 'Meesa Sorry', desc: holo ? 'Rarest card in the game · Holo version' : 'Rarest card in the game', have: 1, need: 1, ...(holo ? { holo: 1 } : {}) });
   // ---------- Clumsy ----------
   const BP = root.Battle && root.Battle.prototype;
   if (BP && !BP.__jj27) { BP.__jj27 = true; const base = BP.applyEffect;
@@ -67,8 +67,8 @@ ${Array.from({ length: 40 }, (_, i) => { const a = i * Math.PI / 20 + 0.08; cons
   root.JarJar27 = { kyber, kyberUp, KY };
   if (typeof document === 'undefined') return;
   if (root.Art && root.Art.addArt) root.Art.addArt('char', 'jar_jar', portrait);
-  if (root.UI && root.UI.hooks) { root.UI.hooks.crests = root.UI.hooks.crests || {}; root.UI.hooks.crests.xq_jj = badge; }
-  root.JarJar27.cut = cut; root.JarJar27.badge = badge; root.JarJar27.feat = feat; root.UI.hooks.badgeNote = root.UI.hooks.badgeNote || {}; root.UI.hooks.badgeNote.xq_jj = (x) => (/Holo/.test(x.name || '') ? 'Rarest card in the game · Holo version' : 'Rarest card in the game'); root.JarJar27.wagon = () => wagon();
+  if (root.UI && root.UI.hooks) { root.UI.hooks.crests = root.UI.hooks.crests || {}; root.UI.hooks.crests.xq_jj = () => badge(); root.UI.hooks.crests.xq_jjh = () => badge({ holo: 1 }); }
+  root.JarJar27.cut = cut; root.JarJar27.badge = badge; root.JarJar27.feat = feat; root.UI.hooks.badgeNote = root.UI.hooks.badgeNote || {}; /* someone who has never had him sees only question marks */ const known = () => { try { return !!(root.Player.owns('jar_jar') || (root.Player.state.z || {}).j); } catch (e) { return false; } }; root.UI.hooks.badgeNote.xq_jj = () => (known() ? 'Rarest card in the game' : null); root.UI.hooks.badgeNote.xq_jjh = () => (known() ? 'Rarest card in the game · Holo version' : null); root.JarJar27.wagon = () => wagon();
 
   // ---------- Attacks ----------
   const el = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
@@ -183,7 +183,6 @@ ${Array.from({ length: 40 }, (_, i) => { const a = i * Math.PI / 20 + 0.08; cons
 @keyframes jjh-hue{to{background-position:200% 50%}}
 .jj27-p.h .bn{background:linear-gradient(90deg,#ff7ad8,#ffe27a,#8affc0,#7ad8ff,#b88aff,#ff7ad8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:jj27-bn 5.6s .5s forwards,jjh-hue 2.4s linear infinite}.jj27-p.h .cd::before{background:linear-gradient(90deg,#ff5ad0,#ffd23f,#5affa0,#5ad0ff,#b06aff)}.jj27-p.h .halo{background:radial-gradient(circle,#fff,rgba(255,210,255,.6) 26%,rgba(122,216,255,.4) 44%,rgba(138,255,192,.25) 56%,transparent 68%)}.jj27-p.h .sd.l{background:radial-gradient(ellipse 100% 80% at 0 50%,rgba(176,106,255,.75),transparent 70%)}.jj27-p.h .sd.r{background:radial-gradient(ellipse 100% 80% at 100% 50%,rgba(90,232,255,.7),transparent 70%)}
 .jj27-b.h{background:radial-gradient(ellipse at 50% 40%,#3a2a7a,#0a0620 70%)!important}.jj27-b.h .bk svg{filter:drop-shadow(0 0 26px rgba(150,140,255,.8))}.jj27-b.h .rb b{background:linear-gradient(90deg,#ff7ad8,#ffe27a,#8affc0,#7ad8ff,#b88aff,#ff7ad8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}.jj27-b.h .jjh-band{animation:jjh-b 2.6s 2s ease-in-out infinite}@keyframes jjh-b{0%{transform:translateX(-70px)}70%,100%{transform:translateX(80px)}}
-.jj27-b .bk.old{animation:jjh-o 2.2s forwards}@keyframes jjh-o{0%{opacity:0;transform:translateX(-50%) scale(.7)}25%{opacity:1;transform:translateX(-50%)}80%{opacity:1;transform:translateX(-50%) rotate(4deg)}100%{opacity:0;transform:translateX(-50%) scale(1.35)}}.jj27-b.up .bk.new{animation-delay:2.1s}
 @media (max-height:520px){.jj27-p .cd{top:20%;width:124px;margin-left:-62px}.jj27-p .bb{top:calc(20% + 206px)}.jj27-p .bn{top:4%;font-size:30px}.jj27-b .bk{left:28%;top:14%;width:62vh;height:62vh}.jj27-b .rb{left:68%;top:32%;width:52vw}}`;
   { const st2 = document.createElement('style'); st2.textContent = pc; document.head.appendChild(st2); }
   // One full-screen moment: tap to hurry it along, or let it finish.
@@ -192,13 +191,12 @@ ${Array.from({ length: 40 }, (_, i) => { const a = i * Math.PI / 20 + 0.08; cons
     sounds.forEach(([t, k]) => T.push(setTimeout(() => snd(k), t))); T.push(setTimeout(() => { if (hold) { can = true; n.querySelector('.pc-skip').textContent = 'Tap to close'; } else end(); }, ms)); n.addEventListener('click', end); });
   // Only his homeworld is shown before the card and its stats: SECRET CARD has already said the rest.
   const NABOO = { id: 'endor', sphere: 'naboo', name: 'Naboo', color: '#6fd8c0' };
-  const pull = async (r, news, ft) => { const def = D.UNIT_MAP.jar_jar; const H = !!r.holo;
+  const pull = async (r, show) => { const def = D.UNIT_MAP.jar_jar; const H = !!r.holo;
     if (UI.motionOK()) await stage(`jj27-p${H ? ' h' : ''}`, `<i class="sd l"></i><i class="sd r"></i><i class="halo"></i><div class="bn">${H ? 'HOLO SECRET' : 'SECRET CARD'}</div><div class="cd">${UI.unitCard(def, { tag: 'div', hideShards: true, owned: true, holo: H })}</div><div class="bb">Meesa sorry!</div>`, 7600, [[100, 'rumble'], [500, 'reveal_mythic'], [2900, 'whoosh'], [4100, 'crack'], [4450, 'hit'], [5000, 'crit'], [5700, 'ko']]);
     await UI.walkout(def, 'secret', H, { exclusive: true, isNew: r.isNew, shards: r.shards, finalMs: 9500, world: NABOO, steps: ['Homeworld'], why: H ? 'Holo · one pull in 6,000' : 'One pull in 3,000' });
-    if (news || root.__tbBuild) UI.playFeat(ft); };
+    show.forEach((x) => UI.playFeat(x)); };
   const BUBS = [[8, 26, 9, 0], [22, 14, 7, -3], [37, 34, 11, -6], [55, 18, 8, -1], [68, 28, 10, -5], [82, 16, 7, -4], [92, 32, 12, -8]].map(([l2, z, s2, d2]) => `<i class="bu" style="left:${l2}%;width:${z}px;height:${z}px;--s:${s2}s;--d:${d2}s"></i>`).join('');
-  // Already have the badge and pull a holo: the bronze one shows first and bursts into the holo one.
-  const badgeShow = (x) => { const up = x.up && x.holo; const q = up ? 2.1 : 0; return stage(`jj27-b${x.holo ? ' h' : ''}${up ? ' up' : ''}`, `${BUBS}<i class="wt"></i>${up ? `<div class="bk old">${badge()}</div>` : ''}<div class="bk new">${badge(x)}</div><div class="rb"><i style="--t:${2.4 + q}s">${up ? 'Your badge turned holo' : 'Secret badge'}</i><b style="--t:${2.9 + q}s">${x.name}</b><span style="--t:${3.5 + q}s">${x.desc}</span></div>`, 4600 + q * 1000, [[200, 'whoosh'], [1500 + q * 1000, 'burst'], [1700 + q * 1000, 'reveal_legendary'], [2900 + q * 1000, 'coins']], true); };
+  const badgeShow = (x) => stage(`jj27-b${x.holo ? ' h' : ''}`, `${BUBS}<i class="wt"></i><div class="bk">${badge(x)}</div><div class="rb"><i style="--t:2.400s">Secret badge</i><b style="--t:2.900s">${x.name}</b><span style="--t:3.500s">${x.desc}</span></div>`, 4600, [[200, 'whoosh'], [1500, 'burst'], [1700, 'reveal_legendary'], [2900, 'coins']], true);
   Object.assign(root.JarJar27, { pull, badgeShow, charge: 3600 });
-  root.UI.hooks.scenes = root.UI.hooks.scenes || {}; root.UI.hooks.scenes.xq_jj = badgeShow;
+  root.UI.hooks.scenes = root.UI.hooks.scenes || {}; root.UI.hooks.scenes.xq_jj = badgeShow; root.UI.hooks.scenes.xq_jjh = badgeShow;
 })(typeof window !== 'undefined' ? window : globalThis);

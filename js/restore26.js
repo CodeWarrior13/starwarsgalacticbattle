@@ -197,7 +197,7 @@
     const ten = () => Array.from({ length: 10 }, (_, i) => i);
     const z = s.z = s.z || {}; z.kt = z.kt || [];
     Object.assign(z, { hf: ten(), hp: 1, cf: ten(), ca: ten(), cc: 1, ccV: 2, kf: ten(), ka: ten(), kc: 1 });
-    const flag = { xq_dad: 'f', xq_jj: 'j', xq_kr: 'k', xq_sv: 'b', xq_m4: 'm4', xq_m5: 'm5', xq_ss: 'ss' };
+    const flag = { xq_dad: 'f', xq_jj: 'j', xq_jjh: 'jh', xq_kr: 'k', xq_sv: 'b', xq_m4: 'm4', xq_m5: 'm5', xq_ss: 'ss' };
     for (const [id, k] of Object.entries(flag)) if (has(id)) z[k] = 1;
     if (z.k && !z.km) z.km = 11.9;
     try { if (P.grantCard && !s.units.holo_gatekeeper) P.grantCard('holo_gatekeeper', false); } catch (e) { /* */ }
