@@ -3,6 +3,8 @@
 //   status: 'l' looking into it, 'f' fixed, 'n' not a bug. First reporter: 1 pays the thank-you credits.
 window.BugFix = {
   b: {
+    DUCTMBVL: ['f', 'Guild chat + menu overlapping', 1, 'Fixed: guild chat fits upright phones again, and the + menu (poll, announcement, promote, event, guild call) stays fully on screen between the top bar and the message box.', 'e'],
+    ATX2997X: ['n', 'Arena freeze report', 0, 'The game sent this one by itself. Ranked battles were closed for the break between seasons, so tapping Attack only showed a message, and the check mistook that for a freeze. It no longer does.', 'e'],
     SX2VCQFG: ['f', 'Guild screen freeze', 1, 'Fixed: guilds with a busy chat no longer lock up the screen when you switch between Overview and Chat. The game sent this report by itself when it stopped responding.', 'm'],
     '5BCXKAH6': ['f', 'Bendu missing after every boss', 1, 'Fixed: beat every boss and the Bendu joins your collection. If you already did, he arrives the next time you open the game.', 'm'],
     '5DHLQW36': ['f', 'Boss rewards not opening', 1, 'Fixed: the Holocron from an optional boss and the last boss\'s Mythic spin open right after the results screen again. Any that got stuck open the next time you launch the game.', 'm'],

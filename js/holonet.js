@@ -1184,7 +1184,10 @@
     const mark = (st) => { if (st === cur) return; cur = st; tr.push(st); if (tr.length > 14) tr.shift(); save(); };
     // Rate checks: more than `max` calls inside `win` ms means a loop; the caller skips work for a moment.
     const rate = (max, win) => { let t0 = 0; let n = 0; let until = 0; return (tag) => { const now = Date.now(); if (now < until) return false; if (now - t0 > win) { t0 = now; n = 0; } n += 1; if (n > max) { until = now + 1500; mark(`loop:${tag}`); return false; } return true; }; };
-    return { prev, mark, save, rate, cnt, setHn: (v) => { if (v !== hn) { hn = v; save(); } } };
+    // A tap that finished without drawing a screen (a message, a pop-up, a season break) or a refused save is a resting
+    // point: without this, closing the game later was reported as a freeze on that tap.
+    const rest = (st) => setTimeout(() => { if (cur === st) mark('ok'); }, 0);
+    return { prev, mark, rest, save, rate, cnt, setHn: (v) => { if (v !== hn) { hn = v; save(); } } };
   })();
   root.__hnBB = BB;
   try { document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') BB.mark('away'); else BB.mark('back'); }); addEventListener('pagehide', () => BB.mark('away')); } catch (e) { /* */ }
@@ -3283,7 +3286,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const b = e.target.closest('[data-hn]');
     if (!b || b.disabled) return;
     const a = b.dataset.hn;
-    BB.mark(`c:${String(a).slice(0, 12)}`);
+    BB.mark(`c:${String(a).slice(0, 12)}`); BB.rest(`c:${String(a).slice(0, 12)}`);
     const h = S();
     if (a === 'hub') return go('hub');
     // No callsign yet: pick one before doing anything else here.
@@ -7782,7 +7785,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     statKey = key;
     const body = { ...raw, ...stats };
     delete body.id;
-    Net.db.doc(`guilds/${gid}`).set(body).catch(() => { if (root.__hnBB) root.__hnBB.mark('w:gstat-fail'); setTimeout(() => { statKey = ''; }, 60000); });
+    Net.db.doc(`guilds/${gid}`).set(body).catch(() => { if (root.__hnBB) { root.__hnBB.mark('w:gstat-fail'); root.__hnBB.rest('w:gstat-fail'); } setTimeout(() => { statKey = ''; }, 60000); });
   }
   function subscribe() {
     if (G.subscribed || !Net.ready) return;
@@ -10364,7 +10367,7 @@ body.perf-on .gb > i { animation-duration: 12s !important; }
 .g-tabs button { position: relative; min-height: 40px; border: 0; border-radius: 10px; background: transparent; color: #a8c8dc; font: 700 12px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
 .g-tabs button.on { background: linear-gradient(180deg, #5fd8ff, #2a8ab8); color: #031018; }
 .g-tabs i { position: absolute; top: 3px; right: 4px; }
-.g-tab { display: grid; gap: 12px; min-width: 0; }
+.g-tab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .g-strip { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gc) 50%, transparent); background: rgba(6, 16, 28, 0.85); }
 .g-strip b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #e6f6ff; }
 .g-strip b small { color: var(--gc); }
