@@ -294,6 +294,10 @@
     ls(`swcg-topup26f-${m.uid}`, 'done');
   }
   ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { try { topup(); topup2(); topup3().catch(() => { busy3 = false; }); topup4().catch(() => { busy4 = false; }); topup5(); } catch (e) { /* */ } }, 4000);
+  // An apology and 10,000 credits for the one account whose device kept going back to an October version (js/sorry27.js).
+  const SORRY = 'g6yxMQ0ajXYcO4wAvUde0x4ohax1';
+  const sorry = () => { const P = root.Player; const m = root.Account && root.Account.meta && root.Account.meta(); if (!P || !P.state || !m || m.uid !== SORRY || P.state.sorry27) return; const x = document.createElement('script'); x.src = root.__ver ? root.__ver('js/sorry27.js') : 'js/sorry27.js'; x.onload = () => root.Sorry27.start(); document.head.appendChild(x); };
+  setTimeout(sorry, 9000);
   const start = () => { if (!root.Player || !root.Player.state || !root.UI || !root.UI.confirmBox) return setTimeout(start, 1500); setTimeout(() => { run().catch(() => {}); }, 2500); };
   start();
   root.Restore26 = { run, decodeCol };
