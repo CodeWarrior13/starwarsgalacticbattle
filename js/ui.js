@@ -3088,7 +3088,8 @@
   function badgePeek(x) {
     const got = x.have == null || x.have >= x.need;
     const kicker = x.secret ? 'Secret badge' : `${(FEAT_TIER[x.tier || 1] || FEAT_TIER[1])[0]} badge`;
-    const text = x.secret ? 'How it\'s earned stays a secret.' : esc(x.desc || '');
+    const note = HOOKS.badgeNote && HOOKS.badgeNote[x.id] ? HOOKS.badgeNote[x.id](x) : '';
+    const text = x.secret ? `${note ? `<b class="sec-note">${esc(note)}</b><br>` : ''}How it's earned stays a secret.` : esc(x.desc || '');
     const prog = !got && x.need ? `<i class="peek-bar"><i style="width:${Math.round((Math.min(x.have, x.need) / x.need) * 100)}%"></i></i><b class="peek-n">${fmt(Math.min(x.have, x.need))} / ${fmt(x.need)}</b>` : '';
     const m = openModal(`<div class="sec-peek ${x.secret ? 'is-sec' : ''} ${got ? '' : 'locked'}">${featBadge({ ...x, desc: '' }, 'pop')}<span class="fs-kicker">${kicker}</span><h3>${esc(x.name)}</h3><p class="muted small">${text}</p>${prog}
       <div class="modal-actions" style="justify-content:center">${got && !x.secret && x.have != null ? '<button type="button" class="btn btn-ghost" data-replay>Watch again</button>' : ''}<button type="button" class="btn btn-primary" data-close>Close</button></div></div>`, { small: true, cls: 'sec-peek-modal' });

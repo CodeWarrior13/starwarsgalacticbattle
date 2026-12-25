@@ -2393,7 +2393,7 @@
             <p class="spin-math" data-spin-math>${cur('credits', rewards.base)} × ?</p>
           </div>
           <div class="rewards" data-rewards hidden>
-            <span class="reward">${cur('credits', rewards.credits)}</span>
+            <span class="reward${rewards.x2 ? ' x2' : ''}"><span data-x2n>${cur('credits', rewards.x2 || rewards.credits)}</span>${rewards.x2 ? `<b class="x2-tag" data-x2>×2</b><small>${esc(rewards.x2Name || 'Double credits')}</small>` : ''}</span>
             ${rewards.crystals ? `<span class="reward first">${cur('crystals', rewards.crystals)}${rewards.firstClear ? '<small>first clear</small>' : ''}</span>` : ''}
             ${rewards.aurodium ? `<span class="reward gold">${cur('aurodium', rewards.aurodium)}</span>` : ''}
           </div>
@@ -2660,6 +2660,15 @@
       setTimeout(close, 3400);
     },
 
+    // Double credits: the total shows first, a ×2 stamps onto it, and the number runs up to the doubled amount you really got.
+    doubleUp(scope, rewards) {
+      const n = $('[data-x2n]', scope); const tag = $('[data-x2]', scope); if (!n || !tag) return;
+      const done = () => { tag.classList.add('on'); n.innerHTML = cur('credits', rewards.credits); };
+      if (root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+      setTimeout(() => { if (!scope.isConnected) return; tag.classList.add('on'); if (root.Sound) { root.Sound.play('hit'); setTimeout(() => root.Sound.play('coins'), 260); }
+        const t0 = performance.now() + 260; const run = (t) => { if (!scope.isConnected) return; const k = Math.max(0, Math.min(1, (t - t0) / 700)); n.innerHTML = cur('credits', Math.round(rewards.x2 + (rewards.credits - rewards.x2) * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(run); }; requestAnimationFrame(run); }, 700);
+    },
+
     spinReel(scope, rewards) {
       const track = $('[data-reel]', scope);
       const items = $$('.reel-item', track);
@@ -2669,8 +2678,9 @@
       const reveal = () => {
         if (!scope.isConnected) return;
         target.classList.add('hit');
-        $('[data-spin-math]', scope).innerHTML = `${cur('credits', rewards.base)} × <b class="mult">${rewards.mult}×</b>${rewards.bounty ? ' × 1.2' : ''}${rewards.docCr ? ` × ${(1 + rewards.docCr).toFixed(2).replace(/0$/, '')}` : ''} = ${cur('credits', rewards.credits)}`;
+        $('[data-spin-math]', scope).innerHTML = `${cur('credits', rewards.base)} × <b class="mult">${rewards.mult}×</b>${rewards.bounty ? ' × 1.2' : ''}${rewards.docCr ? ` × ${(1 + rewards.docCr).toFixed(2).replace(/0$/, '')}` : ''} = ${cur('credits', rewards.x2 || rewards.credits)}`;
         $$('[data-rewards]', scope).forEach((n) => { n.hidden = false; });
+        if (rewards.x2) this.doubleUp(scope, rewards);
         updateWallet();
         const max = Math.max(...rewards.table.map((t) => t.mult));
         if (rewards.mult >= max) this.jackpot(rewards.mult, rewards.credits);

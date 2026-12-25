@@ -4306,3 +4306,7 @@ body.perf-on .sq-lights i, body.perf-on .sq-flakes::before, body.perf-lite .sq-l
 .fr-row .fr-go .btn { width: 100%; padding: 8px 4px; font-size: 12.5px; letter-spacing: .04em; white-space: nowrap; }
 @media (min-width: 700px) { .fr-row .fr-go .btn { font-size: 13px; } }
 @media (max-width: 360px) { .fr-tabs button { font-size: 12.5px !important; padding: 10px 4px !important; letter-spacing: .02em; } }
+.sec-note { display: inline-block; margin-bottom: 4px; color: #ffd97a; font-size: 1.15em; }
+.reward.x2 { position: relative; }
+.x2-tag { display: inline-block; margin-left: 8px; padding: 0 8px; border-radius: 8px; background: linear-gradient(#ffe08a, #ff9a3a); color: #2a1200; font: 900 1.05em/1.45 var(--font-display, sans-serif); opacity: 0; transform: scale(2.6) rotate(-14deg); }
+.x2-tag.on { opacity: 1; transform: rotate(-5deg); transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), opacity .12s; }

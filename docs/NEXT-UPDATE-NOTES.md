@@ -28,5 +28,6 @@ move it into js/changelog.js when the owner picks the release day. Nothing here 
 - FIXED | Phone notifications show the right icon and the pilot's current name.
 
 ## Waiting on approval (add when they go live)
-- Jar Jar Binks rework: new art, badge, tongue attack and ultimate; 1,500 Kyber in total to max; can be any card in the crate or puck; longer reveal, and the badge waits until the crate is closed. He can be pulled as a holo (1 in 6,000), or turn holo when he's fully promoted. The badge says Rarest Card in the Game, and pulling him as a holo makes the badge holo too.
+- Jar Jar Binks rework: new art, badge, tongue attack and ultimate; 1,500 Kyber in total to max; can be any card in the crate or puck; longer reveal, and the badge waits until the crate is closed. He can be pulled as a holo (1 in 6,000), or turn holo when he's fully promoted. Pulling him as a holo makes his badge holo too.
 - Galactic New Year: rooftop, seven lanterns, Hondo's Fireworks, the midnight show (community points decide the length of the show), 25 hourly gifts, The Drop, the Heavy Bruiser on January 7, the Captain's Log, new skins and cosmetics.
+- Double credits: every battle pays ×2 credits from December 31 to the end of January 7, shown on the results screen.
