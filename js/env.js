@@ -56,6 +56,7 @@
     hoth: { base: '#dfeaf5', bands: ['#c5d6e8', '#f4f8fc', '#b0c4dc', '#e8f0f8'], atmo: '#cfe8ff' },
     dagobah: { base: '#4a6a4a', bands: ['#3a5a3e', '#6a8a5a', '#2e4a34', '#58785a'], atmo: '#a8d0a0', clouds: true },
     bespin: { base: '#e8905a', bands: ['#d0704a', '#f4b07a', '#c0603a', '#f8c890', '#e08050'], atmo: '#ffc8a0' },
+    naboo: { base: '#3f8a86', bands: ['#2f7a8a', '#5fa878', '#3a8f9a', '#7ab884'], atmo: '#a8e4ff', clouds: true },
     endor: { base: '#5a8a4a', bands: ['#4a7a3e', '#7aa05a', '#3e6a36', '#68904e'], atmo: '#b8e0a8', clouds: true },
     scarif: { base: '#2a8ac8', bands: ['#1f7ab8', '#46a8d8', '#2a90cc', '#e8dca0'], atmo: '#9fe0ff', clouds: true },
     coruscant: { base: '#5a4a6a', bands: ['#4a3a5a', '#7a6a8a', '#5a4a6a', '#6a5a7a'], atmo: '#d0b0ff', lights: true },

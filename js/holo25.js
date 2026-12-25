@@ -95,7 +95,7 @@
     const u = unit(id); if (!u) return '';
     if (!u.holo) {
       const def = D.UNIT_MAP[id] || {};
-      const how = def.rarity === 'secret' ? 'Earned-only: once it reaches 7★, its next copy turns it holo.' : 'Pull this card as a holo from any crate to unlock its foil.';
+      const how = id === 'jar_jar' && root.JarJar27 ? 'Promote him all the way to 7★, or pull him as a holo (1 in 6,000).' : def.rarity === 'secret' ? 'Earned-only: once it reaches 7★, its next copy turns it holo.' : 'Pull this card as a holo from any crate to unlock its foil.';
       return `<div class="hp25" data-holo-id="${id}"><div class="row"><h4>HOLO</h4><span class="muted small">Not holo yet</span></div><small class="muted">${how}</small></div>`;
     }
     const cur = frameOf(id); const on = u.hf !== 'off';

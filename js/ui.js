@@ -3472,7 +3472,7 @@
       const ex = (!!opts.exclusive && !hn) || rarity === 'secret';
       const storm = mythic || ex;
       const ship = def.kind === 'ship';
-      const planet = homeworldOf(def);
+      const planet = opts.world || homeworldOf(def);
       const side = def.faction === 'light';
       // ~8.5s total (9s for Mythic): three readable beats, then the card and its stats.
       const stepMs = ex ? 1700 : 1400;
@@ -3482,7 +3482,7 @@
         { kicker: 'Allegiance', big: side ? 'Light Side' : 'Dark Side', icon: `<span class="wo-saber" style="--sc:${side ? '#4aa8ff' : '#ff2a2a'}"></span>`, tone: side ? '#4aa8ff' : '#ff2a2a' },
         { kicker: ship ? 'Starship class' : 'Class', big: ROLE_NAMES[def.role] || def.role, icon: `<span class="wo-role">${D.ROLE_ICONS[def.role] || '✦'}</span>`, tone: R_COLOR[rarity] },
         { kicker: ship ? 'Jumping from' : 'Homeworld', big: ship ? 'Hyperspace' : planet.name, icon: ship ? '<span class="wo-role">✈</span>' : '<canvas class="wo-sphere"></canvas>', tone: planet.color || R_COLOR[rarity] },
-      ];
+      ].filter((s) => !opts.steps || opts.steps.includes(s.kicker));
       const node = el(`<div class="walkout ${rarity} ${ship ? 'is-ship' : ''} ${ex ? `exclusive side-${def.faction}` : ''}" style="--rc:${ex ? (def.faction === 'light' ? '#7cc8ff' : '#ff3a4a') : R_COLOR[rarity]}" role="status" aria-label="New card">
         <canvas class="wo-bg"></canvas>
         <div class="wo-vignette"></div>
@@ -3564,14 +3564,14 @@
         box.innerHTML = `<div class="wo-chip" style="--tone:${s.tone}"><div class="wo-icon">${s.icon}</div><div class="wo-words"><span>${esc(s.kicker)}</span><b>${esc(s.big)}</b></div></div>`;
         const sc = $('.wo-sphere', box);
         if (sc) {
-          const size = 120;
+          const size = Math.min(120, sc.parentElement.clientWidth || 120);
           const dpr = Math.min(1.5, window.devicePixelRatio || 1);
           sc.width = sc.height = size * dpr;
           sc.style.width = sc.style.height = size + 'px';
           const ctx = sc.getContext('2d');
           ctx.scale(dpr, dpr);
           let t = 0;
-          const spin = () => { if (!sc.isConnected) return; t += 0.03; ctx.clearRect(0, 0, size, size); root.drawPlanetSphere(ctx, size / 2, size / 2, size * 0.4, planet.id, t * 3, { halo: 0.6 }); requestAnimationFrame(spin); };
+          const spin = () => { if (!sc.isConnected) return; t += 0.03; ctx.clearRect(0, 0, size, size); root.drawPlanetSphere(ctx, size / 2, size / 2, size * 0.4, planet.sphere || planet.id, t * 3, { halo: 0.6 }); requestAnimationFrame(spin); };
           spin();
         }
         if (mythic && i === steps.length) node.classList.add('glitch');

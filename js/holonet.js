@@ -3723,7 +3723,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     // Jar Jar turns up in one bounty puck in 3,000, the same as a crate. He takes the place of the puck's lowest card, never an extra one.
     const jjHit = (Player.__nx || Math.random() < 1 / 3000) && D.UNIT_MAP.jar_jar; let jjAt = -1;
     if (jjHit) { Player.__nx = false; const low = Math.min(...rars.map((x) => R_RANK[x] || 0)); const spots = rars.map((x, k) => k).filter((k) => (R_RANK[rars[k]] || 0) === low); jjAt = spots[Math.floor(Math.random() * spots.length)]; }
-    const results = rars.map((rar, k) => { if (k === jjAt) return { ...Player.grantCard('jar_jar', false), rarity: 'secret', hn: false, jj: true }; const u = pickOf(rar) || pickOf('rare'); return { ...HN.grantBase(u.id, Math.random() < 0.04), rarity: u.rarity, hn: false }; });
+    const results = rars.map((rar, k) => { if (k === jjAt) return { ...Player.grantCard('jar_jar', !!(root.JJHolo && root.JJHolo())), rarity: 'secret', hn: false, jj: true }; const u = pickOf(rar) || pickOf('rare'); return { ...HN.grantBase(u.id, Math.random() < 0.04), rarity: u.rarity, hn: false }; });
     // Reward-only cards never come out of pucks.
     const hnPool = HN.HN_IDS.filter((id) => !['hn_pre_vizsla', 'hn_gauntlet', 'hn_krrsantan', 'hn_dark_trooper', 'hn_nite_owl', 'hn_kelleran'].includes(id) && !(D.UNIT_MAP[id] || {}).rewardOnly);
     if (o.hn || (gold && Math.random() < 0.15)) {

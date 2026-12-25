@@ -268,7 +268,7 @@ H.feats.push((s) => {
     { id: 'xq_m5', tier: 4, icon: 'sith', name: 'Revenge of the Fifth', desc: 'Win a battle on May the 5th', have: z.m5 ? 1 : 0, need: 1 },
   ];
   if (z.f) out.push(FEATS.dad);
-  if (z.j) out.push(FEATS.jj);
+  if (z.j) out.push(jjFeat());
   if (z.k) out.push(FEATS.kr);
   return out;
 });
@@ -528,17 +528,21 @@ Player.openPack = function (id, rng, opts) {
     if (gone.isNew) { const nx = out.find((r, i) => i > at && r.id === gone.id); if (nx) { nx.isNew = true; if (Player.state.units[gone.id]) Player.state.units[gone.id].shards = Math.max(0, Player.state.units[gone.id].shards - nx.shards); nx.shards = 0; } }
     if (gone.holo) Player.state.stats.holos -= 1;
     // He can be the first card you turn over, the last, or any in between; the others keep their order.
-    out.splice(at, 1); out.splice(Math.floor(random() * (out.length + 1)), 0, { ...Player.grantCard('jar_jar', false), jj: true });
+    out.splice(at, 1); out.splice(Math.floor(random() * (out.length + 1)), 0, { ...Player.grantCard('jar_jar', root.JJHolo()), jj: true });
     Player.save();
   }
   return out;
 };
+// Half of the time he turns up as a holo, so a holo Jar Jar is 1 in 6,000 (arrives with his rework).
+root.JJHolo = () => { const on = !!(root.JarJar27 && root.JarJar27.pull) && (Player.__nxh != null ? !!Player.__nxh : Math.random() < 0.5); Player.__nxh = null; return on; };
+// The badge for pulling him; pulling him as a holo turns the badge holo too, even if it was already earned.
+const jjFeat = () => (root.JarJar27 && root.JarJar27.feat ? root.JarJar27.feat(!!Z().jh) : FEATS.jj);
+const jjPull = (r) => { const news = !Z().j || (r.holo && !Z().jh); const up = !!Z().j; Z().j = 1; if (r.holo) Z().jh = 1; Player.save(); UI.markFeatSeen('xq_jj'); return root.JarJar27.pull(r, news, { ...jjFeat(), up: up && news }); };
 // From a bounty puck: the same surprise, when his card is turned over.
-root.JJPuck = (r) => { const first = !Z().j; if (root.JarJar27 && root.JarJar27.pull) { Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return root.JarJar27.pull(r, first, FEATS.jj); } Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return sceneJJ(FEATS.jj).then(() => UI.walkout(D.UNIT_MAP.jar_jar, 'secret', false, { exclusive: true, isNew: r.isNew, shards: r.shards, why: 'One pull in 3,000' })); };
+root.JJPuck = (r) => { if (root.JarJar27 && root.JarJar27.pull) return jjPull(r); Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return sceneJJ(FEATS.jj).then(() => UI.walkout(D.UNIT_MAP.jar_jar, 'secret', false, { exclusive: true, isNew: r.isNew, shards: r.shards, why: 'One pull in 3,000' })); };
 H.reveal = (r, def) => {
   if (r.jj) {
-    const first = !Z().j;
-    if (root.JarJar27 && root.JarJar27.pull) { Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj'); return root.JarJar27.pull(r, first, FEATS.jj); }
+    if (root.JarJar27 && root.JarJar27.pull) return jjPull(r);
     Z().j = 1; Player.save(); UI.markFeatSeen('xq_jj');
     return sceneJJ(FEATS.jj);
   }
