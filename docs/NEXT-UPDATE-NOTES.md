@@ -29,5 +29,10 @@ move it into js/changelog.js when the owner picks the release day. Nothing here 
 
 ## Waiting on approval (add when they go live)
 - Jar Jar Binks rework: new art, badge, tongue attack and ultimate; 1,500 Kyber in total to max; can be any card in the crate or puck; longer reveal, and the badge waits until the crate is closed. He can be pulled as a holo (1 in 6,000), or turn holo when he's fully promoted. Two secret badges: one for pulling him, one for pulling him as a holo.
-- Galactic New Year: rooftop, seven lanterns, Hondo's Fireworks, a big surprise on January 7 at 7 PM Central (community points decide how long it lasts; don't say what it is in the notes), 25 hourly gifts, The Drop, the Heavy Bruiser on January 7, the New Year's Eve countdown, the Captain's Log, new skins and cosmetics.
-- Double credits: every battle pays ×2 credits from December 31 to the end of January 7, shown on the results screen.
+- Galactic New Year: rooftop, seven lanterns, Hondo's Fireworks, a big surprise, live, on January 7 at 7 PM Central (community points decide how long it lasts; don't say what it is in the notes), 25 hourly gifts, The Drop, the Heavy Bruiser on January 7, the New Year's Eve countdown, the Captain's Log, new skins and cosmetics.
+- Double credits: every battle pays ×2 credits from December 31 until January 8 at 12:01 AM Central, shown on the results screen.
+- Hondo's deal of the day: one firework a day is worth double points. It changes at midnight Central.
+- A star every night from January 1 over the rooftop (don't say what they turn into).
+- Fireworks leaderboard with pictures, frames, banners and guild crests, plus a board for guilds. The top guild gets its name and crest in front of the whole galaxy on January 7.
+- Each lantern pours its light into the quest rocket.
+- January 8 to 10 are catch-up days: everything stays open except the stall and double credits.
