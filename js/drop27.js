@@ -129,5 +129,5 @@
   hook();
   function fight(i) { ready(); if (!Player.squadEntries('character').length) { UI.toast('Pick a ground squad first.'); return; } cur = { st: i }; root.BattleUI.start({ type: 'drop', st: i }); }
   function practice(id) { ready(); if (!Player.squadEntries('character').length) { UI.toast('Pick a ground squad first.'); return; } cur = { st: id === 'dr_ogre' ? 10 : -1, solo: id }; root.BattleUI.start({ type: 'drop', st: cur.st, solo: id }); }
-  root.Drop27 = { fight, practice, STOPS, RAID, UNITS, ready, PORT, finale, sim: (i) => { cur = { st: i }; } };
+  root.Drop27 = { SHIP: gunship, fight, practice, STOPS, RAID, UNITS, ready, PORT, finale, sim: (i) => { cur = { st: i }; } };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -33,6 +33,7 @@ move it into js/changelog.js when the owner picks the release day. Nothing here 
 - Double credits: every battle pays ×2 credits from December 31 until January 8 at 12:01 AM Central, shown on the results screen.
 - Hondo's deal of the day: one firework a day is worth double points. It changes at midnight Central.
 - A star every night from January 1 over the rooftop (don't say what they turn into).
-- Fireworks leaderboard with pictures, frames, banners and guild crests, plus a board for guilds. The top guild gets its name and crest in front of the whole galaxy on January 7.
+- Fireworks leaderboard with everyone's picture, frame, banner and guild.
+- Hondo's Fireworks is the weekly guild challenge for the week of January 4: every firework point bought since December 31 counts for your guild.
 - Each lantern pours its light into the quest rocket.
 - January 8 to 10 are catch-up days: everything stays open except the stall and double credits.
