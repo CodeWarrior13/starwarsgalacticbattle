@@ -261,6 +261,8 @@
         if (c && !force && c.rev > (m.rev || 0) && c.dev !== devId()) return { conflict: c };
         // Safety: a save with less progress than the cloud never replaces it without asking.
         if (c && !force && (c.lvl | 0) > lvl + 1) return { conflict: c };
+        // The same for cards: a few can be traded away, but never this many at once.
+        if (c && !force && sum(c.save).cards > sum(raw).cards + 5) return { conflict: c };
         const rev = c ? c.rev + 1 : 1;
         if (lvl < 1) return { skip: true };
         // A chosen save with less progress than the cloud says so; the server refuses lower saves without it.
@@ -276,6 +278,7 @@
       if (seq === mine) ls(DIRTY, null);
       else timer = setTimeout(() => upload(), UPLOAD_MS);
       state = 'saved';
+      copy(F, m.uid, raw);
       return true;
     } catch (e) {
       state = 'offline';
@@ -287,6 +290,17 @@
       paint();
     }
   }
+  // Once the save is safely in the cloud, js/backup27.js keeps a daily copy of it.
+  let copyP = null;
+  function copyJs() {
+    if (root.Backup27) return Promise.resolve();
+    if (!copyP) {
+      copyP = new Promise((ok, no) => { const x = document.createElement('script'); x.src = root.__ver ? root.__ver('js/backup27.js') : 'js/backup27.js'; x.onload = ok; x.onerror = no; document.head.appendChild(x); });
+      copyP.catch(() => { copyP = null; });
+    }
+    return copyP;
+  }
+  function copy(F, uid, raw) { copyJs().then(() => root.Backup27.push(F, uid, raw)).catch(() => { /* the next save tries again */ }); }
   // Played on two devices without syncing in between: ask which to keep.
   async function conflict(c) {
     const pick = await choose(sum(c.save), c.ms, sum(ls(SAVE_KEY) || '{}'));
@@ -581,7 +595,7 @@
         <button class="btn" type="button" data-acct="profile">${prof && prof.tag ? 'Edit profile' : 'Set up profile'}</button>
         <button class="btn" type="button" data-acct="out">Sign out</button>
         <button class="btn btn-danger btn-small" type="button" data-acct="delete">Delete account</button>
-      </div>`;
+      </div>${root.Backup27 ? root.Backup27.section() : ''}`;
   }
   function paint() {
     if (host && host.isConnected) host.innerHTML = secInner();
@@ -635,6 +649,7 @@
   function init() {
     const P = root.Player;
     if (!P) return;
+    if (meta()) setTimeout(() => { copyJs().catch(() => {}); }, 20000);
     const H = UI() && UI().hooks;
     // Tester switch: the same code turns it off again.
     if (H) {
