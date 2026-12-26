@@ -2,7 +2,7 @@
 // Ten stops down a Coruscant lift shaft and the full-size raid ogre. Enemies match your squad's size, level and stars.
 (function (root) {
   'use strict';
-  const D = root.GameData; const Player = root.Player; const UI = root.UI; if (!D || !Player || !(root.__tbBuild || root.__drTest) || root.Drop27) return;
+  const D = root.GameData; const Player = root.Player; const UI = root.UI; if (!D || !Player || !(root.__tbBuild || root.__drTest || root.__ny27Live) || root.Drop27) return;
   let n0 = 0; const N = (x) => Math.round(x * 100) / 100;
   const o = (d, f, e = '') => `<path d="${d}" fill="${f}" ${e}/>`; const l = (d, c, w, e = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`; const c = (x, y, r, f, e = '') => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`; const v = (x, y, a, b, f, e = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`; const r = (x, y, w, h, f, e = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`; const mir = (h) => `${h}<g transform="translate(100 0) scale(-1 1)">${h}</g>`;
   const lg = (id, st, h) => `<linearGradient id="${id}" x1="0" y1="0" x2="${h ? 1 : 0}" y2="${h ? 0 : 1}">${st.map(([k, a]) => `<stop offset="${k}" stop-color="${a}"/>`).join('')}</linearGradient>`; const rg = (id, st) => `<radialGradient id="${id}" cx=".4" cy=".32" r=".75">${st.map(([k, a, q]) => `<stop offset="${k}" stop-color="${a}"${q == null ? '' : ` stop-opacity="${q}"`}/>`).join('')}</radialGradient>`;
