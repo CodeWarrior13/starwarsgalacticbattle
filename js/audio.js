@@ -383,22 +383,26 @@
     musicBus.gain.value = prefs.music ? prefs.musicVol : 0;
     if (music.el) music.el.volume = prefs.music ? prefs.musicVol : 0;
     if (!prefs.music) stopMusic();
-    else if (music.track && !music.timer && !music.el) { const t = music.track; music.track = null; setMusic(t); }
+    else if (!held && music.track && !music.timer && !music.el) { const t = music.track; music.track = null; setMusic(t); }
   }
 
   // Browsers only allow audio after a user gesture.
   let wanted = 'menu';
   function unlock() {
     if (!ensure()) return;
-    if (ctx.state !== 'running') ctx.resume().then(() => { const t = music.track || wanted; music.track = null; setMusic(t); });
+    if (ctx.state !== 'running') ctx.resume().then(() => { if (held) return; const t = music.track || wanted; music.track = null; setMusic(t); });
   }
   window.addEventListener('pointerdown', unlock, { capture: true });
   window.addEventListener('keydown', unlock, { capture: true });
   loadCustom();
 
+  // js/cue27.js plays recorded pieces through the same volume controls. While it has the floor, this music waits.
+  let held = false;
   root.Sound = {
     play,
-    music: (name) => { wanted = name; if (ctx && ctx.state === 'running') setMusic(name); },
+    music: (name) => { wanted = name; if (!held && ctx && ctx.state === 'running') setMusic(name); },
+    bus: () => (ensure() ? { ctx, sfx: sfxBus, music: musicBus } : null),
+    hold: (on) => { if (held === !!on) return; held = !!on; if (held) { music.track = null; stopMusic(); } else if (ctx && ctx.state === 'running') setMusic(wanted); },
     prefs,
     set(key, value) { prefs[key] = value; savePrefs(); applyVolumes(); },
     saveCustom,

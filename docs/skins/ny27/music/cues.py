@@ -54,17 +54,15 @@ def midnight(): # ten seconds, one tick each; the clock strikes exactly at 10.00
         x=i/9; c.hit(VP+'varWood/wood_click_f.wav',i,.3,.5,-.2); c.hit(VP+'varWood/claves_mp.wav',i+.5,.06+.05*x,.5,.3); timp(c,i,38,.3+.6*x,.75)
         if i>=5: timp(c,i+.5,38,.3+.5*x,.5)
         if i>=7: tom(c,i+.25,.5,.35);tom(c,i+.75,.6,.4)
-        c.note(I('ce'),i,1,midi('D6') if i%2 else midi('A6'),.45,g=.22)
     for i,(m,d) in enumerate([('D4+A4',3),('Eb4+Bb4',2),('E4+B4',2),('F4+C5',1),('G4+D5',1),('A4+E5',1)]):
         b=[0,3,5,7,8,9][i]
         for q in m.split('+'): c.note(I('vatr'),b,d,midi(q),.25+.11*i,g=.7); c.note(I('vntr'),b,d,midi(q)+12 if midi(q)+12<=86 else midi(q),.22+.12*i,g=.6)
     c.note(I('cb'),0,10,38,.5,g=.9,swell=(.3,.6,1.1)); c.note(I('vctr'),0,10,38,.5,g=.8,swell=(.25,.5,1.2)); c.note(I('hn'),6,4,57,.7,g=.5,cp=3,swell=(.1,.5,1.3)); c.note(I('tb'),7,3,50,.8,g=.5,cp=2,swell=(.1,.4,1.3))
-    snroll(c,7,3,.05,1.,.45); swellc(c,10,.5,3.); riser(c,5,10,80,700,.16); gliss(c,9.2,.8,50,86,[2,4,6,7,9,11,1],.6,.5)
-    b=10; crash(c,b,.75); boom(c,b,1.); gong(c,b,.35); bd(c,b,1,.8); chimes(c,b,.2,'windchimes_fastAsc1')
+    snroll(c,7,3,.05,1.,.45); swellc(c,10,.5,3.); riser(c,5,10,80,700,.16)
+    b=10; crash(c,b,.75); boom(c,b,1.); gong(c,b,.35); bd(c,b,1,.8)
     cs=chords('D:4 Bm:4 G:4 A:4 D/F#:4 G:4 Bb:2 C:2 D:8'); mel='A4:1 D5:1.5 E5:.5 F#5:1 | E5:1.5 D5:.5 B4:2 | G4:1 B4:1 D5:1 G5:1 | F#5:1 E5:3 | A4:1 D5:1.5 E5:.5 F#5:1 | A5:1.5 G5:.5 F#5:1 D5:1 | F5:1 Bb5:1 G5:1 C6:1 | D6:8'
     tutti(c,b,mel,cs,.92,.95); pad(c,cs,b,.7,parts=('ch','ch'),center=62,g=.3,cello=False,bass=None)
-    ost(c,'vnsp',b,28,(0,7,12,7),.25,.5,.32,(1,.7,.8,.7),root=62); ost(c,'vasp',b,28,(0,7),.25,.5,.35,(1,.7),root=50)
-    for i in range(32): c.note(I('gl'),b+i,1,[90,86,93,86][i%4] if i<28 else 86,.4,g=.1)
+    ost(c,'vasp',b,28,(0,7),.25,.5,.35,(1,.7),root=50); c.mel(I('tb'),b,'D3:2 A3:2 | B2:2 F#3:2 | G2:2 D3:2 | A2:2 E3:2 | F#2:2 D3:2 | G2:2 B2:2 | Bb2:2 C3:2 | D3:4',.8,g=.5,cp=2)
     for k in range(8):
         t=b+k*4; timp(c,t,[38,47,43,45,42,43,46,38][k],.9,.8); timp(c,t+2,[38,47,43,45,42,43,48,38][k],.7,.6); bd(c,t,.8,.6)
         if k<7:
@@ -81,13 +79,14 @@ def liftoff(): # engines at 0, away at 3.8 seconds, then the sky opens
     troll(c,0,H,38,.15,1.,.8); riser(c,0,H,50,900,.3); c.note(I('cb'),0,H,38,.6,g=.9,swell=(.3,.7,1.2)); ost(c,'vcsp',0,H,(0,0,12,0,0,10,0,12),.5,.6,.6,(1,.6,.8,.6),root=38); ost(c,'vasp',2,H-2,(0,3,7,3),.25,.6,.5,(1,.6,.8,.6),root=62); ost(c,'vnsp',4,H-4,(0,3,7,12),.25,.75,.5,(1,.7,.8,.8),root=74)
     for i,(b,m) in enumerate(((0,34),(2,36),(4,38),(6,40))): dun(c,b,m,.62+.1*i,.6,cr=1.6)
     snroll(c,3,H-3,.1,1.,.42); swellc(c,H,.5,3.); c.mel(I('tpst'),6,'A4:.5 A4:.25 A4:.25 A4:.5',.9,g=.5,cp=2)
-    crash(c,H,.8);boom(c,H,1.1);gong(c,H,.3);chimes(c,H+.1,.18,'windchimes_fastAsc1')
-    cs=chords('D:4 Bb:4 C:4 D:6'); mel='A5:2 F#5:.5 G5:.5 A5:1 | Bb5:3 F5:1 | C6:2 G5:.5 A5:.5 Bb5:1 | A5:2 D6:4'
-    tutti(c,H,mel,cs,.9,.95); pad(c,cs,H,.75,parts=('ch','ch'),center=64,g=.34,cello=False,bass=None); arp(c,cs,H,'hp',pat=(0,1,2,3,4,5,6,7),step=.25,base=50,v=.6,g=.35,span=8)
+    boom(c,H,1.2);gong(c,H,.45);crash(c,H,.45)
+    cs=chords('Dm:4 Bb:4 F:4 C:2 D:4'); mel='D4:1.5 A3:.5 D4:1 F4:1 | F4:2 Bb4:2 | A4:1.5 G4:.5 F4:1 C5:1 | E5:2 D5:4'
+    c.mel(I('hn'),H,mel,.95,g=.95,cp=4,sp=.14); c.mel(I('tb'),H,mel,.9,tr=-12,g=.7,cp=2,sp=.1); c.mel(I('vc'),H,mel,.9,tr=-12,g=.7); c.mel(I('va'),H,mel,.85,g=.6)
+    pad(c,cs,H,.8,parts=('tb','tb','hn'),center=50,g=.42,lo=43,hi=64,cello=False,bass='tu'); pad(c,cs,H,.8,parts=('ch','ch'),center=58,g=.42,cello=False,bass=None); pad(c,cs,H,.75,center=60,g=.5); ostc(c,'vcsp',cs,H,(0,0,12,0,0,7,0,12),.25,36,.75,.45,(1,.55,.7,.6))
     for k in range(4): timp(c,H+4*k,[38,46,48,38][k],.9,.8); bd(c,H+4*k,.8,.7); sn(c,H+4*k+3,.6);sn(c,H+4*k+3.5,.7)
-    crash(c,H+12,.5); c.done('liftoff',-13.5,1.05)
-def star():
-    c=Cue(80,7,tail=5,seed=51,hall=Hall(3.4)); chimes(c,0,.1,'windchimes_fastAsc1'); c.mel(I('ce'),.8,'A5:.5 D6:.75 E6:.25 F#6:2',.5,g=.45); c.mel(I('gl'),.8,'A5:.5 D6:.75 E6:.25 F#6:2',.4,g=.13); c.mel(I('hp'),1.6,'D3:.25 A3:.25 D4:.25 F#4:.25 A4:.25 D5:2',.5,g=.5); pad(c,chords('Dsus:2.3 D:4'),1.4,.28,center=66,g=.5,swell=(.3,1,.7)); c.done('star',-19)
+    boom(c,H+14,1.); troll(c,H+14,4,38,1.,.2,.8); c.done('liftoff',-13.5,1.05)
+def star(): # one low, warm breath under the new star
+    c=Cue(66,9,tail=5,seed=51,hall=Hall(3.6)); cs=chords('Bb:3 F:2 D:4'); pad(c,cs,0,.36,center=57,g=.6,swell=(.5,1,.7)); pad(c,cs,0,.36,parts=('oo','oo'),center=57,g=.34,cello=False,bass=None,swell=(.4,1,.6)); c.mel(I('hn'),1,'F3:1 Bb3:1 | C4:1.5 A3:.5 | A3:1 D4:3',.5,g=.75,cp=2); c.mel(I('hp'),5,'D2:.5 A2:.5 D3:.5 F#3:.5 A3:2',.4,g=.4); bd(c,5,.3,.4); c.done('star',-18.5)
 def sevenstars(): # the seventh night: the lines join (2.5 s), then the symbol fills the sky
     c=Cue(72,24,tail=6,seed=52,hall=Hall(3.4)); 
     c.mel(I('ce'),0,'D6:.5 F6:.5 A6:.5 C7:.5 Bb6:.5 D7:.5',.5,g=.4); gliss(c,.5,2.5,50,93,[2,5,7,9,0,10],.5,.45); c.note(I('vctr'),0,3,38,.4,g=.7,swell=(.2,.6,1.3)); c.note(I('vntr'),0,3,74,.3,g=.5,swell=(.2,.6,1.3)); swellc(c,3,.42,2.6); troll(c,1,2,38,.1,.9,.6)
@@ -107,24 +106,24 @@ def log(): # looking back: a piano alone, then a cello, then the strings
     c.mel(I('vc'),32,t2,.6,tr=0,g=.95,swell=(.8,1,.9)); c.mel(I('pn'),32,t2.replace('B4:3','B4:3'),.3,tr=12,g=.4)
     pad(c,cs[4:9],0,.22,center=60,g=.42,swell=(.6,1,.7),bg=.4); pad(c,B,0,.3,center=62,g=.45,swell=(.7,1,.8),bg=.4)
     c.mel(I('pn'),64,'r:1 A5:1 D6:1 E6:1 | F#6:1.5 E6:.5 C#6:2',.32,g=.6); pad(c,chords('D:4 A:4'),64,.2,center=62,g=.35,cello=True); arp(c,chords('D:4 A:4'),64,'pn',pat=(0,2,1,2),step=.5,base=50,v=.2,g=.45,span=3); c.done('log',-19)
-def transmission(): # static, a signal, then dun... dun... DUN
-    c=Cue(60,17,tail=7,seed=71,hall=Hall(3.2)); g=c.g; t=np.arange(int(.09*SR))/SR
-    def bip(b,f,a=.09): x=np.sin(2*np.pi*f*t)*np.minimum(1,np.minimum(t/.004,(.09-t)/.01)); c.put(np.stack([x,x],1).astype(np.float32),c.t(b),a,.5)
-    for b in(.2,1.7,3.2,4.7): 
-        for j,f in enumerate((880,1174.7,880,1318.5)): bip(b+j*.13,f,.055)
-    c.note(I('cb'),0,16,38,.45,g=.9,swell=(.2,.8,1,.7)); c.note(I('vctr'),2,6,38,.35,g=.7,swell=(.1,.7,1.3)); 
-    for i,(m,b,d) in enumerate((('D5+Eb5',2,3),('D5+F5',5,1.5),('Eb5+Gb5',6.5,1.5))): [c.note(I('vntr'),b,d,midi(q),.25+.15*i,g=.55) for q in m.split('+')]
-    c.hit(P+'susCymb1-bow-2.wav',1,.12,.6,.4); c.hit(VP+'varMetal/Gong/gong_scrape_2.wav',4,.1,.6,-.4); swellc(c,8,.4,2.6); troll(c,6,2,38,.1,.9,.7); riser(c,5,8,60,500,.14)
-    dun(c,8,38,.85,.95,cr=1.1); dun(c,9.4,36,.92,1.,cr=1.1); dun(c,10.8,32,1.,1.2,cr=4); crash(c,10.8,.55); gong(c,10.8,.6)
-    pad(c,chords('Ab:4.5'),10.8,.6,parts=('ch','ch'),center=56,g=.42,cello=False,bass=None,swell=(1,.8,.4)); c.note(I('vntr'),12,4,86,.25,g=.4,swell=(.3,1,.2)); c.note(I('vntr'),12,4,80,.25,g=.4,swell=(.3,1,.2)); c.done('transmission',-15.5,1.1)
-def waiting(): # minutes to go: a clock, a heartbeat, something enormous behind the clouds
-    c=Cue(90,64,loop=True,tail=6,seed=81,hall=Hall(3.)); cs=chords('Dm:8 Bb:8 Gm:8 A:8 Dm:8 F:8 Gm:4 Bb:4 Asus:4 A:4')
-    ost(c,'vcsp',0,64,(0,None,7,0,None,0,8,7),.5,.3,.45,(1,.6,.7,.6),root=38); pad(c,cs,0,.28,center=57,g=.5,swell=(.6,1,.65)); pad(c,cs[4:],0,.32,parts=('oo','oo'),center=60,g=.26,cello=False,bass=None)
+def transmission(): # a bad radio line, something wakes up, then dun... dun... DUUUN
+    c=Cue(60,23,tail=8,seed=71,hall=Hall(3.4)); g=c.g; n=int(6.5*SR); q=np.arange(n)/SR; z=sosfilt(butter(2,[260,2400],'band',fs=SR,output='sos'),g.standard_normal((n,2)),axis=0); gate=np.interp(q,np.linspace(0,6.5,120),np.clip(g.normal(.35,.35,120),.03,1)); c.put((z/np.abs(z).max()*(gate*np.interp(q,[0,.2,1.5,5,6.5],[0,1,.5,.35,0]))[:,None]).astype(np.float32),0,.16,.15)
+    c.note(I('cb'),0,22,38,.5,g=1.,swell=(.15,.6,1,.8)); c.note(I('cb'),1,7,39,.35,g=.5,swell=(0,.8,1.2)); c.note(I('vctr'),1.5,6.5,38,.4,g=.75,swell=(.1,.6,1.4)); c.hit(P+'susCymb1-bow-2.wav',1,.12,.6,.4,r=.6); c.hit(VP+'varMetal/Gong/gong_scrape_2.wav',3.4,.13,.6,-.4,r=.7)
+    for m,b,v in((45,2,.3),(46,4,.4),(44,6,.55)): c.note(I('hn'),b,2,m+12,v,g=.6,cp=2,swell=(.3,1,.5)); c.note(I('ch'),b,2,m,v,g=.45,swell=(.3,1,.5))
+    for i,(m,b) in enumerate(((62,3),(63,4.7),(66,6.3))): c.note(I('vntr'),b,8-b,m+12,.25+.12*i,g=.5,swell=(.3,.8,1.3))
+    swellc(c,8,.45,2.6); troll(c,5.5,2.5,38,.05,1.,.8); riser(c,4.5,8,50,420,.14)
+    for i,(b,m,d,ch) in enumerate(((8,38,2.,'Dm'),(10.4,36,2.2,'C'),(13,32,7.,'Ab'))):
+        v=(.88,.94,1.)[i]; dun(c,b,m,v,(1.,1.05,1.25)[i],cr=d); cs=chords(f'{ch}:{d}'); pad(c,cs,b,v,parts=('ch','ch','ch'),center=54,n=3,g=(.42,.5,.62)[i],lo=42,hi=74,cello=False,bass=None,swell=(1,.75,.4)); pad(c,cs,b,v,parts=('tb','hn'),center=52,g=.36,lo=43,hi=66,cello=False,bass='tu',swell=(1,.7,.45)); pad(c,cs,b,v*.9,center=58,g=.5,swell=(1,.7,.5)); taiko(c,b,1.,.8)
+        if i<2: troll(c,b+d-.9,1.2,38,.1,1.,.7); swellc(c,(10.4,13)[i],.4,1.4)
+    gong(c,13,.7); taiko(c,14.2,.6,.6);taiko(c,15.4,.45,.5);taiko(c,16.6,.3,.45); c.mel(I('ch'),13,'Ab4:2 G4:1.5 Eb4:3.5',.85,g=.5); c.mel(I('vc'),13,'Ab3:2 G3:1.5 Eb3:3.5',.8,g=.6); c.done('transmission',-15.5,1.1)
+def waiting(): # minutes to go. The clock comes close, drifts off, and comes back
+    c=Cue(60,64,loop=True,tail=7,seed=81,hall=Hall(3.4)); cs=chords('Dm:8 Bb:8 Gm:8 A:8 Dm:8 F:8 Eb:8 A:8')
     for i in range(64):
-        c.hit(VP+'varWood/wood_click_mp.wav',i,.085 if i%2 else .12,.5,-.3 if i%2 else .3)
-        if i%4==0: bd(c,i,.35,.5); bd(c,i+.45,.22,.4)
-    c.mel(I('hn'),16,'r:2 D4:2 F4:1 E4:1 D4:2 | r:2 E4:2 C#4:4',.4,g=.6,cp=2); c.mel(I('ce'),32,'A5:1 D6:1.5 E6:.5 F6:1 | r:4 | A5:1 C6:1.5 D6:.5 F6:1 | r:4',.35,g=.34); c.mel(I('hn'),48,'G3:1 Bb3:1 D4:2 | F4:2 D4:2 | E4:4 | C#4:4',.5,g=.62,cp=2); c.mel(I('hp'),0,'D3:2 A3:2 F4:4 | Bb2:2 F3:2 D4:4 | G2:2 D3:2 Bb3:4 | A2:2 E3:2 C#4:4',.4,g=.5)
-    c.hit(P+'susCymb1-bow-1.wav',14,.07,.7,.4); c.hit(P+'susCymb1-bow-3.wav',46,.08,.7,-.4); troll(c,60,4,45,.05,.45,.5); c.done('waiting',-18.5)
+        x=.5-.5*np.cos(2*np.pi*(i+4)/16.); v=.06+.94*x**1.4; c.hit(VP+'varWood/wood_click_f.wav',i,.34*v,.5-.25*x,-.25,r=.82); c.hit(VP+'varWood/wood_click_mp.wav',i+.5,.2*v,.5-.25*x,.25,r=.66); c.hit(VP+'varWood/log_drum/'+sorted(f for f in os.listdir(V+VP+'varWood/log_drum') if f.endswith('.wav'))[1],i,.1*v,.5,-.1,r=.6)
+        if i%8 in(0,4): bd(c,i,.4,.55);bd(c,i+.34,.26,.42)
+    pad(c,cs,0,.34,center=55,g=.6,swell=(.5,1,.6)); pad(c,cs[4:],0,.36,parts=('ch','oo'),center=57,g=.34,cello=False,bass=None,swell=(.4,1,.5)); c.note(I('cb'),0,64,38,.35,g=.5)
+    c.mel(I('hn'),16,'G3:2 Bb3:2 D4:4 | C#4:4 A3:4',.45,g=.75,cp=2,swell=(.6,1,.7)); c.mel(I('vc'),32,'A3:2 D4:3 E4:1 F4:2 | C4:3 A3:1 F3:4',.55,g=.8,swell=(.7,1,.8)); c.mel(I('hn'),48,'G3:2 Bb3:2 Eb4:4 | E4:3 C#4:1 A3:4',.6,g=.8,cp=3,swell=(.6,1,.8)); c.mel(I('hp'),0,'D2:4 A2:4 | Bb2:4 F2:4 | G2:4 D3:4 | A2:4 E2:4 | D2:4 A2:4 | F2:4 C3:4 | Eb2:4 Bb2:4 | A2:4 E2:4',.45,g=.5)
+    troll(c,58,6,45,.05,.6,.6); c.hit(P+'susCymb1-bow-1.wav',26,.08,.7,.4,r=.6); c.done('waiting',-18)
 def shaft(): # The Drop, upper stops: sneaking
     c=Cue(112,64,loop=True,tail=3,seed=91,hall=Hall(1.9)); cs=chords('Dm:8 Dm:8 Eb:4 Dm:4 Bb:4 A:4 Dm:8 Gm:8 Eb:4 Bb:4 A7:8')
     ostc(c,'vcsp',cs,0,(0,0,3,0,7,0,3,0),.5,36,.55,.62,(1,.5,.75,.5,.85,.5,.75,.6)); ostc(c,'cbpz',cs,0,(0,None,None,0,None,None,0,None),.5,31,.6,.85)
@@ -150,7 +149,7 @@ def deep(): # The Drop, lower stops: they know you're here
     for b in(0,16,32,48): crash(c,b,.3,.4,'crash_hit_ff_loose')
     swellc(c,32,.22,2.5); swellc(c,64,.22,2.5); c.done('deep',-15)
 def boss(): # the Heavy Bruiser
-    c=Cue(100,80,loop=True,tail=4,seed=93,hall=Hall(2.3)); 
+    c=Cue(100,80,loop=True,tail=5,seed=93,hall=Hall(2.7)); 
     rif=((0,38,1.),(1.5,38,.9),(3,34,1.)); H=chords('Dm:8 Bb:4 A:4 Dm:8 Gm:4 Eb:4 Dm:8 Eb:4 Bb:4 Gm:4 Eb:4 A:4 A7:4 Dm:8 Bb:4 A:4')
     def bar(b,m,v=1.,g=.85): dun(c,b,m,v,g,cr=.9); dun(c,b+1.5,m,v*.9,g*.8,cr=.5); dun(c,b+3,m-4 if m in(38,43) else m,v,g*.9,cr=.9)
     for k in range(0,20): 
@@ -160,36 +159,28 @@ def boss(): # the Heavy Bruiser
         bar(k*4,m)
     ost(c,'vcsp',0,80,(0,0,0,12,0,0,11,0),.25,.75,.5,(1,.55,.7,.75),root=38); ost(c,'vnsp',16,16,(0,1,0,3,0,1,0,-1),.25,.7,.42,(1,.6,.7,.6),root=74); ost(c,'vasp',48,32,(0,1,0,3,0,1,0,-1),.25,.75,.5,(1,.6,.7,.6),root=62)
     c.mel(I('tb'),16,'D3:1.5 F3:.5 A3:2 | G#3:1 A3:1 F3:2 | Bb3:1.5 A3:.5 G3:2 | G3:1 F3:1 Eb3:2',.95,g=.8,cp=3,sp=.15); c.mel(I('hn'),16,'D4:1.5 F4:.5 A4:2 | G#4:1 A4:1 F4:2 | Bb4:1.5 A4:.5 G4:2 | G4:1 F4:1 Eb4:2',.9,g=.6,cp=3,sp=.15)
+    cl=chords('Dm:8 Dm:8 Dm:8 Gm:4 Eb:4'); pad(c,cl,0,.7,parts=('ch','ch'),center=50,n=3,g=.42,lo=41,hi=66,cello=False,bass=None,swell=(.8,1,.85)); pad(c,cl,0,.65,parts=('vatr','vntr'),center=58,g=.34,lo=50,hi=74,cello=False,bass=None)
+    c.mel(I('va'),0,'D4:3 Eb4:1 | D4:2 C#4:2 | D4:3 F4:1 | E4:2 C#4:2',.75,g=.7); c.mel(I('vc'),0,'D3:3 Eb3:1 | D3:2 C#3:2 | D3:3 F3:1 | E3:2 C#3:2',.8,g=.7); c.mel(I('vn'),64,'A5:2 F5:2 | A5:1.5 Bb5:.5 A5:2 | Bb5:2 F5:1 D5:1 | C#5:4',.85,g=.55)
     # the floor drops out, then he gets up again
     c.note(I('vntr'),32,8,86,.2,g=.45,swell=(.2,1,.6)); c.note(I('cb'),32,8,38,.5,g=.8); c.mel(I('bn'),33,'D3:1 Eb3:1 D3:2 r:1 A2:1 D3:1',.6,g=.7); c.hit(VP+'varMetal/Gong/gong_scrape_1.wav',34,.16,.6); snroll(c,37,3,.05,.8,.36); troll(c,36,4,38,.1,1.,.7); swellc(c,40,.4,2.4)
     c.mel(I('tpv'),40,'Eb5:2 Bb4:1 G4:1 | F5:2 D5:1 Bb4:1 | G5:2 D5:1 Bb4:1 | Bb5:2 G5:1 Eb5:1 | A5:3 G5:1 | E5:1 G5:1 Bb5:1 C#6:1 | D6:4 | A5:2 F5:2 | Bb5:2 F5:1 D5:1 | C#5:4',.92,g=.6,cp=2,sp=.15); c.mel(I('vn'),40,'Eb5:2 Bb4:1 G4:1 | F5:2 D5:1 Bb4:1 | G5:2 D5:1 Bb4:1 | Bb5:2 G5:1 Eb5:1 | A5:3 G5:1 | E5:1 G5:1 Bb5:1 C#6:1 | D6:4 | A5:2 F5:2 | Bb5:2 F5:1 D5:1 | C#5:4',.85,g=.6)
     pad(c,chords('Eb:4 Bb:4 Gm:4 Eb:4 A:4 A7:4 Dm:8 Bb:4 A:4'),40,.8,parts=('ch','ch'),center=60,g=.42,cello=False,bass=None)
     for k in range(20):
         if k in(8,9): continue
-        b=k*4; [taiko(c,b+o,v,.75,p) for o,v,p in((0,1,-.2),(.75,.5,.3),(1.5,.9,-.2),(2.25,.45,.3),(2.5,.6,.3),(3,1,-.2),(3.5,.6,.2),(3.75,.7,.3))]; c.hit(P+'Anvil_Hit1_v2_Sum.wav',b+2,.12,.4,.4)
+        b=k*4; [taiko(c,b+o,v*.85,.5,p) for o,v,p in((0,1,-.2),(.75,.45,.3),(1.5,.9,-.2),(2.25,.4,.3),(2.5,.5,.3),(3,1,-.2),(3.5,.5,.2),(3.75,.6,.3))]; [timp(c,b+o,q,v,.55,.6) for o,q,v in((0,38,.9),(1.5,38,.7),(3,45,.8),(3.5,45,.6))]; c.hit(P+'Anvil_Hit1_v2_Sum.wav',b+2,.05,.6,.4)
     for b in(0,16,40,56,64): crash(c,b,.42)
     c.done('boss',-13.5)
 def victory():
     c=Cue(116,16,tail=5,seed=101,hall=Hall(2.6)); swellc(c,0.01,.01,1.); c.mel(I('tpst'),0,'D5:.5! D5:.25 D5:.25 D5:.5! F#5:.5',.9,g=.6,cp=2,sp=.15); c.mel(I('hnst'),0,'D4:.5 D4:.25 D4:.25 D4:.5 F#4:.5',.9,g=.6,cp=3); snroll(c,0,2,.2,.8,.34); swellc(c,2,.3,1.4)
     cs=chords('D:3 Bb:2 C:2 D:7'); mel='A5:1.5 F#5:.5 A5:1 | Bb5:1 F5:1 | C6:1 G5:.5 Bb5:.5 | A5:1 D6:6'; tutti(c,2,mel,cs,.9,.9); crash(c,2,.6);boom(c,2,.6);crash(c,9,.6);boom(c,9,.8);gliss(c,9,1.6,62,98,[2,6,9],.6,.5); timp(c,2,38,.9);timp(c,5,46,.9);timp(c,7,48,.9);troll(c,9,3,38,.9,.3,.7); chimes(c,9.5,.14,'windchimes_fastAsc1'); c.done('victory',-14)
-def sparklers(): # show, part one: quick and bright, in three
-    c=Cue(176,96,loop=True,tail=2.5,seed=111,hall=Hall(1.9)); one='G:3 G:3 Em:3 C:3 G:3 D:3 G:3 D:3'; cs=chords(' '.join([one,'G:3 Bm:3 Em:3 C:3 Am:3 D:3 G:3 D:3','Eb:6 Bb:6 F:6 D:6',one.replace('G:3 D:3 G:3 D:3','Am:3 D:3 G:3 D7:3')]))
-    m1='G5:1 B5:1 D6:1 | G5:2 D5:1 | E5:1 G5:1 B5:1 | C6:2 A5:1 | B5:1 G5:1 D5:1 | F#5:1 A5:1 C6:1 | B5:2 G5:1 | A5:3'; m2='B5:1 A5:1 G5:1 | F#5:2 D5:1 | G5:1 F#5:1 E5:1 | C5:2 E5:1 | A5:1 G5:1 E5:1 | D5:1 F#5:1 A5:1 | G5:2 B5:1 | D6:3'; m4='G5:1 B5:1 D6:1 | G5:2 D5:1 | E5:1 G5:1 B5:1 | C6:2 A5:1 | E5:1 A5:1 C6:1 | A5:1 F#5:1 D5:1 | G5:2 B5:1 | A5:3'
-    for (t,d,r,pcs,ba) in cs:
-        for k in range(int(d//3)):
-            q=t+3*k; c.note(I('cbpz'),q,1,low(r if k%2==0 else (r+7)%12,31),.6,g=.8); v3=lead([(0,0,r,pcs,ba)],59,3,52,80)[0]
-            for o in(1,2): [c.note(I('vapz'),q+o,.3,m,.45,g=.36) for m in v3]
-    for b,m,ins in((0,m1,('flst','gl')),(24,m2,('flst','clst')),(72,m4,('flst','vnsp','gl'))):
-        for i_ in ins: c.mel(I(i_),b,m,.6,tr=0 if i_!='gl' else 12 if False else 0,g={'flst':.55,'gl':.14,'clst':.45,'vnsp':.6}[i_])
-        c.mel(I('vnpz'),b,m,.5,g=.42)
-    ost(c,'vnsp',24,24,(0,2,4,5,4,2),.5,.4,.26,(1,.6,.7,.8,.6,.7),root=74)
-    c.mel(I('hn'),48,'G4:3 Bb4:3 | F4:3 D4:3 | C4:3 F4:3 | F#4:3 A4:3',.65,g=.62,cp=3,sp=.1); c.mel(I('vn'),48,'Bb4:3 G5:3 | F5:3 D5:3 | A5:3 C6:3 | A5:3 F#5:3',.65,g=.6); pad(c,cs[16:20],0,.42,center=60,g=.4)
-    for k in range(4): gliss(c,48+6*k+3,2.6,62,93,[[7,10,3],[10,2,5],[5,9,0],[2,6,9]][k],.5,.34)
-    for k in range(32):
-        tri(c,k*3,.07); c.hit(VP+'varWood/tambourine_Down.wav',k*3+2,.06,.3,.4)
-        if k%8==7: c.hit(VP+'varWood/tambourine_shake.wav',k*3,.05,.3,.4)
-    for b in(48,72): crash(c,b,.2,.4,'crash_hit_mp_loose'); timp(c,b,43,.6,.6)
-    c.done('sparklers',-16)
+def sparklers(): # the show opens: the main tune, walking tall
+    c=Cue(108,64,loop=True,tail=4,seed=111,hall=Hall(2.4)); A=chords(CHA); B=chords('Bm:4 G:4 D/F#:4 A:4 Bm:4 G:4 Em7:4 A:4')
+    ostc(c,'vcsp',A+[(t+32,d,r,p,ba) for t,d,r,p,ba in B],0,(0,0,7,0,12,0,7,0),.5,36,.55,.55,(1,.55,.75,.55)); ostc(c,'vasp',A,0,(0,7,3,7),.5,57,.45,.32,(1,.6,.7,.6))
+    c.mel(I('hn'),0,THA,.7,tr=-12,g=.95,cp=3,sp=.14); c.mel(I('vc'),0,THA,.6,tr=-12,g=.55); pad(c,A,0,.42,center=60,g=.42,swell=(.8,1,.85))
+    m='F#5:1.5 E5:.5 D5:2 | B4:1 D5:1 G5:2 | F#5:1.5 A5:.5 D5:2 | E5:1 C#5:1 A4:2 | F#5:1.5 E5:.5 D5:2 | G5:1 B5:1 D5:2 | E5:1 G5:1 B5:2 | A5:4'; c.mel(I('vn'),32,m,.75,g=.85); c.mel(I('va'),32,m,.65,tr=-12,g=.5); c.mel(I('tpv'),48,'F#4:1.5 E4:.5 D4:2 | G4:1 B4:1 D5:2 | E4:1 G4:1 B4:2 | A4:4',.75,g=.55,cp=2,sp=.12); pad(c,B,32,.55,parts=('hn','hn'),center=54,g=.36,lo=47,hi=67,cello=False,bass='tu'); pad(c,B,32,.5,center=60,g=.4)
+    for k in range(16):
+        b=4*k; r=[38,47,43,45,42,43,46,38,47,43,42,45,47,43,40,45][k]; timp(c,b,r,.7,.6); timp(c,b+2,r,.45,.45); bd(c,b,.55,.55); [sn(c,b+o,v,.24) for o,v in((1,.4),(2.5,.3),(3,.45),(3.5,.35),(3.75,.35))]
+    crash(c,0,.32);crash(c,32,.38);swellc(c,32,.25,2.2);swellc(c,64,.25,2.2); c.done('sparklers',-15.5)
 def comets(): # show, part two: the theme takes off
     c=Cue(118,80,loop=True,tail=4,seed=112,hall=Hall(2.6)); A=chords(CHA);B=chords(CHB); Z=chords('G:4 A:4 Bb:4 C:4')
     ost(c,'vasp',0,80,(0,7,12,7),.5,.5,.42,(1,.6,.8,.6),root=50); ost(c,'vcsp',0,80,(0,None,0,0),.5,.55,.5,(1,.6,.7),root=38)
@@ -206,15 +197,13 @@ def crests(): # show, part three: the sky goes quiet
     c.mel(I('sv'),0,'F#4:2 B4:1 | D5:2 B4:1 | A4:1 D5:1 F#5:1 | E5:3 | D5:2 F#5:1 | G5:2 D5:1 | E5:1 D5:1 B4:1 | C#5:3',.45,g=.75); c.mel(I('vc'),24,'B3:2 D4:1 | C#4:2 E4:1 | A3:2 C#4:1 | D4:3 | G3:1 B3:1 E4:1 | D4:2 Bb3:1 | A3:2 F#3:1 | E3:3',.55,tr=12,g=.8); c.mel(I('fl'),48,'F#5:2 B5:1 | D6:2 B5:1 | A5:1 F#5:1 D5:1 | E5:3 | D5:2 B4:1 | G5:2 E5:1 | F#5:3 | C#5:3',.5,g=.55); c.mel(I('oo'),24,'D5:3 C#5:3 A4:3 B4:3 G4:3 G4:3 A4:3 A4:3',.35,g=.3)
     for b in(11,23,35,47,59): c.mel(I('ce'),b,'F#6:.5 B6:.5',.3,g=.22)
     chimes(c,0,.07); chimes(c,24,.07); c.done('crests',-19.5)
-def kyber(): # show, part four: crystals
-    c=Cue(72,64,loop=True,tail=7,seed=114,hall=Hall(4.,1.2)); cs=chords('Dl:8 Bb:8 Dl:8 Eb:4 F:4 | Bm:8 G:8 Em7:8 Bb:4 C:4')
-    pad(c,cs,0,.4,parts=('oo','ch'),center=62,n=4,g=.42,cello=True,bg=.42,swell=(.5,1,.6)); pad(c,cs,0,.22,center=66,g=.36,swell=(.5,1,.6),bass=None,cello=False)
-    arp(c,cs,0,'ce',pat=(0,3,5,2,4,6,1,5),step=.5,base=74,v=.32,g=.3,span=7); arp(c,cs[4:],0,'vb',pat=(0,2,4,3),step=1,base=62,v=.4,g=.32,span=5)
-    c.mel(I('hn'),16,'r:1 A3:1 E4:3 F#4:1 G#4:2 | G4:2 Bb4:2 A4:2 F4:2',.42,g=.6,cp=2); c.mel(I('fl'),32,'F#5:3 E5:.5 D5:.5 B4:4 | D5:3 B4:.5 A4:.5 G4:4 | G5:3 F#5:.5 E5:.5 B4:4 | F5:2 D5:2 G5:2 E5:2',.5,g=.5); c.mel(I('sv'),48,'B4:4 E5:4 | D5:4 C5:4',.4,g=.4)
-    for b in(0,32): gong(c,b,.2,'p',.7)
-    for b in(8,24,40,56): c.hit(P+f'susCymb1-bow-{1+b//16}.wav',b,.07,.8,.5 if b%16 else -.5)
-    for b in(0,16,32,48): chimes(c,b+3,.06); boom(c,b,.22)
-    c.done('kyber',-18.5,1.2)
+def kyber(): # show, part four: deep and slow, a cello under a wall of voices
+    c=Cue(66,64,loop=True,tail=8,seed=114,hall=Hall(4.2,1.2)); cs=chords('Bm:8 G:8 D:8 A:8 Bm:8 Em7:8 G:8 F#sus:4 F#:4')
+    pad(c,cs,0,.48,parts=('ch','ch','oo'),center=57,n=4,g=.5,lo=45,hi=74,cello=False,bass=None,swell=(.6,1,.7)); pad(c,cs,0,.42,center=59,g=.62,swell=(.55,1,.65),bg=.6)
+    c.mel(I('vc'),0,'B3:3 C#4:1 D4:4 | B3:2 D4:2 G3:4 | A3:3 B3:1 F#4:4 | E4:3 C#4:1 A3:4',.6,g=.95,swell=(.75,1,.85)); t='F#4:3 G4:1 F#4:4 | E4:2 G4:2 B4:4 | D5:3 B4:1 G4:4 | B4:2 C#5:2 A#4:4'; c.mel(I('hn'),32,t,.6,g=.75,cp=3,sp=.12,swell=(.7,1,.85)); c.mel(I('vn'),32,t,.6,g=.7,swell=(.7,1,.85)); c.mel(I('vc'),32,t,.55,tr=-12,g=.6)
+    arp(c,cs,0,'hp',pat=(0,2,3,4,5,4,3,2),step=1,base=47,v=.4,g=.42,span=6); arp(c,cs[4:],0,'vb',pat=(0,2,1,3),step=2,base=57,v=.35,g=.22,span=4)
+    for b in(0,16,32,48): boom(c,b,.3); timp(c,b,[47,38,47,43][b//16],.4,.5)
+    gong(c,0,.22,'p',.7);gong(c,32,.28,'mf',.7); troll(c,28,4,45,.05,.5,.5); swellc(c,32,.16,2.8); c.hit(P+'susCymb1-bow-3.wav',14,.07,.8,-.4,r=.6); c.done('kyber',-17.5,1.15)
 def legends(): # show, part five: giants in the sky
     c=Cue(96,64,loop=True,tail=4,seed=115,hall=Hall(2.8)); cs=chords('Dm:4 Bb:4 C:4 Dm:4 Gm:4 Dm/F:4 Eb:4 A:4 Bb:4 C:4 Am:4 Dm:4 Gm:4 C:4 Bb:2 C:2 D:4')
     m='D4:1.5 A3:.5 D4:1 F4:1 | F4:1.5 E4:.5 D4:2 | E4:1.5 C4:.5 E4:1 G4:1 | F4:.5 E4:.5 D4:3 | G4:1.5 D4:.5 G4:1 Bb4:1 | A4:1.5 G4:.5 F4:2 | G4:1 Bb4:1 Eb4:2 | E4:4'; m2='F4:1 Bb4:1 D5:2 | E5:1.5 D5:.5 C5:2 | C5:1 A4:1 E4:2 | F4:1 A4:1 D5:2 | D5:1.5 C5:.5 Bb4:2 | E4:1 G4:1 C5:2 | D5:2 E5:2 | F#5:4'
@@ -227,12 +216,13 @@ def legends(): # show, part five: giants in the sky
 def topthree(): # three names, five seconds apart: each one higher
     c=Cue(120,30,tail=5,seed=116,hall=Hall(2.8)); 
     for k,(r,q) in enumerate(((-4,.78),(-2,.88),(0,1.))):
-        b=k*10; tr=r; crash(c,b+2,.4+.15*k);boom(c,b+2,.5+.25*k); snroll(c,b,2,.15,.85,.36); swellc(c,b+2,.3,1.0 if k==0 else 1.4); troll(c,b,2,38+tr if 38+tr>=38 else 50+tr,.2,.9,.6)
+        b=k*10; tr=r; (crash(c,b+2,.4+.15*k) if k<2 else gong(c,b+2,.5)); boom(c,b+2,.5+.3*k); snroll(c,b,2,.15,.85,.36); (swellc(c,b+2,.3,1.0 if k==0 else 1.4) if k<2 else None); troll(c,b,2,38+tr if 38+tr>=38 else 50+tr,.2,.9,.6)
         c.mel(I('tpst'),b+2,'A4:.5! A4:.25 A4:.25 A4:.5 D5:.5 F#5:.5 D5:.5',q,tr=tr,g=.6,cp=2,sp=.15); c.mel(I('tpv'),b+5,'A5:4' if k<2 else 'A5:1 B5:.5 C#6:.5 D6:5',q,tr=tr,g=.62,cp=2,sp=.15); c.mel(I('hn'),b+2,'A3:1 A3:.5 D4:.5 F#4:.5 D4:.5 F#4:4',q,tr=tr,g=.75,cp=3,sp=.12)
         x=[(t,d,(p+tr)%12,[(z+tr)%12 for z in pc],(a+tr)%12) for t,d,p,pc,a in chords('D:3 G:1 D:4' if k<2 else 'D:3 G:1 A:1 D:5')]; pad(c,x,b+2,q*.85,parts=('tb','tb','hn'),center=54,g=.42,lo=43,hi=67,cello=False,bass='tu'); pad(c,x,b+2,q*.8,center=64,g=.55); 
-        gliss(c,b+5,1.4,60,96,[(z+tr)%12 for z in(2,6,9)],.6,.42); timp(c,b+2,50+tr if 50+tr<57 else 38,.9); 
+        if k<2: gliss(c,b+5,1.4,60,96,[(z+tr)%12 for z in(2,6,9)],.6,.42)
+        timp(c,b+2,50+tr if 50+tr<57 else 38,.9); 
         for o in(5,5.5,6,6.25,6.5): timp(c,b+o,38 if tr==0 else 50+tr,.7,.6)
-        if k==2: pad(c,x,b+2,.8,parts=('ch','ch'),center=64,g=.4,cello=False,bass=None); crash(c,b+7,.7);boom(c,b+7,1.); chimes(c,b+7,.16,'windchimes_fastAsc1')
+        if k==2: pad(c,x,b+2,.8,parts=('ch','ch'),center=64,g=.4,cello=False,bass=None); boom(c,b+7,1.3); gong(c,b+7,.55); troll(c,b+7,4,38,1.,.2,.9); [taiko(c,b+7+o,v) for o,v in((0,1.),(1,.6),(1.5,.7),(2,.9))]; c.mel(I('ch'),b+7,'D5+A4+F#4:4',1.,g=.5)
     c.done('topthree',-14,1.05)
 def heartbeat(): # show, part six: here it comes. 32 seconds that only ever climb, straight into the rocket
     c=Cue(120,64,tail=3,seed=117,hall=Hall(2.6)); L=64
@@ -261,8 +251,9 @@ def finale(): # everything at once
         if k%2==0: crash(c,b,.42 if k%4==0 else .26)
     for b in(32,64,96): swellc(c,b,.35,2.4)
     boom(c,0,.7);boom(c,32,.8);boom(c,64,.8); gliss(c,30,2,60,98,D_,.6,.4);gliss(c,62,2,60,98,D_,.6,.4); c.done('finale',-13)
-def ending(): # Happy New Year: the last chord, and one small star afterwards
-    c=Cue(92,20,tail=8,seed=119,tmap=[(0,104),(6,84),(20,72)],hall=Hall(3.4)); cs=chords('Bb:3 C:3 D:9'); mel='F5:1 Bb5:1 D6:1 | E5:1 G5:1 C6:1 | D6:8'; tutti(c,0,mel,cs,.95,.95); pad(c,cs,0,.9,parts=('ch','ch'),center=64,g=.5,cello=False,bass=None); crash(c,0,.6);boom(c,0,.8);swellc(c,6,.5,2.4);crash(c,6,.85);boom(c,6,1.1);gong(c,6,.45); troll(c,3,3,48,.3,1.,.8);troll(c,6,7,38,1.,.15,.9);gliss(c,6,2,62,98,[2,6,9],.7,.5)
-    c.mel(I('ce'),15,'A5:.5 D6:.75 E6:.25 F#6:3',.42,g=.4); c.mel(I('gl'),15,'A5:.5 D6:.75 E6:.25 F#6:3',.3,g=.09); pad(c,chords('D:4'),15,.2,center=69,g=.4,swell=(.4,1,.2)); c.done('ending',-14,1.1)
+def ending(): # Happy New Year: the last climb, the last chord, then voices on their own, fading out
+    c=Cue(92,36,tail=10,seed=119,tmap=[(0,100),(6,80),(12,66),(36,58)],hall=Hall(4.2)); cs=chords('Bb:3 C:3 D:8'); mel='F5:1 Bb5:1 D6:1 | E5:1 G5:1 C6:1 | D6:7'; tutti(c,0,mel,cs,.95,.95); pad(c,cs,0,.95,parts=('ch','ch'),center=62,g=.6,cello=False,bass=None); crash(c,0,.45);boom(c,0,.8);swellc(c,6,.45,2.4);crash(c,6,.55);boom(c,6,1.2);gong(c,6,.5); troll(c,3,3,48,.3,1.,.8);troll(c,6,7,38,1.,.1,.9)
+    v=chords('G:4 D/F#:4 Bb:3 C:3 D:10'); pad(c,v,13,.6,parts=('ch','ch','oo'),center=57,n=4,g=.62,lo=45,hi=76,cello=False,bass=None,swell=(.8,1,.75)); pad(c,v[:4],13,.3,center=57,g=.42,swell=(.8,1,.6)); c.mel(I('ch'),13,'B4:1.5 A4:.5 G4:2 | F#4:2 A4:2 | F4:1 Bb4:2 | G4:1 C5:2',.85,g=.62,swell=(.8,1,.85)); c.mel(I('hn'),21,'D4:3 E4:3',.4,g=.5,cp=2)
+    c.mel(I('ch'),27,'D5:9',.7,g=.6,swell=(1,.8,.45,.15,0)); c.note(I('ch'),27,9,62,.6,g=.55,swell=(1,.8,.45,.15,0)); c.note(I('vc'),27,9,50,.4,g=.6,swell=(1,.8,.45,.15,0)); c.note(I('va'),27,9,66,.35,g=.45,swell=(1,.8,.4,.1,0)); bd(c,27,.35,.5); c.done('ending',-15,1.15)
 if __name__=='__main__':
     for n in sys.argv[1:]: globals()[n]()
