@@ -271,7 +271,7 @@
         return { rev };
       });
       if (out.skip) { state = 'idle'; return false; }
-      if (out.conflict) { state = 'idle'; await conflict(out.conflict); return false; }
+      if (out.conflict) { state = 'idle'; busy = false; await conflict(out.conflict); return false; } // not busy: keeping this device's game uploads it now
       const nm = meta();
       if (nm && nm.uid === m.uid) { nm.rev = out.rev; nm.at = ms; setMeta(nm); }
       // Played on while it uploaded: send the newer save too.

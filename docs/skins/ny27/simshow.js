@@ -1,0 +1,16 @@
+// runs the show's plan without a screen: what goes up, when, and does it land on the music?
+const fs=require('fs');const P=JSON.parse(fs.readFileSync('show6.json'));const SCOJ=JSON.parse(fs.readFileSync('score.json'));
+const run=(full,mix,FULL=1e6)=>{let clock=0;const B=[],M=[],N=[];const el=()=>({style:{},textContent:'',append(){},animate(){return{}},getContext:()=>({}),clientWidth:800,clientHeight:400,offsetWidth:50});
+const show={S:{},wake(){},clear(){},spark(){},shell:o=>B.push([clock-(o.l||0)+(o.t||.9),o.kind,o.x??.5,o.z||1,o.y]),boom:(x,y,k,c,z)=>B.push([clock,k,x,z,y])};
+const env={FW:{make:()=>show,calm:true,ms:()=>16,PAL:['#ffcf4a','#ff5d8f','#4de0d0','#ff8a3d','#b98cff','#fff']},City:()=>({mode(){},scr(){},tops:()=>[],size(){},draw(){},flash(){},H:()=>400,W:()=>800}),Smoke:()=>({clear(){},n:()=>0}),TIER:0,innerWidth:1200,document:{createElement:el},performance:{now:()=>clock*1000},ResizeObserver:class{observe(){}},setTimeout:()=>0,flameAt(){},requestAnimationFrame(){},R:Math.random};
+const CFG={names:[],pts:[2,10,20,40,60,50,150],mix,full:FULL,top:Array.from({length:25},(_,i)=>'P'+i),mus:(n,o)=>M.push([+(clock-(o&&o.from||0)).toFixed(3),n,clock]),onplay(){}};
+const src=P.show.replace(/^\/\/[^\n]*\n/,'')+';const nu0=nameUp;return{play:playShow,step:t=>{const rd=t-T;T=t;while(plan.length&&plan[0][0]<=T){const q=plan.shift();q[1](T-q[0])}},len:()=>len,left:()=>plan.length}';
+const f=new Function(...Object.keys(env),'g','CFG',src)(...Object.values(env),el,CFG);f.play(full);const L=f.len();let ov=0;for(clock=0;clock<L+7;clock+=1/60)f.step(clock);
+// how far is each burst from the nearest hit or note of whatever is playing
+const d=[];for(const b of B){const m=M.filter(q=>q[2]<=b[0]+.02).pop();if(!m)continue;const s=SCOJ[m[1]];const pos=b[0]-m[0];const q=s.l?((pos%s.l)+s.l)%s.l:pos;let e=9;for(const h of [...s.h.map(x=>x[0]),...s.m.map(x=>x[0]),s.l||99])e=Math.min(e,Math.abs(h-q));d.push([e,b,m[1]])}
+return{L,B,M,d}};
+const K=k=>k==='crackle'?'Sparkler':['peony','ring','saturn','swirl','palm','willow'].includes(k)?'Rocket/Burst':k==='comet'?'Comet':k==='kyber'?'Kyber':'Picture';
+for(const [n,full,mix] of [['short, usual mix',0,[2620,2410,1150,996,422,648,311]],['10 min, usual',1,[2620,2410,1150,996,422,648,311].map(x=>x*20)],['short, nobody bought pictures',0,[900,600,10,5,0,0,0]],['10 min, lots of pictures',1,[3000,3000,2000,1000,900,900,4000].map(x=>x*9)]]){const r=run(full,mix);console.log('\n== '+n,'length',r.L.toFixed(0),'bursts',r.B.length,'music',r.M.map(m=>m[1]+'@'+m[0]).join(' '));
+const on=r.d.filter(x=>x[0]<.045).length;console.log('  within 45ms of a note or hit:',(on/r.d.length*100).toFixed(0)+'%');
+const parts=full?10:6;for(let i=0;i<parts;i++){const a=r.L*i/parts,b=r.L*(i+1)/parts;const c={};r.B.filter(x=>x[0]>=a&&x[0]<b).forEach(x=>{const k=K(x[1]);c[k]=(c[k]||0)+1});console.log('  ',a.toFixed(0)+'-'+b.toFixed(0)+'s',JSON.stringify(c))}
+console.log('  pictures',r.B.filter(x=>K(x[1])==='Picture').map(x=>x[1]+'@'+x[0].toFixed(0)).join(' '));const ts=r.B.map(x=>x[0]).sort((a,b)=>a-b);let g=0,ga=0;for(let i=1;i<ts.length;i++)if(ts[i]-ts[i-1]>g){g=ts[i]-ts[i-1];ga=ts[i-1]}console.log('  longest empty sky',g.toFixed(1)+'s at',ga.toFixed(0));let mx=0;for(const t of ts)mx=Math.max(mx,ts.filter(q=>q>=t&&q<t+1).length);console.log('  busiest second',mx)}

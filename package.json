@@ -4,7 +4,7 @@
   "private": true,
   "description": "A turn-based Star Wars card battler: collect heroes and ships, build squads, fight campaign battles.",
   "scripts": {
-    "test": "node tests/sim.test.js",
+    "test": "node tests/sim.test.js && node tests/saves.test.js",
     "build": "node scripts/build.js",
     "art": "node scripts/art-manifest.js"
   }

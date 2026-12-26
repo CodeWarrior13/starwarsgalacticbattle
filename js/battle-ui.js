@@ -52,6 +52,9 @@
       // Ultimate previews from the Collection always start at 1× so the whole
       // ultimate plays out; the speed button still works there for that preview.
       if (this.params && this.params.type === 'preview') return this.previewSpeed || 1;
+      // A battle can set a top speed (params.maxSpeed): the event's fights stop at 2× so every sound lands on its hit.
+      const top = this.params && this.params.maxSpeed;
+      if (top) return Math.min(top, this.prefs.eventSpeed || this.prefs.speed || 1);
       return this.prefs.speed || 1;
     },
 
@@ -712,6 +715,7 @@
 
     cycleSpeed() {
       if (this.params && this.params.type === 'preview') this.previewSpeed = this.speed >= 3 ? 1 : this.speed + 1;
+      else if (this.params && this.params.maxSpeed) { this.prefs.eventSpeed = this.speed >= this.params.maxSpeed ? 1 : this.speed + 1; savePrefs(this.prefs); }
       else { this.prefs.speed = this.speed >= 3 ? 1 : this.speed + 1; savePrefs(this.prefs); }
       document.documentElement.style.setProperty('--speed', this.speed);
       const btn = $('[data-speed]', this.view);

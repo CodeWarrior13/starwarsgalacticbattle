@@ -38,4 +38,4 @@ Jar Jar's rework is live since Dec 25 but stays OUT of these notes (owner's call
 - Each lantern pours its light into the quest rocket.
 - January 8 to 10 are catch-up days: everything stays open except the stall and double credits.
 - Buy 1, 10, 50, 100 or as many fireworks as you can afford in one tap. (New sounds and music go with the event too.)
-- FIXED | Extra safety for your saved game. (Already live. The owner must say yes on the New Year page before this line goes in the game: remind them.)
+(Added to the 2.7 log on Dec 26 with the owner's yes: "Extra safety for your saved game.")

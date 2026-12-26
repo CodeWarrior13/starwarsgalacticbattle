@@ -82,6 +82,7 @@
         'NEW|Card skins: 23 new looks in Luthen\'s Gallery, from Hoth Pilot Luke to Grogu\'s Snack. Try one on next to the normal card, buy it with Beskar or Kyber, and equip it. A skin never changes a card\'s stats.',
         'IMPROVED|Search boxes stay above the on-screen keyboard on phones and tablets.',
         'IMPROVED|Cards in your Collection lean toward your mouse on PC, with a soft glow underneath.',
+        'FIXED|Extra safety for your saved game.',
       ],
     },
     {
