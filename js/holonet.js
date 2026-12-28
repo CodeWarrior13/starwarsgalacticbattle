@@ -7439,6 +7439,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       // 2.7: what a pilot answered when they were asked to do something. While that's on its way, nobody chats over it.
       if (HN.bact27 && (m.pr || m.rc || m.gx || m.p)) continue; // cards and votes have their own answers
       if (m.h && !HN.bact27) continue;
+      if (HN.tac27 && m.a && HN.tac27.has(gid, m)) continue; // a game plan gets its own answers (js/guild27.js)
       if (HN.bact27 && !m.a) { if (Array.isArray(m.ba) && m.ba.length) { const L = HN.bact27.linesFor(gid, m); out.push(...L.out); if (L.next && (!next || L.next < next)) next = L.next; continue; }
         const q = HN.bact27.asked(gid, m.t); if (q === 'react' || (q && now - m.ts < 15000)) continue; }
       const here = crew.filter((u) => joinOf.get(u) < m.ts); if (!here.length) continue;
@@ -9415,6 +9416,12 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
   const rewardFor = (rank) => LB_REWARD.find((r) => rank >= r.from && rank <= r.to) || null;
   const rewardText = (r) => `${r.card && D.UNIT_MAP[r.card] ? `${D.UNIT_MAP[r.card].name} · ` : ''}${fmt(r.beskar)} Beskar · ${A.TIER[r.puck].label} puck${r.frame ? ` · ${SO.FRAMES[r.frame].name} frame` : ''}`;
   // 25 bots per season, climbing as the season goes on.
+  // From Dec 28, 2026 the best pilots on the ladder play for first: they climb every day and finish the season between
+  // 2,500 and 3,640, so first place has to be defended. The season that was already running gets there step by step.
+  const LADDER_FROM = 744, LADDER_AT = Date.UTC(2026, 11, 28, 5);
+  const keen26 = (season, frac, i, was) => { if (season < LADDER_FROM || i > 30) return 0; const end = 3640 - i * 42 - (i > 2 ? 40 : 0) + Math.round((HN.rng(season * 53 + i * 11)() - 0.5) * 34);
+    if (season > LADDER_FROM) return Math.round(1100 + (end - 1100) * (0.35 + 0.65 * Math.pow(frac, 0.8)));
+    const si = HN.seasonInfo(); const len = si.length || 1; const f0 = Math.max(0, Math.min(0.98, SO.seasonNo() === season ? 1 - (Date.now() + si.ends - LADDER_AT) / len : 0.5)); const u = Math.max(0, Math.min(1, (frac - f0) / (1 - f0))); return u ? Math.round(was + (end - was) * Math.pow(u, 0.75)) : 0; };
   function bots(season, frac) {
     const r = HN.rng(season * 977 + 31);
     const pool = HN.BOT_NAMES.concat(HN.BOT_NAMES_2 || []);
@@ -9422,7 +9429,8 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
     const avs = HN.BOT_AVS || ['luke'];
     return names.map((name, i) => {
       const peak = 2380 - i * 26 + Math.round((r() - 0.5) * 30);
-      const best = HN.toNewR(Math.round(900 + (peak - 900) * (0.55 + 0.45 * frac)));
+      const best0 = HN.toNewR(Math.round(900 + (peak - 900) * (0.55 + 0.45 * frac)));
+      const best = Math.max(best0, keen26(season, frac, i, best0));
       const lg = HN.divOf(best).league;
       // Frames fit the pilot: only the very top wear Champion and Podium, only Kyber and Legend pilots wear Season Victor.
       const extra = ['guild', 'linked', 'squadron'].concat(lg === 'kyber' || lg === 'legend' ? ['victor', 'victor'] : []);

@@ -13,7 +13,9 @@ Jar Jar's rework is live since Dec 25 but stays OUT of these notes (owner's call
 - IMPROVED | The guild challenge board says what the challenge is and how to get points.
 - NEW | Open any guild from the challenge board to see who earned its points. Your own guild's Overview shows it too.
 - IMPROVED | Challenge points and guild points have their own names, so the numbers always match up. Your own points count straight away.
-- IMPROVED | Weekly guild challenge: much tougher competition, with the biggest guilds pushing into the thousands. In Campaign Sweep, boss battles count double.
+- IMPROVED | Weekly guild challenge: rival guilds play to win. They score in the tens of thousands, a few pilots in every guild grind every night, and when you pull ahead they push back harder. In Campaign Sweep, boss battles count double.
+- NEW | Announcements are your game plan: post a strategy ("attack the bosses first and use your strongest hitters") and your HoloNet pilots answer, play that way for the rest of the week and score more. Your guild's Overview shows the plan and how many are playing to it.
+- IMPROVED | Season ladder: the best pilots climb every day until the season ends, so first place has to be defended.
 - IMPROVED | Battles run far smoother on older phones: in Performance mode the background holds still, everything behind the fight sleeps, and ultimates are lighter. Phones that struggle switch to it by themselves.
 - FIXED | Co-leaders can manage every member below them.
 - FIXED | HoloNet pilots answer @everyone about what you actually asked.
