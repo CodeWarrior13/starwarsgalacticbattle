@@ -3380,6 +3380,8 @@ body.perf-on .main-nav button.has-dot::after { animation: none !important; }
 /* Behind a full-screen scene the page holds still. */
 body.overlay-on #screen *, body.overlay-on #screen *::before, body.overlay-on #screen *::after,
 body.overlay-on .topbar *, body.overlay-on .topbar *::after, body.overlay-on .starfield .sf-layer { animation-play-state: paused !important; }
+/* ...but a screen that is still fading in always finishes, or it would be left invisible. */
+body.overlay-on #screen .view, body.overlay-on #screen .pf-pane.active { animation-play-state: running !important; }
 
 /* ---------- Crate opening: same scene, drawn once ----------
    The crate's glow was a live drop-shadow filter recomputed every frame while

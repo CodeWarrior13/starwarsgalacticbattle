@@ -14,6 +14,7 @@
   const ls = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const testDay = () => { const v = ls('swcg-sd-test'); return v != null && /^\d+$/.test(v) ? +v : null; };
   const on = () => testDay() != null || Date.now() >= LAUNCH;
+  const gone = () => (root.__tbNow ? root.__tbNow() : Date.now()) >= Date.UTC(2026, 11, 31, 6); // Echo Base has left: New Year takes over
   const now = () => { const t = testDay(); return t == null ? Date.now() : SD.START + t * DAY + 13 * 3600e3; };
   const dayNo = () => Math.floor((now() - SD.START) / DAY);
   const live = () => on() && dayNo() >= 0 && dayNo() < SD.DOORS;
@@ -545,7 +546,7 @@
   function badge() { const g = document.querySelector('.sd-globe b'); if (!g) return; const i = Math.min(Math.max(dayNo(), 0), N - 1); const due = live() && !S().d[i] && dayNo() < N - 1; g.hidden = !due; g.textContent = String(i + 1); }
   // ---------- Ways in: the snow globe over the galaxy, and a sign in Luthen's Gallery ----------
   function globe() {
-    if (!on() || Date.now() >= Date.UTC(2026, 11, 31, 6)) return; const map = document.querySelector('#screen .home-galaxy'); if (!map || map.querySelector('.sd-globe')) return;
+    if (!on() || gone()) return; const map = document.querySelector('#screen .home-galaxy'); if (!map || map.querySelector('.sd-globe')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sd-globe'; b.setAttribute('aria-label', 'Snow Day at Echo Base');
     b.innerHTML = `<svg viewBox="0 0 80 90" aria-hidden="true"><defs><radialGradient id="sdgg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#bfe0ff" stop-opacity=".35"/></radialGradient><clipPath id="sdgc"><circle cx="40" cy="38" r="30"/></clipPath></defs><g clip-path="url(#sdgc)"><rect x="10" y="8" width="60" height="60" fill="#22406e"/><path d="M10 52 Q40 44 70 52 V68 H10Z" fill="#eef4ff"/><path d="M26 52 Q40 32 54 52Z" fill="#cfe0f5"/><rect x="35" y="44" width="10" height="8" fill="#ffcf7a"/><path d="M58 52 L64 40 L70 52Z" fill="#1f7a3e"/><g class="sd-gsnow">${[[20, 20], [32, 30], [50, 18], [60, 32], [28, 42], [46, 28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#fff"/>`).join('')}</g></g><circle cx="40" cy="38" r="30" fill="url(#sdgg)"/><circle cx="40" cy="38" r="30" fill="none" stroke="#dceeff" stroke-width="2"/><path d="M16 62 Q40 72 64 62 L70 80 Q40 90 10 80Z" fill="#c8a050"/><text x="40" y="80" text-anchor="middle" font-family="Fredoka,Arial" font-weight="700" font-size="8" fill="#2a1c00">SNOW DAY</text></svg><b>${Math.min(Math.max(dayNo(), 0), N - 1) + 1}</b>`;
     b.onclick = () => open(); map.appendChild(b); badge(); requestAnimationFrame(placeGlobe);
@@ -579,7 +580,7 @@
   // Login doors open their mission automatically; Christmas morning plays instead of the galaxy.
   const busy = () => !!document.querySelector('.app-splash, .hv-ann, .modal-backdrop, .tut-intro, .tut-coach, .walkout, .feat-show, .feat-cine, .rank-up') || (A && A.battleActive);
   // Door 7 is a free door (Dec 7): everyone who hasn't opened it gets its reward automatically, once, when the screen is clear.
-  const free7 = () => { try { if (!on() || !Player.state) return; const h = S(); if (h.d[6] || dayNo() < 6) return; if (busy()) { setTimeout(free7, 4000); return; } if (API.openDoor(6)) toast('Snow Day door 7 is on the house: the Ewok Elf profile picture and 25 Kyber are yours.'); } catch (e) { /* */ } };
+  const free7 = () => { try { if (!on() || gone() || !Player.state) return; const h = S(); if (h.d[6] || dayNo() < 6) return; if (busy()) { setTimeout(free7, 4000); return; } if (API.openDoor(6)) toast('Snow Day door 7 is on the house: the Ewok Elf profile picture and 25 Kyber are yours.'); } catch (e) { /* */ } };
   setTimeout(free7, 8000);
   const morning = () => { try { if (!live()) return; bump((i, m, h) => { if (m.k === 'login' && (i < N - 1 || dayNo() >= N - 1)) h.p[i] = 1; }); if (dayNo() === N - 1 && !S().xmas) { if (busy()) { setTimeout(morning, 1500); return; } christmas(); } } catch (e) { /* */ } };
   setTimeout(morning, 3000);

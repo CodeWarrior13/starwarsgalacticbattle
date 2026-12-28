@@ -230,7 +230,7 @@
   // the screen behind it, so that screen's looping effects pause meanwhile.
   function watchOverlays() {
     const KEEP = new Set(['screen', 'app-splash', 'starfield', 'topbar']);
-    let queued = false;
+    let queued = false; let again = 0;
     const check = () => {
       queued = false;
       const vw = innerWidth, vh = innerHeight;
@@ -250,6 +250,8 @@
         document.querySelectorAll('#screen .hg-actor').forEach((n) => n.getAnimations().forEach((a) => { try { if (covered) a.pause(); else a.play(); } catch (e) { /* ignore */ } }));
       }
       document.body.classList.toggle('overlay-on', covered);
+      // A window can also close without leaving the page (it's only hidden), so look again until nothing covers the screen.
+      clearTimeout(again); again = covered ? setTimeout(check, 1000) : 0;
     };
     const mo = new MutationObserver(() => { if (!queued) { queued = true; requestAnimationFrame(check); } });
     mo.observe(document.body, { childList: true });

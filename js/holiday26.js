@@ -7,9 +7,10 @@
   // Sat Dec 12, 2026 12:00 AM Central → Wed Dec 30, 2026 12:00 AM Central (Dec 31 stays clear before New Year).
   const FROM = Date.UTC(2026, 11, 12, 6), TO = Date.UTC(2026, 11, 30, 6);
   const test = () => { try { return localStorage.getItem('swcg-hol26-test') === '1'; } catch (e) { return false; } };
-  const on = () => test() || (APPROVED && Date.now() >= FROM && Date.now() < TO);
+  const clock = () => (root.__tbNow ? root.__tbNow() : Date.now()); // the test game runs on the New Year event's clock
+  const on = () => test() || (APPROVED && clock() >= FROM && clock() < TO);
   // The Echo Base banner shows whenever Snow Day is running (and through Dec 30, while Echo Base packs away); it replaces the snow globe.
-  const bannerOn = () => on() || (Date.now() < Date.UTC(2026, 11, 31, 6) && !!(root.SnowDay && root.SnowDay.on && root.SnowDay.on()));
+  const bannerOn = () => on() || (clock() < Date.UTC(2026, 11, 31, 6) && !!(root.SnowDay && root.SnowDay.on && root.SnowDay.on()));
   root.Holiday26 = { on, bannerOn, from: FROM, to: TO };
 
   const css = `
