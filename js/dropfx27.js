@@ -12,7 +12,7 @@
   const fx = (k, n, ms, old, o = {}) => { try { if (cue(n, { ...o, at: ms / k.sp })) return; if (old) setTimeout(() => root.Sound.play(old), Math.max(0, ms / k.sp - 40)); } catch (e) { /* quiet */ } };
   // What each opponent's attacks need, loaded while the battle opens.
   const PEW = ['blaster1', 'blaster2', 'blaster3']; const ALL = ['punch', 'swing', 'fw_burst'];
-  const NEED = { dr_smug: ['staff', 'fw_crackle', ...PEW], dr_capt: ['spice_open', 'spice_hit', 'stomp', ...PEW], dr_spy: PEW, dr_beast: ['lightsout', 'growl', 'claw1', 'claw2', 'maul', 'stomp'], dr_cannon: ['charge', 'cannon', 'cannon_s', ...PEW], dr_walker: ['slam', 'stomp', ...PEW], dr_gun: ['flyby', ...PEW], dr_bounce: ['stomp'], dr_ogre: ['stomp', 'growl', 'slam'] };
+  const NEED = { dr_smug: ['staff', 'fw_crackle', ...PEW], dr_capt: ['spice_open', 'spice_hit', 'stomp', ...PEW], dr_spy: PEW, dr_beast: ['lightsout', 'growl', 'claw1', 'claw2', 'maul', 'stomp'], dr_cannon: ['charge', 'cannon', 'cannon_s', ...PEW], dr_walker: ['slam', 'stomp', ...PEW], dr_gun: ['flyby', ...PEW], dr_bounce: ['stomp'], dr_ogre: ['stomp', 'growl', 'slam', 'thr_rev', 'thr_slam'] };
   for (const k in NEED) NEED[k] = [...NEED[k], ...ALL];
   const calm = () => !!(root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const K = '#140f1c';
