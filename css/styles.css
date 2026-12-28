@@ -4092,6 +4092,8 @@ body.perf-on .cos-bulbs i, body.perf-on .cos-signs .vk, body.perf-on .lbl-title.
 .lbl .lbl-hero.live .cos-bulbs i { box-shadow: 0 0 6px #ffd23f; }
 .lbl-num { text-shadow: none; }
 .lbl .lbl-sec, .lbl .lbl-hero { contain: layout paint; }
+/* Never blur a moving battle: that alone took a PC from 60 frames a second to 10. */
+body.in-battle .modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(3, 4, 8, 0.86); }
 .modal-backdrop.bd-log { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(3, 4, 8, 0.9); }
 .modal.update-modal .ul-list, .modal.update-modal.th-cosmetic, .modal.update-modal.th-liberation { will-change: scroll-position; }
 /* Cosmetics (profile) and stacked windows: a solid dim instead of a live blur, so the screen behind isn't re-blurred every frame. */

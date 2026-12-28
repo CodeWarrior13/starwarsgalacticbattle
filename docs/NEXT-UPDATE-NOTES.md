@@ -25,6 +25,10 @@ Jar Jar's rework is live since Dec 25 but stays OUT of these notes (owner's call
 - NEW | Secret Card Rework: secret cards take the place of a card instead of being an extra one, with their own glow while the crate charges and their own reveal.
 - FIXED | Missing pictures on the raid Turn Meter.
 
+- FIXED | Bounty puck cards: the back fills the whole card.
+- FIXED | Opening a window during a battle no longer slows the fight down.
+- NEW | Very rarely, a supply crate holds the Dark Trooper, for your collection and the HoloNet both. (No number in the notes.)
+
 ## Everything else
 - FIXED | A slow connection can no longer open an old version of the game, and any cards an old version dropped come back by themselves.
 - FIXED | Detailed cards (Droideka, C-3PO and more) no longer lose parts of their art on the crate summary.
@@ -39,5 +43,10 @@ Jar Jar's rework is live since Dec 25 but stays OUT of these notes (owner's call
 - Hondo's Fireworks is the weekly guild challenge for the week of January 4: every firework point bought since December 31 counts for your guild.
 - Each lantern pours its light into the quest rocket.
 - January 8 to 10 are catch-up days: everything stays open except the stall and double credits.
+- Tell R2-D2 your New Year's resolutions: he keeps the list, pays 25 Kyber and gives you the Dear R2 badge. Change it any time.
+- The clock tower counts down to midnight on New Year's Eve.
+- The Drop: start on the rooftop, pick your team before every stop, and enemies match your cards. After a fight you're back in the lift.
+- The Heavy Bruiser's Full Throttle smashes the floor and throws your whole squad in the air.
+- Prizes have their own claim screen.
 - Buy 1, 10, 50, 100 or as many fireworks as you can afford in one tap. (New sounds and music go with the event too.)
 (Added to the 2.7 log on Dec 26 with the owner's yes: "Extra safety for your saved game.")

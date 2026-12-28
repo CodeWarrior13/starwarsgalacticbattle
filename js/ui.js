@@ -971,6 +971,8 @@
         }).join('');
       }
       $('[data-fight]', v).disabled = squad.length === 0;
+      // Fights that size themselves to your squad show who you'd really meet.
+      if (enc.live && squad.length) { const e2 = enc.live(squad); $('.versus .side-label span', v).textContent = `Enemy · Lv ${e2.level} · ${e2.stars}★`; $('.versus .side-label b', v).textContent = `⚡ ${fmt(e2.enemies.reduce((a, id) => a + D.power(D.UNIT_MAP[id], e2.level, e2.stars), 0))}`; const es = $('.versus .slots', v); const key = e2.enemies.join(); if (es.__k !== key) { es.__k = key; es.style.setProperty('--n', e2.enemies.length); es.innerHTML = e2.enemies.map((id) => `<div class="slot filled ${D.UNIT_MAP[id].boss ? 'boss-slot' : ''}">${portrait(D.UNIT_MAP[id])}</div>`).join(''); } }
       const mn = $('[data-main-note]', v);
       if (mn) {
         const main = MT().team(kind);
@@ -995,7 +997,7 @@
       render({ auto: true });
     });
     v.addEventListener('click', (e) => {
-      if (e.target.closest('[data-back]')) return App.go(params.type === 'secret' ? 'secret' : 'home');
+      if (e.target.closest('[data-back]')) { if (enc.back) return enc.back(); return App.go(params.type === 'secret' ? 'secret' : 'home'); }
       const rfb = e.target.closest('[data-rf]');
       if (rfb) { App.ui.squadRole = rfb.dataset.rf; return render(); }
       const tfb = e.target.closest('[data-tf]');

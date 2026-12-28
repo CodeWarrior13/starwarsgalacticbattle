@@ -516,20 +516,22 @@ Player.openPack = function (id, rng, opts) {
   // 1 in 3,000: Jar Jar takes the place of one of the crate's own cards (never an extra one). The card he
   // replaces goes back to how it was.
   const jjHit = Player.__nx || Math.random() < 1 / 3000;
-  const was = jjHit ? JSON.parse(JSON.stringify(Player.state.units)) : null;
+  // The Dark Trooper can turn up the same way, in one crate in 2,500. (Beating guild raids is still his other way in.)
+  const DT = 'hn_dark_trooper'; const dtHit = !jjHit && !!(D.UNIT_MAP[DT] && D.UNIT_MAP[DT].crossover) && (Player.__nxd || Math.random() < 1 / 2500);
+  const was = jjHit || dtHit ? JSON.parse(JSON.stringify(Player.state.units)) : null;
   const out = openPack(id, rng, opts);
   if (!out) return out;
   const ids = out.map((r) => r.id);
   pair = ids.includes('vader') && ids.includes('luke') && !Z().f ? { seen: 0 } : null;
-  if (jjHit && out.length) {
-    Player.__nx = false;
+  if ((jjHit || dtHit) && out.length) {
+    Player.__nx = false; Player.__nxd = false;
     const RK = ['common', 'rare', 'epic', 'legendary', 'mythic', 'secret']; const rk = (r) => RK.indexOf((D.UNIT_MAP[r.id] || {}).rarity) + (r.holo ? 10 : 0);
     const low = Math.min(...out.map(rk)); const spots = out.map((r, i) => i).filter((i) => rk(out[i]) === low); const at = spots[Math.floor(random() * spots.length)]; const gone = out[at];
     const u = Player.state.units[gone.id]; if (u) { u.shards = Math.max(0, u.shards - (gone.shards || 0)); if (gone.isNew && !was[gone.id] && !out.some((r, i) => i !== at && r.id === gone.id)) delete Player.state.units[gone.id]; }
     if (gone.isNew) { const nx = out.find((r, i) => i > at && r.id === gone.id); if (nx) { nx.isNew = true; if (Player.state.units[gone.id]) Player.state.units[gone.id].shards = Math.max(0, Player.state.units[gone.id].shards - nx.shards); nx.shards = 0; } }
     if (gone.holo) Player.state.stats.holos -= 1;
     // He can be the first card you turn over, the last, or any in between; the others keep their order.
-    out.splice(at, 1); out.splice(Math.floor(random() * (out.length + 1)), 0, { ...Player.grantCard('jar_jar', root.JJHolo()), jj: true });
+    out.splice(at, 1); out.splice(Math.floor(random() * (out.length + 1)), 0, jjHit ? { ...Player.grantCard('jar_jar', root.JJHolo()), jj: true } : { ...Player.grantCard(DT, false) });
     Player.save();
   }
   return out;

@@ -2455,7 +2455,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 
 /* ---- bounty capture ---- */
 .hn-capture { position: fixed; inset: 0; z-index: 9700; background: radial-gradient(circle at 50% 45%, rgba(20, 40, 60, 0.95), rgba(2, 4, 8, 0.98)); display: grid; place-items: center; overflow: hidden; }
-.hn-capture .stage { position: relative; width: min(80vmin, 420px); aspect-ratio: 1; }
+.hn-capture .stage { position: relative; width: min(80vmin, 420px); aspect-ratio: 1; background: none; border: 0; box-shadow: none; overflow: visible; }
 .hn-capture .stage > * { position: absolute; inset: 0; }
 .hn-capture .pk svg { width: 100%; height: 100%; }
 .hn-capture .acq { top: auto; bottom: -50px; text-align: center; font: 800 clamp(14px, 3.4vw, 20px) var(--font-display); letter-spacing: .2em; color: #8fe8ff; opacity: 0; animation: hn-title 3.6s 1.4s ease forwards; }
@@ -2532,7 +2532,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 .hn-bounty .hb-back25 svg { width: 100%; height: 100%; display: block; }
 /* The whole card back shows (no cropping), centred on the card. */
 .hn-bounty .hb-back25 { display: grid; place-items: center; background: #04070f; }
-.hn-bounty .hb-back25 svg { width: auto; max-width: 100%; height: 100%; aspect-ratio: 100 / 154; }
+.hn-bounty .hb-back25 svg { width: 100%; height: 100%; }
 .hn-bounty .go .hb-back25 { animation: hb-back25 .55s ease-in .7s forwards; }
 .hn-bounty .skip .hb-back25 { display: none; }
 @keyframes hb-back25 { to { transform: perspective(600px) rotateY(90deg); opacity: 0; } }
@@ -3795,7 +3795,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       // 2.5: Beskar pucks can wear a card back (Cosmetics > Card backs); it flips away as each card decrypts.
       // Every card starts face down (your puck card back, or the plain one) and waits for a tap, so nothing is given away early.
       if (UI.hooks && UI.hooks.cardBackRoll) UI.hooks.cardBackRoll('puck', res.length);
-      const backAt = (k) => ((UI.hooks && UI.hooks.cardBack ? UI.hooks.cardBack('puck', k) : '') || (root.Art && root.Art.cardBack ? root.Art.cardBack('light') : ''));
+      // The back covers the whole card, edge to edge, whatever shape the back was drawn in.
+      const backAt = (k) => String((UI.hooks && UI.hooks.cardBack ? UI.hooks.cardBack('puck', k) : '') || (root.Art && root.Art.cardBack ? root.Art.cardBack('light') : '')).replace(/<svg\b[^>]*>/, (m) => m.replace(/\spreserveAspectRatio="[^"]*"/, '').replace('<svg', '<svg preserveAspectRatio="none"'));
       const back25 = backAt(0);
       let armed = false; let busyJJ = false;
       const puck = `<div class="hb-beam"></div><div class="hb-puck"><svg viewBox="0 0 100 100">${A.puck(tier, out.target || null, { bare: true })}</svg></div>`;
@@ -5976,7 +5977,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       bio: 'A Phase III battle droid of beskar-alloy plating, built to march through blaster fire. Passive, Beskar Alloy: takes 25% less damage from attacks.',
       abilities: [ab('Crushing Grip', 0, 'enemy', [dmg(1.1), debuff('stun', 1, 0.2)], 'Deal damage with a 20% chance to Stun.'), ab('March Forward', 3, 'self', [buff('taunt', 2), buff('defUp', 2)], 'Gain Taunt and Defense Up for 2 turns.')],
       ultimate: ult('Phase III', 'allEnemies', [dmg(1.5), debuff('offDown', 2)], 'A squad of Dark Troopers drops in: damage all enemies and inflict Offense Down.', '…'),
-      how: 'Guild raid only: a 1% drop each time your guild beats the raid' },
+      how: 'A 1% drop each time your guild beats the raid. Very rarely, a supply crate holds him too' },
     { id: 'hn_nite_owl', name: 'Nite Owl', kind: 'character', faction: 'light', rarity: 'epic', role: 'attacker', spd: 154, traits: ['mandalorian'], home: 'coruscant',
       bio: 'One of Bo-Katan\'s elite Nite Owls, who strikes from above on a jetpack. Passive, Jetpack Strike: +20% damage against Taunting enemies.',
       abilities: [ab('Twin Blasters', 0, 'enemy', [dmg(0.6, 2)], 'Hit one enemy twice.'), ab('Dive from Above', 3, 'enemy', [dmg(1.8), tm(-30)], 'Heavy damage and remove 30% Turn Meter.')],

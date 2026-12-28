@@ -1762,7 +1762,9 @@
       if (!this.running) return;
       if (!this.canvas.isConnected) return this.stop();
       // Battle saver: the backdrop is painted once and then holds still (repainted only if its size changes).
-      if (P().saver && P().saver()) {
+      // The Drop's fights are the cheapest of all: a still backdrop in Performance mode, a slow one otherwise.
+      const drop = !!(root.BattleUI && root.BattleUI.params && root.BattleUI.params.type === 'drop');
+      if ((P().saver && P().saver()) || (drop && P().on)) {
         const k = `${this.canvas.width}x${this.canvas.height}`;
         if (this.stillK !== k) { this.stillK = k; this.fx = []; this.lights = []; this.rings = []; this.decals = []; this.beam = this.flashC = this.overlay = null; this.chargeA = 0; this.J.x = this.J.y = 0; this.draw(); }
         this.prevRaf = 0; this.last = now;
@@ -1780,7 +1782,7 @@
       // Very long frames count too (that's the phone that needs it most); a pause of over two seconds was just a hidden tab.
       if (this.prevRaf) { const gap = now - this.prevRaf; if (gap < 2000) { this.gapAvg = this.gapAvg == null ? gap : this.gapAvg * 0.96 + Math.min(gap, 400) * 0.04; if (this.gapAvg > 28) { this.slowN += Math.min(gap, 400); if (this.slowN > 2000) { root.__envSlow = true; if (P().struggling) P().struggling(); } } else this.slowN = 0; } }
       this.prevRaf = now; this.slowN = this.slowN || 0;
-      const fps = document.body.classList.contains('bt-cover') ? 6 : root.__envSlow ? 10 : P().on ? 20 : 24;
+      const fps = document.body.classList.contains('bt-cover') ? 6 : root.__envSlow ? 10 : drop ? 15 : P().on ? 20 : 24;
       if (fps < 60 && now - this.last < 1000 / fps - 4) return requestAnimationFrame(this.frame);
       this.dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now;

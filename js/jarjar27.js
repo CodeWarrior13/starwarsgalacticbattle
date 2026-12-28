@@ -13,7 +13,7 @@
     { name: 'Tongue Lash', cd: 3, target: 'enemy', effects: [{ type: 'dispel' }, dmg(1.8), tm(-50)], desc: 'Snatch one enemy with his tongue: strip its buffs, deal heavy damage and knock back 50% of its Turn Meter.' },
     { name: 'Bombad Luck', cd: 4, target: 'allAllies', effects: [{ type: 'heal', pct: 0.15 }, st('defUp', 2), tm(25)], desc: 'Somehow it works out: all allies heal 15%, gain Defense Up and 25% Turn Meter.' },
   ];
-  U.ultimate = { name: 'Bombad General', cd: 0, target: 'allEnemies', effects: [dmg(1.8), st('stun', 1, 0.6), st('offDown', 2), { ...tm(20), on: 'allies' }], desc: 'He trips over the booma wagon and every ball rolls through the enemy line: heavy damage to all, 60% Stun chance and Offense Down. All allies gain 20% Turn Meter.', quote: 'Meesa sorry!', ultimate: true };
+  U.ultimate = { name: 'Bombad General', cd: 0, target: 'allEnemies', effects: [dmg(1.8), st('stun', 1, 0.6), st('offDown', 2), { ...tm(20), on: 'allies' }], desc: 'He trips over the booma wagon and every ball rolls through the enemy line: heavy damage to all, 60% Stun chance and Offense Down. If only one enemy is left, every ball hits it at once. All allies gain 20% Turn Meter.', quote: 'Meesa sorry!', ultimate: true };
   U.sig = { move: 'jarjar', prop: 'orb', impact: 'stamp', color: BL };
   U.bio = 'A clumsy Gungan exile from Naboo whose accidents somehow keep winning battles. Passive · Clumsy: 25% of the time he falls over just as an attack lands, takes no damage from it, and all allies gain 8% Turn Meter.';
   if (D.BIOS) D.BIOS.jar_jar = U.bio;
@@ -55,7 +55,10 @@ ${Array.from({ length: 40 }, (_, i) => { const a = i * Math.PI / 20 + 0.08; cons
     BP.applyEffect = function (s, t, eff, ev) { if (eff && eff.type === 'damage' && t && t.id === 'jar_jar' && s && s.side !== t.side && !t.statuses.stun && this.rng() < 0.25) {
       ev.push({ type: 'resist', uid: t.uid }); ev.push({ type: 'log', text: `Clumsy: ${t.def.name} trips and the attack goes right over his head!`, side: t.side });
       for (const a of this.units) if (a.alive && a.side === t.side) { const b = a.tm; a.tm = Math.min(200, a.tm + 8); ev.push({ type: 'tm', uid: a.uid, amount: 8, moved: a.tm - b }); } return undefined; }
-      return base.call(this, s, t, eff, ev); }; }
+      return base.call(this, s, t, eff, ev); };
+    // One enemy left standing takes the whole wagon: every ball meant for its fallen squad mates lands on it too.
+    const act = BP.act; BP.act = function (u, i, t) { const a = u && u.abilities && u.abilities[i]; let n = 1; if (u && u.id === 'jar_jar' && a && a.ultimate) { const foes = this.units.filter((x) => x.side !== u.side); if (foes.filter((x) => x.alive).length === 1) n = Math.max(1, Math.min(5, foes.length)); } this.__jjAll = n > 1 ? n : 0; try { const ev = act.call(this, u, i, t); if (n > 1 && Array.isArray(ev)) ev.push({ type: 'log', text: `Every booma lands on one target: ${n} times the damage!`, side: u.side }); return ev; } finally { this.__jjAll = 0; } };
+    const roll = BP.rollDamage; BP.rollDamage = function (s, ...r) { const q = roll.call(this, s, ...r); if (this.__jjAll && s && s.id === 'jar_jar' && q && q.amount) q.amount = Math.round(q.amount * this.__jjAll); return q; }; }
   // ---------- The one card promoted with Kyber ----------
   const KY = [50, 100, 150, 250, 400, 550]; // 1,500 from one star to seven
   const P = root.Player;
@@ -156,7 +159,8 @@ ${Array.from({ length: 40 }, (_, i) => { const a = i * Math.PI / 20 + 0.08; cons
       await Promise.all(jobs);
       // and one enormous one, last
       const by = T.length ? T.reduce((a, t) => a + t.y, 0) / T.length : S.H * 0.3; const bs = Math.min(S.W, S.H) * 0.5; const g = el(`<div class="jj27" style="z-index:5">${ball(bs)}</div>`); S.layer.appendChild(g); q.querySelector('span').textContent = '“Dat one was-a bigger.”'; snd('ult');
-      await an(g, [{ transform: `translate(${-bs}px,${by - bs / 2}px) rotate(0)` }, { transform: `translate(${S.W + 20}px,${by - bs / 2}px) rotate(560deg)` }], lite ? 700 : 950, { easing: 'cubic-bezier(.4,.1,.6,.9)' }); g.remove(); T.forEach((t) => { splash(S.layer, t.x, t.y, 110, sp); hit(t); }); this.shake(); if (this.env) this.env.flash(BL, 0.4); an(q, [{ opacity: 1 }, { opacity: 0 }], 300); an(w, [{ opacity: 1 }, { opacity: 0 }], 300); await wt(320); face.remove(); q.remove(); w.remove(); }; };
+      if (T.length === 1) { const t = T[0]; q.querySelector('span').textContent = '“All of dem?! Meesa so sorry!”'; await an(g, [{ transform: `translate(${-bs}px,${t.y - bs / 2}px) rotate(0)` }, { transform: `translate(${t.x - bs / 2}px,${t.y - bs / 2}px) rotate(380deg)` }], lite ? 480 : 640, { easing: 'cubic-bezier(.5,0,.9,.6)' }); this.boom(t, BL, 2.2); this.sparks(t, '#dff8ff', lite ? 8 : 20); [150, 220, 300].slice(lite ? 2 : 0).forEach((r, i) => setTimeout(() => splash(S.layer, t.x, t.y, r, sp), i * 90 / sp)); this.shake(); await an(g, [{ transform: `translate(${t.x - bs / 2}px,${t.y - bs / 2}px) rotate(380deg)`, opacity: 1 }, { transform: `translate(${t.x - bs / 2}px,${t.y - bs / 2}px) rotate(390deg) scale(1.5,.6)`, opacity: 0 }], 200); g.remove(); }
+      else { await an(g, [{ transform: `translate(${-bs}px,${by - bs / 2}px) rotate(0)` }, { transform: `translate(${S.W + 20}px,${by - bs / 2}px) rotate(560deg)` }], lite ? 700 : 950, { easing: 'cubic-bezier(.4,.1,.6,.9)' }); g.remove(); } T.forEach((t) => { splash(S.layer, t.x, t.y, 110, sp); hit(t); }); this.shake(); if (this.env) this.env.flash(BL, 0.4); an(q, [{ opacity: 1 }, { opacity: 0 }], 300); an(w, [{ opacity: 1 }, { opacity: 0 }], 300); await wt(320); face.remove(); q.remove(); w.remove(); }; };
   hook();
 
   // ---------- Pulling him ----------

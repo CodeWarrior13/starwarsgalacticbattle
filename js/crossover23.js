@@ -2,7 +2,8 @@
 // drop each time your guild beats the guild raid), now Mythic, and he's the
 // first HoloNet card you can also use in the main game: the campaign, bosses,
 // the Endless Tower and everything else. Winning him on the HoloNet puts him
-// in your main collection too. Never in crates.
+// in your main collection too. Since the New Year he can also turn up in a crate, very
+// rarely (js/extras.js), and then he joins your HoloNet collection as well.
 (function (root) {
   'use strict';
   const D = root.GameData;
@@ -64,7 +65,7 @@
   const sync = () => {
     const HN = root.HN; const Player = root.Player;
     if (!HN || !Player || !Player.state || !HN.owns) return false;
-    if (HN.owns(ID) && !Player.owns(ID)) { Player.grantCard(ID, false); Player.save(); }
+    if (HN.owns(ID) && !Player.owns(ID)) { Player.grantCard(ID, false); Player.save(); } else if (Player.owns(ID) && !HN.owns(ID) && HN.grant) { HN.grant(ID); if (HN.save) HN.save(); }
     if (!HN.__dt23) {
       HN.__dt23 = true;
       const grant = HN.grant;
@@ -77,6 +78,6 @@
     return true;
   };
   // The HoloNet loads later (or not at all below its level), so keep checking quietly.
-  const tick = setInterval(() => { if (sync()) clearInterval(tick); }, 3000);
+  const tick = setInterval(() => { if (sync()) { clearInterval(tick); setInterval(sync, 60000); } }, 3000);
   root.DarkTrooper23 = { id: ID, sync };
 })(window);
