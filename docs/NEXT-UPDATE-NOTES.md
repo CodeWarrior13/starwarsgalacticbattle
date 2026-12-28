@@ -20,6 +20,7 @@ Jar Jar's rework is live since Dec 25 but stays OUT of these notes (owner's call
 - FIXED | Co-leaders can manage every member below them.
 - FIXED | HoloNet pilots answer @everyone about what you actually asked.
 - NEW | HoloNet pilots have opinions. Put up a vote and they weigh the good and the bad, vote for a reason, talk it over with each other and can change their minds when you tell them something new.
+- IMPROVED | HoloNet pilots talk like people, in guild chat and private messages: ask what to upgrade, tell them you're bored, or say good night.
 - IMPROVED | HoloNet pilots know what's going on: the raid, the weekly challenge, your guild's place, the event and the vote that's up.
 
 ## Cards and battles

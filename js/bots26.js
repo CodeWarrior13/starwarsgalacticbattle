@@ -879,7 +879,7 @@
     } catch (e) { /* the guild isn't loaded yet */ }
   }
 
-  HN.botBrain = { voiceFor: (uid, line, r) => { const was = RNG; const s0 = soft; RNG = r; soft = false; try { return voicePlain(persOf(uid), line); } finally { RNG = was; soft = s0; } }, now, dm, guildReply, replyFor, haggleResult, rx, topical, nick, persOf, start };
+  HN.botBrain = { voiceFor: (uid, line, r) => { const was = RNG; const s0 = soft; RNG = r; soft = false; try { return voicePlain(persOf(uid), line); } finally { RNG = was; soft = s0; } }, now, dm, guildReply, replyFor, haggleResult, rx, topical, nick, persOf, start, mainOf, shipOf, findCard };
   ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (!document.hidden) { followUps(); promotions(); } }, 60000);
   ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (!document.hidden) dueOffers(); }, 5000);
   setTimeout(() => { followUps(); promotions(); }, 8000);

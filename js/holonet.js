@@ -11153,6 +11153,7 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
   const pickReply = (uid, text, n) => {
     const t = String(text).toLowerCase();
     const k = /\b(hi|hey|yo|hello|sup)\b/.test(t) ? 'hi' : /\bgg\b/.test(t) ? 'gg' : /raid|boss/.test(t) ? 'raid' : /rank|arena|legend|kyber|division/.test(t) ? 'rank' : /\?/.test(t) ? 'q' : 'any';
+    if (HN.mind27 && HN.mind27.dm) { const v = HN.mind27.dm(uid, text); if (v) return v; }
     if (HN.botBrain && HN.botBrain.dm) { const v = HN.botBrain.dm(uid, text, n); if (v) return v; }
     const list = BOT_REPLY[k];
     return list[(uid.length * 7 + n * 13 + t.length) % list.length];

@@ -11,7 +11,7 @@
   const snd = (k) => { try { const l = NEW[k]; if (l && cue(l[turn = (turn + 1) % 60, turn % l.length], { at: k === 'whoosh' ? 130 / ((root.BattleUI && root.BattleUI.speed) || 1) : 0, vol: k === 'laser' || k === 'blaster' ? 0.7 : k === 'rumble' ? 0.6 : k === 'crack' ? 0.5 : 0.85, dur: k === 'laser' || k === 'blaster' ? 0.6 : 0 })) return; root.Sound.play(k); } catch (e) { /* quiet */ } };
   const fx = (k, n, ms, old, o = {}) => { try { if (cue(n, { ...o, at: ms / k.sp })) return; if (old) setTimeout(() => root.Sound.play(old), Math.max(0, ms / k.sp - 40)); } catch (e) { /* quiet */ } };
   // What each opponent's attacks need, loaded while the battle opens.
-  const PEW = ['blaster1', 'blaster2', 'blaster3']; const ALL = ['punch', 'swing', 'fw_burst'];
+  const PEW = ['blaster1', 'blaster2', 'blaster3']; const ALL = ['punch', 'swing', 'fw_burst', 'lift_ding', 'lift_open', 'lift_win', 'lift_fail'];
   const NEED = { dr_smug: ['staff', 'fw_crackle', ...PEW], dr_capt: ['spice_open', 'spice_hit', 'stomp', ...PEW], dr_spy: PEW, dr_beast: ['lightsout', 'growl', 'claw1', 'claw2', 'maul', 'stomp'], dr_cannon: ['charge', 'cannon', 'cannon_s', ...PEW], dr_walker: ['slam', 'stomp', ...PEW], dr_gun: ['flyby', ...PEW], dr_bounce: ['stomp'], dr_ogre: ['stomp', 'growl', 'slam', 'thr_rev', 'thr_slam'] };
   for (const k in NEED) NEED[k] = [...NEED[k], ...ALL];
   const calm = () => !!(root.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);

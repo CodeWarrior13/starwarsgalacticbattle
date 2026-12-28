@@ -3,9 +3,9 @@ import json,glob,os,hashlib,sys
 H={}
 for p in glob.glob('hits_*.json'): H.update(json.load(open(p)))
 H.update(staff=.33,slam=.38,lightsout=.02,stomp=.01,flyby=1.5,fw_launch=.01,fw_burst=.01,fw_crackle=.01,fw_legend=.01,ignition=.02,tick=.005,bell=.005,dundundun=.05)
-FX='fw_launch fw_burst fw_crackle fw_willow fw_kyber fw_legend lantern_on pour ignition rocket star_in buy gift claim signal tick bell dundundun lightsout growl claw1 claw2 maul charge cannon cannon_s slam flyby blaster1 blaster2 blaster3 staff spice_open spice_hit stomp punch swing thr_rev thr_slam city_land city_dark city_on'.split()
+FX='fw_launch fw_burst fw_crackle fw_willow fw_kyber fw_legend lantern_on pour ignition rocket star_in buy gift claim signal tick bell dundundun lightsout growl claw1 claw2 maul charge cannon cannon_s slam flyby blaster1 blaster2 blaster3 staff spice_open spice_hit stomp punch swing thr_rev thr_slam city_land city_dark city_on lift_ding lift_open lift_win lift_fail'.split()
 MU='rooftop stall lantern star sevenstars liftoff midnight log transmission waiting shaft deep boss victory sparklers comets crests kyber legends topthree heartbeat finale ending'.split()
-V=dict(fw_launch=.9,claim=1.15,gift=1.15,buy=1.1,star_in=1.2,lantern_on=1.1,blaster1=.8,blaster2=.8,blaster3=.8,swing=.8,punch=.9,cannon_s=.85,thr_rev=.95,thr_slam=1.1,city_land=.8,city_dark=.9,city_on=.9)
+V=dict(fw_launch=.9,claim=1.15,gift=1.15,buy=1.1,star_in=1.2,lantern_on=1.1,blaster1=.8,blaster2=.8,blaster3=.8,swing=.8,punch=.9,cannon_s=.85,thr_rev=.95,thr_slam=1.1,city_land=.8,city_dark=.9,city_on=.9,lift_ding=1.05,lift_open=.95)
 import wave
 o=[]
 D=lambda n:(lambda w:round(w.getnframes()/w.getframerate(),4))(wave.open(f'out/{n}.wav'))
