@@ -2525,6 +2525,8 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   const myVotes = (key) => { const mine = SO.G.chat.find((c) => c.uid === Net.me); const v = mine && mine.pv ? mine.pv[key] : undefined; return Array.isArray(v) ? v : typeof v === 'number' ? [v] : []; };
   const tally = (gid, l, n) => { const key = pollKey(l.uid, l.ts); const counts = Array(n).fill(0); let voters = 0;
     SO.G.chat.forEach((c) => { const v = c.pv && c.pv[key]; const arr = Array.isArray(v) ? v : typeof v === 'number' ? [v] : []; const ok = arr.filter((i) => i >= 0 && i < n); if (ok.length) { voters++; ok.forEach((i) => { counts[i]++; }); } });
+    // Pilots vote for a reason (js/mind27.js); the plain draw below is only there if that file didn't load.
+    if (HN.mind27 && l.t && Array.isArray(l.p)) { try { HN.mind27.votes(gid, l).forEach(([, a]) => { const ok = a.filter((i) => i >= 0 && i < n); if (ok.length) { voters++; ok.forEach((i) => { counts[i]++; }); } }); return { counts, voters, mine: myVotes(key) }; } catch (e) { /* the draw below */ } }
     const crew = npcG(gid) ? SO.membersOf(gid).filter((u) => /^npc:/.test(String(u))) : crewOf(gid); const now = Date.now(); crew.forEach((u) => { const r = rng27(h27(`${u}:${l.ts}:poll`)); if (r() > 0.7 || now < l.ts + 30000 + r() * 540000) return; const picks = [Math.floor(r() * n)]; if (l.pm && r() < 0.4) picks.push(Math.floor(r() * n)); voters++; [...new Set(picks)].forEach((i) => { counts[i]++; }); });
     return { counts, voters, mine: myVotes(key) }; };
   HN.poll27 = { tally };

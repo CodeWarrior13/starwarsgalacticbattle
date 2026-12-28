@@ -776,6 +776,7 @@
     if (!line) { const g = gameAnswer(t, persOf(crew[0])); if (g) { lead = choose(['veteran', 'nerd', 'helper']); line = g; } }
     if (!line) { const g = rally(said, hash(t)) || rally(t, hash(t)); if (g) { lead = choose(['grinder', 'hype', 'veteran']); line = g; } }
     if (!line) { const sm = smallTalk(t, hash(t)); if (sm && rnd() < 0.85) { lead = choose(['rookie', 'joker', 'hype', 'helper']); line = /^(hey|yo|hi|sup)/i.test(sm) && my ? `${sm.replace(/!$/, '')} ${my}!` : sm; } }
+    if (!line && /\?\s*$|^(?:who|what|when|where|why|how|did|do|does|is|are|can|should|which)\b/.test(t.trim())) { lead = choose(['helper', 'veteran', 'nerd']); line = pick(["not sure, what do you mean exactly?", 'good question. anybody know?', "no idea honestly, what makes you ask?"], hash(t)); }
     if (!line && !quiet && rnd() < 0.45) { lead = choose(['joker', 'rookie', 'hype', 'rival']); line = pick(['lol', 'facts', 'true', 'haha', 'real', 'same tbh', 'W'], hash(t)); }
     if (line && lead) { const p = persOf(lead); soft = quiet; const v = voice(p, line); soft = false; push(lead, v, 2500 + v.length * 80 + rnd() * 9000); }
     // Sometimes a second pilot builds on the first answer, so it reads like a conversation, not separate one-liners.
@@ -813,7 +814,9 @@
       if (!line) { const g = gameAnswer(t, persOf(crew[0])); if (g) { lead = choose(['veteran', 'nerd', 'helper']); line = g; } }
       if (!line) { const g = rally(t, hash(t)); if (g) { lead = choose(['grinder', 'hype', 'veteran']); line = g; if (/\b(?:focus|foucus|foucos|push|grind|prioriti[sz]e|lock in|all in)\b/.test(t)) must = true; } }
       if (!line) { const sm = smallTalk(t, hash(t)); if (sm && rnd() < 0.6) { lead = choose(['rookie', 'joker', 'hype', 'helper']); line = /^(hey|yo|hi|sup)/i.test(sm) && my ? `${sm.replace(/!$/, '')} ${my}!` : sm; } }
-      if (!line && rnd() < 0.25) { lead = choose(['joker', 'rookie', 'hype', 'rival']); line = pick(['lol', 'facts', 'true', 'haha', 'real', 'same tbh', 'W'], hash(t)); }
+      const isQ = /\?\s*$|^(?:who|what|when|where|why|how|did|do|does|is|are|can|should|which)\b/.test(t.trim());
+      if (!line && isQ && rnd() < 0.7) { lead = choose(['helper', 'veteran', 'nerd']); line = pick(["not sure, what do you mean exactly?", 'good question. anybody know?', "no idea honestly, what makes you ask?"], hash(t)); must = true; }
+      if (!line && !isQ && rnd() < 0.25) { lead = choose(['joker', 'rookie', 'hype', 'rival']); line = pick(['lol', 'facts', 'true', 'haha', 'real', 'same tbh', 'W'], hash(t)); }
       // A small guild doesn't answer everything: most plain lines get no reply.
       if (line && lead && (must || rnd() < 0.7)) { const v = voice(persOf(lead), line); out.push({ uid: lead, t: v.slice(0, 140), d: 2500 + v.length * 80 + rnd() * 9000 }); }
       if (out.length && /^(hey|yo|hi|hello|sup)/i.test(t) && rnd() < 0.3) { const u2 = choose(['hype', 'rookie']); if (u2 !== lead) out.push({ uid: u2, t: voice(persOf(u2), `${pick(['yo', 'hey', 'heyy'], hash(u2))}${my ? ` ${my}` : ''}`), d: 9000 + rnd() * 12000 }); }
