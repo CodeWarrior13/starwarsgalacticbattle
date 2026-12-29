@@ -2468,7 +2468,7 @@
       if (tin) {
         tin.addEventListener('focus', () => stopCount());
         // Commas appear as you type (10,000), capped at 100,000.
-        const digits = () => Math.min(REPEAT_MAX, Number(String(tin.value).replace(/\D/g, '')) || 0);
+        const digits = () => Math.min(REPEAT_MAX, /[kmb]/i.test(tin.value) && root.Num27 ? root.Num27.parse(tin.value) || 0 : Number(String(tin.value).replace(/\D/g, '')) || 0); // 10k works too
         tin.addEventListener('input', () => {
           const before = tin.value.slice(0, tin.selectionStart || 0).replace(/\D/g, '').length;
           const n = digits();

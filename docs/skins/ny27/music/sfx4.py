@@ -15,10 +15,21 @@ def lift_open(): # latch, rollers running in their track with the light opening 
     s.smp(P+'Anvil_Hit1_v1_Sum.wav',.69,.34,.4,r=.5,cut=.7,fade=.5); s.smp(BDR+'ff_1.wav',.69,.7,.4,r=.9); s.add(lp(nz(.3),500)*np.exp(-T(.3)/.05)[:,None],.69,.5,.4); s.add(env(bp(nz(1.4),300,1800),((0,0),(.2,.5),(1.4,0))),.55,.12,.6); HIT['lift_open']=.0; s.done('lift_open',.72,tail=.9)
 def lift_win(): # a warm little brass and chime turn when the prize lands
     s=S(2.6,Hall(2.4)); [s.add(st2(bell_(f,2.2),(i-1.5)*.25),i*.1,.42,.5) for i,f in enumerate((587.3,740.,880.,1174.7))]; [s.add(env(low(m,'hn',1.5,.6),((0,0),(.05,1),(.8,.7),(1.5,0))),.3,.3,.6) for m in(50,57,62,66)]; s.smp(VP+'varMetal/various/bell_tree_scrape1.wav',.34,.1,.5,cut=1.3); HIT['lift_win']=.02; s.done('lift_win',.62)
-def lift_fail(): # the power dips, the doors catch and grind open in jerks, one tired buzzer
-    s=S(3.2,SHAFT); q=T(.9); b=np.sign(np.sin(2*np.pi*116*q))*.6+np.sign(np.sin(2*np.pi*117.5*q))*.5; s.add(env(bp(np.stack([b,b],1),110,1500),((0,0),(.02,1),(.6,.9),(.9,0))),0,.36,.3); s.add(st2(motor(1.,88,30)*np.interp(T(1.),[0,.05,1.],[0,1,0])),0,.4,.4)
-    for i in range(6): t=.42+i*.13; s.add(bp(nz(.11),260,1700)*np.interp(T(.11),[0,.01,.09,.11],[0,1,.6,0])[:,None],t,.5,.4); s.smp(P+'Anvil_Hit1_v1_Sum.wav',t+.1,.16,.4,r=.55+.05*(i%3),cut=.25,fade=.2)
-    s.smp(BDR+'ff_1.wav',1.24,.7,.5,r=.7); s.add(env(lp(nz(1.4),170,3),((0,1),(1.4,0))),1.24,.3,.5); HIT['lift_fail']=.0; s.done('lift_fail',.66,tail=1.)
+def lift_low(): # the losing ride: the motor sags and catches twice, the car drops hard, and one dull cracked bell. No happy ding ding
+    s=S(3.4,SHAFT); q=T(.92); sag=np.interp(q,[0,.3,.36,.42,.62,.68,.74,.92],[88,70,48,66,56,34,44,24]); ph=2*np.pi*np.cumsum(sag)/SR; m=np.tanh(1.5*(np.sin(ph)+.55*np.sin(2*ph)+.3*np.sin(3.02*ph)))
+    s.add(env(st2(m),((0,0),(.1,1),(.33,.9),(.37,.25),(.44,.85),(.64,.8),(.69,.2),(.76,.7),(.92,0))),0,.42,.35); s.add(env(lp(nz(.92),220,3),((0,0),(.12,1),(.7,.8),(.92,0))),0,.45,.35)
+    for t in(.13,.35,.68): s.smp(P+'Anvil_Hit1_v1_Sum.wav',t,.1,.4,r=.5,cut=.22,fade=.18)
+    s.smp(BDR+'ff_1.wav',.88,.75,.45,r=.62); s.add(lp(nz(.4),380)*np.exp(-T(.4)/.07)[:,None],.88,.5,.4)
+    q=T(1.5); f=np.interp(q,[0,1.5],[1,.965]); ph=2*np.pi*np.cumsum(f)/SR; b=sum(a*np.sin(r*ph)*np.exp(-q/k) for r,a,k in((233.1,1,.34),(247.6,.5,.26),(391,.42,.2),(622,.22,.11),(905,.12,.06)))*np.minimum(1,q/.002)
+    s.add(lp(st2(b),1300),.95,.5,.5); HIT['lift_low']=.95; s.done('lift_low',.68,tail=1.)
+def lift_fail(): # each jerk of the doors has its own grind, they hit the stops, and the music sinks
+    s=S(4.,SHAFT); step=.79/6
+    for i in range(6):
+        t=(i+1)*step-.045; s.add(bp(nz(.1),180+12*i,1300)*np.interp(T(.1),[0,.02,.07,.1],[0,1,.5,0])[:,None],t,.62,.35); s.add(env(st2(motor(.1,58-3*i,40-2*i)),((0,0),(.02,1),(.1,0))),t,.34,.3); s.smp(P+'Anvil_Hit1_v1_Sum.wav',t+.045,.17,.4,r=.42+.03*(i%2),cut=.3,fade=.24)
+    s.smp(BDR+'ff_1.wav',.79,.72,.5,r=.6); s.add(lp(nz(.5),260)*np.exp(-T(.5)/.1)[:,None],.79,.5,.5)
+    for t,ms,d in((.52,(50,57),.75),(1.16,(48,55),.75),(1.8,(45,52),1.9)):
+        for m in ms: s.add(env(low(m,'hn',d,.5),((0,0),(.09,1),(d*.6,.75),(d,0))),t,.3,.6)
+    s.add(env(lp(nz(2.),150,3),((0,1),(2.,0))),.8,.26,.5); HIT['lift_fail']=.0; s.done('lift_fail',.66,tail=1.3)
 if __name__=='__main__':
-    for n in(sys.argv[1:] or 'lift_ding lift_open lift_win lift_fail'.split()): globals()[n]()
+    for n in(sys.argv[1:] or 'lift_ding lift_open lift_win lift_low lift_fail'.split()): globals()[n]()
     json.dump({k:v for k,v in HIT.items() if k.startswith('lift')},open(HERE+'/hits_r4.json','w'))

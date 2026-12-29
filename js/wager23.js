@@ -131,11 +131,13 @@
       const o = W.offer;
       const theirsOpen = o && o.by === 'them';
       const quick = [5000, 10000, 50000, 100000, 250000, 500000].filter((n) => n <= c);
+      const was = document.activeElement; const keep = was && was.matches && was.matches('[data-wg="type"]') ? [was.value, was.selectionStart] : null; // an offer can arrive while you're typing
       $('body').innerHTML = `<div class="wg-offer ${o ? '' : 'none'}"><small>${o ? (o.by === 'me' ? 'Your offer' : `${esc(Pp.who)} offers`) : 'No offer yet'}</small><b>${o ? fmt(o.amt) : '—'}</b><small>Max this match: ${fmt(c)} · winner takes both, minus 10%</small></div>
-        <div class="wg-pick"><input type="range" min="${MIN}" max="${c}" step="1000" value="${W.pick}" data-wg="range" aria-label="Wager amount"><b data-wg="pickv">${fmt(W.pick)}</b></div>
+        <div class="wg-pick"><input type="range" min="${MIN}" max="${c}" step="1000" value="${W.pick}" data-wg="range" aria-label="Wager amount">${root.Num27.box({ max: c, min: MIN, val: W.pick, w: 9, lb: 'Type a wager', at: 'data-wg="type"' })}</div>
         <div class="wg-quick">${quick.map((n) => `<button type="button" class="${W.pick === n ? 'on' : ''}" data-wgq="${n}">${short(n)}</button>`).join('')}${quick.includes(c) ? '' : `<button type="button" class="${W.pick === c ? 'on' : ''}" data-wgq="${c}">Max</button>`}</div>
         <div class="wg-acts">${theirsOpen ? `<button type="button" class="btn" data-wgx="offer">Counter ${short(W.pick)}</button><button type="button" class="btn btn-primary" data-wgx="accept" ${W.myLock === o.amt ? 'disabled' : ''}>${W.myLock === o.amt ? 'Locked in ✓' : `Accept ${short(o.amt)}`}</button>` : `<button type="button" class="btn btn-primary wide" data-wgx="offer" ${o && o.by === 'me' && o.amt === W.pick ? 'disabled' : ''}>${o && o.by === 'me' ? (o.amt === W.pick ? 'Offer sent · waiting' : `Change offer to ${short(W.pick)}`) : `Offer ${short(W.pick)}`}</button>`}</div>
         <div class="wg-locks"><span class="${W.myLock ? 'ok' : ''}">You ${W.myLock ? `✓ ${short(W.myLock)}` : '· deciding…'}</span><span class="${W.theirLock ? 'ok' : ''}">Them ${W.theirLock ? `✓ ${short(W.theirLock)}` : '· deciding…'}</span></div>`;
+      if (keep) { const i = $('type'); i.value = keep[0]; i.focus({ preventScroll: true }); try { i.setSelectionRange(keep[1], keep[1]); } catch (e) { /* not a text box */ } }
     };
     const tick = () => {
       if (W.dealt || !api.live(Pp)) return;
@@ -220,15 +222,17 @@
       if (a === 'chat') { const x = cleanLine(d.x); if (x) addLine('them', x); }
     };
     m.root.addEventListener('input', (e) => {
-      if (!e.target.matches('[data-wg="range"]')) return;
-      W.pick = +e.target.value;
-      const v = $('pickv');
-      if (v) v.textContent = fmt(W.pick);
+      const typed = e.target.matches('[data-wg="type"]');
+      if (!typed && !e.target.matches('[data-wg="range"]')) return;
+      W.pick = typed ? Math.min(cap(), Math.max(MIN, root.Num27.val(e.target))) : +e.target.value;
+      const v = $(typed ? 'range' : 'type');
+      if (v) v.value = typed ? W.pick : fmt(W.pick);
       m.root.querySelectorAll('[data-wgq]').forEach((b) => b.classList.toggle('on', +b.dataset.wgq === W.pick));
       const ob = m.root.querySelector('[data-wgx="offer"]');
       if (ob) { const o = W.offer; ob.disabled = !!(o && o.by === 'me' && o.amt === W.pick); ob.textContent = o && o.by === 'them' ? `Counter ${short(W.pick)}` : o && o.by === 'me' ? (o.amt === W.pick ? 'Offer sent · waiting' : `Change offer to ${short(W.pick)}`) : `Offer ${short(W.pick)}`; }
     });
     m.root.addEventListener('change', (e) => { if (e.target.matches('[data-wg="range"]')) drawBody(); });
+    m.root.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-wg="type"]')) e.target.blur(); });
     m.root.addEventListener('click', (e) => {
       const q = e.target.closest('[data-wgq]');
       if (q) { W.pick = +q.dataset.wgq; return drawBody(); }

@@ -289,7 +289,7 @@
     const m = u.openModal(`<div class="v23-setup"><p class="eyebrow">Auto-open</p><h2>${u.esc(pack.name)}</h2>
       <p class="muted small">Opens crates one after another, plays every reveal, and moves on by itself. ${u.cur(costKey(pack), pack.cost[costKey(pack)])} each · you can afford <b>${fmt(can)}</b>.</p>
       <label class="v23-lbl" for="v23-n">How many crates?</label>
-      <div class="v23-custom"><span>Custom amount</span><input id="v23-n" type="number" inputmode="numeric" min="1" max="100000" value="${last.n === Infinity || last.n === 'inf' ? '' : last.n}" placeholder="∞ (until you run out)" data-n></div>
+      <div class="v23-custom"><span>Custom amount</span>${root.Num27.box({ max: 100000, min: 1, val: last.n === Infinity || last.n === 'inf' ? 0 : last.n, w: 13, ph: '∞ all of them', lb: 'How many crates', at: 'id="v23-n" data-n' })}</div>
       <div class="v23-n">${[10, 25, 50, 100].map((n) => `<button type="button" class="btn btn-small" data-preset="${n}">${n}</button>`).join('')}<button type="button" class="btn btn-small" data-preset="inf">∞</button></div>
       <label class="v23-chk"><input type="checkbox" data-sm ${last.m ? 'checked' : ''}> Stop when I pull a Mythic</label>
       <label class="v23-chk"><input type="checkbox" data-sl ${last.l ? 'checked' : ''}> Stop when I pull a Legendary</label>
@@ -301,7 +301,7 @@
       if (pr) { inp.value = pr.dataset.preset === 'inf' ? '' : pr.dataset.preset; return; }
       if (e.target.closest('[data-x]')) return m.close();
       if (e.target.closest('[data-go]')) {
-        const raw = parseInt(inp.value, 10);
+        const raw = root.Num27.val(inp);
         const n = raw > 0 ? Math.min(100000, raw) : Infinity;
         const sm = m.root.querySelector('[data-sm]').checked;
         const sl = m.root.querySelector('[data-sl]').checked;

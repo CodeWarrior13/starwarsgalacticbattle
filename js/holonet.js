@@ -8575,7 +8575,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
           <input class="pf-in" data-gf="tag" maxlength="4" placeholder="TAG" style="text-transform:uppercase">
           <input class="pf-in" data-gf="motto" maxlength="70" placeholder="Motto (optional)">
           <label class="muted small">Who can join <select class="pf-in" data-gf="mode" style="width:auto">${Object.entries(MODES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label>
-          <label class="muted small">Minimum rating to join <input class="pf-in" data-gf="min" type="number" min="0" max="2500" step="50" value="0" style="width:90px"></label>
+          <label class="muted small">Minimum rating to join ${root.Num27.box({ max: 2500, val: 0, zero: true, lb: 'Minimum rating', at: 'data-gf="min"' })}</label>
           <p class="muted small" style="margin:0">Guild picture · ${GUILD_PICS.length} to choose from</p>
           <div data-gpicker>${pickerHtml(form.pic, '#8fe8ff', form.emblem)}</div>
           <div class="g-pick">${COLORS.map((c, i) => `<button type="button" class="g-c ${i === 0 ? 'on' : ''}" data-gc="${c}" style="background:${c}"></button>`).join('')}</div>
@@ -8740,7 +8740,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   CL.gcreate = (b) => {
     const root2 = b.closest('.g-form');
     const v = (k) => (root2.querySelector(`[data-gf="${k}"]`) || {}).value || '';
-    createGuild({ name: v('name'), tag: v('tag'), motto: v('motto'), mode: v('mode'), min: parseInt(v('min'), 10) || 0, emblem: form.emblem, pic: form.pic, color: form.color });
+    createGuild({ name: v('name'), tag: v('tag'), motto: v('motto'), mode: v('mode'), min: Math.max(0, root.Num27.parse(v('min')) || 0), emblem: form.emblem, pic: form.pic, color: form.color });
   };
   document.addEventListener('click', (e) => {
     const cat = e.target.closest('.g-form [data-gcat]');

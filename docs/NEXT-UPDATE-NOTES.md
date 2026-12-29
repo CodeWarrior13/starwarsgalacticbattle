@@ -22,6 +22,8 @@ Jar Jar's rework is live since Dec 25 but stays OUT of these notes (owner's call
 - NEW | HoloNet pilots have opinions. Put up a vote and they weigh the good and the bad, vote for a reason, talk it over with each other and can change their minds when you tell them something new.
 - IMPROVED | HoloNet pilots talk like people, in guild chat and private messages: ask what to upgrade, tell them you're bored, or say good night.
 - IMPROVED | Ask a HoloNet pilot to write your guild description or motto and say what it should be like ("base it on our motto and how competitive we are", "make it funnier", "shorter"). They write it, and you say yes before it goes up.
+- IMPROVED | Number boxes put the commas in for you and understand 10K, 2.5K or 1M, everywhere you type an amount: event prizes, Vault donations, wagers and auto-open. On a phone there's a K button.
+- NEW | Type your own wager in a Wager Duel, not just the slider.
 - IMPROVED | HoloNet pilots know what's going on: the raid, the weekly challenge, your guild's place, the event and the vote that's up.
 
 ## Cards and battles
