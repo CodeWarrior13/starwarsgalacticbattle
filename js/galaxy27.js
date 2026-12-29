@@ -59,7 +59,7 @@ body.overlay-on .g27 *,.g27.off *{animation-play-state:paused!important}.g27g{po
   let cur = null;
   function mount(host, o) {
     if (cur) cur.end(); css(); const box = mk('div', 'g27'); box.setAttribute('aria-hidden', 'true'); const sky = mk('div', 'sky'); const lanes = mk('canvas', 'lanes'); const far = mk('div', 'far'); const pls = mk('div', 'pls'); const near = mk('div', 'near'); box.append(sky, lanes, far, pls, near); const top = mk('div', 'g27g'); host.prepend(box); host.append(top);
-    const mv = !still(); const lite = !!P().on; let W = 1; let H = 1; let U = 0; let live = new Set(); let paused = false; let over = false; let timer = 0; let lastSnd = 0; let dotA = null; const T = new Set(); box.classList.toggle('mv', mv && !lite);
+    const mv = !still(); const lite = !!P().on; let W = 1; let H = 1; let U = 0; let live = new Set(); let paused = false; let over = false; let timer = 0; let lastSnd = -1e4; let dotA = null; const T = new Set(); box.classList.toggle('mv', mv && !lite);
     const later = (ms, f) => { const t = setTimeout(() => { T.delete(t); if (!over) f(); }, ms); T.add(t); return t; };
     const size = (n) => ART[n][1] + (ART[n][2] - ART[n][1]) * U;
     const paint = () => { const b = host.getBoundingClientRect(); if (b.width < 10) return; W = b.width; H = b.height; U = Math.max(0, Math.min(1, (Math.min(W, H * 1.5) - 340) / 700)); const dpr = Math.min(P().on ? 1 : 2, root.devicePixelRatio || 1); const tall = root.MapLayout.tall(); const L = root.GalaxyMap.themes[o.frontier] || root.GalaxyMap.themes.tatooine;
@@ -106,7 +106,7 @@ body.overlay-on .g27 *,.g27.off *{animation-play-state:paused!important}.g27g{po
     const mo = new MutationObserver(look); mo.observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', look); const wake = () => { if (!paused && !over) A.humOn(); }; document.addEventListener('pointerup', wake, { passive: true });
     const io = root.IntersectionObserver ? new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; if (!host.isConnected) end(); else look(); }) : null; if (io) io.observe(host); let rz = 0; const ro = root.ResizeObserver ? new ResizeObserver(() => { const b = host.getBoundingClientRect(); if (Math.abs(b.width - W) < 2 && Math.abs(b.height - H) < 2) return; clearTimeout(rz); rz = later(160, paint); }) : null;
     const end = () => { if (over) return; over = true; clearTimeout(timer); T.forEach(clearTimeout); T.clear(); mo.disconnect(); if (io) io.disconnect(); if (ro) ro.disconnect(); document.removeEventListener('visibilitychange', look); document.removeEventListener('pointerup', wake); for (const a of live) a.cancel(); live.clear(); if (dotA) dotA.cancel(); A.fade(0, 0.5); A.humOff(); box.remove(); top.remove(); if (cur === me) cur = null; };
-    const me = { end, gold, scene: (k) => SC[k] && SC[k][1](), scenes: Object.keys(SC), sound: A, count: () => live.size }; cur = me;
+    const me = { end, gold, scene: (k) => { if (!SC[k]) return; lastSnd = -1e4; SC[k][1](); }, scenes: Object.keys(SC), sound: A, count: () => live.size }; cur = me;
     paint(); if (ro) ro.observe(host); A.fade(1, 1.2); if (document.hidden) look(); A.humOn();
     if (mv) { const idle = root.requestIdleCallback ? (f) => root.requestIdleCallback(f, { timeout: 900 }) : (f) => setTimeout(f, 200); idle(() => { if (over) return; ready = true; look(); if (!paused) start(); }); }
     return me;
