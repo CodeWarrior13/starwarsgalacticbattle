@@ -2243,7 +2243,9 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   const FO_DO = /\b(?:open|use|forge|promote|level|max|collect|clear|run|focus(?:ing)?|foucus|foucos|focous|foucous|fokus|push|grind|prioriti[sz]e|concentrate|work on|go (?:hard|for|all in|all out)|all in on|lock in|hit|attack|help (?:with|on|out)|play|do|win|climb|carry|get (?:on|to|points|us))\b/i;
   const FO_ASK = /\b(?:every(?:one|body)|y'?all|you guys|guys|team|crew|all of you|i (?:need|want)|we (?:need|have|gotta|should)|let'?s|lets|please|pls|plz)\b|@/i;
   const FO_NO = /\b(?:don'?t|dont|do not|stop|no need|never|how|what|why|when|who|which|did|was|were|won|lost|won'?t|if|can i|should i|do i|i(?:'?m| am| was| will|'ll| just| did| have| think| hate| love| like))\b/i;
-  const foRead = (gid, text) => { const t = String(text || '').replace(/[’]/g, "'"); if (t.length > 160 || t.length < 6 || FO_NO.test(t) || !FO_DO.test(t)) return null;
+  // Asking for a new description or motto isn't an order to play differently, whatever the words in it say.
+  const FO_TEXT = /\b(?:d[ie]s[ck]?r?[ie]?pt?i?t?i?on|d[ie]scrip\w*|discretion|motto|moto|slogan|about[ -]us)\b/i;
+  const foRead = (gid, text) => { const t = String(text || '').replace(/[’]/g, "'"); if (FO_TEXT.test(t) || t.length > 160 || t.length < 6 || FO_NO.test(t) || !FO_DO.test(t)) return null;
     if (!FO_ASK.test(t) && !/^\s*(?:focus|foucus|foucos|push|grind|prioriti[sz]e|lock in|all in)\b/i.test(t)) return null;
     const ch = /\b(?:leader ?boards?|challenge|weekly|(?:guild|clan) ?wars?|wars?|(?:first|1st|top) (?:place|spot|\d))\b/i.test(t); const ev = /\bevents?\b/i.test(t); const raid = /\braid(?:s|ing)?\b/i.test(t); const live = liveEv(gid);
     // "the raid event" is the live raid event when there is one, otherwise the raid itself.
@@ -2288,7 +2290,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   const TAC_PAST = /\b(?:was|were|won|lost|thanks|thank you|congrats|congratulations|gg|good job|great job|nice job|well done|i (?:beat|did|got|have|just|used))\b/i;
   // Announcements come in long sentences: read a piece at a time, so "don't bother with stages, attack the bosses" is understood.
   const tacParts = (text) => String(text || '').replace(/[’]/g, "'").slice(0, 500).split(/(?<=[.!?;\n])|,|\bbut\b|\binstead(?! of)\b|\bthen\b/i).map((x) => x.trim()).filter(Boolean);
-  const tacRead = (text) => { const P = tacParts(text).filter((x) => !/\?$/.test(x)); const ok = P.map((x) => { const i = x.search(TAC_NO); return i < 0 ? x : x.slice(0, i); }).filter((x) => x && !TAC_PAST.test(x)); if (!ok.some((x) => TAC_DO.test(x))) return [];
+  const tacRead = (text) => { if (FO_TEXT.test(String(text || ''))) return []; const P = tacParts(text).filter((x) => !/\?$/.test(x)); const ok = P.map((x) => { const i = x.search(TAC_NO); return i < 0 ? x : x.slice(0, i); }).filter((x) => x && !TAC_PAST.test(x)); if (!ok.some((x) => TAC_DO.test(x))) return [];
     const all = ok.join(' . '); const got = Object.keys(TAC).filter((k) => TAC[k][1].test(all)); return got.filter((k) => !(k === 'fast' && got.length === 1)); };
   const annCalls = (gid, text) => { const seen = {}; return tacParts(text).filter((x) => !/\?$/.test(x)).map((x) => foRead(gid, `everyone ${x}`)).filter((x) => x && !seen[x.k] && (seen[x.k] = 1)); };
   const MAIN = { camp: ['boss'], endor: ['boss'], bosses: ['boss'], fleet: ['ship'], ults: ['ult'], raid: ['hit'], flawless: ['tank', 'heal'] };
