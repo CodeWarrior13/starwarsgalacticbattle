@@ -206,6 +206,8 @@
     return Math.round(clamp(r, CFG.min, maxPlace()));
   }
 
+  // The owner's joke, for one season only: this pilot starts Season 6 at the very bottom. What they really earned is kept in p.real.
+  const JOKE = { u: 'D95XOFLQCiNTHFb8xXVqSa5CAVf2', s: 745 };
   function record(params, b, won, quit) {
     const p = rec();
     if (p.done) return null;
@@ -214,7 +216,7 @@
     g.boss = !!params.opp.boss;
     p.games.push(g);
     cache = null;
-    if (p.games.length >= GAMES) { p.done = true; p.to = newR(placed(p)); p.seen = false; }
+    if (p.games.length >= GAMES) { p.done = true; p.to = newR(placed(p)); p.seen = false; if (HN().Net && HN().Net.me === JOKE.u && p.s === JOKE.s) { p.real = p.to; p.to = HN().DIVS[0].min; } }
     HN().save();
     return { won: g.won };
   }

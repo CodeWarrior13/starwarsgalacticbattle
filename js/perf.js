@@ -236,7 +236,8 @@
       const vw = innerWidth, vh = innerHeight;
       let covered = false;
       // An open window settles it without measuring anything.
-      if (!document.body.classList.contains('in-battle') && document.querySelector('#modal-root .modal-backdrop')) covered = true;
+      if (document.getElementById('ny27-host')) covered = true;
+      else if (!document.body.classList.contains('in-battle') && document.querySelector('#modal-root .modal-backdrop')) covered = true;
       else if (!document.body.classList.contains('in-battle')) {
         for (const n of document.body.children) {
           if (n.id === 'screen' || [...n.classList].some((c) => KEEP.has(c)) || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') continue;
