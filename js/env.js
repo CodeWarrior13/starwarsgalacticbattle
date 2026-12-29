@@ -178,7 +178,7 @@
       c = { cv, cx: cv.getContext('2d'), t: -1 };
       SPHERE_CACHE.set(key, c);
     }
-    if (c.t < 0 || Math.abs(t - c.t) >= 0.125) {
+    if (c.t < 0 || Math.abs(t - c.t) >= (opts.slow || 0.125)) {
       c.cx.setTransform(1, 0, 0, 1, 0, 0);
       c.cx.clearRect(0, 0, c.cv.width, c.cv.height);
       c.cx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2155,11 +2155,11 @@
       // same as 60 and leaves a third of the work undone.
       // Phones and tablets: 30 is plenty for a map this slow, and it halves the heat.
       // 24 a second (20 in Performance mode): the map drifts too slowly for more to show.
-      const fps = P().on ? 20 : 24;
+      const fps = P().on ? 12 : this.isTall ? 16 : 20;
       if (now - this.last < 1000 / fps - 3) return requestAnimationFrame(this.frame);
-      const dt = Math.min(0.05, (now - this.last) / 1000);
+      const dt = Math.min(0.09, (now - this.last) / 1000);
       this.last = now;
-      this.t += dt;
+      this.t += dt; this.dt = dt;
       // A pop-up covers the map: hold the last frame and check back four times a second.
       if (document.body.classList.contains('overlay-on')) { this.last = now; return setTimeout(() => requestAnimationFrame(this.frame), 250); }
       if (!document.hidden) this.draw();
@@ -2181,7 +2181,7 @@
       // cached layer a few times a second instead of every frame: big soft
       // gradient fills are the most expensive thing on this screen.
       const key = `${st0.frontier}|${this.canvas.width}x${this.canvas.height}`;
-      if (!this.bg || this.bgKey !== key || t - this.bgAt > 0.35) {
+      if (!this.bg || this.bgKey !== key || t - this.bgAt > 4) {
         if (!this.bg) { this.bg = document.createElement('canvas'); this.bgCtx = this.bg.getContext('2d'); }
         if (this.bg.width !== this.canvas.width || this.bg.height !== this.canvas.height) { this.bg.width = this.canvas.width; this.bg.height = this.canvas.height; }
         const b = this.bgCtx;
@@ -2197,6 +2197,13 @@
           glow(b, nx * w, n.y * h, n.rad * Math.max(w, h), n.c, 0.07 + Math.sin(t * 0.4 + n.ph) * 0.025);
         }
         b.globalCompositeOperation = 'source-over';
+        for (const s of this.stars) {
+          const a = s.a + t * 0.01;
+          b.globalAlpha = 0.35 + Math.sin(s.tw) * 0.25;
+          b.fillStyle = s.c;
+          b.fillRect(cx + Math.cos(a) * s.d * R, cy + Math.sin(a) * s.d * R * 0.55, s.s, s.s);
+        }
+        b.globalAlpha = 1;
         this.bgKey = key;
         this.bgAt = t;
       }
@@ -2224,14 +2231,6 @@
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x - c.vx * 0.35, c.y - c.vy * 0.35); ctx.stroke();
         glow(ctx, c.x, c.y, 6, '#dff0ff', 0.8);
-      }
-      for (const s of this.stars) {
-        const a = s.a + t * 0.01;
-        const x = cx + Math.cos(a) * s.d * R;
-        const y = cy + Math.sin(a) * s.d * R * 0.55;
-        ctx.globalAlpha = 0.35 + Math.sin(t * 1.5 + s.tw) * 0.25;
-        ctx.fillStyle = s.c;
-        ctx.fillRect(x, y, s.s, s.s);
       }
       ctx.globalAlpha = 1;
       this.drawParticles(ctx, theme, w, h, t);
@@ -2273,7 +2272,7 @@
           ctx.beginPath(); ctx.arc(x, y, r * 1.5 + Math.sin(t * 3) * 3, 0, TAU); ctx.stroke();
         }
         ctx.globalAlpha = unlocked ? 1 : 0.35;
-        drawSphereCached(ctx, x, y, r, p.id, t, { halo: unlocked ? 0.45 : 0.1 });
+        drawSphereCached(ctx, x, y, r, p.id, t, { halo: unlocked ? 0.45 : 0.1, slow: 0.4 + (p.id.length % 5) * 0.06 });
         ctx.globalAlpha = 1;
         if (unlocked) drawProgress(ctx, p, x, y, r, st.cleared(p.id), t);
       }
@@ -2400,7 +2399,7 @@
 
     // The sector's ships cross the map now and then, trading laser fire.
     drawFlyers(ctx, theme, w, h, t) {
-      const dt = 1 / 60;
+      const dt = this.dt || 1 / 24;
       if (this.flyers.length < 3 && Math.random() < 0.006) {
         const kind = theme.ships[Math.floor(Math.random() * theme.ships.length)];
         const dir = Math.random() < 0.5 ? 1 : -1;
@@ -2408,7 +2407,7 @@
         const y = h * (0.12 + Math.random() * 0.76);
         const n = big ? 1 : 1 + Math.floor(Math.random() * 3);
         for (let i = 0; i < n; i++) {
-          this.flyers.push({ kind, dir, x: dir > 0 ? -40 - i * 26 : w + 40 + i * 26, y: y + i * 12, v: (big ? 18 : 70 + Math.random() * 50) * dir, s: big ? 1.4 + Math.random() * 0.6 : 0.8 + Math.random() * 0.3, fire: Math.random() });
+          this.flyers.push({ kind, dir, x: dir > 0 ? -40 - i * 26 : w + 40 + i * 26, y: y + i * 12, v: (big ? 8 : 30 + Math.random() * 22) * dir, s: big ? 1.4 + Math.random() * 0.6 : 0.8 + Math.random() * 0.3, fire: Math.random() });
         }
       }
       this.flyers = this.flyers.filter((f) => f.x > -80 && f.x < w + 80);
@@ -2422,9 +2421,9 @@
         if (f.dir < 0) ctx.scale(-1, 1);
         mapShip(ctx, f.kind, 0, 0, f.s, evil ? '#9aa4b2' : '#e0e4ea');
         ctx.restore();
-        if (Math.random() < 0.012) this.bolts.push({ x: f.x, y: f.y, vx: f.dir * 380, life: 1, c: evil ? '#3bff6a' : '#ff3b3b' });
+        if (Math.random() < 0.012) this.bolts.push({ x: f.x, y: f.y, vx: f.dir * 200, life: 1, c: evil ? '#3bff6a' : '#ff3b3b' });
       }
-      this.bolts = this.bolts.filter((b) => (b.life -= dt * (b.flak ? 2.4 : 1.6)) > 0);
+      this.bolts = this.bolts.filter((b) => (b.life -= dt * (b.flak ? 1.4 : 1)) > 0);
       for (const b of this.bolts) {
         if (b.flak) { glow(ctx, b.x, b.y, 10 * (1 - b.life) + 3, '#ffb060', b.life * 0.8); continue; }
         b.x += b.vx * dt;
@@ -2437,5 +2436,7 @@
 
   root.Env = Env;
   root.GalaxyMap = GalaxyMap;
+  GalaxyMap.themes = MAP_THEMES;
+  root.PlanetLook = SPHERES; root.PlanetRing = drawProgress; // for js/galaxy27.js
   root.drawPlanetSphere = drawSphere;
 })(window);

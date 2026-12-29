@@ -449,7 +449,9 @@
       const mc = $('[data-map-canvas]', v);
       // The newest world you have reached sets the map's backdrop.
       const frontier = [...D.PLANETS].reverse().find((p) => Player.planetUnlocked(p.id)) || D.PLANETS[0];
-      if (mc) new root.GalaxyMap(mc, D.PLANETS, () => ({
+      const g27 = mc && root.Galaxy27 && root.Galaxy27.on();
+      if (g27) { mc.remove(); $('[data-actors]', v).remove(); root.Galaxy27.mount($('[data-home-map]', v), { planets: D.PLANETS, unlocked: (id) => Player.planetUnlocked(id), cleared: (id) => Player.planetCleared(id), current: current.id, frontier: frontier.id }); }
+      if (mc && !g27) new root.GalaxyMap(mc, D.PLANETS, () => ({
         unlocked: (id) => Player.planetUnlocked(id),
         cleared: (id) => Player.planetCleared(id),
         current: current.id,
@@ -468,7 +470,7 @@
           setTimeout(() => ban.remove(), 3600);
         }
       }
-      homeActors($('[data-actors]', v));
+      if (!g27) homeActors($('[data-actors]', v));
       // Arriving from a result screen ("Travel to…"): open that world straight away.
       if (App.ui.openPlanet) {
         const id = App.ui.openPlanet;
@@ -673,10 +675,14 @@
     probe: `<svg viewBox="0 0 100 100"><g stroke="#3a3d44" stroke-width="2" fill="none"><path d="M44 58 L38 84 L34 92"/><path d="M50 60 L50 90"/><path d="M56 58 L62 84 L66 92"/><path d="M40 52 L24 70"/></g><circle cx="50" cy="44" r="16" fill="#2a2d33"/><ellipse cx="45" cy="38" rx="6" ry="3" fill="#6a707a" opacity=".6"/><circle cx="44" cy="46" r="2.4" fill="#ff3a3a"/><circle cx="52" cy="48" r="2" fill="#ff3a3a"/><circle cx="57" cy="44" r="1.6" fill="#ff3a3a"/><path d="M50 28 L50 12 M56 30 L62 16" stroke="#6a707a" stroke-width="1.4"/></svg>`,
   };
 
+  const FLAT = new Map();
   function homeActors(host) {
     if (!host || !motionOK()) return;
     const shipSvg = (id) => Art.shipOnly(D.UNIT_MAP[id]);
-    const fly = (html, o) => {
+    // Each drawing becomes one finished picture, so a passing ship is moved by the graphics chip instead of being redrawn.
+    const flat = (html) => html.replace(/<svg([^>]*)>[\s\S]*<\/svg>/, (m, at) => { if (!FLAT.has(m)) FLAT.set(m, `data:image/svg+xml;charset=utf-8,${encodeURIComponent(m.replace(/<svg([^>]*)>/, `<svg${/xmlns=/.test(at) ? '' : ' xmlns="http://www.w3.org/2000/svg"'}${at} width="200" height="200">`))}`); return `<img alt="" src="${FLAT.get(m)}">`; });
+    const fly = (html0, o) => {
+      const html = flat(html0);
       const W = host.clientWidth;
       const H = host.clientHeight;
       const dir = o.dir || (Math.random() < 0.5 ? 1 : -1);
