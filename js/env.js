@@ -2109,6 +2109,26 @@
       this.getState = getState;
       this.t = 0;
       this.hover = null;
+      this.scatter();
+      this.resize();
+      this.onResize = () => this.resize();
+      window.addEventListener('resize', this.onResize);
+      this.last = performance.now();
+      this.frame = this.frame.bind(this);
+      requestAnimationFrame(this.frame);
+    }
+
+    // The sky exactly as this map paints it, once, onto a canvas that is then left alone (js/galaxy27.js).
+    static still(canvas, planets, frontier, w, h, dpr) {
+      const g = Object.create(GalaxyMap.prototype); g.planets = planets; g.isTall = root.MapLayout ? root.MapLayout.tall() : null; g.inset = 0; g.scatter();
+      const theme = MAP_THEMES[frontier] || MAP_THEMES.tatooine; g.nebulae.forEach((n, i) => { n.c = theme.neb[i % theme.neb.length]; });
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); const c = canvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.backdrop(c, w, h, 0, theme); g.drawFeature(c, theme, w, h, 0);
+      for (const d of g.drift) { c.globalAlpha = 0.25 * d.z + 0.1; c.fillStyle = '#ffffff'; c.fillRect(d.x * w, d.y * h, d.z * 1.6, d.z * 1.6); }
+      c.globalAlpha = 1; g.drawParticles(c, theme, w, h, 0);
+    }
+
+    scatter() {
       const r = seeded(4242);
       this.stars = Array.from({ length: 700 }, () => {
         const arm = Math.floor(r() * 3);
@@ -2126,12 +2146,6 @@
       this.bolts = [];
       this.flash = 0;
       this.themeId = null;
-      this.resize();
-      this.onResize = () => this.resize();
-      window.addEventListener('resize', this.onResize);
-      this.last = performance.now();
-      this.frame = this.frame.bind(this);
-      requestAnimationFrame(this.frame);
     }
 
     resize() {
@@ -2168,9 +2182,6 @@
 
     draw() {
       const { ctx, w, h, t } = this;
-      const cx = w * 0.5;
-      const cy = h * 0.5;
-      const R = Math.max(w, h) * 0.62;
       const st0 = this.getState();
       const theme = MAP_THEMES[st0.frontier] || MAP_THEMES.tatooine;
       if (this.themeId !== st0.frontier) {
@@ -2186,24 +2197,7 @@
         if (this.bg.width !== this.canvas.width || this.bg.height !== this.canvas.height) { this.bg.width = this.canvas.width; this.bg.height = this.canvas.height; }
         const b = this.bgCtx;
         b.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-        b.globalCompositeOperation = 'source-over';
-        b.fillStyle = '#04060d';
-        b.fillRect(0, 0, w, h);
-        glow(b, cx, cy, R * 0.45, theme.glow[0], 0.16);
-        glow(b, cx, cy, R * 0.9, theme.glow[1], 0.12);
-        b.globalCompositeOperation = 'lighter';
-        for (const n of this.nebulae) {
-          const nx = ((n.x + t * n.sp) % 1 + 1) % 1;
-          glow(b, nx * w, n.y * h, n.rad * Math.max(w, h), n.c, 0.07 + Math.sin(t * 0.4 + n.ph) * 0.025);
-        }
-        b.globalCompositeOperation = 'source-over';
-        for (const s of this.stars) {
-          const a = s.a + t * 0.01;
-          b.globalAlpha = 0.35 + Math.sin(s.tw) * 0.25;
-          b.fillStyle = s.c;
-          b.fillRect(cx + Math.cos(a) * s.d * R, cy + Math.sin(a) * s.d * R * 0.55, s.s, s.s);
-        }
-        b.globalAlpha = 1;
+        this.backdrop(b, w, h, t, theme);
         this.bgKey = key;
         this.bgAt = t;
       }
@@ -2276,6 +2270,29 @@
         ctx.globalAlpha = 1;
         if (unlocked) drawProgress(ctx, p, x, y, r, st.cleared(p.id), t);
       }
+    }
+
+    // Glows, nebulae and the slow spiral of stars.
+    backdrop(b, w, h, t, theme) {
+      const cx = w * 0.5; const cy = h * 0.5; const R = Math.max(w, h) * 0.62;
+      b.globalCompositeOperation = 'source-over';
+      b.fillStyle = '#04060d';
+      b.fillRect(0, 0, w, h);
+      glow(b, cx, cy, R * 0.45, theme.glow[0], 0.16);
+      glow(b, cx, cy, R * 0.9, theme.glow[1], 0.12);
+      b.globalCompositeOperation = 'lighter';
+      for (const n of this.nebulae) {
+        const nx = ((n.x + t * n.sp) % 1 + 1) % 1;
+        glow(b, nx * w, n.y * h, n.rad * Math.max(w, h), n.c, 0.07 + Math.sin(t * 0.4 + n.ph) * 0.025);
+      }
+      b.globalCompositeOperation = 'source-over';
+      for (const s of this.stars) {
+        const a = s.a + t * 0.01;
+        b.globalAlpha = 0.35 + Math.sin(s.tw) * 0.25;
+        b.fillStyle = s.c;
+        b.fillRect(cx + Math.cos(a) * s.d * R, cy + Math.sin(a) * s.d * R * 0.55, s.s, s.s);
+      }
+      b.globalAlpha = 1;
     }
 
     // Each world's signature backdrop, painted behind the stars.
