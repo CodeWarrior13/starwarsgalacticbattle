@@ -17,13 +17,13 @@
   const T3 = ['I', 'II', 'III'];
   const tier = (lg, name, mins, cr, ky, au, bk, sb, sk, sp, su, sf) => mins.forEach((m, i) => add(`${lg}${i + 1}`, `${name} ${T3[i]}`, m, { lg, c: cr[i], k: ky[i], a: au[i], b: bk[i], sb: sb[i], sk: sk[i], sp, su, sf }));
   const Z = [0, 0, 0];
-  tier('bronze', 'Bronze', [1000, 1100, 1200], [2500, 5000, 7500], Z, Z, [100, 200, 300], [300, 300, 300], Z);
-  tier('silver', 'Silver', [1300, 1400, 1500], [10000, 12500, 15000], [0, 0, 10], Z, [400, 500, 600], [800, 800, 800], Z, 'guild', 'hn_nite_owl');
-  tier('gold', 'Gold', [1600, 1750, 1900], [20000, 22500, 25000], [10, 15, 20], Z, [700, 800, 900], [1500, 1500, 1500], Z, 'elite', 'hn_nite_owl');
-  tier('kyber', 'Kyber', [2050, 2200, 2350], [30000, 35000, 40000], [25, 30, 40], Z, [1000, 1100, 1200], [2500, 2500, 2500], Z, 'high', 'hn_nite_owl', 'victor');
-  tier('legend', 'Legend', [2500, 2650, 2800], [50000, 55000, 60000], [50, 60, 75], [1, 1, 2], [2000, 2200, 2400], [4000, 4500, 5000], [10, 20, 30], 'legend', 'hn_kelleran', 'victor');
-  tier('master', 'Grand Master', [3000, 3150, 3300], [75000, 85000, 100000], [100, 125, 150], [4, 6, 8], [3000, 3300, 3600], [6000, 6500, 7000], [50, 75, 100], 'legend', 'hn_kelleran', 'victor');
-  add('chosen', 'Chosen One', 3500, { lg: 'chosen', c: 200000, k: 250, a: 16, b: 5000, sb: 10000, sk: 200, sp: 'legend', su: 'hn_kelleran', sf: 'victor' });
+  tier('bronze', 'Bronze', [1000, 1100, 1200], [2000, 3500, 5000], Z, Z, [100, 200, 300], [300, 300, 300], Z);
+  tier('silver', 'Silver', [1300, 1400, 1500], [7000, 9000, 11000], [0, 0, 10], Z, [400, 500, 600], [800, 800, 800], Z, 'guild', 'hn_nite_owl');
+  tier('gold', 'Gold', [1600, 1750, 1900], [13000, 15000, 17500], [10, 10, 15], Z, [700, 800, 900], [1500, 1500, 1500], Z, 'elite', 'hn_nite_owl');
+  tier('kyber', 'Kyber', [2050, 2200, 2350], [20000, 23000, 27000], [15, 20, 25], Z, [1000, 1100, 1200], [2500, 2500, 2500], Z, 'high', 'hn_nite_owl', 'victor');
+  tier('legend', 'Legend', [2500, 2650, 2800], [32000, 36000, 40000], [30, 35, 45], [1, 1, 2], [1300, 1400, 1500], [4000, 4500, 5000], [10, 20, 30], 'legend', 'hn_kelleran', 'victor');
+  tier('master', 'Grand Master', [3000, 3150, 3300], [48000, 55000, 61000], [60, 75, 100], [4, 6, 8], [1600, 1700, 1800], [6000, 6500, 7000], [50, 75, 100], 'legend', 'hn_kelleran', 'victor');
+  add('chosen', 'Chosen One', 3500, { lg: 'chosen', c: 125000, k: 150, a: 16, b: 2900, sb: 10000, sk: 200, sp: 'legend', su: 'hn_kelleran', sf: 'victor' });
   Object.assign(R.silver1, { p: 'guild', u: ['hn_embo'] }); Object.assign(R.gold1, { p: 'elite', u: ['hn_fennec'] }); R.kyber1.p = 'high'; Object.assign(R.legend1, { p: 'legend', u: ['hn_pre_vizsla', 'hn_gauntlet'] }); R.master2.p = 'legend'; R.master3.p = 'legend';
   // Frames, banners and titles: fr in the game already, fx new frame, bn new banner, ti new title.
   R.bronze2.fr = 'bronze'; R.silver1.fr = 'silver'; R.gold1.fr = 'gold'; Object.assign(R.gold3, { fr: 'gilded3', bn: 'medal' }); R.kyber1.fr = 'kyber'; Object.assign(R.kyber3, { fr: 'kyberheart', bn: 'gem' }); Object.assign(R.legend1, { fr: 'legend', bn: 'hall', ti: 'Living Legend' }); R.legend3.fx = 'ember'; Object.assign(R.master1, { fx: 'orrery', bn: 'heart', ti: 'Grand Master' }); Object.assign(R.chosen, { fx: 'balance', bn: 'equal', ti: 'Balance Keeper' });

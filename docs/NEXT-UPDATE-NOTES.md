@@ -56,8 +56,13 @@ Jar Jar's rework is live since Dec 25 but stays OUT of these notes (owner's call
 - Prizes have their own claim screen.
 - Buy 1, 10, 50, 100 or as many fireworks as you can afford in one tap. (New sounds and music go with the event too.)
 (Added to the 2.7 log on Dec 26 with the owner's yes: "Extra safety for your saved game.")
+
+# THE UPDATE AFTER NEW YEAR (none of this goes in the New Year notes or the New Year release)
+The owner, December 30: ranks are "the next update". Do not load js/league27.js, js/seal27.js or js/rankup27.js, and do not mention any of it, until the owner says so.
 - NEW | Leagues screen: every league opens with its own animation and shows what each rank pays and how far away you are.
 - NEW | Two new leagues above Legend: Grand Master and Chosen One. Legend has three steps now.
 - NEW | Season numbers on frames: reach a league and its frame, and every one below it, earns that season's number. Pick which one to show.
 - NEW | A full-screen show when you reach a new league, and after your placement battles.
 - CHANGED | Every rank pays credits the first time you reach it. Higher ranks add Kyber and aurodium.
+- NEW | Season numbers can also be picked in Collection, then Frames.
+Still to build first: harder opponents at the higher ranks (the owner asked for them to come with the bigger pay).
