@@ -9,7 +9,8 @@
   const load = (f) => new Promise((ok, no) => { const x = document.createElement('script'); x.src = root.__ver ? root.__ver(f) : f; x.onload = ok; x.onerror = () => { x.remove(); no(new Error(f)); }; document.head.appendChild(x); });
   async function go() {
     if (going || root.__tbBuild || root.NY27 || !root.Player || !root.Player.state || !want()) return; going = true; root.__ny27Live = true;
-    try { for (const f of FILES) await load(f); } catch (e) { going = false; } // no connection: the next look tries again
+    try { for (const f of FILES) await load(f); } catch (e) { going = false; return; } // no connection: the next look tries again
+    if (root.Changelog && root.Changelog.refresh) root.Changelog.refresh();
   }
   // Straight after the game starts it looks often, so the event is there with the first screen; after that, now and then.
   let n = 0; const look = () => { go(); n += 1; if (!root.NY27) setTimeout(look, n < 25 ? 800 : 15000); }; setTimeout(look, 900);

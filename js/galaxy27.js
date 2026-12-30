@@ -5,7 +5,7 @@
   'use strict';
   const D = root.GameData; if (!D) return;
   const TAU = Math.PI * 2; const R = Math.random; const P = () => root.Perf || {}; const V = '?v=1'; const SND = 'audio/gal27/';
-  const on = () => !!(root.__tbBuild || root.__gal27);
+  const on = () => !!(root.__tbBuild || root.__gal27 || Date.now() >= Date.UTC(2026, 11, 31, 6, 1)); // out with update 2.8
   const still = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const CHANCE = 1 / 500; const PAY = [150, 50]; // Kyber for the first golden catch, and for each one after
   // Every ship is the game's own card art and every character is the one the map has always had. [size on a phone, size on a big screen]

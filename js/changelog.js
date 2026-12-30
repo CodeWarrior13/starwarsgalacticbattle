@@ -27,7 +27,33 @@
   const LAUNCH_26 = (() => { try { if (localStorage.getItem('swcg-v26-test') === '1') return 0; } catch (e) { /* storage blocked */ } return root.Update26 && root.Update26.at != null ? root.Update26.at : Infinity; })();
   // Update 2.7 "Rise of the Clans": hidden until its date is set in js/update27.js (testers see it now).
   const LAUNCH_27 = (() => { try { if (localStorage.getItem('swcg-v27-test') === '1') return 0; } catch (e) { /* storage blocked */ } return root.Update27 && root.Update27.at != null ? root.Update27.at : Infinity; })();
+  // Update 2.8 "Seven Nights of Lights": the same minute the Galactic New Year opens (js/ny27-gate.js), December 31, 2026 at 12:01 AM Central.
+  // Held back (Infinity) until the owner approves the sneak peek at the end of the log; the event itself opens without it.
+  const LAUNCH_28 = root.__v28Test != null ? root.__v28Test : Infinity; // then: Date.UTC(2026, 11, 31, 6, 1)
   const ALL_UPDATES = [
+    {
+      // live: this log is its own show, with music and moving pictures (js/nylog27.js). The notes below are the short version for the
+      // list in Settings, and what a player sees if the show can't load. The owner wants every log from now on made like this.
+      v: '2.8', date: 'December 31, 2026', title: 'Seven Nights of Lights', from: LAUNCH_28, live: ['js/nylog27-art.js', 'js/nylog27.js', 'NYLog27'],
+      items: [
+        'NEW|Galactic New Year, December 31 to January 7: a rooftop over Coruscant, seven lanterns to light, 25 hourly gifts and eight new card skins.',
+        'NEW|The Drop: ride the lift down, one stop at a time. The bottom opens on January 7.',
+        'NEW|Hondo\'s Fireworks: set them off for points, climb the leaderboard and score for your guild.',
+        'NEW|Double credits from every battle, until January 8 at 12:01 AM Central.',
+        'NEW|Tell R2-D2 your New Year\'s resolutions.',
+        'NEW|Something big happens live on January 7 at 7 PM Central.',
+        'NEW|Battles break out over the galaxy map, with sound. Keep an eye out: very rarely, something golden drifts by.',
+        'NEW|Secret Card Rework: a new glow before the card turns over, and its own reveal.',
+        'NEW|Call your guild: ping everyone and pick what to focus on.',
+        'NEW|Custom ranks can have every power a co-leader has, one switch each.',
+        'NEW|See who earned your guild\'s challenge points.',
+        'NEW|Hold Train to level up fast.',
+        'NEW|Type your own wager in a Wager Duel.',
+        'IMPROVED|Battles, the galaxy map and first taps are much smoother on older phones.',
+        'FIXED|Co-leaders can manage every member below them.',
+        'FIXED|A slow connection can no longer open an old version of the game.',
+      ],
+    },
     {
       v: '2.7', date: 'December 2026', title: 'Rise of the Clans', from: LAUNCH_27,
       // Guild banners across the top, the numbers, then the notes in sections, each with pictures.
@@ -566,14 +592,28 @@
       ],
     },
   ];
-  const UPDATES = ALL_UPDATES.filter((u) => !u.from || Date.now() >= u.from);
+  const out = () => ALL_UPDATES.filter((u) => !u.from || Date.now() >= u.from); const nameOf = (l) => l[0].v + (l[0].rev ? `.r${l[0].rev}` : '');
+  let UPDATES = out();
+  // Another window, a cutscene or a battle has the screen: a log waits for it.
+  const taken = () => { const App = root.UI && root.UI.App; return !!document.querySelector('.modal-backdrop, .feat-cine, .feat-show, .tut-intro, .tut-coach, .walkout, .crate-cine, .hc, .rank-up, .nl-bg, #ny27-pop, #ny27-host') || !!(App && (App.battleActive || App.current === 'battle')); };
+  const addJs = (f) => new Promise((ok, no) => { const x = document.createElement('script'); x.src = root.__ver ? root.__ver(f) : f; x.onload = ok; x.onerror = () => { x.remove(); no(new Error(f)); }; document.head.appendChild(x); });
 
   // Reminder that a page left open keeps running the old version.
   const RELOAD_NOTE = `<div class="ul-reload"><div><b>Not seeing the latest fixes?</b><span>If the game was open when an update came out, reload to get it. Your progress is kept.</span></div><button class="btn btn-small" type="button" data-reload>Reload now</button></div>`;
 
   const Changelog = {
     UPDATES,
-    latest: UPDATES[0].v + (UPDATES[0].rev ? `.r${UPDATES[0].rev}` : ''),
+    latest: nameOf(UPDATES),
+    busy: false, // a log is on its way: other pop-ups wait
+
+    // A game left open while an update's minute passes: its log comes out now.
+    refresh() { const l = out(); if (l.length === UPDATES.length) return; UPDATES = l; this.UPDATES = l; this.latest = nameOf(l); this.check(); },
+
+    // Opens a log that is its own show. False if it couldn't load.
+    async openLive(u, wait) {
+      const [art, js, name] = u.live; if (this.busy) return true; this.busy = true;
+      try { if (!root.NYLogPics) await addJs(art); if (!root[name]) await addJs(js); while (wait && taken()) await new Promise((ok) => setTimeout(ok, 1200)); root[name].open(); return true; } catch (e) { return false; } finally { this.busy = false; }
+    },
 
     // Each line is "TAG|text"; the tag becomes a coloured label.
     // themed: numbers glow gold and each note gets an icon on its tag.
@@ -630,7 +670,7 @@
       const esc = root.UI.esc;
       return `<details class="ul-entry ${u.theme ? `th-${u.theme}` : ''}" ${open ? 'open' : ''}>
         <summary><span class="ul-ver">v${esc(u.v)}</span><b>${esc(u.title)}</b><span class="ul-date">${esc(u.date)}</span><span class="ul-chev">▾</span></summary>
-        ${u.theme ? this.themedHtml(u, true) : this.itemsHtml(u.items)}
+        ${u.live ? '<p style="margin:4px 0 12px"><button class="btn btn-primary" type="button" data-live>Open the full show</button></p>' : ''}${u.theme ? this.themedHtml(u, true) : this.itemsHtml(u.items)}
       </details>`;
     },
 
@@ -714,6 +754,7 @@
         requestAnimationFrame(() => list.scrollTo({ top: d.offsetTop - list.offsetTop, behavior: 'smooth' }));
       }));
       m.root.addEventListener('click', (e) => {
+        const lv = e.target.closest('[data-live]'); if (lv) { lv.disabled = true; const u = UPDATES.find((x) => x.live); this.openLive(u).then((ok) => { if (ok) m.close(); else { lv.disabled = false; lv.textContent = 'No connection. Try again'; } }); return; }
         if (e.target.closest('[data-close]')) m.close();
         if (e.target.closest('[data-reload]')) location.reload();
       });
@@ -724,9 +765,10 @@
     preview(v) { const u = ALL_UPDATES.find((x) => x.v === v); if (u) this.showWhatsNew(u); },
 
     // After an update: show what's new once, the next time the game opens.
-    showWhatsNew(only) {
+    async showWhatsNew(only) {
       const UI = root.UI;
       const u = only || UPDATES[0];
+      if (u.live && await this.openLive(u, true)) { this.markSeen(); return; }
       const m = UI.openModal(`${u.theme ? this.themedHtml(u) : `<div class="ul-head"><span class="ul-badge">What's new</span><span class="ul-ver big">v${UI.esc(u.v)}</span><h2>${UI.esc(u.title)}</h2></div>
         <p class="ul-date-line">${UI.esc(u.date)}</p>
         ${this.itemsHtml(u.items)}`}
@@ -783,8 +825,7 @@
       const briefing = fresh && waited < 300000 && root.Update25 && root.Update25.on() && root.Cos25 && root.HN && root.HN.cos25 && P.state && !P.state.cos25tour;
       if (briefing) { setTimeout(() => this.check(true, waited + 4000), 4000); return; }
       setTimeout(() => {
-        const App = root.UI && root.UI.App;
-        if (document.querySelector('.modal-backdrop, .feat-cine, .feat-show, .tut-intro, .tut-coach, .walkout, .crate-cine, .hc, .rank-up') || (App && App.battleActive)) return setTimeout(() => this.check(fresh, waited), 1500);
+        if (taken()) return setTimeout(() => this.check(fresh, waited), 1500);
         this.showWhatsNew();
       }, 1200);
     },
