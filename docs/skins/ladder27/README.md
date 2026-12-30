@@ -1,6 +1,7 @@
 Higher leagues (waiting for the owner's yes): Legend I-III, Grand Master I-III, Chosen One. ladder.js draws them; badges.json holds the emblems already in the game. The live demo is docs/skins/ny27/page18.js.
 
-- extra32.js: league frames (Everflame, Orrery, Balance), five banners and titles. Waiting for the owner's marks.
+- extra32.js: league frames (Everflame, Orrery, Balance: approved) and five banners. The owner asked for the banners to be reset because they did not look Star Wars enough: they are now cut from the game's own battle scenes (banners/frame.js). The earlier ones are in old/.
+- ../../../js/rankup27.js: the six rank-up shows. mkart.js builds js/league27-art.js for them.
 
 ## Later idea from the owner: rank-up bosses (noted Dec 29, do NOT build or ask yet)
 Not before the New Year event is done; the new ranks themselves probably come out after it too.

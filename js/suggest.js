@@ -59,6 +59,11 @@
     return 'ok';
   }
 
+  // New Year's resolutions a player chose to share (js/newyear27.js). Same box, same daily limit, marked so they never
+  // show up among the suggestions. scripts/resolutions.js reads them for the owner.
+  const WISH = '[NY27] ';
+  const wish = async (name, lines) => { const Safe = await loadSafe().catch(() => null); const clean = (t) => { const x = String(t).replace(/\s+/g, ' ').trim(); try { return Safe && Safe.clean ? Safe.clean(x).text : x; } catch (e) { return x; } }; return send(`${WISH}${clean(name)}\n${lines.map(clean).join('\n')}`.slice(0, 590)); };
+
   function open() {
     // The limit is only mentioned once someone tries a third time in a day.
     if (sentToday() >= DAY_LIMIT) {
@@ -173,7 +178,7 @@
       const F = await fb();
       const snap = await F.fs.collection('hn/live/suggestions').orderBy('t', 'desc').limit(100).get();
       const fmtT = (t) => (t && t.toDate ? t.toDate().toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' CT' : '');
-      const rows = snap.docs.map((d) => { const x = d.data(); return `<div class="sug-item"><small>${esc(fmtT(x.t))} · level ${x.lvl | 0}</small><p>${esc(x.text)}</p></div>`; }).join('');
+      const rows = snap.docs.filter((d) => !String(d.data().text).startsWith(WISH)).map((d) => { const x = d.data(); return `<div class="sug-item"><small>${esc(fmtT(x.t))} · level ${x.lvl | 0}</small><p>${esc(x.text)}</p></div>`; }).join('');
       m.root.querySelector('[data-list]').innerHTML = rows || '<p class="muted small">No suggestions yet.</p>';
     } catch (e) { m.root.querySelector('[data-list]').innerHTML = '<p class="muted small">Couldn\'t load them. Check your connection.</p>'; }
   }
@@ -195,7 +200,7 @@
     setTimeout(() => maybePop(), 5000);
     setTimeout(() => maybeInvite(), 8000);
   }
-  root.Suggest = { open, settingsHtml, inbox, maybePop };
+  root.Suggest = { wish, open, settingsHtml, inbox, maybePop };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0));
   else setTimeout(init, 0);
 })(window);

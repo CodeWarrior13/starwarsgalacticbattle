@@ -29,6 +29,6 @@ const days = Number(process.argv[2]) || 7;
     const f = r.document.fields || {};
     return { id: r.document.name.split('/').pop(), text: val(f.text), t: val(f.t), lvl: val(f.lvl) };
   });
-  const recent = ideas.filter((i) => i.t >= since);
+  const recent = ideas.filter((i) => i.t >= since && !String(i.text).startsWith('[NY27] ')); // shared resolutions: scripts/resolutions.js
   console.log(JSON.stringify({ days, total: ideas.length, recent: recent.length, ideas: recent }, null, 1));
 })().catch((e) => { console.error(e.message); process.exit(1); });
