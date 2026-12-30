@@ -6,3 +6,4 @@ Looping cues: the loop starts 0.5 s in and is `len` seconds long (out/<cue>.json
 
 ## December 30
 sfx5.py makes clank, coin, seal, pop and card. cues.py has `news`, the update log's own music. After changing any of them run mktable.py.
+`peek` in cues.py is the sneak peek's own music (audio/ny27/sfx_peek.mp3, faded out by 12.6 s). js/rankup27.js plays it from the first frame, so its times and the picture's times must change together.

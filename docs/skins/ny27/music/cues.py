@@ -279,5 +279,40 @@ def ending(): # Happy New Year: the last climb, the last chord, then voices on t
     c=Cue(92,36,tail=10,seed=119,tmap=[(0,100),(6,80),(12,66),(36,58)],hall=Hall(4.2)); cs=chords('Bb:3 C:3 D:8'); mel='F5:1 Bb5:1 D6:1 | E5:1 G5:1 C6:1 | D6:7'; tutti(c,0,mel,cs,.95,.95); pad(c,cs,0,.95,parts=('ch','ch'),center=62,g=.6,cello=False,bass=None); crash(c,0,.45);boom(c,0,.8);swellc(c,6,.45,2.4);crash(c,6,.55);boom(c,6,1.2);gong(c,6,.5); troll(c,3,3,48,.3,1.,.8);troll(c,6,7,38,1.,.1,.9)
     v=chords('G:4 D/F#:4 Bb:3 C:3 D:10'); pad(c,v,13,.6,parts=('ch','ch','oo'),center=57,n=4,g=.62,lo=45,hi=76,cello=False,bass=None,swell=(.8,1,.75)); pad(c,v[:4],13,.3,center=57,g=.42,swell=(.8,1,.6)); c.mel(I('ch'),13,'B4:1.5 A4:.5 G4:2 | F#4:2 A4:2 | F4:1 Bb4:2 | G4:1 C5:2',.85,g=.62,swell=(.8,1,.85)); c.mel(I('hn'),21,'D4:3 E4:3',.4,g=.5,cp=2)
     c.mel(I('ch'),27,'D5:9',.7,g=.6,swell=(1,.8,.45,.15,0)); c.note(I('ch'),27,9,62,.6,g=.55,swell=(1,.8,.45,.15,0)); c.note(I('vc'),27,9,50,.4,g=.6,swell=(1,.8,.45,.15,0)); c.note(I('va'),27,9,66,.35,g=.45,swell=(1,.8,.4,.1,0)); bd(c,27,.35,.5); c.done('ending',-15,1.15)
+def peek(): # the sneak peek at the end of the log. Seconds, not beats: the times are the picture's own (js/rankup27.js, veil)
+    c=Cue(60,11,tail=3.5,seed=131,hall=Hall(2.6)); T=[.3,.85,1.4,1.95,2.5]; Q=[(38,'D4+A4','A4'),(41,'F4+C5','C5'),(43,'G4+D5','D5'),(46,'Bb4+F5','F5'),(48,'C5+G5','G5')]
+    def stab(t,r,mid,top,v,g=1.): # everyone on one short note
+        c.note(I('tust'),t,.25,r,v,g=.7*g); c.note(I('cbsp'),t,.2,r-12 if r-12>=28 else r,v,g=.8*g); c.note(I('tbst'),t,.25,r+12,v,g=.7*g,cp=2,sp=.1); c.note(I('vcsp'),t,.2,r,v,g=.8*g)
+        for m in mid.split('+'): c.note(I('hnst'),t,.25,midi(m)-12 if midi(m)>70 else midi(m),v,g=.65*g,cp=2,sp=.12); c.note(I('vasp'),t,.2,midi(m),v,g=.5*g); c.note(I('vnsp'),t,.2,midi(m)+12,v,g=.5*g)
+        c.note(I('tpst'),t,.25,midi(top),v,g=.75*g,cp=2,sp=.12)
+    for k,(t,(r,mid,top)) in enumerate(zip(T,Q)):
+        v=.74+.05*k; stab(t,r,mid,top,v); boom(c,t,.42+.07*k); timp(c,t,r if r>=41 else 50,.85,.7); crash(c,t,.16+.03*k); swellc(c,t,.12,.5)
+        for i in range(1,4): # running strings in the gap
+            u=t+i*.1375; m=[z for z in range(62+2*k,92) if z%12 in(midi(x)%12 for x in mid.split('+'))]; c.note(I('vnsp'),u,.12,m[i%len(m)],.5+.06*k,g=.42); c.note(I('vasp'),u,.12,m[(i+1)%len(m)]-12,.5+.06*k,g=.4); c.note(I('vcsp'),u,.12,r,.5+.05*k,g=.5); taiko(c,u,.3+.1*i,.5,(-.3,.3,0)[i-1])
+    # the sixth stays and shakes: a chord that wants out
+    stab(3.05,45,'E4+A4','A5',1.); boom(c,3.05,.85); crash(c,3.05,.34); troll(c,3.05,1.12,45,.25,1.,.7); snroll(c,3.25,.95,.15,.9,.34,26); riser(c,3.05,4.22,90,1100,.2); swellc(c,4.24,.4,1.1)
+    for m,w in((57,'hn'),(64,'hn'),(45,'tb'),(52,'tb')): c.note(I(w),3.08,1.1,m,.85,g=.5,cp=2,sp=.1,swell=(.35,.5,1.))
+    for m in(76,81,85): c.note(I('vntr'),3.08,1.1,m,.8,g=.5,swell=(.25,.5,1.))
+    boom(c,4.25,.9); crash(c,4.25,.36); gong(c,4.25,.3); [c.note(I('gl'),4.27+i*.045,.5,m,.6,g=.14) for i,m in enumerate((98,93,90,86,81))]
+    # light against dark: a low engine that keeps climbing, a bright call, a dark answer
+    n=int((7.82-4.55)/.1375)
+    for i in range(n):
+        t=4.55+i*.1375; x=i/n; r=38+int(x*4)*1; c.note(I('vcsp'),t,.12,r+(12 if i%4==3 else 0),.5+.45*x,g=.6+.2*x); c.note(I('cbsp'),t,.12,r,.5+.4*x,g=.55) if i%2==0 else None
+        if x>.25: c.note(I('vasp'),t,.12,50+int(x*4)+(0,7,12,7)[i%4],.5+.4*x,g=.4)
+        if x>.5: c.note(I('vnsp'),t,.12,62+int(x*4)+(0,7,12,15)[i%4],.5+.45*x,g=.38)
+        if i%4==0: taiko(c,t,.5+.5*x,.75); 
+        elif x>.4: taiko(c,t,.25+.4*x,.5,(-.3,.3)[i%2])
+    boom(c,5.27,.6); c.mel(I('tpv'),5.27,'D5:.3 A5:.62',.9,g=.6,cp=2,sp=.1); c.mel(I('hn'),5.27,'D4:.3 A4:.62',.9,g=.6,cp=3,sp=.1)
+    for t,bright,m in((6.2,0,38),(6.61,1,81),(6.97,0,41),(7.33,1,84)):
+        boom(c,t,.5+.1*(t-6)); timp(c,t,50 if m==38 else 53,.9,.6)
+        if bright: c.note(I('tpv'),t,.33,m,.95,g=.62,cp=2,sp=.1); c.note(I('hn'),t,.33,m-12,.95,g=.6,cp=3,sp=.1); crash(c,t,.16)
+        else: [c.note(I(w),t,.34,q,1.,g=.62,cp=2,sp=.08) for w,q in(('tb',m+12),('tb',m+18),('tu',m))]
+    snroll(c,6.9,.93,.1,1.,.42,26); troll(c,6.4,1.45,45,.15,1.,.75); riser(c,5.3,7.84,60,1500,.26); swellc(c,7.86,.5,2.4)
+    for m in(69,76,81,85): c.note(I('vntr'),6.97,.87,m,.9,g=.5,swell=(.3,.6,1.))
+    # a breath, then both at once
+    t=8.25; boom(c,t,1.25); gong(c,t,.42); crash(c,t,.5); [taiko(c,t+o,v) for o,v in((0,1.),(.28,.55),(.42,.65),(.56,.9),(1.12,.6))]; troll(c,t,1.6,50,1.,.15,.6); gliss(c,t,.9,62,98,D_,.6,.4)
+    for w,ns,g,cp in(('tu',(38,),.8,1),('cb',(38,),.9,1),('tb',(50,57,62),.6,2),('hn',(62,66,69),.62,3),('tpv',(69,74,78),.5,2),('va',(57,62,66),.6,1),('vn',(74,78,81,86),.6,1),('vc',(50,57),.8,1)):
+        for m in ns: c.note(I(w),t,2.5,m,.95,g=g,cp=cp,sp=.1,swell=(1.,.72,.62,.3))
+    c.mel(I('tpv'),t+.56,'D5:.28 F#5:.28 A5:1.3',.95,g=.5,cp=2,sp=.1); c.mel(I('hn'),t+.56,'D4:.28 F#4:.28 A4:1.3',.95,g=.6,cp=3,sp=.1); c.mel(I('gl'),t+1.12,'A5:.14 D6:.14 F#6:.14 A6:.6',.5,g=.12); chimes(c,t+1.3,.1); c.done('peek',-14.5)
 if __name__=='__main__':
     for n in sys.argv[1:]: globals()[n]()
