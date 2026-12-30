@@ -41,6 +41,8 @@
     if (log.on) log.push({ n, kind: 'fx', rate, off, v, pan: o.pan || 0, dur: o.dur || 0, start: performance.now() + (when - now + lag(c)) * 1000, hit: performance.now() + (when - now + lag(c) + hit - off / rate) * 1000 });
     return true;
   }
+  // Everything still sounding or waiting to sound stops now: for a skipped scene.
+  const hush = (fade = 0.06) => { const b = bus(); if (!b) return; const t = b.ctx.currentTime; for (const x of live) { try { x.g.gain.cancelScheduledValues(t); x.g.gain.setTargetAtTime(0, t, fade / 3); x.s.stop(t + fade + 0.02); } catch (e) { /* done already */ } } live = []; };
   const hold = (on) => { if (held === on) return; held = on; try { if (root.Sound.hold) root.Sound.hold(on); } catch (e) { /* the base music just plays on */ } };
   const drop = (m, fade) => { if (!m || !m.g) return; const c = m.c; const t = c.currentTime; try { m.g.gain.cancelScheduledValues(t); m.g.gain.setValueAtTime(m.g.gain.value, t); m.g.gain.linearRampToValueAtTime(0, t + fade); m.s.onended = null; m.s.stop(t + fade + 0.05); } catch (e) { /* already over */ } if (log.on) log.push({ kind: 'end', n: m.n, at: performance.now() + fade * 1000, fade }); };
   // o.from: seconds into the piece at this moment. o.then: a piece that follows when this one ends. o.fade: crossfade seconds.
@@ -65,5 +67,5 @@
   }
   const pause = () => { if (!mus) return; if (document.hidden) { try { mus.g.gain.setTargetAtTime(0, mus.c.currentTime, 0.05); } catch (e) { /* */ } } else { try { mus.g.gain.setTargetAtTime(T[mus.n].vol, mus.c.currentTime, 0.2); } catch (e) { /* */ } } };
   document.addEventListener('visibilitychange', pause);
-  root.Cue27 = { add, load, fx, music, has: (n) => !!T[n], ready: (n) => buf.has(n), now: () => (mus ? mus.n : null), T, log };
+  root.Cue27 = { add, load, fx, hush, music, has: (n) => !!T[n], ready: (n) => buf.has(n), now: () => (mus ? mus.n : null), T, log };
 })(window);

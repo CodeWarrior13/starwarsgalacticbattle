@@ -341,6 +341,8 @@
         await C.talk(node, [`You won ${wins} of ${GAMES}.`]);
         await C.talk(node, [last && last.won ? 'And the Boss Trial… you broke it. Very few pilots do.' : 'The Boss Trial held you this time. It will still be waiting at the top.']);
         await C.talk(node, ['The data is clear. Commander… you are…']);
+        // The rank-up show for the league you landed in (js/league27.js), then the rating counts up.
+        if (H.placeShow27) await H.placeShow27(d, early);
         node.classList.add('medal');
         await new Promise((r) => setTimeout(r, 500));
         await fill();

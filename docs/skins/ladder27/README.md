@@ -27,3 +27,14 @@ Drawn in banners/places.js. The rejected battle scenes are in old/scenes and old
 ## Rank-up shows, December 29 (waiting for his yes)
 Rebuilt in js/rankup27.js: longer, everything centred on the medallion, the game behind fully stopped, Kyber and Legend from scratch, Grand Master's galaxy grown.
 Each move starts at its own moment so the processor stays free. Game CSS sets max-width:100% on pictures: any picture in a zero-width box needs max-width:none.
+
+## Round of December 30 (waiting for his yes on the approval page)
+- Approved ("I love these"): the shows for Silver to Chosen One, the wish-list page, the fireworks section, the map.
+- js/league27.js: the Leagues screen in the game. Seven tiles, each opens full screen with its own animation and sound. It holds the one table of what every rank pays (R) and pays it.
+  First time, all of it: 850,000 credits, 29,300 Beskar, 960 Kyber, 38 aurodium. Ranks a save already claimed are never paid again.
+  Saves start with bronze1 ticked off, so a new pilot's Bronze I is paid when placement ends. The Legendary puck at Grand Master II and III was my suggestion.
+- js/seal27.js: season numbers on frames. Reach a league and its frame and every lower one earn that season's number; the player picks which one shows. Stands alone, so it can go live before the rest. Seasons played before it is live can't be added.
+- Bronze has a show; `from: 'none'` starts any show from a blank emblem (after placement battles).
+- Banners: Jedi Temple on a terrace, slower ships at Cloud City, Geonosis moves.
+- Neither file has a script tag in index.html yet. To turn on: after js/holonet-boot.js add js/seal27.js, js/league27.js (and js/rankup27.js loads itself).
+- Speed, measured with the processor slowed 30 times: league openings 31 to 57 frames a second, shows 57 to 60 frames drawn a second.

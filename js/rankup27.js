@@ -1,4 +1,5 @@
-// The shows for reaching a new league: Silver, Gold, Kyber, Legend, Grand Master and Chosen One each have their own.
+// The shows for reaching a new league: Bronze, Silver, Gold, Kyber, Legend, Grand Master and Chosen One each have their own.
+// from: 'none' is a pilot who had no rank yet (after placement battles): the first emblem is a blank one with a question mark.
 //   RankUp27.play({ from: 'kyber3', to: 'legend1', got: [{ pic: '<svg…>', name: 'Living Legend', what: 'Title' }] }) -> Promise
 //   Steps inside a league don't use this: they stay in the results window.
 // How it stays smooth on a slow phone: every spark, ring and planet is a picture painted once before the curtain opens. From then on
@@ -14,6 +15,7 @@
   const HUB = { bronze: 0, silver: -3, gold: -6, kyber: -7, legend: -1, master: -6.5, chosen: 0 };
   // sky: the colours behind. c: spark colours. word: the line under the name.
   const L = {
+    bronze: { sky: ['#8a4a1e', '#140a04'], c: ['#ffe0b0', '#ff9a4a', '#d8743a'], word: 'Every legend starts right here.' },
     silver: { sky: ['#35588f', '#060c1c'], c: ['#ffffff', '#9fd4ff', '#c8d8f0'], word: 'You are off the ground.' },
     gold: { sky: ['#9a5e0a', '#1c0e02'], c: ['#fff3b0', '#ffc83a', '#ff9a2a'], word: 'Wear it where they can see it.' },
     kyber: { sky: ['#0e4f8a', '#020a1a'], c: ['#ffffff', '#a8ecff', '#4ab4ff'], word: 'Clear. Bright. Unbreakable.' },
@@ -49,14 +51,17 @@
   const CRYSTAL = '<svg viewBox="0 0 60 150"><path d="M30 0L52 38L46 150H14L8 38Z" fill="#3a9cff"/><path d="M30 0L36 44L34 150H14L8 38Z" fill="#8fdcff"/><path d="M30 0L36 44L22 40L8 38Z" fill="#e8fbff"/><path d="M30 0L52 38L36 44Z" fill="#5ab8ff"/><path d="M22 40L24 150H14L8 38Z" fill="#c4f0ff"/><path d="M30 0L52 38L46 150H14L8 38Z" fill="none" stroke="#062a52" stroke-width="2.5" stroke-linejoin="round"/></svg>';
 
   // ---------- sound: the whole show is written onto the audio clock up front, so it stays in time even when the phone is busy ----------
-  const VOL = { charge: 0.45, fw_burst: 0.5, fw_crackle: 0.35, fw_kyber: 0.5, fw_launch: 0.45, fw_legend: 0.5, thr_slam: 0.6, slam: 0.4, claim: 0.55, punch: 0.4, stomp: 0.45, tick: 0.4, lantern_on: 0.35, swing: 0.5, staff: 0.4, flyby: 0.35, star_in: 0.4, buy: 0.35, pour: 0.4, thr_rev: 0.45, gift: 0.35, cannon: 0.35 }; const bufs = {};
+  const VOL = { charge: 0.45, fw_burst: 0.5, fw_crackle: 0.35, fw_kyber: 0.5, fw_launch: 0.45, fw_legend: 0.5, thr_slam: 0.6, slam: 0.4, claim: 0.55, punch: 0.4, stomp: 0.45, tick: 0.4, clank: 0.5, coin: 0.5, seal: 0.5, lantern_on: 0.35, swing: 0.5, staff: 0.4, flyby: 0.35, star_in: 0.4, buy: 0.35, pour: 0.4, thr_rev: 0.45, gift: 0.35, cannon: 0.35 }; const bufs = {};
   const audio = () => { try { const b = root.Sound && root.Sound.bus ? root.Sound.bus() : null; return b && b.ctx.state === 'running' && !(root.Sound.prefs && root.Sound.prefs.sfx === false) ? b : null; } catch (e) { return null; } };
   const load = (b, f) => bufs[f] || (bufs[f] = fetch(`audio/ny27/sfx_${f}.mp3`).then((r) => { if (!r.ok) throw new Error('sound'); return r.arrayBuffer(); }).then((a) => new Promise((ok, no) => { const p = b.ctx.decodeAudioData(a, ok, no); if (p && p.catch) p.catch(() => {}); })).catch((e) => { delete bufs[f]; throw e; }));
   const band = () => { const b = audio(); const live = new Set(); let t0 = 0; const cue = []; const go = ([ms, f, rate, v]) => load(b, f).then((x) => { if (!t0 || cue.off) return; const c = b.ctx; const at = t0 + ms / 1000; if (at < c.currentTime - 0.12) return; const s = c.createBufferSource(); const g = c.createGain(); s.buffer = x; s.playbackRate.value = rate || 1; g.gain.value = (VOL[f] || 0.4) * (v || 1); s.connect(g); g.connect(b.sfx); s.start(Math.max(at, c.currentTime)); live.add(s); s.onended = () => live.delete(s); }).catch(() => {}); return { add: (...a) => cue.push(a), ready: () => (b ? Promise.race([Promise.all([...new Set(cue.map((q) => q[1]))].map((f) => load(b, f).catch(() => {}))), new Promise((ok) => { setTimeout(ok, 700); })]) : Promise.resolve()), start: () => { if (b) { t0 = b.ctx.currentTime + 0.03; cue.forEach(go); } }, now: (f, rate, v) => { if (b && audio()) { const o = t0; t0 = b.ctx.currentTime; go([0, f, rate, v]); if (o) t0 = o; } }, hush: () => { cue.off = 1; live.forEach((s) => { try { s.stop(); } catch (e) { /* done */ } }); live.clear(); setTimeout(() => { cue.off = 0; }, 60); } }; };
 
+  // No rank yet: a cold, blank medallion.
+  const NONE = { n: 'Unranked', c: '#c8d2e6', s: '<svg viewBox="-70 -64 140 120"><defs><linearGradient id="u1" x2="1" y2="1"><stop stop-color="#eef3fb"/><stop offset=".45" stop-color="#8794ad"/><stop offset="1" stop-color="#39435a"/></linearGradient><radialGradient id="u2" cy=".35"><stop stop-color="#46536e"/><stop offset="1" stop-color="#141b2c"/></radialGradient></defs><g transform="translate(0 -3)"><path d="M0 -46L33 -33L46 0L33 33L0 46L-33 33L-46 0L-33 -33Z" fill="url(#u1)" stroke="#101626" stroke-width="3" stroke-linejoin="round"/><circle r="33" fill="url(#u2)" stroke="#101626" stroke-width="2.500"/><circle r="28.500" fill="none" stroke="#7f8dab" stroke-width="1.400" stroke-dasharray="5 4"/><path d="M-11 -8.500Q-11 -20 0.500 -20Q12 -20 12 -9.500Q12 -3 5.500 0.500Q1 3 1 8" fill="none" stroke="#fff" stroke-width="6.500" stroke-linecap="round"/><circle cx="1" cy="17.500" r="4" fill="#fff"/></g></svg>' };
+
   let open = false;
   const play = (o) => art().then(async (A) => {
-    const to = A.EM[o.to]; const from = A.EM[o.from]; const lg = String(o.to).replace(/\d/, ''); const T = L[lg]; if (open || !to || !T) return undefined; open = true;
+    const to = A.EM[o.to]; const from = o.from === 'none' ? NONE : A.EM[o.from]; const lg = String(o.to).replace(/\d/, ''); const T = L[lg]; if (open || !to || !T) return undefined; open = true;
     if (!document.getElementById('ru-css')) { const s = document.createElement('style'); s.id = 'ru-css'; s.textContent = CSS; document.head.append(s); }
     const src = xml(to.s, 560, 480); const was = from ? xml(from.s, 560, 480) : ''; const shards = 7;
     const [n1, o1, ...bits] = await Promise.all([img(src), was ? img(was) : null, ...(was ? Array.from({ length: shards }, () => img(was)) : [])]);
@@ -104,6 +109,16 @@
 
       // ---------- 2. The new one arrives. Every league tells it differently. ----------
       const ACT = {
+        // Scrap iron comes flying in from every side and clanks into place, piece by piece. One hammer blow welds it, and it glows.
+        bronze() {
+          const s0 = A0 + 420; const N = 8; const gap = 210; hide(s0); const last = s0 + (N - 1) * gap + 360; const hit = last + 520; const order = [5, 1, 7, 3, 6, 2, 0, 4];
+          order.forEach((k, i) => { const a = (k - 0.5) / N * TAU; const z = (k + 0.5) / N * TAU; const m = (a + z) / 2; const pt = (v) => `${(50 + Math.cos(v) * 110).toFixed(1)}% ${(hy * 100 + Math.sin(v) * 128).toFixed(1)}%`; const e = new Image(); e.alt = ''; e.src = src; e.style.clipPath = `polygon(50% ${(hy * 100).toFixed(1)}%,${pt(a)},${pt(m)},${pt(z)})`; em.append(e); const t = s0 + i * gap; const X = Math.cos(m) * 260; const Y = Math.sin(m) * 230; const g = 7;
+            an(e, [{ transform: `translate(${X}%,${Y}%) rotate(${(i % 2 ? 1 : -1) * 300}deg) scale(1.5)`, opacity: 0 }, { opacity: 1, offset: 0.14 }, { transform: `translate(${(Math.cos(m) * g).toFixed(1)}%,${(Math.sin(m) * g).toFixed(1)}%) rotate(0) scale(1)`, opacity: 1, offset: 0.7 }, { transform: `translate(${(Math.cos(m) * (g + 4)).toFixed(1)}%,${(Math.sin(m) * (g + 4)).toFixed(1)}%) rotate(${i % 2 ? 4 : -4}deg)`, offset: 0.84 }, { transform: `translate(${(Math.cos(m) * g).toFixed(1)}%,${(Math.sin(m) * g).toFixed(1)}%)`, opacity: 1 }], { delay: t, duration: 500, easing: 'cubic-bezier(.35,.1,.5,1)' });
+            an(e, [{ transform: `translate(${(Math.cos(m) * g).toFixed(1)}%,${(Math.sin(m) * g).toFixed(1)}%)`, opacity: 1 }, { transform: `translate(${(Math.cos(m) * 15).toFixed(1)}%,${(Math.sin(m) * 15).toFixed(1)}%)`, opacity: 1, offset: 0.62 }, { transform: 'none', opacity: 1, offset: 0.96 }, { transform: 'none', opacity: 0 }], { delay: hit - 300, duration: 312, easing: 'ease-in' }); S.add(t + 350, 'clank', 0.86 + i * 0.055, 0.7 + i * 0.05); shake(t + 350, 2.5); pic(glow('#ffb45a', '99'), 46, 1, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.3)', opacity: 1, offset: 0.2 }, { transform: 'scale(.5)', opacity: 0 }], { delay: t + 330, duration: 420 }); });
+          S.add(hit - 260, 'swing', 0.7, 1.2); an(n1, [{ transform: 'scale(1.26,.78)', opacity: 1 }, { transform: 'scale(.93,1.09)', offset: 0.32 }, { transform: 'scale(1.05,.97)', offset: 0.62 }, { transform: 'none', opacity: 1 }], { delay: hit, duration: 900 }); slam(hit, 12); flash(hit, 0.7); S.add(hit, 'clank', 0.6, 1.4); S.add(hit + 80, 'fw_burst', 0.8);
+          const ry = rays(14, (a) => (Math.round(a / TAU * 14) % 2 ? '#ffb46a' : '#ff8a3a')); at(ry, 400, 400); an(ry, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 0.9, offset: 0.5 }, { transform: 'none', opacity: 0.6 }], { delay: hit + 100, duration: 1100 }); loop(ry, [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], { delay: hit + 1200, duration: 46000 });
+          drift(sheet(W, H, 60, (x, a, b, s, i) => (i % 8 ? put(x, T.c[i % 3], a, b, 1.2 + s * 3.6) : star(x, a, b, 3 + s * 5))), true, 15000, hit, 0.9);
+        },
         // It launches from below, shoots right past you and out of the top. A beat of nothing. Then it drops back in and bounces.
         silver() {
           const air = sheet(W, H, 34, (x, a, b, s, i) => { x.strokeStyle = `${T.c[i % 3]}`; x.globalAlpha = 0.25 + s * 0.6; x.lineWidth = 1 + s * 2; x.beginPath(); x.moveTo(a, b); x.lineTo(a, b + 30 + s * 80); x.stroke(); }); air.style.cssText = `width:${W}px;height:${H * 2}px;left:${-hx}px;top:${-hyp}px`; bk.append(air); an(air, [{ transform: 'translateY(-50%)', opacity: 0 }, { transform: 'translateY(-46%)', opacity: 1, offset: 0.1 }, { transform: 'translateY(-4%)', opacity: 1, offset: 0.8 }, { transform: 'translateY(0)', opacity: 0 }], { delay: A0 + 200, duration: 2700, easing: 'cubic-bezier(.3,.1,.4,1)' });

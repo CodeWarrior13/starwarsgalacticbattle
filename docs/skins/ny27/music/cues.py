@@ -106,6 +106,30 @@ def log(): # looking back: a piano alone, then a cello, then the strings
     c.mel(I('vc'),32,t2,.6,tr=0,g=.95,swell=(.8,1,.9)); c.mel(I('pn'),32,t2.replace('B4:3','B4:3'),.3,tr=12,g=.4)
     pad(c,cs[4:9],0,.22,center=60,g=.42,swell=(.6,1,.7),bg=.4); pad(c,B,0,.3,center=62,g=.45,swell=(.7,1,.8),bg=.4)
     c.mel(I('pn'),64,'r:1 A5:1 D6:1 E6:1 | F#6:1.5 E6:.5 C#6:2',.32,g=.6); pad(c,chords('D:4 A:4'),64,.2,center=62,g=.35,cello=True); arp(c,chords('D:4 A:4'),64,'pn',pat=(0,2,1,2),step=.5,base=50,v=.2,g=.45,span=3); c.done('log',-19)
+def news(): # the update log: a bright, quick bulletin. Plucked strings and harp keep walking, a small tune hops over the top, the horns open the middle
+    c=Cue(116,96,loop=True,tail=4,seed=128,hall=Hall(1.8,.8)); A=chords('G:4 Em7:4 C:4 D:4 G:4 Bm:4 C:2 D:2 G:4'); B=chords('Eb:4 Bb:4 C:4 G/B:4 Am7:4 G/B:4 C:4 D:4')
+    a='D5:.5 G5:.5 B5:1! A5:.5 G5:1.5 | r:.5 E5:.5 G5:1! F#5:.5 E5:1.5 | r:.5 C5:.5 E5:.5 G5:.5 C6:1! B5:.5 G5:.5 | A5:2.5 r:1.5'; z='D5:.5 G5:.5 B5:1! D6:.5 B5:1.5 | r:.5 F#5:.5 A5:1! B5:.5 F#5:1.5 | G5:.5 A5:.5 G5:.5 E5:.5 F#5:1! D5:1 | G5:2 r:2'
+    b='G5:3 F5:.5 Eb5:.5 | D5:2 F5:2 | E5:3 G5:1 | D5:4 | C5:1.5 D5:.5 E5:2 | D5:1.5 E5:.5 G5:2 | E5:1 G5:1 C6:2 | B5:1 A5:3'
+    def walk(H,b0,v): # bass on one and three, plucked answers in between
+        for (t,d,r,pcs,ba) in H:
+            for i in range(int(d)):
+                if i%2==0: c.note(I('cbpz'),b0+t+i,.9,low(ba if i%4==0 else (r+7)%12,31),v,g=.85)
+                for q in((.5,) if i%2==0 else (0,.5)):
+                    for j,m in enumerate(sorted(near(p,65) for p in pcs[:3])): c.note(I('vapz' if j<2 else 'vnpz'),b0+t+i+q,.25,m,v*(.8 if q else .95),g=.34)
+    walk(A,0,.5)
+    walk(B,32,.45); walk(A,64,.58)
+    c.mel(I('fl'),0,a,.55,g=.6); c.mel(I('fl'),16,z,.6,g=.6); c.mel(I('clst'),16,z,.4,tr=-12,g=.34)
+    c.mel(I('vn'),32,b,.6,g=.62,swell=(.8,1,.9)); c.mel(I('hn'),32,b,.45,tr=-12,g=.4,cp=2); pad(c,B,32,.3,center=60,g=.38,swell=(.7,1,.8),bg=.4)
+    arp(c,B,32,'hp',pat=(0,2,1,3,2,4,3,5),step=.5,base=50,v=.45,g=.42,span=6)
+    c.mel(I('fl'),64,a,.65,g=.55); c.mel(I('vnsp'),64,a,.6,g=.4); c.mel(I('fl'),80,z,.65,g=.55); c.mel(I('sv'),80,z,.5,g=.32); c.mel(I('gl'),64,a,.35,tr=12,g=.09)
+    pad(c,A,64,.28,center=62,g=.34,swell=(.7,1,.8),bg=.35); c.mel(I('hn'),64,'r:4 | r:2 B3:1 D4:1 | E4:3 r:1 | F#4:2 A4:2 | G4:4 | F#4:3 D4:1 | E4:2 D4:2 | G4:3 r:1',.45,g=.42,cp=2)
+    for b0 in(12,28,76): c.mel(I('hp'),b0+2,'D5:.25 G5:.25 A5:.25 B5:.25 D6:.5',.5,g=.4); c.mel(I('gl'),b0+3,'D6:.5 G6:.5',.35,g=.1)
+    for i in range(96):
+        k=1. if i>=64 else .55 if i<32 else .7
+        if i%2: c.hit(VP+'varWood/tambourine_Down.wav',i,.05*k,.25,.35)
+        if i%4==3 and not 32<=i<62: c.hit(VP+'varWood/wood_click_mp.wav',i+.5,.09*k,.3,-.35)
+        if i>=62: sn(c,i,.16 if i%2==0 else .26,.2)
+    snroll(c,62,2,.05,.4,.22); swellc(c,32,.12,2.2); swellc(c,64,.16,2.2); timp(c,32,39,.4,.35); timp(c,64,43,.5,.4); chimes(c,31.5,.07); c.done('news',-18)
 def transmission(): # a bad radio line, something wakes up, then dun... dun... DUUUN
     c=Cue(60,23,tail=8,seed=71,hall=Hall(3.4)); g=c.g; n=int(6.5*SR); q=np.arange(n)/SR; z=sosfilt(butter(2,[260,2400],'band',fs=SR,output='sos'),g.standard_normal((n,2)),axis=0); gate=np.interp(q,np.linspace(0,6.5,120),np.clip(g.normal(.35,.35,120),.03,1)); c.put((z/np.abs(z).max()*(gate*np.interp(q,[0,.2,1.5,5,6.5],[0,1,.5,.35,0]))[:,None]).astype(np.float32),0,.16,.15)
     c.note(I('cb'),0,22,38,.5,g=1.,swell=(.15,.6,1,.8)); c.note(I('cb'),1,7,39,.35,g=.5,swell=(0,.8,1.2)); c.note(I('vctr'),1.5,6.5,38,.4,g=.75,swell=(.1,.6,1.4)); c.hit(P+'susCymb1-bow-2.wav',1,.12,.6,.4,r=.6); c.hit(VP+'varMetal/Gong/gong_scrape_2.wav',3.4,.13,.6,-.4,r=.7)

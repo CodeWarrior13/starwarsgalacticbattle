@@ -1505,7 +1505,7 @@
       if (h.best < d.min || h.divs.includes(d.key)) continue;
       h.divs.push(d.key);
       h.beskar += d.beskar;
-      out.push({ type: 'div', div: d, beskar: d.beskar });
+      out.push({ type: 'div', div: d, beskar: d.beskar, more: HN.divPay27 ? HN.divPay27(d) : null });
       const lr = LEAGUE_REWARD[d.league];
       if (lr && !h.leagues.includes(d.league)) {
         h.leagues.push(d.league);
@@ -3518,7 +3518,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   function arenaDone(p, won) {
     const res = HN.arenaResult(p.opp, won);
     delete oppCache[p.kind];
-    const promo = res.rewards.map((x) => (x.type === 'div' ? `<div class="promo">${A.badge(x.div.league, x.div.div)}<b>${esc(x.div.name)} reached!</b><div>${bes(x.beskar)}</div></div>`
+    const promo = res.rewards.map((x) => (x.type === 'div' ? `<div class="promo">${A.badge(x.div.league, x.div.div)}<b>${esc(x.div.name)} reached!</b><div>${bes(x.beskar)}${x.more ? x.more.html : ''}</div></div>`
       : `<div class="promo"><b>New league: ${esc(x.league.toUpperCase())}</b><div>${A.TIER[x.puck].label} bounty puck added to your rewards${x.cards.length ? ` · ${x.cards.map((c) => `${esc(D.UNIT_MAP[c.id].name)}${c.isNew ? ' (new!)' : ''}`).join(', ')}` : ''}</div></div>`)).join('');
     const m = openModal(`<div class="hn-result"><div class="result-title ${won ? 'win' : 'lose'}">${won ? 'VICTORY' : 'DEFEAT'}</div>
       <div class="big-num" style="color:${res.delta >= 0 ? '#7af0a0' : '#ff7a7a'}">${res.delta >= 0 ? '+' : ''}${res.delta} rating</div>
@@ -6341,6 +6341,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       + `<g transform="translate(0 -52)"><path d="M-20 8 L-23 -10 L-11 -1 L0 -17 L11 -1 L23 -10 L20 8Z" fill="url(#${u})" stroke="#5a3404" stroke-width="1.4"/><rect x="-20" y="7" width="40" height="6" rx="2" fill="url(#${u})" stroke="#5a3404" stroke-width="1.2"/>`
       + `<circle cx="-11" cy="10" r="2.6" fill="#ff4a5a"/><circle cx="0" cy="10" r="2.6" fill="#ffffff"/><circle cx="11" cy="10" r="2.6" fill="#b070ff"/><circle cy="-17" r="3" fill="#fff6c8"/></g>`
       + `${[[-40, 40, '#ffd23f'], [40, 40, '#ff4a5a'], [0, 57, '#b070ff']].map(([x, y, c]) => `<path d="M${x} ${y - 6} L${x + 5} ${y} L${x} ${y + 6} L${x - 5} ${y}Z" fill="${c}" stroke="#fff" stroke-width="1"/>`).join('')}`;
+    else if (HN.frame27 && HN.frame27(id)) return HN.frame27(id);
     else if (F25[id]) body = F25[id](u, color);
     else if (/^sd_/.test(id) && FRAMES[id]) body = sdFrame(id) || ring('#9ad0ff', 4);
     else body = ring('#5a6a7e', 4);
@@ -6457,7 +6458,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (me) { if (meProf) return { ...meProf }; const h = S(); const p = myProfile(); meProf = { uid: Net.me || 'me', me: true, ...p, ti: on25() && P2().prof.ti ? P2().prof.ti : null, rating: h.rating, level: Player.state.account.level, guild: h.guild || null, gpl: P2().soc.gpl, col: PC ? PC.encode() : '', use: PC ? PC.encodeUse() : '', ball: allBadges() }; queueMicrotask(() => { meProf = null; }); return { ...meProf }; }
     if (HN.botProfile && (String(uid).startsWith('bot:') || NPC_ROWS.has(uid))) { const bp = HN.botProfile(uid); if (bp) return bp; }
     const a = Net.arena.find((x) => x.uid === uid) || Net.rows.get(uid) || (NPC_ROWS.has(uid) ? npcRow(uid) : null) || {};
-    return { uid, me: false, col: a.col || '', use: a.use || '', ball: Array.isArray(a.ball) ? a.ball : null, tag: cleanTag(a.tag), av: a.av && D.UNIT_MAP[a.av] ? a.av : ((a.ground || [])[0] || {}).id || 'luke', frame: FRAMES[a.frame] ? a.frame : 'recruit', ban: typeof a.ban === 'string' && a.ban.length < 40 ? a.ban : '', ti: a.ti && typeof a.ti === 'object' && typeof a.ti.n === 'string' ? a.ti : null, badges: Array.isArray(a.badges) ? a.badges.slice(0, 6) : [], nb: a.nb || 0, st: a.st || {}, rating: a.rating || 800, level: a.level || 1, guild: a.guild || null, gpl: a.gpl || 0 };
+    return { uid, me: false, col: a.col || '', use: a.use || '', ball: Array.isArray(a.ball) ? a.ball : null, tag: cleanTag(a.tag), av: a.av && D.UNIT_MAP[a.av] ? a.av : ((a.ground || [])[0] || {}).id || 'luke', frame: FRAMES[a.frame] ? a.frame : 'recruit', sm: a.sm | 0, ban: typeof a.ban === 'string' && a.ban.length < 40 ? a.ban : '', ti: a.ti && typeof a.ti === 'object' && typeof a.ti.n === 'string' ? a.ti : null, badges: Array.isArray(a.badges) ? a.badges.slice(0, 6) : [], nb: a.nb || 0, st: a.st || {}, rating: a.rating || 800, level: a.level || 1, guild: a.guild || null, gpl: a.gpl || 0 };
   }
   // Name shown everywhere: your callsign, else your account name.
   const baseName = Net.name.bind(Net);
@@ -6496,7 +6497,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   };
   const avatar = (p, size = 'sm') => {
     const g = p.guild && guildOf(p.guild);
-    return `<span class="pf-av ${size}"><span class="pic">${root.Art.unitArt(D.UNIT_MAP[p.av] || D.UNIT_MAP.luke)}</span>${frameSvg(p.frame, g && g.color)}</span>`;
+    return `<span class="pf-av ${size}"><span class="pic">${root.Art.unitArt(D.UNIT_MAP[p.av] || D.UNIT_MAP.luke)}</span>${HN.mark27 ? HN.mark27(frameSvg(p.frame, g && g.color), p) : frameSvg(p.frame, g && g.color)}</span>`;
   };
   // The tappable name chip used in every list.
   function chip(uid, extra = '') {
@@ -6833,10 +6834,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (!CATS.some(([k]) => k === peCat)) peCat = CATS[0][0];
     if (D.UNIT_MAP[av]) { const c = CATS.find(([, , f]) => f(D.UNIT_MAP[av])); if (c && !peChose) peCat = c[0]; }
     const nm = (id) => esc(D.UNIT_MAP[id] ? D.UNIT_MAP[id].name : '');
-    const preview = () => `${avatar({ av, frame, guild: h.guild }, 'lg')}`;
+    const preview = () => `${avatar({ av, frame, guild: h.guild, own: true }, 'lg')}`;
     const summary = () => `${nm(av)} · ${esc(FRAMES[frame].name)} frame · ${feat.length} badge${feat.length === 1 ? '' : 's'}`;
     const pane = () => {
-      if (peTab === 'frame') return `<div class="pf-frames pe-frames">${shownFrames().sort(([a], [c]) => frames.includes(c) - frames.includes(a)).map(([id, f]) => { const own = frames.includes(id); if (!own && f.cost) return `<button type="button" class="pf-fr locked buy" data-frbuy="${id}">${avatar({ av, frame: id, guild: h.guild }, 'md')}<b>${esc(f.name)}</b><small>Buy · ${fmt(f.cost)} Beskar</small></button>`; return `<button type="button" class="pf-fr ${id === frame ? 'on' : ''} ${own ? '' : 'locked'}" data-fr="${id}" ${own ? '' : 'disabled'}>${avatar({ av, frame: id, guild: h.guild }, 'md')}<b>${esc(f.name)}</b><small>${own ? 'Unlocked' : esc(f.how)}</small></button>`; }).join('')}</div>`;
+      if (peTab === 'frame') return `${HN.markRow27 ? `<div data-mkrow>${HN.markRow27(frame)}</div>` : ''}<div class="pf-frames pe-frames">${shownFrames().sort(([a], [c]) => frames.includes(c) - frames.includes(a)).map(([id, f]) => { const own = frames.includes(id); if (!own && f.cost) return `<button type="button" class="pf-fr locked buy" data-frbuy="${id}">${avatar({ av, frame: id, guild: h.guild, own: true }, 'md')}<b>${esc(f.name)}</b><small>Buy · ${fmt(f.cost)} Beskar</small></button>`; return `<button type="button" class="pf-fr ${id === frame ? 'on' : ''} ${own ? '' : 'locked'}" data-fr="${id}" ${own ? '' : 'disabled'}>${avatar({ av, frame: id, guild: h.guild, own: true }, 'md')}<b>${esc(f.name)}</b><small>${own ? 'Unlocked' : esc(f.how)}</small></button>`; }).join('')}</div>`;
       if (peTab === 'banner') {
         const gid = myGuildId();
         const g = gid ? guildOf(gid) : null;
@@ -6892,7 +6893,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
         toast(`${FRAMES[id].name} frame unlocked.`);
         frame = id; m.root.querySelectorAll('[data-fr]').forEach((n) => n.classList.toggle('on', n === fb)); return refreshTop();
       }
-      const f = e.target.closest('[data-fr]'); if (f && !f.disabled) { frame = f.dataset.fr; m.root.querySelectorAll('[data-fr]').forEach((n) => n.classList.toggle('on', n === f)); return refreshTop(); }
+      const f = e.target.closest('[data-fr]'); if (f && !f.disabled) { frame = f.dataset.fr; m.root.querySelectorAll('[data-fr]').forEach((n) => n.classList.toggle('on', n === f)); const mr = $('[data-mkrow]'); if (mr) mr.innerHTML = HN.markRow27(frame); return refreshTop(); }
       const pb = e.target.closest('[data-pban]');
       if (pb) { const k = pb.dataset.pban; if (k && !playerBanOk(k)) { const B = BANNERS[k]; if (B && B.lib) return toast(`${B.name} is sold in Luthen's Gallery.`); return toast(myGuildId() ? `Your guild unlocks ${B.name} with: ${B.how}.` : 'Join a guild to use banners.'); } ban = k; m.root.querySelectorAll('[data-pban]').forEach((n) => n.classList.toggle('on', n === pb)); return; }
       const a = e.target.closest('[data-av]'); if (a) { av = a.dataset.av; m.root.querySelectorAll('[data-av]').forEach((n) => n.classList.toggle('on', n === a)); return refreshTop(); }
@@ -6984,10 +6985,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     editProfile({ setup: !edit, after });
   };
   // For the main game's Commander profile: your picture in its frame.
-  HN.avatarHtml = (p, size) => avatar({ av: p.av || defaultAv(), frame: FRAMES[p.frame] ? p.frame : 'recruit', guild: P2().guild }, size || 'md');
+  HN.avatarHtml = (p, size) => avatar({ av: p.av || defaultAv(), frame: FRAMES[p.frame] ? p.frame : 'recruit', guild: P2().guild, own: true }, size || 'md');
   HN.frameName = (id) => (FRAMES[id] || FRAMES.recruit).name;
   // 2.5 Cosmetics tab: frames are read and worn through here.
-  HN.cos25 = { FRAMES, owned: () => ownedFrames(), shown: () => shownFrames(), avatar: (p, size) => avatar(p, size), me: () => myProfile(), prof: () => P2().prof, worn: () => P2().prof.frame, wear: (id) => { if (!ownedFrames().includes(id)) return false; P2().prof.frame = id; HN.save(); try { Net.publish(); } catch (e) { /* offline */ } return true; }, publish: () => { try { Net.publish(); } catch (e) { /* offline */ } }, role: () => { try { const g = myGuildId(); return g ? { g, r: roleOf('me', g) } : null; } catch (e) { return null; } }, pilots: () => { const out = new Map(); const add = (uid, n) => { if (uid && n && !out.has(uid)) out.set(uid, String(n).replace(' (you)', '')); }; try { for (const a of Net.arena || []) add(a.uid, Net.name(a.uid)); if (Net.rows && Net.rows.forEach) Net.rows.forEach((r, uid) => add(uid, Net.name(uid))); NPC_ROWS.forEach((r, uid) => add(uid, r.tag)); } catch (e) { /* partial list */ } add(Net.me || 'me', Net.name(Net.me || 'me')); return [...out].map(([uid, n]) => ({ uid, n, me: uid === (Net.me || 'me') })); } };
+  HN.cos25 = { FRAMES, owned: () => ownedFrames(), shown: () => shownFrames(), avatar: (p, size) => avatar(p.uid ? p : { ...p, own: true }, size), me: () => myProfile(), prof: () => P2().prof, worn: () => P2().prof.frame, wear: (id) => { if (!ownedFrames().includes(id)) return false; P2().prof.frame = id; HN.save(); try { Net.publish(); } catch (e) { /* offline */ } return true; }, publish: () => { try { Net.publish(); } catch (e) { /* offline */ } }, role: () => { try { const g = myGuildId(); return g ? { g, r: roleOf('me', g) } : null; } catch (e) { return null; } }, pilots: () => { const out = new Map(); const add = (uid, n) => { if (uid && n && !out.has(uid)) out.set(uid, String(n).replace(' (you)', '')); }; try { for (const a of Net.arena || []) add(a.uid, Net.name(a.uid)); if (Net.rows && Net.rows.forEach) Net.rows.forEach((r, uid) => add(uid, Net.name(uid))); NPC_ROWS.forEach((r, uid) => add(uid, r.tag)); } catch (e) { /* partial list */ } add(Net.me || 'me', Net.name(Net.me || 'me')); return [...out].map(([uid, n]) => ({ uid, n, me: uid === (Net.me || 'me') })); } };
   HN.hasProfile = () => hasName();
 
   // =====================================================================
@@ -8387,8 +8388,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const ps = h.soc.pendingSeason;
     if (!ps) return;
     h.soc.pendingSeason = null;
-    const rw = SEASON_REWARD[ps.league] || SEASON_REWARD.bronze;
+    const rw = (HN.seasonPay27 && HN.seasonPay27(ps)) || SEASON_REWARD[ps.league] || SEASON_REWARD.bronze;
     h.beskar += rw.beskar;
+    if (rw.kyber) { Player.state.crystals += rw.kyber; Player.save(); }
     if (rw.puck) h.freePucks = (h.freePucks || []).concat(rw.puck);
     if (rw.frame && !(h.soc.frames || []).includes(rw.frame)) h.soc.frames = [...(h.soc.frames || []), rw.frame];
     const card = rw.card ? HN.grant(rw.card) : null;
@@ -8401,10 +8403,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   function seasonModal() {
     const ps = P2().soc.pendingSeason;
     if (!ps || document.querySelector('.modal-backdrop')) return;
-    const rw = SEASON_REWARD[ps.league] || SEASON_REWARD.bronze;
+    const rw = (HN.seasonPay27 && HN.seasonPay27(ps)) || SEASON_REWARD[ps.league] || SEASON_REWARD.bronze;
     const m = openModal(`<div class="hn-result"><div class="result-title win">SEASON ${HN.seasonLabel(ps.no)} COMPLETE</div>
       <div style="display:grid;justify-items:center;gap:6px"><div style="width:110px">${A.badge(ps.league, ps.div)}</div><b>You finished in ${esc(ps.name)}</b></div>
-      <div class="rows"><div><span>Beskar</span><b>${HN.ui.bes(rw.beskar)}</b></div>${rw.puck ? `<div><span>Bounty puck</span><b>${A.TIER[rw.puck].label}</b></div>` : ''}${rw.card ? `<div><span>Card</span><b>${esc(D.UNIT_MAP[rw.card].name)}</b></div>` : ''}${rw.frame ? `<div><span>Frame</span><b>${esc(FRAMES[rw.frame].name)}</b></div>` : ''}</div>
+      <div class="rows"><div><span>Beskar</span><b>${HN.ui.bes(rw.beskar)}</b></div>${rw.kyber ? `<div><span>Kyber</span><b>${fmt(rw.kyber)}</b></div>` : ''}${rw.puck ? `<div><span>Bounty puck</span><b>${A.TIER[rw.puck].label}</b></div>` : ''}${rw.card ? `<div><span>Card</span><b>${esc(D.UNIT_MAP[rw.card].name)}</b></div>` : ''}${rw.frame ? `<div><span>Frame</span><b>${esc(FRAMES[rw.frame].name)}</b></div>` : ''}</div>
       <p class="muted small" style="text-align:center">A new season starts now. Ratings above 800 settle halfway back, so everyone climbs again.</p>
       <div class="modal-actions"><button type="button" class="btn btn-primary" data-x="ok">Collect</button></div></div>`, { small: true, dismissable: false, cls: 'result-modal' });
     m.root.addEventListener('click', (e) => { if (e.target.closest('[data-x]')) { m.close(); claimSeason(); } });
