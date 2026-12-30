@@ -1,0 +1,7 @@
+require('./base')(async p=>{await p.evaluate(()=>{const x=document.querySelector('.app-splash');x&&x.remove()});await p.addScriptTag({path:'units.js'});
+await p.evaluate(()=>{for(const id of XU)Player.state.units[id]={level:60,stars:7,shards:0}});
+const L=await p.evaluate(()=>XU);
+for(const id of [...L,'x_king:holo']){const [u,h]=id.split(':');await p.evaluate(([i,h])=>{window.__fc=window.__fc||HoloCard.cls;UI.inspect(i);document.querySelectorAll('.tut-intro').forEach(x=>x.remove());const c=document.querySelector('.inspect-modal .bigcard');let d=c.cloneNode(true);const o=document.createElement('div');o.id='ov';o.style.cssText='position:fixed;inset:0;z-index:99999;background:#0a0d18;display:grid;place-items:center';const w=document.createElement('div');w.style.cssText='width:360px;height:504px;position:relative';d.style.cssText='width:360px;height:504px;animation:none;transform:none';d.querySelector('.back')?.remove();
+if(h){d.className+=HoloCard.clsT('x');d.querySelector('.front').insertAdjacentHTML('beforeend',HoloCard.fxT('x'));d.querySelector('.front').className+=HoloCard.clsT('x')}
+w.append(d);o.append(w);document.body.append(o)},[u,h]);await p.waitForTimeout(700);await p.locator('#ov .bigface.front').screenshot({path:`big_${id.replace(':','_')}.png`,animations:'disabled'});await p.evaluate(()=>{document.querySelector('#ov').remove()});await p.keyboard.press('Escape');await p.waitForTimeout(250)}
+},{w:420,h:640,s:2})
