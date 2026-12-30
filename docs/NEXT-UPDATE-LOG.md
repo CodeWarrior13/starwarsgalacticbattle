@@ -1,5 +1,7 @@
 # The short update log (draft, shown to the owner Dec 29)
 
+> The full version, with pictures and animations, is js/nylog27.js (update 2.8). It is built but NOT linked in index.html. At release: load it and open NYLog27 from js/changelog.js. Waiting for his yes.
+
 Goes into js/changelog.js when the owner says yes to opening the event. League ranks, frames, banners and rank-up shows are not in it: they come later.
 
 ## Galactic New Year
