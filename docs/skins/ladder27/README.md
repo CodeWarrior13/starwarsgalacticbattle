@@ -18,3 +18,12 @@ Not before the New Year event is done; the new ranks themselves probably come ou
 - Emblems fill up through the season and go back to empty when placement battles start.
 - Moving into a new LEAGUE (Kyber III to Legend I) plays its own full-screen show. Steps inside a league (Kyber I to II) only get a small one.
 - It plays after the battle that did it, once you have claimed and left the results. Everything behind it is paused so it stays perfectly smooth. It says what you unlocked.
+
+## Banners, December 29 (waiting for his yes)
+He hated the battle-scene banners. The five are now flat drawn moving places in the style of the ones he already approved:
+Cloud City (Gold III), Temple of Ilum (Kyber III), Geonosis Arena (Legend I), Jedi Temple (Grand Master I), The Throne Room (Chosen One).
+Drawn in banners/places.js. The rejected battle scenes are in old/scenes and old/extra32-battle-scenes.js.
+
+## Rank-up shows, December 29 (waiting for his yes)
+Rebuilt in js/rankup27.js: longer, everything centred on the medallion, the game behind fully stopped, Kyber and Legend from scratch, Grand Master's galaxy grown.
+Each move starts at its own moment so the processor stays free. Game CSS sets max-width:100% on pictures: any picture in a zero-width box needs max-width:none.
