@@ -178,14 +178,14 @@
   // A long hall reverb built from decaying noise.
   function reverbSend() {
     if (verb) return verb;
-    const len = ctx.sampleRate * 3.2;
+    const len = Math.floor(ctx.sampleRate * 3.2);
     const ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const d = ir.getChannelData(c);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
-    }
     const conv = ctx.createConvolver();
-    conv.buffer = ir;
+    // Built in small pieces between frames: all at once it held a slow phone up right on the player's first tap.
+    // The echo joins in once it is ready.
+    let at = 0; const step = Math.ceil(len / 24);
+    const part = () => { const end = Math.min(len, at + step); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = at; i < end; i++) { const k = 1 - i / len; d[i] = (Math.random() * 2 - 1) * k * k * Math.sqrt(k); } } at = end; if (at < len) setTimeout(part, 30); else conv.buffer = ir; };
+    setTimeout(part, 200);
     const wet = ctx.createGain();
     wet.gain.value = 0.55;
     conv.connect(wet);

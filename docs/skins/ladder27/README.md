@@ -9,3 +9,11 @@ Not before the New Year event is done; the new ranks themselves probably come ou
   Example: Grand Master III to Chosen One at 3,500. You are on 3,490 and win: you are now ready, and your NEXT battle is the rank-up battle.
 - Beat the boss and you rank up. The steps inside a league (I to II, II to III) have no boss.
 - Still to design together later: who each boss is, boss audio, custom attacks, what happens when you lose, how the fight starts.
+
+## Titles and rank-up shows (owner, Dec 29)
+- Titles: Living Legend, Grand Master, Balance Keeper. Names approved.
+- When a season ends, every league title goes back in the box. You keep the memory of owning it (it still shows as unlocked), but you can't wear it until you reach that league again THIS season.
+  Example: Balance Keeper last season, only Legend III this season: it stays greyed out until you hit Chosen One again.
+- Emblems fill up through the season and go back to empty when placement battles start.
+- Moving into a new LEAGUE (Kyber III to Legend I) plays its own full-screen show. Steps inside a league (Kyber I to II) only get a small one.
+- It plays after the battle that did it, once you have claimed and left the results. Everything behind it is paused so it stays perfectly smooth. It says what you unlocked.

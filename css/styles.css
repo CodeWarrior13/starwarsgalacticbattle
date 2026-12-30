@@ -2059,10 +2059,11 @@ kbd { font-family: var(--font-display); font-size: 11px; padding: 1px 6px; borde
 .planet-cine { position: fixed; inset: 0; z-index: 120; overflow: hidden; cursor: pointer; background: #02030a; animation: fade-in 0.25s; }
 .planet-cine.out { animation: syn-out 0.38s forwards; }
 .pc-env { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.75; transform: scale(1.08); animation: pc-env 2.6s ease-out forwards; }
-@keyframes pc-env { from { transform: scale(1.25); filter: blur(4px); } to { transform: scale(1.05); filter: blur(0); } }
+@keyframes pc-env { from { transform: scale(1.25); } to { transform: scale(1.05); } }
+.planet-cine.lean .pc-env, .planet-cine.lean .syn-sheen, .planet-cine.lean .syn-sheen::after, .planet-cine.lean .pc-sabers i { animation: none; }
 .pc-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .pc-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.75)), linear-gradient(90deg, color-mix(in srgb, var(--pc) 25%, transparent), transparent 40%, transparent 60%, color-mix(in srgb, var(--pc) 25%, transparent)); }
-.pc-planet { position: absolute; left: 50%; top: 50%; filter: drop-shadow(0 0 40px color-mix(in srgb, var(--pc) 60%, transparent)); }
+.pc-planet { position: absolute; left: 50%; top: 50%; will-change: transform; background: radial-gradient(closest-side, color-mix(in srgb, var(--pc) 34%, transparent) 40%, transparent 96%); }
 .pc-band { position: absolute; left: -10%; right: -10%; top: 60%; height: 150px; margin-top: -75px; --sc: var(--pc); transform: skewY(-4deg); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--pc) 40%, #05070d) 14%, color-mix(in srgb, var(--pc) 40%, #05070d) 86%, transparent); box-shadow: 0 0 60px color-mix(in srgb, var(--pc) 50%, transparent); animation: pc-band 2.5s cubic-bezier(.2,.9,.2,1) forwards; }
 .pc-band::before, .pc-band::after { content: ''; position: absolute; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--pc), transparent); box-shadow: 0 0 14px var(--pc); }
 .pc-band::before { top: 0; } .pc-band::after { bottom: 0; }

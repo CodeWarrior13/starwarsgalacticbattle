@@ -543,13 +543,14 @@
     pc.style.width = pc.style.height = size + 'px';
     const ctx = pc.getContext('2d');
     ctx.scale(dpr, dpr);
-    let tt = 0;
+    const born = performance.now();
     const spin = () => {
       if (!node.isConnected) return;
-      tt += 0.016;
+      const t1 = performance.now();
       ctx.clearRect(0, 0, size, size);
-      root.drawPlanetSphere(ctx, size / 2, size / 2, size * 0.36, p.id, tt * 3, { halo: 0.55 });
-      requestAnimationFrame(spin);
+      root.drawPlanetSphere(ctx, size / 2, size / 2, size * 0.36, p.id, (t1 - born) / 1000 * 3, { halo: 0.55 });
+      // It turns about 16 times a second, and holds still on a device that needs its time for something else.
+      if (performance.now() - t1 < 9) setTimeout(spin, 60);
     };
     spin();
     const fx0 = from.left + from.width / 2 - innerWidth / 2;
@@ -560,6 +561,9 @@
       { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.8 },
       { transform: 'translate(-50%, -62%) scale(.55)', opacity: 0 },
     ], { duration: 2500, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+    // Three slow frames in a row: the backdrop and the sparks hold still and the title keeps moving.
+    let was = performance.now(); let heavy = 0;
+    const feel = (n) => { if (done || !node.isConnected) return; if (n - was > 45) heavy += 1; else if (heavy) heavy -= 1; was = n; if (heavy > 2) { node.classList.add('lean'); if (env) env.stop(); $('.pc-fx', node).dataset.rest = '1'; return; } requestAnimationFrame(feel); };
     let done = false;
     const finish = () => {
       if (done) return;
@@ -569,6 +573,7 @@
       setTimeout(() => node.remove(), 380);
       planetDropdown(p, mode);
     };
+    requestAnimationFrame(feel);
     node.addEventListener('click', finish);
     setTimeout(finish, 2500);
   }
@@ -1128,7 +1133,7 @@
   function bannerFx(canvas, type, color) {
     const ctx = canvas.getContext('2d');
     const Pf = root.Perf || { dpr: 1.5, glow: true, count: (n) => n };
-    const dpr = Math.min(Pf.dpr, window.devicePixelRatio || 1);
+    const dpr = Math.min(1, Pf.dpr); // soft light: more pixels than this can't be seen
     const W = window.innerWidth;
     const H = window.innerHeight;
     canvas.width = W * dpr;
@@ -1147,15 +1152,21 @@
       }
       ctx.closePath();
     };
+    // The glow: the finished picture, shrunk and laid back over itself. One pass for everything, where a blur on each
+    // particle used to freeze phones for most of a second.
+    const small = document.createElement('canvas'); small.width = Math.max(1, Math.round(canvas.width / 7)); small.height = Math.max(1, Math.round(canvas.height / 7)); const sx = small.getContext('2d');
+    const bloom = () => { if (!Pf.glow) return; sx.globalCompositeOperation = 'copy'; sx.drawImage(canvas, 0, 0, small.width, small.height); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85; ctx.drawImage(small, 0, 0, W, H); ctx.globalAlpha = 1; };
     const frame = (now) => {
       if (!canvas.isConnected) return;
+      if (canvas.dataset.rest) return;
+      paint(now); bloom(); requestAnimationFrame(frame);
+    };
+    const paint = (now) => {
       const t = (now - t0) / 1000;
       ctx.clearRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'lighter';
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
-      ctx.shadowColor = color;
-      ctx.shadowBlur = Pf.glow ? 12 : 0;
       if (type === 'lightning') {
         if (Math.random() < 0.18) {
           const pts = [];
@@ -1383,7 +1394,6 @@
         }
       }
       ctx.globalAlpha = 1;
-      requestAnimationFrame(frame);
     };
     requestAnimationFrame(frame);
   }
