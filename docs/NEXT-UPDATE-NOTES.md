@@ -59,10 +59,19 @@ Jar Jar's rework is live since Dec 25 but stays OUT of these notes (owner's call
 
 # THE UPDATE AFTER NEW YEAR (none of this goes in the New Year notes or the New Year release)
 The owner, December 30: ranks are "the next update". Do not load js/league27.js, js/seal27.js or js/rankup27.js, and do not mention any of it, until the owner says so.
-- NEW | Leagues screen: every league opens with its own animation and shows what each rank pays and how far away you are.
+- NEW | Leagues screen: tap a league to see what each rank pays and how far away you are. (The opening animations were scrapped on Dec 30.)
 - NEW | Two new leagues above Legend: Grand Master and Chosen One. Legend has three steps now.
 - NEW | Season numbers on frames: reach a league and its frame, and every one below it, earns that season's number. Pick which one to show.
 - NEW | A full-screen show when you reach a new league, and after your placement battles.
 - CHANGED | Every rank pays credits the first time you reach it. Higher ranks add Kyber and aurodium.
 - NEW | Season numbers can also be picked in Collection, then Frames.
-Still to build first: harder opponents at the higher ranks (the owner asked for them to come with the bigger pay).
+- NEW | Six rank-up bosses: Jango Fett, Savage Opress, General Grievous, Darth Revan, Yoda and Darth Vader. Beat them to reach the next league. (Anakin after the mask is a surprise: leave him out of the notes unless the owner says so.)
+- CHANGED | Ranked opponents get tougher as you climb.
+- NEW | Guild raids and guild challenges take turns each week, with a guild calendar.
+- NEW | Ranked Showdown: a guild challenge for ranked wins.
+- NEW | Guild call with four picture cards, Ranked included.
+- CHANGED | A new squad screen before every battle.
+- NEW | Leaderboard links on Ranked, Leagues, Live Duels and after ranked battles.
+- FIXED | Smoother ranked battles, raids and Live Duels.
+All of it waits on the owner's marks on the Next update page (keys u1_*). Switches: __squad28, __calm28on, __bosses28, FROM in js/guild28.js.
+Fixed in the repo but not live yet: Live Duels list (js/guild27.js) and the guild search bar on narrow phones (js/holonet.js).

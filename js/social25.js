@@ -120,7 +120,7 @@
     UI.Screens.__fs25 = true;
     UI.Screens.squad = function (params) {
       const v = sq.apply(this, arguments);
-      if (!on() || !v || !v.querySelector) return v;
+      if (!on() || !v || !v.querySelector || v.classList.contains('sq28')) return v;
       try {
         const kind = Player.encounter(params).kind;
         const head = v.querySelector('.view-head');
@@ -138,7 +138,7 @@
       return v;
     };
   }
-  root.FavSquads25 = { favs, panel };
+  root.FavSquads25 = { favs, panel, edit };
 
   if (typeof document !== 'undefined' && !document.getElementById('s25s-css')) {
     const s = document.createElement('style');

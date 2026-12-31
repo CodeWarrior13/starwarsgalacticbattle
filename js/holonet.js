@@ -1451,7 +1451,7 @@
       const dv = order[i % order.length];
       // Legend has no ceiling, so Legend pilots meet Legends around their own rating.
       const rating = legend ? Math.max(me.min, Math.round(h.rating - 120 + r() * 260)) : Math.max(400, Math.round(dv.min + r() * (divTop(dv) - dv.min)));
-      const sq = botSquad(kind, rating, r);
+      const sq = (HN.foe28 && HN.foe28(kind, rating, r)) || botSquad(kind, rating, r);
       const lg = divOf(rating).league;
       const { name, face } = freshName();
       used.add(`n:${name}`);
@@ -1479,7 +1479,8 @@
   function arenaResult(opp, won) {
     const h = S();
     const before = divOf(h.rating);
-    const delta = won ? winGain(h.rating, opp.rating) : -lossCost(h.rating, opp.rating);
+    let delta = won ? winGain(h.rating, opp.rating) : -lossCost(h.rating, opp.rating);
+    const gate = HN.gate28 ? HN.gate28(delta, opp, won) : null; if (gate) delta = gate.delta; // rank-up bosses (js/boss28.js)
     // Greef Karga's Good Business: +10% Beskar when he's in the squad.
     const greef = (squad('character').includes('hn_greef') || squad('ship').includes('hn_greef')) ? 1.1 : 1;
     const bes = won ? Math.round(payout(opp.rating, h.streak) * greef) : 0;
@@ -1495,7 +1496,7 @@
     xp(won ? 60 : 15);
     save();
     Net.publish();
-    return { won, delta, beskar: bes, streak: h.streak, streakBefore, before, after, rewards };
+    return { won, delta, beskar: bes, streak: h.streak, streakBefore, before, after, rewards, gate };
   }
   // First time reaching each division (and league) pays out, once.
   function claimDivisions() {
@@ -2036,7 +2037,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 .hn-flame.t5, .hn-flame.t6 { color: #ff5f6d; } .hn-flame.t5 i, .hn-flame.t6 i { animation-duration: .6s; }
 .hn-flame.t7, .hn-flame.t8, .hn-flame.t9 { color: #7fd8ff; } .hn-flame.t7 i, .hn-flame.t8 i, .hn-flame.t9 i { animation-duration: .5s; filter: hue-rotate(180deg); }
 .hn-flame.big { font-size: 1.15em; } .hn-flame.big i { font-size: 1.2em; }
-.g-find .g-search { display: flex; gap: 8px; } .g-find .g-search .pf-in { flex: 1; min-width: 0; }
+.g-find .g-search { display: flex; gap: 8px; } .g-find .g-search .pf-in { flex: 1; width: 0; min-width: 0; }
 .g-found { padding: 0; } .g-found > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 210, 63, .08); border: 1px solid rgba(255, 210, 63, .35); }
 .g-found > summary::-webkit-details-marker { display: none; } .g-found > summary > span:first-child { flex: 1; display: grid; } .g-found > summary small { color: #9fc4d8; }
 .g-found > summary::after { content: '▾'; color: #ffd23f; transition: transform .2s; } .g-found[open] > summary::after { transform: rotate(180deg); }
@@ -3090,9 +3091,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const myPow = HN.squadPower(HN.squadEntries(kind));
     return `${head(kind === 'ship' ? 'FLEET ARENA' : 'GROUND ARENA', null, true)}
       <div class="hn-seg" role="tablist"><button type="button" class="${kind === 'character' ? 'on' : ''}" data-hn="arena" data-kind="character">Ground</button><button type="button" class="${kind === 'ship' ? 'on' : ''}" data-hn="arena" data-kind="ship">${root.Placement && root.Placement.need() ? '🔒 ' : ''}Fleet</button></div>
+      ${HN.lb28 ? HN.lb28('season', 'arena', kind) : ''}
       ${squadBox(ids, kind, myPow)}
       <p class="muted" style="margin:0">This squad is also your defense: other players fight it. Win streak: ${HN.streakFlame(h.streak)} (+${Math.min(5, h.streak) * 5}% Beskar, max +25%). Tougher opponents pay more.</p>
-      ${root.Placement && root.Placement.need() ? placePanel(kind, ids) : `<div class="hn-opps">${opps.map((o, i) => {
+      ${root.Placement && root.Placement.need() ? placePanel(kind, ids) : HN.rb28 && HN.rb28.ready() ? HN.rb28.panel(kind, ids) : `<div class="hn-opps">${opps.map((o, i) => {
         const d = HN.divOf(o.rating);
         const pic = !o.real && HN.avatarFor ? HN.avatarFor(null, o) : '';
         const SOc = HN.social;
@@ -3310,6 +3312,16 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 
   function pickSquad(kind, after, raid) {
     const list = HN.pool(kind).sort((x, y) => HN.powerOf(y.id) - HN.powerOf(x.id));
+    // The new squad screen (js/squad28.js), once it is on.
+    if (root.Squad28 && root.Squad28.on()) {
+      const revs = (s) => s.filter(HN.isReviver).length;
+      root.Squad28.modal({ kind, size: 5, max: 5, title: `${raid ? 'Raid' : 'Ranked'} ${kind === 'ship' ? 'fleet' : 'squad'}`, sub: raid ? `Raids only. Up to ${HN.REV_CAP} revivers together.` : 'HoloNet cards can join here.', place: 'coruscant', find: 'sq', pool: list, squad: (raid ? HN.raidSquad(kind) : HN.squad(kind)).slice(),
+        stat: (id) => ({ level: (HN.entry(id) || {}).level || 1, power: HN.powerOf(id) }), bonus: (ids) => D.squadBonuses(ids), go: 'Save squad',
+        no: (s, id) => (raid ? (HN.isReviver(id) && revs(s) >= HN.REV_CAP ? `Up to ${HN.REV_CAP} revivers in a raid squad.` : '') : D.clashWith(s, id) ? D.apartLine(id, D.clashWith(s, id)) : ''),
+        best: () => (raid ? HN.capRevivers(list.map((u) => u.id)) : D.keepApart(list.map((u) => u.id))).slice(0, 5),
+        fight: (s) => { S().squads[raid ? HN.raidKey(kind) : kind] = s; HN.save(); if (!raid) { HN.Net.publish(); oppCache = {}; } after(); } });
+      return;
+    }
     let sel = (raid ? HN.raidSquad(kind) : HN.squad(kind)).slice();
     const label = () => `${raid ? 'Raid ' : ''}${kind === 'ship' ? 'fleet' : 'squad'} · ${sel.length}/5`.replace(/^./, (c) => c.toUpperCase());
     const body = () => `<div class="hn-pick-head"><b>${label()}</b><span class="muted small">${raid ? `Boss raids only: up to ${HN.REV_CAP} revivers can fight together here.` : 'HoloNet cards can join here, and only here.'}</span></div>
@@ -3420,7 +3432,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     HNB.back = { view: 'arena', kind };
     hnStart({ type: 'hn', hn: 'arena', kind, opp }, squad, opp.squad.map((e) => ({ ...e })), {
       name: `HoloNet Arena · vs ${opp.name}`, kind, planet: kind === 'ship' ? 'coruscant' : 'geonosis',
-      intro: `Win to earn ${opp.payout} Beskar.`,
+      intro: `Win to earn ${opp.payout} Beskar.`, setup: HN.iq28 ? (b) => HN.iq28(b, opp.rating) : null,
     });
   }
 
@@ -3523,13 +3535,13 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const m = openModal(`<div class="hn-result"><div class="result-title ${won ? 'win' : 'lose'}">${won ? 'VICTORY' : 'DEFEAT'}</div>
       <div class="big-num" style="color:${res.delta >= 0 ? '#7af0a0' : '#ff7a7a'}">${res.delta >= 0 ? '+' : ''}${res.delta} rating</div>
       <div class="rows"><div><span>Rating</span><b>${fmt(S().rating)} · ${esc(res.after.name)}</b></div>${won ? `<div><span>Beskar${res.streakBefore ? ` (streak +${Math.min(5, res.streakBefore) * 5}%)` : ''}</span><b>${bes(res.beskar)}</b></div>` : ''}<div><span>Win streak</span><b>${res.streak}</b></div>${res.ch28 ? `<div><span>Guild challenge</span><b>+${res.ch28}</b></div>` : ''}</div>
-      ${promo ? `<div class="hn-promos">${promo}</div>` : ''}
-      <div class="modal-actions"><button type="button" class="btn" data-r="hub">HoloNet</button><button type="button" class="btn btn-primary" data-r="again">Next opponent</button></div></div>`, { small: true, dismissable: false, cls: 'result-modal' });
+      ${promo ? `<div class="hn-promos">${promo}</div>` : ''}${res.gate && res.gate.html ? res.gate.html : ''}${HN.lb28 ? HN.lb28('season', 'arena', p.kind, true) : ''}
+      <div class="modal-actions"><button type="button" class="btn" data-r="hub">HoloNet</button><button type="button" class="btn btn-primary" data-r="again">${res.gate && res.gate.btn ? res.gate.btn : 'Next opponent'}</button></div></div>`, { small: true, dismissable: false, cls: 'result-modal' });
     m.root.addEventListener('click', (e) => {
       const r = e.target.closest('[data-r]');
       if (!r) return;
       m.close();
-      if (r.dataset.r === 'again') go('arena', { kind: p.kind }); else go('hub');
+      if (r.dataset.r === 'board') HN.clicks.lbgo(r); else if (r.dataset.r === 'again') go('arena', { kind: p.kind }); else go('hub');
       const cards = res.rewards.flatMap((x) => x.cards || []);
       walk(cards);
       if (res.rewards.some((x) => x.league === 'legend')) setTimeout(() => award(FEAT_LEGEND), 600);
@@ -4392,7 +4404,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   const DUEL_LEVEL = 20;
   const DUEL_STARS = 3;
   const atDuelLevel = (e) => ({ id: e.id, level: DUEL_LEVEL, stars: DUEL_STARS, ...(e.sk === 1 ? { sk: 1 } : {}) });
-  Duel.LEVEL = DUEL_LEVEL; Duel.STARS = DUEL_STARS;
+  Duel.LEVEL = DUEL_LEVEL; Duel.STARS = DUEL_STARS; Duel.build = (...a) => buildSquad(...a);
   const duelPow = (id) => D.power(D.UNIT_MAP[id], DUEL_LEVEL, DUEL_STARS);
   function buildSquad(kind, opt, done) {
     const h = HN.S();
@@ -4405,6 +4417,13 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const need = Math.min(5, list.length);
     const have = (id) => list.some((u) => u.id === id);
     let sel = (h.duelSquads[kind] || HN.squad(kind)).filter(have).slice(0, 5);
+    if (root.Squad28 && root.Squad28.on()) {
+      let sec = Math.round(BUILD_MS / 1000); let over = false; const best = (s) => { const o = s.slice(); for (const u of list) { if (o.length >= need) break; if (!o.includes(u.id) && !D.clashWith(o, u.id)) o.push(u.id); } return o; };
+      const end = (out) => { if (over) return; over = true; clearInterval(tk); q.close(); if (out) { h.duelSquads[kind] = out.slice(); HN.save(); } done(out ? out.map((id) => (opt.ts ? realEntry(real(id)) : { id, level: DUEL_LEVEL, stars: DUEL_STARS })) : null); };
+      const q = root.Squad28.modal({ kind, size: 5, max: 5, clock: true, title: `Duel vs ${opt.who || 'Player'}`, sub: opt.ts ? 'Real levels and stars' : `Every card fights at level ${DUEL_LEVEL}, ${DUEL_STARS} stars`, note: bans.length ? `Banned: ${bans.map((id) => esc(unitName(id))).join(', ')}` : '', place: 'coruscant', find: 'sq', pool: list, squad: sel, stat: (id) => ({ level: opt.ts ? real(id).level : DUEL_LEVEL, power: powOf(id) }), bonus: (ids) => D.squadBonuses(ids), no: (s, id) => (D.clashWith(s, id) ? D.apartLine(id, D.clashWith(s, id)) : ''), best: () => best([]), can: (s) => s.length >= need, go: 'Ready', goText: (s) => (s.length >= need ? 'Ready' : `Pick ${need - s.length} more`), back: () => end(null), fight: (s) => end(s) });
+      const tk = setInterval(() => { sec -= 1; q.clock(Math.max(0, sec)); if (sec <= 0) end(best(q.get())); }, 1000); q.clock(sec);
+      return { close: () => end(null) };
+    }
     const label = kind === 'ship' ? 'Fleet' : 'Ground';
     let left = Math.round(BUILD_MS / 1000);
     let finished = false;
@@ -4831,7 +4850,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (W && Duel.tab === 'wager') {
       return `${HN.ui.head('WAGER DUELS', `Credits on the line · record ${rec.w} W · ${rec.l} L`, true)}${tabs}${W.lobby(list, off, !!Duel.room, Duel.ready)}`;
     }
-    return `${HN.ui.head('LIVE DUELS', `Ranked · real players, real time · record ${rec.w} W · ${rec.l} L`, true)}${tabs}
+    return `${HN.ui.head('LIVE DUELS', `Ranked · real players, real time · record ${rec.w} W · ${rec.l} L`, true)}${tabs}${HN.lb28 ? HN.lb28('duels', 'duels') : ''}
       <p class="muted" style="margin:0">Challenge a player who's online now. You both build a squad for the duel first, and every card fights at Level ${DUEL_LEVEL} ★${DUEL_STARS}, so it's skill and team-building, not who has the highest levels. You play every move yourself (no Auto). Duels are ranked: win or lose rating just like the arena. 45 seconds per move and 12 minutes per match (then the most damage dealt wins); leaving counts as a loss.</p>
       ${body}`;
   };
@@ -9651,6 +9670,11 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
       ${mine >= limit ? `<div class="g-list lb-mine">${rowOf(rows[mine], mine, right(rows[mine]), tr(rows[mine], mine))}</div>` : ''}`;
   }
   HN.lbKit = { board, val, beskar: '<svg class="hn-bes" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 L12 4 L20 9 L18 18 L12 21 L6 18Z" fill="#9fb4c8" stroke="#e8f2ff" stroke-width="1.2"/><path d="M12 4 L12 21 M4 9 L20 9" stroke="#5a6a7e" stroke-width="1"/></svg>' };
+  // Straight from a ranked screen to the board it counts on, and back again. Off until the ranks update (js/guild28.js turns it on).
+  const FROM28 = { arena: 'Ranked', duels: 'Live Duels', leagues: 'Leagues' };
+  CL.lbgo = (b) => { lbTab = b.dataset.k || 'season'; if (lbTab === 'duels') Net.want('duels'); go('leaders', { from: b.dataset.from, kind: b.dataset.kind || undefined }); };
+  CL.lbback = (b) => go(b.dataset.from, b.dataset.kind ? { kind: b.dataset.kind } : {});
+  HN.lbSpot = (tab) => { try { if (HN.seasonBreak() || (tab === 'season' && HN.unplaced())) return 0; if (tab === 'duels') { const w = (SO.prof().st || {}).dw || 0; return w ? 1 + Net.arena.filter((a) => a.uid !== Net.me && (a.dw || 0) > w).length + bots(SO.seasonNo(), seasonFrac()).filter((x) => x.dw > w).length : 0; } return seasonRows().findIndex(isMe) + 1; } catch (e) { return 0; } };
   V.leaders = () => {
     const tabs = [['season', 'Season'], ['duels', 'Duel wins'], ['raid', 'Raid damage'], ['guilds', 'Guilds']];
     // The season board's pilots are the canonical ones: same picture, frame and profile on every board.
@@ -9692,7 +9716,8 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
       const alt = HN.lbGuild27 ? HN.lbGuild27(board, val) : {};
       body = alt.body ? `${alt.seg}${alt.body}` : `${alt.seg || ''}<p class="muted small" style="margin:0">Guilds by guild XP.</p>${rows.length ? board('guilds', rows, (x) => x.xp, 'XP', (x, pod) => (pod ? `${fmt(x.xp)} XP` : val(fmt(x.xp), 'guild XP')), 25) : '<div class="hn-free"><span class="grow">No guilds yet. Found the first one!</span></div>'}`;
     }
-    return `${head('LEADERBOARDS', 'Tap any pilot or guild to see their profile.', true)}
+    const from = (App.params || {}).from; const back = HN.lb28 && FROM28[from]; const top = head('LEADERBOARDS', 'Tap any pilot or guild to see their profile.', true);
+    return `${back ? top.replace('data-hn="hub">‹ HoloNet', `data-hn="lbback" data-from="${from}" data-kind="${esc((App.params || {}).kind || '')}">‹ ${back}`) : top}
       <div class="lb-wrap">
       <div class="lb-bar"><div class="hn-seg hv-tabs" role="tablist">${tabs.map(([k, n]) => `<button type="button" class="${lbTab === k ? 'on' : ''}" data-hn="lbtab" data-k="${k}">${n}</button>`).join('')}</div>
       ${root.Update21 && root.Update21.on() ? '<button type="button" class="lb-find" data-hn="findpilot" aria-label="Find a pilot by callsign"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><span>Find a pilot</span></button>' : ''}</div>

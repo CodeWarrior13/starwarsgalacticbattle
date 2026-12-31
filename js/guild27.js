@@ -2779,7 +2779,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       const box = document.createElement('div'); box.innerHTML = h; const D2 = HN.Duel; const rules = [...box.querySelectorAll(':scope > p.muted')].find((x) => /Challenge a player/.test(x.textContent));
       if (rules) rules.outerHTML = `${dlMe()}${dlRules(rules.textContent.trim())}`;
       const list = box.querySelector('.hn-opps'); const free = box.querySelector(':scope > .hn-free');
-      if (list && D2) { const ps = D2.lobby(); const on = ps.filter((p) => !(p.presence || {}).busy).length; list.outerHTML = `<div class="dl27-h"><i class="dl27-dot"></i><b>Online now</b><small>${ps.length} pilot${ps.length === 1 ? '' : 's'} · ${on} ready to duel</small></div><div class="dl27-list">${ps.map(dlRow).join('')}</div>`; }
+      if (list && D2) { const ps = D2.lobby(); const on = ps.filter((p) => !(p.presence || {}).busy).length; list.outerHTML = `<div class="dl27-h"><i class="dl27-dot"></i><b>Online now</b><small>${ps.length} pilot${ps.length === 1 ? '' : 's'} · ${on} ready to duel</small></div><div class="dl27-list">${ps.map((p) => dlRow(p)).join('')}</div>`; }
       else if (free && /Nobody else/.test(free.textContent)) free.outerHTML = '<div class="dl27-empty"><div class="dl27-radar" aria-hidden="true"><i></i><i></i><i></i><b></b></div><b>Scanning the HoloNet…</b><span>Nobody else is online right now. When another pilot opens the HoloNet they\'ll appear here live.</span></div>';
       return out27(box); } catch (e) { return h; } }; V.duels.__27 = true; }
   // Wager tab: the same pilot cards, with the wager status, and the rules as chips.
