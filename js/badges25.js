@@ -22,7 +22,7 @@
   const TCOL = { 1: '#dfe6ee', 2: '#ffd23f', 3: '#a8bcd4', 4: '#7cd0ff' };
   const tiersFor = (n) => ({ 1: [2], 2: [2, 4], 3: [1, 2, 4], 4: [1, 2, 3, 4] }[n]);
   const holiday = (b) => ['lifeday', 'harvest', 'easter', 'endor'].includes(b[0]);
-  const stepName = (b, i) => (holiday(b) ? 'Holiday' : TNAME[tiersFor(b[2].length)[i]]);
+  const stepName = (b, i) => (holiday(b) ? 'Holiday' : b[0] === 'exchange' ? 'Rare' : TNAME[tiersFor(b[2].length)[i]]);
 
   // ---------- The drawings (loaded once, when first needed) ----------
   let art = root.BD25ART || null; let loading = null;

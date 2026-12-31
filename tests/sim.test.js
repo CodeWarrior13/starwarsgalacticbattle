@@ -753,7 +753,7 @@ test('2.3: currency caps overflow into Aurodium then Kyber; Auto-open uses lower
   Player.__auto = false;
 });
 
-test('2.3: Legendary Exchange opens once a week for 30 minutes, one trade, then shuts', () => {
+test('2.3: Legendary Exchange opens once a week for 30 minutes, as many trades as you like, then shuts', () => {
   require('../js/exchange23.js');
   const X = globalThis.LegendaryExchange;
   const t0 = Date.UTC(2026, 10, 2, 12, 0, 0);
@@ -777,9 +777,15 @@ test('2.3: Legendary Exchange opens once a week for 30 minutes, one trade, then 
   assert.strictEqual(X.status(w.start + 1000).state, 'open');
   assert.ok(X.trade(w.start + 60e3).ok);
   assert.deepStrictEqual([s.aurodium, s.credits], [7, 16000]);
-  assert.strictEqual(X.trade(w.start + 61e3).ok, false, 'one trade per window');
-  assert.strictEqual(X.status(w.start + 61e3).state, 'sold');
-  assert.strictEqual(X.status(w.start + 60e3 + 5 * 60e3 + 1).state, 'hidden', 'gone 5 minutes after the trade');
+  assert.ok(X.trade(w.start + 61e3).ok, 'a second trade in the same window');
+  assert.strictEqual(X.status(w.start + 62e3).state, 'broke', 'shuts when the Ingots run out');
+  s.aurodium = 52;
+  assert.strictEqual(X.trade(w.start + 63e3, 11).ok, false, 'never more than the Ingots you have');
+  assert.ok(X.trade(w.start + 63e3, 10).ok);
+  assert.deepStrictEqual([s.aurodium, s.credits, s.lxAll], [2, 181000, 12]);
+  // A trade from before the count existed still counts toward the badge.
+  delete s.lxAll; s.lx = { week: w.week - 1, traded: 1, at: 0, seen: 0 };
+  s.aurodium = 5; assert.ok(X.trade(w.start + 64e3).ok); assert.strictEqual(s.lxAll, 2);
   Player.reset();
   Player.state.aurodium = 20;
   assert.strictEqual(X.status(w.end + 1000).state, 'timeup');

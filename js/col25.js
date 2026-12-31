@@ -96,6 +96,8 @@
     ['podrace', 'Podrace Prophet', [['Win 10 long-shot podrace bets', () => n(cz().long, 10), [['ti', 'Podrace Prophet']]], ['Bet on 50 podraces', () => n(cz().bets, 50), [['co', 'dune']]]]],
     ['pazaak', 'Pazaak Champion', [['Win 50 Pazaak matches', () => n(cz().pz, 50), [['ti', 'Pazaak Champion']]]]],
     ['dejarik', 'Dejarik Master', [['Win 25 Holo-Chess wagers', () => n(cz().hc, 25), [['ti', 'Dejarik Master']]]]],
+    // Rare: the Exchange opens for 30 minutes at a time. A trade made before this badge existed counts.
+    ['exchange', 'Legendary Trader', [['Make a trade at the Legendary Exchange', () => ((Player.state.lxAll | 0) || ((Player.state.lx || {}).traded | 0)) > 0, []]]],
     ['kessel', 'Kessel Run', [['Make the Kessel Run', () => !!(Player.owns && Player.owns('falcon_kessel')), [['co', 'spice']]]]],
     ['guardian', 'Guardian', [['Heal 1,000,000 health in battles', () => n(Math.round(cos().heal || 0), 1000000), [['ti', 'Guardian']]]]],
     ['collector', 'Collector', [['Own 25 frames', () => n(frames().length, 25), [['ti', 'Collector']]]]],
