@@ -28,8 +28,7 @@
   // Update 2.7 "Rise of the Clans": hidden until its date is set in js/update27.js (testers see it now).
   const LAUNCH_27 = (() => { try { if (localStorage.getItem('swcg-v27-test') === '1') return 0; } catch (e) { /* storage blocked */ } return root.Update27 && root.Update27.at != null ? root.Update27.at : Infinity; })();
   // Update 2.8 "Seven Nights of Lights": the same minute the Galactic New Year opens (js/ny27-gate.js), December 31, 2026 at 12:01 AM Central.
-  // Held back (Infinity) until the owner approves the sneak peek at the end of the log; the event itself opens without it.
-  const LAUNCH_28 = root.__v28Test != null ? root.__v28Test : Infinity; // then: Date.UTC(2026, 11, 31, 6, 1)
+  const LAUNCH_28 = root.__v28Test != null ? root.__v28Test : Date.UTC(2026, 11, 31, 6, 1); // Dec 31, 12:01 AM Central
   const ALL_UPDATES = [
     {
       // live: this log is its own show, with music and moving pictures (js/nylog27.js). The notes below are the short version for the
