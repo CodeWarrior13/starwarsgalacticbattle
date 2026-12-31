@@ -199,31 +199,47 @@
     const seen = new WeakSet();
     // Animations that start together (a whole screen drawn at once) are handled in one batch on the next
     // frame. Checking each one as it starts forced a style recalculation per element and could freeze a big screen.
-    let batch = new Set(); let queued = false;
-    const run = () => { queued = false; const list = batch; batch = new Set(); for (const t of list) { if (t.isConnected) step(t); } };
+    let batch = new Map(); let queued = false;
+    // Asking a piece for its animations makes the browser recheck the whole page (about 4 ms on a slow phone, and a leaderboard has
+    // hundreds). So one piece of each kind is looked at, and the rest of that kind get the same answer: nothing to do, or a set easing.
+    const kinds = new Map(); const inSvg = (t) => typeof SVGElement !== 'undefined' && t instanceof SVGElement && t.tagName.toLowerCase() !== 'svg';
+    const kindOf = (t, name) => { const c = t.className; return `${name}|${inSvg(t) ? 1 : 0}|${Perf.on ? 1 : 0}|${(c && c.baseVal !== undefined ? c.baseVal : c) || ''}`; };
+    const run = () => {
+      queued = false; const list = batch; batch = new Map(); const jobs = [];
+      for (const [t, names] of list) {
+        if (!t.isConnected) continue;
+        let look = false;
+        for (const n of names) { const v = kinds.get(kindOf(t, n)); if (v === undefined || v === 'look') look = true; else if (v) jobs.push([t, v]); }
+        if (look) step(t, names);
+      }
+      for (const [t, easing] of jobs) t.style.animationTimingFunction = easing;
+    };
     document.addEventListener('animationstart', (e) => {
       const t = e.target;
-      if (!t || !t.getAnimations) return;
-      batch.add(t); if (!queued) { queued = true; requestAnimationFrame(run); }
+      if (!t || !t.getAnimations || e.pseudoElement || kinds.get(kindOf(t, e.animationName)) === '') return;
+      const n = batch.get(t); if (n) n.add(e.animationName); else batch.set(t, new Set([e.animationName]));
+      if (!queued) { queued = true; requestAnimationFrame(run); }
     }, true);
-    function step(t) {
+    function step(t, names) {
       if (Perf.saver()) return; // loops are already off there
       // Still thumbnails (Cosmetics grid, resting shop pieces) are paused: nothing to step.
       if (t.closest && t.closest('.c25-grid, .lu25-rest')) return;
-      for (const a of t.getAnimations()) {
-        if (seen.has(a) || !a.animationName) continue;
-        seen.add(a);
+      const all = t.getAnimations(); const css = all.filter((a) => a.animationName); let any = false; let one = '';
+      for (const a of css) {
         const tm = a.effect && a.effect.getTiming ? a.effect.getTiming() : null;
         if (!tm || tm.iterations !== Infinity) continue;
         const kf = a.effect.getKeyframes ? a.effect.getKeyframes() : [];
         // Inside an SVG drawing even a fade repaints the drawing, so those count too.
-        const svgPart = typeof SVGElement !== 'undefined' && t instanceof SVGElement && t.tagName.toLowerCase() !== 'svg';
+        const svgPart = inSvg(t);
         if (!kf.some((k) => Object.keys(k).some((p) => PAINT.test(p) || (svgPart && p === 'opacity')))) continue;
         if (kf.some((k) => Object.keys(k).some((p) => p === 'transform' || p === 'translate' || p === 'left' || p === 'top'))) continue;
+        any = true;
         const secs = (Number(tm.duration) || 1000) / 1000;
         const rate = Perf.on ? 8 : 15;
-        try { a.effect.updateTiming({ easing: `steps(${Math.max(4, Math.round(secs * rate))}, jump-none)` }); } catch (err) { /* older browsers: leave it smooth */ }
+        if (css.length === 1 && !t.style.animation) { one = `steps(${Math.max(2, Math.round((secs * rate) / Math.max(1, kf.length - 1)))}, jump-none)`; t.style.animationTimingFunction = one; }
+        else if (!seen.has(a)) { seen.add(a); try { a.effect.updateTiming({ easing: `steps(${Math.max(4, Math.round(secs * rate))}, jump-none)` }); } catch (err) { /* older browsers: leave it smooth */ } }
       }
+      if (css.length) for (const n of names) if (css.some((a) => a.animationName === n)) kinds.set(kindOf(t, n), any ? one || 'look' : '');
     }
   }
   // A full-screen scene (crate opening, card walkout, badge cutscene) hides

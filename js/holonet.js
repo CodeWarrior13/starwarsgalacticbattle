@@ -988,14 +988,16 @@
   const BIG_HP = 9e9;
   const BOT_SHARE = 0.5;
   const RAID_DAY_RUNS = 3;
+  // With the ranks update every raid gives 2 runs a day, and the bosses have a third less health to match.
+  const run2 = () => { const t = root.HN && root.HN.turns28; return !!(t && t.on()); };
   const toughPool = (r) => {
     const base = r.pool;
-    Object.defineProperty(r, 'pool', { enumerable: true, get: () => (bigRaid() ? Math.round(((base / 800000) * BIG_HP) / 1e6) * 1e6 : v22() || r.v24 ? Math.max(RAID_HP_MIN, base * 7) : base) });
+    Object.defineProperty(r, 'pool', { enumerable: true, get: () => (bigRaid() ? Math.round(((base / 800000) * BIG_HP * (run2() ? 2 / 3 : 1)) / 1e6) * 1e6 : v22() || r.v24 ? Math.max(RAID_HP_MIN, base * 7) : base) });
   };
   // Runs a day on the community raid (days roll over at midnight Central).
   const raidDay = () => Math.floor((Date.now() - 6 * 3600e3) / 864e5);
   // The Wampa King's return (Dec 7 to Wed Dec 9, 6 p.m. Central) gives 2 runs a day instead of 3.
-  const dayRuns = () => (sdReturn() ? 2 : RAID_DAY_RUNS);
+  const dayRuns = () => (sdReturn() || run2() ? 2 : RAID_DAY_RUNS);
   const raidRunsLeft = () => { const h = S(); const d = h.raidDay || {}; return Math.max(0, dayRuns() - (d.d === raidDay() ? d.n | 0 : 0)); };
   const useRaidRun = () => { const h = S(); const d = h.raidDay && h.raidDay.d === raidDay() ? h.raidDay : (h.raidDay = { d: raidDay(), n: 0 }); d.n += 1; save(); };
   for (const r of RAIDS) toughPool(r);
@@ -6262,6 +6264,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   function gban(g, where = 'row', still = false) {
     if (!on25() || !g) return '';
     const id = bannerOf(g);
+    if (HN.ban28) { const h = HN.ban28(id, where, still); if (h) return h; } // moving pictures in the lists (js/banners28.js)
     const lb = BANNERS[id] && BANNERS[id].lib;
     if (lb && root.Lib25) return `<span class="gb gb-lib gb-${where}${still ? ' still' : ''}" aria-hidden="true">${root.Lib25.html(lb, 'l5-bn')}</span>`;
     return `<span class="gb gb-${id} gb-${where}${still ? ' still' : ''}${gbIO ? ' gb-off' : ''}" style="--gc:${esc(g.color || '#5fd8ff')}" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></span>`;
@@ -8123,7 +8126,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 
   // ---------- guild raid ----------
   // Big raids (from the Nov 12 raid week): about 14 million ground and 10 million fleet health per member (at least 4), so a guild's raid takes its week.
-  const gpool = (g, f, gid) => (HN.bigRaid && HN.bigRaid() ? Math.max(4, membersOf(gid).length) * (f === 'fleet' ? 10e6 : 14e6) : g[f].pool);
+  const gpool = (g, f, gid) => (HN.bigRaid && HN.bigRaid() ? Math.max(4, membersOf(gid).length) * (f === 'fleet' ? 10e6 : 14e6) * (T28() ? 2 / 3 : 1) : g[f].pool);
   function graidTotals(gid) {
     const g = graidNow();
     const out = { ground: { dealt: 0, rows: [] }, fleet: { dealt: 0, rows: [] } };
@@ -8164,7 +8167,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const F = g[front];
     const t = graidTotals(gid)[front];
     if (t.down) return toast('That front is already cleared. Hit the other one!');
-    if (G23() && raidRunsLeft(front) <= 0) return toast(`No ${front} runs left today. You get ${RAID_RUNS} ground and ${RAID_RUNS} fleet runs a day.`);
+    if (G23() && raidRunsLeft(front) <= 0) return toast(`No ${front} runs left today. You get ${RAID_RUNS()} ground and ${RAID_RUNS()} fleet runs a day.`);
     const kind = front === 'fleet' ? 'ship' : 'character';
     const mine = HN.raidEntries(kind);
     if (!mine.length) return toast(front === 'fleet' ? 'You need ships for the fleet front.' : 'Pick a squad first.');
@@ -8192,9 +8195,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     });
   }
   // 2.3: 3 ground runs and 3 fleet runs a day (a run counts as soon as it starts).
-  const RAID_RUNS = 3;
+  const RAID_RUNS = () => (T28() ? 2 : 3);
   const raidDay = () => { const h = P2(); const d = Player.dayKey(); if (!h.soc.grDay || h.soc.grDay.d !== d) h.soc.grDay = { d, ground: 0, fleet: 0 }; return h.soc.grDay; };
-  const raidRunsLeft = (front) => Math.max(0, RAID_RUNS - (raidDay()[front] | 0));
+  const raidRunsLeft = (front) => Math.max(0, RAID_RUNS() - (raidDay()[front] | 0));
   const useRaidRun = (front) => { raidDay()[front] = (raidDay()[front] | 0) + 1; HN.save(); };
   // 2.3: a guild raid run lasts 5 minutes, with the clock on screen the whole
   // time. At zero: "Time's up!", then the damage you did.
@@ -9640,10 +9643,11 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
   // Rank, name, value, then an open lane for banners.
   // 2.5: the guild behind a row (the guild itself, or the pilot's guild).
   const gOfRow = (x) => { if (!SO.gban) return null; if (x.guild) { const raw = SO.gmap.get(x.guild.id); return raw ? { ...x.guild, ...raw } : x.guild; } return SO.bannerForUid(x.bot ? HN.botUid(x) : isMe(x) ? 'me' : x.uid); };
+  const fl28 = (h) => (HN.flat28 ? HN.flat28(h) : h); // still drawings become shared pictures (js/banners28.js)
   const rowOf = (x, i, right, tr = '') => {
     const me = x.guild ? x.guild.id === SO.myGuildId() : isMe(x);
     const bn = SO.gban ? SO.gban(gOfRow(x), 'row', i >= 10 && !me && document.body.classList.contains('perf-lite')) : '';
-    return `<div class="g-row lb-row ${me ? 'me' : ''} ${i < 3 ? `t${i + 1}` : ''}${bn ? ' gb-host' : ''}" ${x.guild ? `data-hn="gpeek" data-id="${esc(x.guild.id)}" role="button" tabindex="0"` : ''}>${bn}<span class="rk"><b>${i + 1}</b>${tr}</span><span class="lb-who">${whoOf(x, flameOf(x))}</span><span class="r">${right}</span><span class="lb-banner" aria-hidden="true"></span></div>`;
+    return `<div class="g-row lb-row ${me ? 'me' : ''} ${i < 3 ? `t${i + 1}` : ''}${bn ? ' gb-host' : ''}" ${x.guild ? `data-hn="gpeek" data-id="${esc(x.guild.id)}" role="button" tabindex="0"` : ''}>${bn}<span class="rk"><b>${i + 1}</b>${tr}</span><span class="lb-who">${fl28(whoOf(x, flameOf(x)))}</span><span class="r">${fl28(right)}</span><span class="lb-banner" aria-hidden="true"></span></div>`;
   };
   const podPic = (x) => (x.guild ? SO.emblem(x.guild, 64) : x.bot ? SO.avatar({ av: x.av, frame: x.frame }, 'md') : SO.avatar(SO.prof(isMe(x) ? 'me' : x.uid), 'md'));
   const podName = (x) => (x.guild ? `[${x.guild.tag}] ${x.guild.name}` : x.bot ? x.name : isMe(x) ? myName() : Net.name(x.uid));
