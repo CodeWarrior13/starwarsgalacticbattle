@@ -123,7 +123,7 @@
       const A = root.HNArt;
       const tile = (cls, inner) => `<div class="rc-t ${cls}">${inner}</div>`;
       const tiles = [
-        tile('rank', `<span class="rc-n">#${fmt(data.rank)}</span><span>Final standing</span><b>${data.rank === 1 ? 'Number one in the galaxy' : `${fmt(data.rank)} of ${fmt(data.total)}`}</b><small>Every pilot counted</small>`),
+        tile('rank', `<span class="rc-n">#${fmt(data.rank)}</span><span>Final standing</span><b>${data.rank === 1 ? 'Number one in the galaxy' : `${fmt(data.rank)} of ${fmt(data.total)}`}</b><small>Out of every pilot in the galaxy</small>`),
         tile('league', `<span class="rc-bdg">${A && A.badge ? A.badge(data.div.league, data.div.div) : ''}</span><span>${data.fleet ? 'Ground league' : 'League'}</span><b>${esc(data.div.name)}</b><small>Season best ${fmt(data.best)}</small>`),
         data.fleet ? tile('league fleet', `<span class="rc-bdg">${data.fleet.badge}</span><span>Fleet league</span><b>${esc(data.fleet.div.name)}</b><small>Season best ${fmt(data.fleet.best)}</small>`) : '',
         data.both ? tile('both', `<span class="rc-both">${data.both.pic}</span><span>Both ranks</span><b>${esc(data.both.title)}</b><small>${esc(data.both.text)}</small>`) : '',
@@ -159,7 +159,7 @@
       };
       const lines = [
         [null, `Congratulations, ${name}! Season ${data.season} is over, and I have your final report.`],
-        ['rank', data.rank === 1 ? `You finished number one in the galaxy, out of ${fmt(data.total)} pilots. Nobody flew better.` : `You finished number ${fmt(data.rank)} in the galaxy, out of ${fmt(data.total)} pilots. That counts every pilot.`],
+        ['rank', data.rank === 1 ? `You finished number one in the galaxy, out of ${fmt(data.total)} pilots. Nobody flew better.` : `You finished number ${fmt(data.rank)} in the galaxy, out of ${fmt(data.total)} pilots.`],
         ['league', `${data.fleet ? 'On the ground you' : 'You'} fought in ${data.div.name}, with a season best of ${fmt(data.best)}.`],
         ['fleet', data.fleet ? `And in the stars your fleet reached ${data.fleet.div.name}, with a season best of ${fmt(data.fleet.best)}.` : null],
         ['both', data.both ? data.both.line : null],

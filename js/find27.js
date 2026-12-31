@@ -2,7 +2,7 @@
 //
 // One search bar in the middle: as you type, the rest of the best matching
 // card name shows faintly behind your text (Tab, → or Enter takes it), and up
-// to five matches drop down with their pictures (tap one to open it in the
+// to five matches drop down with their pictures (tap one to go to it in the
 // Collection, or to show just that card in the squad picker). Under it: a Skins
 // filter (cards you own a skin for, or every card that has a skin) and an
 // Advanced panel with type, side, rarity, role, class, owned and sort.
@@ -138,10 +138,20 @@
       if (e.key === 'Enter') { inp.blur(); sg.hidden = true; }
       if (e.key === 'Escape') { if (inp.value) setQ(''); else inp.blur(); }
     });
+    // A tapped suggestion takes you to that card in the Collection and lights it up; tapping the card opens it, as always.
+    const show = (id, n = 0) => setTimeout(() => {
+      const c = v.querySelector(`.ucard[data-id="${id}"]`);
+      if (!c) { if (n < 8 && v.isConnected) show(id, n + 1); return; }
+      const go = () => { if (!c.isConnected) return; const r = c.getBoundingClientRect(); const hd = document.querySelector('.topbar'); const top = hd && getComputedStyle(hd).position !== 'static' ? hd.getBoundingClientRect().bottom + 10 : 10; const mid = Math.max(top, (window.innerHeight - r.height) / 2); if (Math.abs(r.top - mid) > 24) window.scrollBy({ top: r.top - mid, behavior: 'smooth' }); };
+      // Once now, and once more when the shorter list has settled.
+      go(); setTimeout(go, 520);
+      c.classList.remove('f27-hit'); void c.offsetWidth; c.classList.add('f27-hit');
+      setTimeout(() => c.classList.remove('f27-hit'), 2200);
+    }, 160);
     box.addEventListener('mousedown', (e) => { if (e.target.closest('[data-f27s]')) e.preventDefault(); });
     box.addEventListener('click', (e) => {
       const sgb = e.target.closest('[data-f27s]');
-      if (sgb) { const def = D().UNIT_MAP[sgb.dataset.f27s]; sg.hidden = true; setQ(def.name); inp.blur(); if (ctx === 'col' && UI().inspect && (owns(def.id) || ui().collectionKind !== 'holonet')) setTimeout(() => UI().inspect(def.id, () => o.render(true)), 160); return; }
+      if (sgb) { const def = D().UNIT_MAP[sgb.dataset.f27s]; sg.hidden = true; setQ(def.name); inp.blur(); if (ctx === 'col') show(def.id); return; }
       if (e.target.closest('[data-f27x]')) { setQ(''); inp.focus(); return; }
       const skb = e.target.closest('[data-f27skin]');
       if (skb) { s.skin = skb.dataset.f27skin; sync(ctx, v); o.render(); return; }
@@ -208,6 +218,7 @@
 .f27-on .filter-toggle,.f27-on .ft-summary,.f27-on .filter-drawer{display:none!important}
 .f27{position:relative;z-index:90;display:grid;gap:8px;margin:4px 0 12px;max-width:760px;width:100%;justify-self:center;margin-inline:auto}
 .f27-bar{position:relative}.f27-search{display:flex;align-items:center;gap:8px;padding:0 10px 0 14px;height:48px;border-radius:999px;background:linear-gradient(#0b1528,#08101e);border:1px solid #2a3c5e;box-shadow:0 6px 18px -10px #000,inset 0 1px 0 rgba(255,255,255,.05);cursor:text}
+.f27-hit{animation:f27hit .7s ease-in-out 3;position:relative;z-index:2}@keyframes f27hit{50%{outline:3px solid #ffd23f;outline-offset:3px}}@media (prefers-reduced-motion:reduce){.f27-hit{animation:none;outline:3px solid #ffd23f;outline-offset:3px}}
 .f27-search:focus-within{border-color:#5fd8ff;box-shadow:0 0 0 3px rgba(95,216,255,.18),0 6px 18px -10px #000}
 .f27-search svg{width:20px;height:20px;flex:none;fill:none;stroke:#8fd8ff;stroke-width:2.2;stroke-linecap:round}
 .f27-field{position:relative;flex:1;min-width:0;height:100%;display:flex;align-items:center}
