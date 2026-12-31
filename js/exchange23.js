@@ -19,6 +19,7 @@
   const PAYOUT = 15000;
   // Weeks run Monday to Sunday, Central time. Everyone gets the same window.
   const EPOCH = Date.UTC(2026, 0, 5, 6, 0, 0);
+  const EXTRA = [Date.UTC(2026, 11, 31, 22, 5)]; // December 31, 4:05 PM Central
   const hash = (n) => {
     let x = Math.imul(n ^ 0x2c1b3c6d, 0x297a2d39) >>> 0;
     x = (x ^ (x >>> 15)) >>> 0; x = Math.imul(x, 0x85ebca6b) >>> 0; x = (x ^ (x >>> 13)) >>> 0;
@@ -30,6 +31,8 @@
       const s = root.__lxForce;
       return { week: -1 - Math.floor(s / 1000), start: s, end: s + OPEN, gone: s + OPEN + LINGER };
     }
+    // Extra openings on top of the weekly one, each with its own trade.
+    for (const s of EXTRA) if (t >= s - OPEN && t < s + OPEN + LINGER) return { week: -1 - Math.floor(s / 1000), start: s, end: s + OPEN, gone: s + OPEN + LINGER };
     const week = Math.floor((t - EPOCH) / WEEK);
     const start = EPOCH + week * WEEK + Math.floor(hash(week) * (WEEK - OPEN - LINGER));
     return { week, start, end: start + OPEN, gone: start + OPEN + LINGER };
