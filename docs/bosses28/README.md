@@ -15,3 +15,7 @@ Placement battles straight into a league skip the bosses below it.
 
 Music and sounds: `docs/bosses28/music` (made here, original), files in `audio/boss28`.
 Auto-battle win rates in the simulation: Jango 58%, Savage 57%, Grievous 51%, Revan 52%, Yoda 39%, Vader 38%.
+
+## Round 2 line-up (waiting for approval)
+
+Jango Fett (Silver), Ninth Sister (Gold), Pong Krell (Kyber), Darth Malak (Legend), Yaddle (Grand Master), Darth Plagueis (Chosen One). Only Jango is also a card; his cards can't be picked against him. Each has a crew of two and a battle place, drawn in js/boss28-art.js. The round 1 cast (Savage, Grievous, Revan, Yoda, Vader) was replaced because bosses should not be cards already in the game.
