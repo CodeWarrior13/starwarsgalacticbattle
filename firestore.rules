@@ -82,6 +82,10 @@ service cloud.firestore {
             && (!('level' in data()) || (data().level is number && data().level >= 1 && data().level <= 100))
             && (!('ss' in data()) || (data().ss is number && data().ss >= 0 && data().ss % 100000 <= 20000
               && data().ss < (748 + math.floor((week() - 2970) / 2)) * 100000))
+            && (!('flr' in data()) || (data().flr is number && data().flr >= 0 && data().flr <= 20000))
+            && (!('fls' in data()) || (data().fls is number && data().fls >= 0 && data().fls % 100000 <= 20000
+              && data().fls < (748 + math.floor((week() - 2970) / 2)) * 100000))
+            && okText('fav', 60) && okText('fvf', 60) && okText('gm', 200)
             && (!('dw' in data()) || (data().dw is number && data().dw >= 0 && data().dw <= 100000))
             && okText('tag', 40) && okText('av', 60) && okText('frame', 60) && okText('ban', 60)
             && okText('col', 12000) && okText('use', 6000);
@@ -130,21 +134,51 @@ service cloud.firestore {
         allow delete: if signedIn() && (resource.data.to == me() || resource.data.from == me());
       }
       match /duels/{id} {
-        allow read: if signedIn() && me() in resource.data.players;
+        allow read: if signedIn();
         allow create: if signedIn() && data().players is list && data().players.size() == 2 && me() in data().players
           && duelKeys();
         // The two players of a match can never be swapped for somebody else.
         allow update: if signedIn() && me() in resource.data.players
           && data().players is list && data().players.size() == 2 && data().players.toSet() == resource.data.players.toSet()
           && duelKeys();
-        function duelKeys() { return data().keys().hasOnly(['players', 't', 'hb_' + data().players[0], 'hb_' + data().players[1]]); }
+        // A duel others may watch also carries when it went live (0 = not watched) and one card about each player.
+        function duelKeys() {
+          return data().keys().hasOnly(['players', 't', 'hb_' + data().players[0], 'hb_' + data().players[1], 'live', 'pa', 'pb', 'm'])
+            && (!('live' in data()) || (data().live is int && data().live >= 0 && data().live <= nowMs() + 3600000))
+            && (!('pa' in data()) || sideOk(data().pa)) && (!('pb' in data()) || sideOk(data().pb))
+            && (!('m' in data()) || (data().m is map && data().m.keys().hasOnly(['kind', 'seed', 'ts', 'at', 'lv']) && data().m.kind in ['character', 'ship']));
+        }
+        function sideOk(s) {
+          return s is map && s.keys().hasOnly(['n', 'r', 'rt', 'squad', 'av', 'frame', 'ban', 'in', 'po', 'wi'])
+            && s.n is string && s.n.size() <= 16 && s.r is string && s.r.size() <= 40 && s.rt is int
+            && s.squad is list && s.squad.size() <= 5
+            && s.av is string && s.av.size() <= 60 && s.frame is string && s.frame.size() <= 60 && s.ban is string && s.ban.size() <= 60
+            && s.in is string && s.in.size() <= 40 && s.po is string && s.po.size() <= 40 && s.wi is string && s.wi.size() <= 40;
+        }
+        function duel() { return get(/databases/$(database)/documents/hn/$(env)/duels/$(id)).data; }
         match /moves/{mid} {
-          allow read: if signedIn() && me() in get(/databases/$(database)/documents/hn/$(env)/duels/$(id)).data.players;
+          // The two players read everything. Someone watching reads the moves only, never the duel's messages, and only while it is live.
+          allow read: if signedIn() && (me() in duel().players || (resource.data.topic == 'move' && duel().get('live', 0) > 0));
           // A move belongs to whoever made it: the other player can't write over it.
           allow create, update: if signedIn() && data().by == me() && (resource == null || resource.data.by == me())
             && data().keys().hasOnly(['by', 'topic', 'data', 't'])
             && data().topic is string && data().topic.size() <= 40 && data().data is map
-            && me() in get(/databases/$(database)/documents/hn/$(env)/duels/$(id)).data.players;
+            && me() in duel().players;
+        }
+        // Someone watching: their name, their last cheer and whose side it was for. Cheers come from a set list, one a second at most.
+        match /watch/{uid} {
+          function cheerOk() {
+            return data().keys().hasOnly(['n', 'k', 'c', 's', 't'])
+              && data().n is string && data().n.size() <= 16
+              && data().k in ['', 'roar', 'yoda', 'beep', 'shot', 'vader', 'trap', 'grogu', 'leia', 'obi', 'palp', 'way', 'gold', 'gg']
+              && data().c is int && data().c >= 0 && data().c <= 4102444800 && data().s in ['a', 'b']
+              && data().t is int && data().t >= nowMs() - 86400000 && data().t <= nowMs() + 86400000;
+          }
+          allow get: if signedIn();
+          allow list: if signedIn() && request.query.limit <= 20;
+          allow create: if isMe(uid) && cheerOk() && duel().get('live', 0) > 0 && !(me() in duel().players);
+          allow update: if isMe(uid) && cheerOk() && data().c > resource.data.c && data().t >= resource.data.t + 900 && duel().get('live', 0) > 0;
+          allow delete: if isMe(uid);
         }
       }
 
