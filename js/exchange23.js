@@ -1,7 +1,7 @@
 // Update 2.3: the Legendary Exchange. Once a week, at a random time, a Hutt
 // broker opens his vault at the very bottom of the Black Market (under the
-// gambling tables) for 30 minutes: 5 Aurodium Ingots for 15,000 credits, one
-// trade per window. When it shuts (traded, not enough Ingots, or time's up) the
+// gambling tables) for 30 minutes: 5 Aurodium Ingots for 15,000 credits, as many
+// trades as you like. When it shuts (not enough Ingots, or time's up) the
 // shut vault stays for a silent 5 minutes, then it's gone until next week.
 // Switched off until 2.3 (Update23).
 (function (root) {
@@ -40,6 +40,7 @@
 
   function mine(w) {
     const s = P().state;
+    if (s.lxAll == null) s.lxAll = (s.lx && s.lx.traded) | 0; // every trade ever, for the Legendary Trader badge
     if (!s.lx || s.lx.week !== w.week) s.lx = { week: w.week, traded: 0, at: 0, seen: 0 };
     return s.lx;
   }
@@ -49,24 +50,28 @@
     const t = now || Date.now();
     const w = windowFor(t);
     if (t < w.start || t >= w.gone) return { state: 'hidden', w };
-    const me = mine(w);
-    if (me.traded) return { state: t < me.at + LINGER ? 'sold' : 'hidden', w };
     if (t >= w.end) return { state: 'timeup', w };
     if ((P().state.aurodium || 0) < COST) return { state: 'broke', w };
     return { state: 'open', w };
   }
 
-  function trade(now) {
+  // How many trades the player can make right now: their Ingots, and the room left in the credit vault.
+  const capOf = () => (root.Update23 && root.Update23.CAPS ? root.Update23.CAPS.credits : Infinity);
+  const most = () => Math.max(0, Math.min(Math.floor((P().state.aurodium || 0) / COST), Math.floor((capOf() - P().state.credits) / PAYOUT)));
+
+  function trade(now, times) {
     const t = now || Date.now();
+    const n = Math.max(1, Math.floor(times || 1));
     const st = status(t);
     if (st.state !== 'open') return { ok: false, why: st.state };
     const s = P().state;
-    const cap = root.Update23 && root.Update23.CAPS ? root.Update23.CAPS.credits : Infinity;
-    if (s.credits + PAYOUT > cap) return { ok: false, why: 'cap' };
-    s.aurodium -= COST;
-    s.credits += PAYOUT;
+    if (s.credits + PAYOUT * n > capOf()) return { ok: false, why: 'cap' };
+    if ((s.aurodium || 0) < COST * n) return { ok: false, why: 'broke' };
+    s.aurodium -= COST * n;
+    s.credits += PAYOUT * n;
     const me = mine(st.w);
-    me.traded = 1;
+    me.traded = (me.traded | 0) + n;
+    s.lxAll = (s.lxAll | 0) + n;
     me.at = t;
     P().save();
     return { ok: true };
@@ -197,8 +202,9 @@
           <span class="lx-tag">LEGENDARY OFFER</span>
           <h3>The Legendary Exchange</h3>
           <p>You found it. ${host()} vault is open for 30 minutes.</p>
-          <div class="lx-trade"><div class="lx-side">${A.aurodium}<b>${COST}</b><small>Ingots</small></div><span class="lx-arrow" aria-hidden="true">→</span><div class="lx-side">${A.credits}<b>${fmt(PAYOUT)}</b><small>Credits</small></div></div>
-          <div class="lx-meta"><span>You have <b>${fmt(au)}</b> Ingots</span><span><b>1</b> trade this week</span></div>
+          <div class="lx-trade"><div class="lx-side">${A.aurodium}<b data-lx-c>${COST}</b><small>Ingots</small></div><span class="lx-arrow" aria-hidden="true">→</span><div class="lx-side">${A.credits}<b data-lx-p>${fmt(PAYOUT)}</b><small>Credits</small></div></div>
+          <div class="lx-meta"><span>You have <b data-lx-au>${fmt(au)}</b> Ingots</span><span><b>Unlimited</b> trades</span></div>
+          <div class="lx-qty"><button type="button" data-lx-q="-1" aria-label="Fewer trades">−</button><b data-lx-n aria-live="polite">×1</b><button type="button" data-lx-q="1" aria-label="More trades">+</button><button type="button" class="lx-max" data-lx-q="max">Max</button></div>
           <button class="lx-btn" type="button" data-lx-trade>Trade ${COST} Ingots</button>
           <p class="lx-foot">3,000 credits per Ingot. Normally 2,500.</p>
         </div>
@@ -255,18 +261,32 @@
       P().save();
       setTimeout(() => shut(g, st.state, first), first ? 400 : 0);
     }
+    let n = 1;
+    const draw = () => {
+      n = Math.max(1, Math.min(n, most()));
+      const put = (k, x) => { g.querySelector(`[data-lx-${k}]`).textContent = x; };
+      put('n', `×${fmt(n)}`); put('c', fmt(COST * n)); put('p', fmt(PAYOUT * n)); put('au', fmt(P().state.aurodium || 0));
+      put('trade', `Trade ${fmt(COST * n)} Ingots`);
+      g.querySelector('[data-lx-q="-1"]').disabled = n <= 1;
+      g.querySelector('[data-lx-q="1"]').disabled = g.querySelector('[data-lx-q="max"]').disabled = n >= most();
+    };
+    draw();
     g.addEventListener('click', (e) => {
+      const q = e.target.closest('[data-lx-q]');
+      if (q) { n = q.dataset.lxQ === 'max' ? most() : n + Number(q.dataset.lxQ); draw(); return; }
       if (!e.target.closest('[data-lx-trade]')) return;
-      const r = trade();
+      const paid = PAYOUT * n;
+      const r = trade(0, n);
       if (!r.ok) {
         if (r.why === 'cap' && UI()) UI().toast('Your credit vault is too full for this trade.');
         else if (r.why !== 'open') shut(g, r.why === 'hidden' ? 'timeup' : r.why, true);
         return;
       }
       if (root.Sound) root.Sound.play('coins');
-      if (UI()) { UI().updateWallet(); UI().toast(`+${fmt(PAYOUT)} credits from ${w25() ? 'Watto\'s' : 'the Hutt\'s'} vault`); }
-      me.seen |= 1;
-      shut(g, 'sold', true);
+      if (UI()) { UI().updateWallet(); UI().toast(`+${fmt(paid)} credits from ${w25() ? 'Watto\'s' : 'the Hutt\'s'} vault`); }
+      // The vault stays open for more, until the Ingots run out.
+      n = 1; draw();
+      if (root.Badges25) setTimeout(() => root.Badges25.check(), 1200);
     });
     // One light timer while the vault is on screen: the countdown, the
     // time's-up close, and removing it (no empty space) when the 5 minutes end.
@@ -315,6 +335,7 @@
 .lx-side{display:grid;justify-items:center;gap:3px}.lx-side svg{width:38px;height:38px}.lx-side b{font:900 22px/1 var(--font-display,system-ui);color:#fff}.lx-side small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#cdb877}
 .lx-arrow{font:900 22px/1 system-ui;color:#ffd23f}
 .lx-meta{width:100%;display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#cdb877}.lx-meta b{color:#fff}
+.lx-qty{width:100%;display:flex;justify-content:center;align-items:center;gap:8px}.lx-qty b{min-width:64px;font:900 18px/1 var(--font-display,system-ui);color:#fff}.lx-qty button{min-width:44px;height:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,210,63,.5);background:rgba(0,0,0,.35);color:#ffd23f;font:900 16px/1 var(--font-display,system-ui);cursor:pointer}.lx-qty button:disabled{opacity:.35;cursor:default}
 .lx-btn{width:100%;border:0;border-radius:12px;padding:13px;font:900 14px/1 var(--font-display,system-ui);letter-spacing:.14em;text-transform:uppercase;color:#1a1000;background:linear-gradient(180deg,#fff1a0,#ffc21a 55%,#e89a00);box-shadow:0 4px 0 #9a6500;cursor:pointer}
 .lx-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}.lx-foot{font-size:11.5px!important;color:#a8996a!important}
 .lx-shutter{position:absolute;inset:0;z-index:5;transform:translateY(-102%);transition:transform .45s cubic-bezier(.5,0,.6,1.35);will-change:transform;background:radial-gradient(ellipse 26% 14% at 24% 72%,rgba(130,62,18,.6),transparent 70%),radial-gradient(ellipse 18% 26% at 80% 36%,rgba(120,58,16,.5),transparent 70%),repeating-linear-gradient(180deg,#958d7f 0 9px,#6e675c 9px 12px,#b0a796 12px 14px,#7f776a 14px 21px);box-shadow:inset 0 -16px 0 #3a352e,inset 0 -18px 0 #a49b8a,inset 6px 0 10px rgba(0,0,0,.45),inset -6px 0 10px rgba(0,0,0,.45)}
