@@ -808,12 +808,12 @@
   function docBox(id) {
     const d = root.Doctrines && root.Doctrines.of(id);
     const el = (Player.unit(id) || {}).elite;
-    return d ? `<div class="doctrine-box"><div class="dh"><span>${d.icon} Doctrine</span><span class="dst ${d.style}">${d.styleLabel}</span></div><b class="dn">${esc(d.name)}</b><p>${esc(d.text)}</p><p class="d-el ${el ? 'on' : ''}">✦ ${el ? 'Elite: this doctrine is 25% stronger.' : 'Promote to Elite and this doctrine gets 25% stronger.'}</p></div>` : '';
+    return d ? `<div class="doctrine-box"><div class="dh"><span>${d.icon} Doctrine</span><span class="dst ${d.style}">${d.styleLabel}</span></div><b class="dn">${esc(d.name)}</b><p>${el ? root.Doctrines.upHtml(id) : esc(d.text)}</p><p class="d-el ${el ? 'on' : ''}">✦ ${el ? `Elite Doctrine: 25% stronger. Before Elite: ${esc(d.text)}` : `Promote to Elite for a 25% stronger doctrine: ${root.Doctrines.upHtml(id)}`}</p></div>` : '';
   }
 
   function bonusList(items, empty) {
     if (!items.length) return `<p class="muted small">${empty}</p>`;
-    return `<ul class="bonus-list">${items.map((b) => `<li class="bonus ${b.kind || ''}"><span class="bonus-icon">${b.icon}</span><span><b>${esc(b.name)}</b>${b.need ? ` <em>${b.count}/${b.need}</em>` : ''}<small>${esc(b.desc)}</small></span></li>`).join('')}</ul>`;
+    return `<ul class="bonus-list">${items.map((b) => `<li class="bonus ${b.kind || ''}"><span class="bonus-icon">${b.icon}</span><span><b>${esc(b.name)}</b>${b.need ? ` <em>${b.count}/${b.need}</em>` : ''}<small>${b.up && root.Doctrines ? `${esc(D.UNIT_MAP[b.up].name)} (Elite): ${root.Doctrines.upHtml(b.up)}` : esc(b.desc)}</small></span></li>`).join('')}</ul>`;
   }
 
   function hintList(items) {
@@ -1887,7 +1887,7 @@
       if (!u || !(root.Update24 && root.Update24.on()) || !Player.ELITE_KYBER[def.rarity]) return '';
       const nextR = D.RAR_ORDER[D.RAR_ORDER.indexOf(def.rarity) + 1];
       const label = D.RARITIES[nextR].label;
-      if (u.elite) return `<div class="upgrade elite-box on"><b>Elite ✦</b><span class="muted">Fights with ${label} strength, keeping its own abilities.</span></div>`;
+      if (u.elite) return `<div class="upgrade elite-box on"><b>Elite ✦</b><span class="muted">Fights with ${label} strength, keeping its own abilities.</span>${docBox(def.id)}</div>`;
       const cost = Player.ELITE_KYBER[def.rarity];
       const lvl = Player.state.account.level >= Player.ELITE_LEVEL;
       if (!lvl) return `<div class="upgrade elite-box"><b>Elite promotion</b><span class="muted">Unlocks at account level ${Player.ELITE_LEVEL}: promote a ${D.MAX_STARS}★ card with Kyber to fight at ${label} strength, keep its own abilities, and make its doctrine 25% stronger.</span><button class="btn btn-gold" type="button" disabled>Locked until level ${Player.ELITE_LEVEL}</button></div>`;
@@ -1895,7 +1895,7 @@
       const after = D.power(def, u.level, u.stars, true);
       return `<div class="upgrade elite-box"><b>Elite promotion</b>
           <span class="muted">${ready ? `Raise ${esc(def.name)} to ${label} strength: power ${fmt(D.power(def, u.level, u.stars))} → ${fmt(after)}. It keeps its own abilities and gets the Elite frame.` : `Reach ${D.MAX_STARS}★ to promote this card to Elite: ${label} strength, its own abilities, and the Elite frame.`}</span>
-          <button class="btn btn-gold" type="button" data-elite ${!ready || Player.state.crystals < cost ? 'disabled' : ''}>${ready ? `Promote to Elite · ${cur('crystals', cost)}` : `Locked until ${D.MAX_STARS}★`}</button>
+          <button class="btn btn-gold" type="button" data-elite ${!ready || Player.state.crystals < cost ? 'disabled' : ''}>${ready ? `Promote to Elite · ${cur('crystals', cost)}` : `Locked until ${D.MAX_STARS}★`}</button>${docBox(def.id)}
         </div>`;
     }
 

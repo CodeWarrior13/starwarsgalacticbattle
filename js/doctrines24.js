@@ -124,6 +124,21 @@
     const d = on() && DOC[id];
     return d ? { id, name: d[0], style: d[1], text: d[2], spec: d[3], icon: STYLE[d[1]].icon, styleLabel: STYLE[d[1]].label } : null;
   };
+  // What an Elite's doctrine really does, with every boosted number worked out. Limits such as "below 30% health" stay as they are.
+  // mark wraps each changed number, so screens can colour it.
+  const ELITE_TEXT = {
+    lando: ['{31.25%} of victory spins roll one step higher.'],
+    hondo: ['{+15%} credits, and a {1 in 8} chance of 5 bonus shards for a squad card.'],
+    obi_wan: ['Allies {+10%} armor, and the first hit each ally takes is cut by {62.5%}.'],
+    leia: ['Each ally shrugs off the first debuff placed on them, and allies get {+3%} armor.'],
+    echo: ['Trooper allies {+8%} armor and shrug off the first stun.'],
+  };
+  const eliteText = (id, mark) => {
+    const d = DOC[id]; if (!d) return '';
+    const m = mark || ((x) => x);
+    if (ELITE_TEXT[id]) return ELITE_TEXT[id][0].replace(/\{([^}]+)\}/g, (x, n) => m(n));
+    return d[2].replace(/(below )?([+-]?)(\d+(?:\.\d+)?)%/g, (x, lim, sign, n) => (lim ? x : m(`${sign}${+(n * ELITE_BOOST).toFixed(2)}%`)));
+  };
   // One doctrine per card id, so two copies (or the same card twice) don't stack.
   const listFor = (ids) => [...new Set(ids || [])].map(doctrineOf).filter(Boolean);
   const inScope = (def, s) => {
@@ -155,7 +170,7 @@
       if (f > 1 && x === 'hope') defs.forEach((d, i) => { if (d) addMods(b.perUnit[i], { def: 0.03 }); });
       if (f > 1 && x === 'regs') defs.forEach((d, i) => { if (d && inScope(d, 'trooper')) addMods(b.perUnit[i], { def: 0.03 }); });
       if (x === 'swarm') defs.forEach((d, i) => { if (d) addMods(b.perUnit[i], { atk: 0.03 * tieCount * f }); });
-      b.active.push({ kind: 'doctrine', key: 'doc_' + doc.id, tier: 0, members: [ids.indexOf(doc.id)], name: doc.name + (f > 1 ? ' ✦' : ''), desc: `${D.UNIT_MAP[doc.id].name}${f > 1 ? ' (Elite, 25% stronger)' : ''}: ${doc.text}`, icon: doc.icon, doctrine: doc.style });
+      b.active.push({ kind: 'doctrine', key: 'doc_' + doc.id, tier: 0, members: [ids.indexOf(doc.id)], name: doc.name + (f > 1 ? ' ✦' : ''), desc: `${D.UNIT_MAP[doc.id].name}${f > 1 ? ' (Elite)' : ''}: ${f > 1 ? eliteText(doc.id) : doc.text}`, up: f > 1 ? doc.id : '', icon: doc.icon, doctrine: doc.style });
     }
     return b;
   };
@@ -207,7 +222,7 @@
   D.DOCTRINES = DOC;
   D.DOCTRINE_ELITE = ELITE_BOOST;
   D.DOCTRINE_STYLES = STYLE;
-  root.Doctrines = { on, of: doctrineOf, list: listFor, battleRules, rewards, styles: STYLE };
+  root.Doctrines = { on, of: doctrineOf, eliteText, upHtml: (id) => eliteText(id, (n) => `<b class="d-up">${n}</b>`), list: listFor, battleRules, rewards, styles: STYLE };
 
   if (typeof document === 'undefined') return;
   const css = document.createElement('style');
@@ -218,6 +233,7 @@
 .doctrine-box .dst.G{color:#ffd36b}.doctrine-box .dst.S{color:#7fe3ff}.doctrine-box .dst.D{color:#8ff0a4}.doctrine-box .dst.A{color:#ff8f7a}
 .doctrine-box p{margin:6px 0 0;font-size:.9rem;line-height:1.35}
 .doctrine-box .d-el{font-size:.78rem;color:#8fa6c4}.doctrine-box .d-el.on{color:#ffd36b;font-weight:700}
+.doctrine-box .d-el{line-height:1.4}.elite-box .doctrine-box{flex:1 1 100%;grid-column:1/-1;width:100%;box-sizing:border-box;margin:8px 0 0;text-align:left}.doctrine-box .d-el.on{color:#5dffb0}.d-up{color:#5dffb0!important;font-weight:800;white-space:nowrap}.bonus small .d-up{display:inline!important;font-size:inherit}
 .bonus.doctrine .bonus-icon,.syn-chip.doctrine{color:#9fc0ff}`;
   document.head.appendChild(css);
 })(typeof window !== 'undefined' ? window : globalThis);
