@@ -3315,18 +3315,19 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   }
 
   function pickSquad(kind, after, raid) {
-    const list = HN.pool(kind).sort((x, y) => HN.powerOf(y.id) - HN.powerOf(x.id));
+    const bar = !raid && HN.barred28 ? HN.barred28(kind) : []; // a boss never meets its own card
+    const list = HN.pool(kind).filter((u) => !bar.includes(u.id)).sort((x, y) => HN.powerOf(y.id) - HN.powerOf(x.id));
     // The new squad screen (js/squad28.js), once it is on.
     if (root.Squad28 && root.Squad28.on()) {
       const revs = (s) => s.filter(HN.isReviver).length;
-      root.Squad28.modal({ kind, size: 5, max: 5, title: `${raid ? 'Raid' : 'Ranked'} ${kind === 'ship' ? 'fleet' : 'squad'}`, sub: raid ? `Raids only. Up to ${HN.REV_CAP} revivers together.` : 'HoloNet cards can join here.', place: 'coruscant', find: 'sq', pool: list, squad: (raid ? HN.raidSquad(kind) : HN.squad(kind)).slice(),
+      root.Squad28.modal({ kind, size: 5, max: 5, title: `${raid ? 'Raid' : 'Ranked'} ${kind === 'ship' ? 'fleet' : 'squad'}`, sub: raid ? `Raids only. Up to ${HN.REV_CAP} revivers together.` : 'HoloNet cards can join here.', place: 'coruscant', find: 'sq', pool: list, squad: (raid ? HN.raidSquad(kind) : HN.squad(kind)).filter((id) => !bar.includes(id)),
         stat: (id) => ({ level: (HN.entry(id) || {}).level || 1, power: HN.powerOf(id) }), bonus: (ids) => D.squadBonuses(ids), go: 'Save squad',
         no: (s, id) => (raid ? (HN.isReviver(id) && revs(s) >= HN.REV_CAP ? `Up to ${HN.REV_CAP} revivers in a raid squad.` : '') : D.clashWith(s, id) ? D.apartLine(id, D.clashWith(s, id)) : ''),
         best: () => (raid ? HN.capRevivers(list.map((u) => u.id)) : D.keepApart(list.map((u) => u.id))).slice(0, 5),
         fight: (s) => { S().squads[raid ? HN.raidKey(kind) : kind] = s; HN.save(); if (!raid) { HN.Net.publish(); oppCache = {}; } after(); } });
       return;
     }
-    let sel = (raid ? HN.raidSquad(kind) : HN.squad(kind)).slice();
+    let sel = (raid ? HN.raidSquad(kind) : HN.squad(kind)).filter((id) => !bar.includes(id));
     const label = () => `${raid ? 'Raid ' : ''}${kind === 'ship' ? 'fleet' : 'squad'} · ${sel.length}/5`.replace(/^./, (c) => c.toUpperCase());
     const body = () => `<div class="hn-pick-head"><b>${label()}</b><span class="muted small">${raid ? `Boss raids only: up to ${HN.REV_CAP} revivers can fight together here.` : 'HoloNet cards can join here, and only here.'}</span></div>
       <div class="hn-pick" data-noswipe>${list.map((u) => (u.hn ? hnCard(u, { selected: sel.includes(u.id) }) : UI.unitCard(u, { tag: 'div', hideShards: true, selected: sel.includes(u.id) })).replace('class="ucard', `data-pick="${u.id}" class="ucard`)).join('')}</div>
@@ -9669,7 +9670,11 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
     const tr = lbTrend(tab, rows);
     const mine = rows.findIndex((x) => (x.guild ? x.guild.id === SO.myGuildId() : isMe(x)));
     const shown = rows.slice(0, limit);
-    const list = shown.map((x, i) => (i < 3 && shown.length >= 3 ? '' : rowOf(x, i, right(x), tr(x, i)))).join('');
+    const row1 = (x, i) => (i < 3 && shown.length >= 3 ? '' : rowOf(x, i, right(x), tr(x, i)));
+    // Opening a board draws what fits on the screen first; the rest follows a few rows at a time, below it (js/calm28.js turns it on).
+    const lazy = root.Calm28 && root.Calm28.on() && shown.length > 14 && !document.querySelector('.view.hn .lb-wrap'); const first = lazy ? 9 : shown.length;
+    let list = shown.slice(0, first).map(row1).join('');
+    if (lazy) { list += `<div class="lb-later" style="height:${(shown.length - first) * 62}px"></div>`; let i = first; const step = () => { const n = document.querySelector('.lb-later'); if (!n) return; n.insertAdjacentHTML('beforebegin', shown.slice(i, i + 3).map((x, k) => row1(x, i + k)).join('')); i += 3; if (i >= shown.length) { n.remove(); return; } n.style.height = `${(shown.length - i) * 62}px`; setTimeout(() => requestAnimationFrame(step), 30); }; setTimeout(() => requestAnimationFrame(step), 250); }
     return `${youCard(rows, num, unit)}${podium(shown, (x) => `<small class="pv">${right(x, true)}</small>`)}<div class="g-list">${list}</div>
       ${mine >= limit ? `<div class="g-list lb-mine">${rowOf(rows[mine], mine, right(rows[mine]), tr(rows[mine], mine))}</div>` : ''}`;
   }
