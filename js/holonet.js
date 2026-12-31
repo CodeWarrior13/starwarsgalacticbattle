@@ -4503,6 +4503,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     M.timers.push(setInterval(() => { room.emit('ping', {}).catch(() => {}); checkLink(M); }, PING_MS));
     M.timers.push(setInterval(() => clock(M), 1000));
     setPresence();
+    if (HN.watch28 && HN.watch28.host) HN.watch28.host(M);
     // Both screens build the same battle: the challenger's squad is always
     // listed first, so turn order and every roll match.
     const rng = HN.rng(cfg.seed);
@@ -4629,6 +4630,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     M.timers.forEach(clearInterval);
     if (M.gone) clearTimeout(M.gone);
     if (HN.duelChat) HN.duelChat.detach();
+    if (HN.watch28 && HN.watch28.unhost) HN.watch28.unhost(M);
     setTimeout(() => M.room.leave().catch(() => {}), 2500);
     if (Duel.match === M) Duel.match = null;
     setPresence();
@@ -9545,7 +9547,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
       const record = prev.best >= (h.rcAll ? all.best + 1 : all.best);
       h.rcAll = { best: Math.max(all.best || 0, prev.best), rank: all.rank ? Math.min(all.rank, rank) : rank };
       HN.save();
-      const shown = await root.Recap.show({ season: HN.seasonLabel(prev.season), rank, total: ladder.length + 1, best: prev.best, div: HN.divOf(prev.best), record, allBest: h.rcAll.best, prize: rw ? rewardText(rw) + (rw.puck ? ' (open it in the Forge)' : '') : '', stats: root.Recap.seasonStats(h, prev.season), ...(HN.recap28 ? HN.recap28(prev.season) : {}) });
+      const shown = await root.Recap.show({ season: HN.seasonLabel(prev.season), rank, total: ladder.length + 1, best: prev.best, div: HN.divOf(prev.best), record, allBest: h.rcAll.best, prize: rw ? rewardText(rw) + (rw.puck ? ' (open it in the Forge)' : '') : '', stats: root.Recap.seasonStats(h, prev.season), ...(HN.recap28 ? HN.recap28(prev.season, ladder) : {}) });
       if (shown) return collect();
     }
     const m = openModal(`<div class="hn-result"><div class="result-title ${rw ? 'win' : ''}">SEASON ${HN.seasonLabel(prev.season)} LEADERBOARD</div>

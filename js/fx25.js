@@ -82,9 +82,9 @@
       return ev;
     };
   }
-  function mvpOf(battle) {
+  function mvpOf(battle, side) {
     const sc = battle.__mvp || {};
-    const mine = battle.units.filter((u) => u.side === 'player' && !u.boss);
+    const mine = battle.units.filter((u) => u.side === (side || 'player') && !u.boss);
     if (!mine.length) return null;
     return mine.slice().sort((a, b) => (sc[b.uid] || 0) - (sc[a.uid] || 0) || (b.alive - a.alive))[0];
   }
@@ -118,23 +118,24 @@
     o.addEventListener('click', done);
   });
   let busy = false;
-  async function victory(battle, params) {
+  // show: someone else's win, in their own pose and win screen (watching a battle, js/watch28.js).
+  async function victory(battle, params, show) {
     if (busy || !motion() || !setting('win')) return;
     busy = true;
     const o = overlay('win');
     try {
-      const m = mvpOf(battle);
-      const c = C();
+      const m = mvpOf(battle, show && show.side);
+      const c = show ? { eq: { po: show.po, wi: show.wi }, seen: {}, mvp: { [show.po]: 1 } } : C();
       if (m && setting('pose')) {
         const k = typeOf(m.def.id);
-        if (c) { c.mvp = c.mvp || {}; if (!c.mvp[k]) { c.mvp[k] = 1; c.seen['po:' + k] = 0; root.Cos25.save(); } }
+        if (c && !show) { c.mvp = c.mvp || {}; if (!c.mvp[k]) { c.mvp[k] = 1; c.seen['po:' + k] = 0; root.Cos25.save(); } }
         const eqp = c && c.eq.po && c.mvp && c.mvp[c.eq.po] ? c.eq.po : k;
         await play(o, `<div class="fx25-pose">${poseHtml(eqp, m.def)}<p class="fx25-cap"><b>${esc(m.def.name)}</b> MVP</p></div>`, 2600);
       }
       const wid = c && c.eq.wi ? c.eq.wi : 'medal';
-      const own = !root.Cos25 || root.Cos25.ownsItem('wi', root.Cos25.WINS.find((w) => w.id === wid) || { get: null });
+      const own = !!show || !root.Cos25 || root.Cos25.ownsItem('wi', root.Cos25.WINS.find((w) => w.id === wid) || { get: null });
       if (own && /^lib_/.test(wid)) await libReady(wid.slice(4));
-      await play(o, `<div class="fx25-win">${winHtml(own ? wid : 'medal', battle.__name || 'Battle won', 'Rewards are waiting')}</div>`, 2600);
+      await play(o, `<div class="fx25-win">${winHtml(own ? wid : 'medal', show ? `${show.name} wins` : battle.__name || 'Battle won', show ? show.line || '' : 'Rewards are waiting')}</div>`, 2600);
     } catch (e) { /* never block the results */ }
     o.classList.add('out');
     setTimeout(() => o.remove(), 300);
@@ -145,11 +146,11 @@
     UI.hooks.battleEnd.push((battle, params, won) => { if (!on() || !battle) return; try { const c = C(); if (c && battle.__healT) { c.heal = (c.heal || 0) + battle.__healT; battle.__healT = 0; root.Cos25.save(); root.Cos25.sync(); } } catch (e) { /* ignore */ } if (won && !battle.tutorial) return victory(battle, params); });
   }
   // ---------- Duel intro ----------
-  function intro(me, them) {
+  function intro(me, them, wear) {
     return new Promise((res) => {
       if (!motion() || !setting('intro')) return res();
       const o = overlay('intro');
-      const c = C(); const lid = c && c.eq && c.eq.in && c.eq.in !== 'vs' && L5() && L5().BY[c.eq.in] ? c.eq.in : null;
+      const c = wear ? { eq: { in: wear } } : C(); const lid = c && c.eq && c.eq.in && c.eq.in !== 'vs' && L5() && L5().BY[c.eq.in] ? c.eq.in : null;
       if (lid && L5().cached(lid)) {
         play(o, `<div class="fx25-intro l5in">${L5().html(lid, 'l5-li-stage', { a: me.name, b: them.name, play: true, va: me.pic, vb: them.pic })}</div>`, 3600).then(() => { o.classList.add('out'); setTimeout(() => o.remove(), 300); res(); });
         L5().fill(o);

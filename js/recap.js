@@ -87,6 +87,8 @@
 .rc-t.fav .rc-card { grid-row: 1 / span 3; width: 74px; aspect-ratio: 1; border-radius: 12px; overflow: hidden; border: 2px solid var(--rc, #7cd0ff); box-shadow: 0 0 16px color-mix(in srgb, var(--rc, #7cd0ff) 45%, transparent); }
 .rc-t.fav .rc-card > * { width: 100%; height: 100%; display: block; }
 .rc-t.fav .rc-card svg, .rc-t.fav .rc-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rc-t.fav.half { grid-column: auto; } .rc-t.rank.avg { grid-template-columns: 84px 1fr; } .rc-t.rank.avg .rc-bdg { grid-row: 1 / span 3; } .rc-t.rank.avg .rc-bdg svg { width: 100%; height: auto; display: block; } .rc-t.rank.avg em { font-style: normal; color: #ffd23f; white-space: nowrap; }
+@media (max-width: 480px) { .rc-t.fav.half { grid-template-columns: 1fr; justify-items: center; text-align: center; } .rc-t.fav.half .rc-card { grid-row: auto; } }
 .rc-t.prize { grid-column: 1 / -1; border-color: rgba(255, 210, 63, .45); }
 .rc-t.prize > b { font-size: 15px; color: #ffd23f; }
 .rc-go { width: min(620px, 100%); display: flex; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .4s; }
@@ -116,21 +118,24 @@
       if (!document.getElementById('rc-css')) document.head.appendChild(Object.assign(document.createElement('style'), { id: 'rc-css', textContent: css }));
       const name = C.myName();
       const st = data.stats;
-      const favId = st && Object.keys(st.use || {}).sort((a, b) => st.use[b] - st.use[a])[0];
-      const fav = favId && D.UNIT_MAP[favId];
+      const top = (ok) => st && Object.keys(st.use || {}).filter((id) => D.UNIT_MAP[id] && ok(D.UNIT_MAP[id])).sort((a, b) => st.use[b] - st.use[a])[0];
+      const favId = top((u) => !data.fleet || u.kind !== 'ship');
+      const fav = favId && D.UNIT_MAP[favId]; const favS = data.fleet ? top((u) => u.kind === 'ship') : null; const shipF = favS && D.UNIT_MAP[favS];
       const games = st ? st.w + st.l + st.dw + st.dl : 0;
       const wins = st ? st.w + st.dw : 0;
       const A = root.HNArt;
+      const mid = data.fleet ? Math.round((data.rank + (data.fleet.place || data.rank)) / 2) : data.rank;
       const tile = (cls, inner) => `<div class="rc-t ${cls}">${inner}</div>`;
       const tiles = [
-        tile('rank', `<span class="rc-n">#${fmt(data.rank)}</span><span>Final standing</span><b>${data.rank === 1 ? 'Number one in the galaxy' : `${fmt(data.rank)} of ${fmt(data.total)}`}</b><small>Out of every pilot in the galaxy</small>`),
-        tile('league', `<span class="rc-bdg">${A && A.badge ? A.badge(data.div.league, data.div.div) : ''}</span><span>${data.fleet ? 'Ground league' : 'League'}</span><b>${esc(data.div.name)}</b><small>Season best ${fmt(data.best)}</small>`),
-        data.fleet ? tile('league fleet', `<span class="rc-bdg">${data.fleet.badge}</span><span>Fleet league</span><b>${esc(data.fleet.div.name)}</b><small>Season best ${fmt(data.fleet.best)}</small>`) : '',
+        data.fleet && data.avg ? tile('rank avg', `<span class="rc-bdg">${A && A.badge ? A.badge(data.avg(data.best).league, data.avg(data.best).div) : ''}</span><span>Combined standing</span><b>${esc(data.avg(data.best).name)} <em>#${fmt(mid)} of ${fmt(data.total)}</em></b><small>Halfway between Ground #${fmt(data.rank)} and Fleet #${fmt(data.fleet.place || data.rank)}</small>`) : tile('rank', `<span class="rc-n">#${fmt(data.rank)}</span><span>Final standing</span><b>${data.rank === 1 ? 'Number one in the galaxy' : `${fmt(data.rank)} of ${fmt(data.total)}`}</b><small>Out of every pilot in the galaxy</small>`),
+        tile('league', `<span class="rc-bdg">${A && A.badge ? A.badge(data.div.league, data.div.div) : ''}</span><span>${data.fleet ? 'Ground rank' : 'League'}</span><b>${data.fleet ? 'Ground ' : ''}${esc(data.div.name)}</b><small>Season best ${fmt(data.best)}</small>`),
+        data.fleet ? tile('league fleet', `<span class="rc-bdg">${data.fleet.badge}</span><span>Fleet rank</span><b>Fleet ${esc(data.fleet.div.name)}</b><small>Season best ${fmt(data.fleet.best)}</small>`) : '',
         data.both ? tile('both', `<span class="rc-both">${data.both.pic}</span><span>Both ranks</span><b>${esc(data.both.title)}</b><small>${esc(data.both.text)}</small>`) : '',
         tile(`rec ${data.record ? 'new' : ''}`, `${data.record ? '<i class="rc-flag">NEW</i>' : ''}<span>All-time high</span><b>${fmt(data.allBest)}</b><small>${data.record ? 'Set this season!' : `This season: ${fmt(data.best)}`}</small>`),
         tile('wl', `<span>Record</span><b>${games ? `${wins}–${games - wins}` : '—'}</b><small>${games ? `${Math.round((wins / games) * 100)}% wins · best streak ${st.streak}${st.dw + st.dl ? ` · duels ${st.dw}–${st.dl}` : ''}` : 'No ranked battles counted'}</small>`),
         tile('raids', `<span>Raids</span><b>${st ? fmt(st.raids) : '—'}</b><small>Raid battles fought</small>`),
-        fav ? tile('fav', `<span class="rc-card" style="--rc:${(D.RARITIES[fav.rarity] || {}).color || '#7cd0ff'}">${UI().portrait(fav, { plate: false })}</span><span>Favorite card</span><b>${esc(fav.name)}</b><small>Fought in ${fmt(st.use[favId])} battle${st.use[favId] === 1 ? '' : 's'}</small>`) : '',
+        fav ? tile(`fav ${data.fleet ? 'half' : ''}`, `<span class="rc-card" style="--rc:${(D.RARITIES[fav.rarity] || {}).color || '#7cd0ff'}">${UI().portrait(fav, { plate: false })}</span><span>${data.fleet ? 'Ground favorite' : 'Favorite card'}</span><b>${esc(fav.name)}</b><small>Fought in ${fmt(st.use[favId])} battle${st.use[favId] === 1 ? '' : 's'}</small>`) : '',
+        shipF ? tile('fav half ship', `<span class="rc-card" style="--rc:${(D.RARITIES[shipF.rarity] || {}).color || '#7cd0ff'}">${UI().portrait(shipF, { plate: false })}</span><span>Fleet favorite</span><b>${esc(shipF.name)}</b><small>Flew in ${fmt(st.use[favS])} battle${st.use[favS] === 1 ? '' : 's'}</small>`) : '',
         tile('prize', `<span>Season reward</span><b>${data.prize ? esc(data.prize) : 'The top 25 earn rewards'}</b>`),
       ];
       const warp = Array.from({ length: 26 }, (_, k) => `<i style="--a:${(k * 360) / 26 + (k % 3) * 4}deg;--d:${(k % 7) * 70}"></i>`).join('');
@@ -159,14 +164,15 @@
       };
       const lines = [
         [null, `Congratulations, ${name}! Season ${data.season} is over, and I have your final report.`],
-        ['rank', data.rank === 1 ? `You finished number one in the galaxy, out of ${fmt(data.total)} pilots. Nobody flew better.` : `You finished number ${fmt(data.rank)} in the galaxy, out of ${fmt(data.total)} pilots.`],
+        ['rank', data.fleet && data.avg ? `Ground and Fleet together, your season stands at ${data.avg(data.best).name}, number ${fmt(mid)} of ${fmt(data.total)} pilots.` : data.rank === 1 ? `You finished number one in the galaxy, out of ${fmt(data.total)} pilots. Nobody flew better.` : `You finished number ${fmt(data.rank)} in the galaxy, out of ${fmt(data.total)} pilots.`],
         ['league', `${data.fleet ? 'On the ground you' : 'You'} fought in ${data.div.name}, with a season best of ${fmt(data.best)}.`],
         ['fleet', data.fleet ? `And in the stars your fleet reached ${data.fleet.div.name}, with a season best of ${fmt(data.fleet.best)}.` : null],
         ['both', data.both ? data.both.line : null],
         ['rec', data.record ? `That's a new all-time high for you: ${fmt(data.allBest)}. The fleet is impressed!` : `Your all-time high is still ${fmt(data.allBest)}. Something to aim for next season.`],
         ['wl', games ? `In the arena and live duels you won ${wins} and lost ${games - wins}, with a best streak of ${st.streak}.` : `I don't have your battle record for this season. Fight in the arena and I'll count every one next time.`],
         ['raids', st && st.raids ? `You flew ${fmt(st.raids)} raid battle${st.raids === 1 ? '' : 's'} with your allies.` : 'No raids this season. Your allies could use you next time.'],
-        ['fav', fav ? `And your favorite card this season: ${fav.name}, in ${fmt(st.use[favId])} battle${st.use[favId] === 1 ? '' : 's'}.` : null],
+        ['fav', fav ? (shipF ? `On the ground your favorite was ${fav.name}.` : `And your favorite card this season: ${fav.name}, in ${fmt(st.use[favId])} battle${st.use[favId] === 1 ? '' : 's'}.`) : null],
+        ['ship', shipF ? `And in the stars, ${shipF.name}.` : null],
         ['prize', data.prize ? `For your finish, the fleet sends ${data.prize}.` : 'The top 25 pilots earn rewards. There\'s always next season, Commander.'],
       ];
       const C2 = C;

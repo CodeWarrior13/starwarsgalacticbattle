@@ -2391,7 +2391,7 @@
         ${won ? `
           <div class="spin-box ${rewards.loaded ? 'loaded' : ''}">
             <p class="eyebrow">${rewards.loaded ? 'Loaded Dice · luck spin' : 'Luck spin'}${rewards.bounty ? ' · Bounty Hunters +20%' : ''}${rewards.luckUp ? " · Gambler's Luck ▲" : ''}</p>
-            ${rewards.doctrines && rewards.doctrines.length ? `<p class="muted small doc-line">◈ Doctrines: ${esc(rewards.doctrines.join(', '))}${rewards.docCr ? ` · +${Math.round(rewards.docCr * 100)}% credits` : ''}</p>` : ''}
+            ${rewards.doctrines && rewards.doctrines.length ? `<p class="muted small doc-line">◈ Doctrines: ${esc(rewards.doctrines.join(', '))}${rewards.docCr ? ` · +${+(rewards.docCr * 100).toFixed(2)}% credits` : ''}</p>` : ''}
             ${rewards.docShard ? `<p class="muted small doc-line">Business Opportunity: +${rewards.docShard.n} ${esc(D.UNIT_MAP[rewards.docShard.id].name)} shards</p>` : ''}
             <div class="reel"><div class="reel-track" data-reel>${reel}${reel}${reel}${reel}</div></div>
             <p class="spin-math" data-spin-math>${cur('credits', rewards.base)} × ?</p>
@@ -2682,7 +2682,7 @@
       const reveal = () => {
         if (!scope.isConnected) return;
         target.classList.add('hit');
-        $('[data-spin-math]', scope).innerHTML = `${cur('credits', rewards.base)} × <b class="mult">${rewards.mult}×</b>${rewards.bounty ? ' × 1.2' : ''}${rewards.docCr ? ` × ${(1 + rewards.docCr).toFixed(2).replace(/0$/, '')}` : ''} = ${cur('credits', rewards.x2 || rewards.credits)}`;
+        $('[data-spin-math]', scope).innerHTML = `${cur('credits', rewards.base)} × <b class="mult">${rewards.mult}×</b>${rewards.bounty ? ' × 1.2' : ''}${rewards.docCr ? ` × ${+(1 + rewards.docCr).toFixed(4)}` : ''} = ${cur('credits', rewards.x2 || rewards.credits)}`;
         $$('[data-rewards]', scope).forEach((n) => { n.hidden = false; });
         if (rewards.x2) this.doubleUp(scope, rewards);
         updateWallet();
