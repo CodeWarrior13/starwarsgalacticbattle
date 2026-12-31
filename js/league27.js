@@ -83,7 +83,7 @@ ${un ? `<div><h4>Yours to wear</h4><div class="un">${un}</div></div>` : ''}<div>
     const g = GRP.find((x) => x.id === id); if (!g) return; css(); const go = ++open.n; let ok = true; await art().catch(() => { ok = false; }); if (!ok) { if (root.UI) root.UI.toast('Check your internet and try again.'); return; }
     if (go !== open.n) return;
     let box = cur27 && cur27.box; const fresh = !box; if (fresh) { box = document.createElement('div'); box.className = 'lg27'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); cur27 = { box, from: document.activeElement, y: root.scrollY }; }
-    box.setAttribute('aria-label', `${g.n} league`); box.style.cssText = `--c:${g.c};--g1:${BG[id][0]};--g0:${BG[id][1]}`; box.innerHTML = `<div class="sc">${page(g)}</div>`; cur27.id = id;
+    box.setAttribute('aria-label', `${g.n} league`); box.style.cssText = `--c:${g.c};--g1:${BG[id][0]};--g0:${BG[id][1]}`; box.innerHTML = `<div class="sc">${HN().lad28 && HN().fleet28 ? HN().lad28(HN().fleet28.tab, () => page(g)) : page(g)}</div>`; cur27.id = id;
     if (fresh) { document.body.append(box); document.body.classList.add('lg27-on'); box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-x')) return close(); if (b.dataset.go) { const n = GRP[GRP.findIndex((x) => x.id === cur27.id) + +b.dataset.go]; if (n) open(n.id); } }); document.addEventListener('keydown', key, true); }
     if (root.Sound) root.Sound.play('click'); if (fresh && !calm()) box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 140 }); /* no show: straight to what the league pays */ const h = box.querySelector('h2'); if (h) h.focus({ preventScroll: true });
   }

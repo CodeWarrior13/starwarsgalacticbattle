@@ -8,7 +8,8 @@
   'use strict';
 
   const GAMES = 5;
-  const KIND = 'character';
+  // Ground, or Fleet while the fleet ladder is being worked on (js/ladder28.js).
+  const kd = () => (root.HN && root.HN.lens28 ? 'ship' : 'character');
   const W = [1, 1, 1.2, 1.3, 1.25];
   const TPS = 2.5;
   const DAY = 864e5;
@@ -96,7 +97,7 @@
   // in the game can show up without making the fights a lottery.
   const RK = ['common', 'rare', 'epic', 'legendary', 'mythic', 'secret'];
   function mixSquad(base, r, rating) {
-    const pool = D.UNITS.filter((u) => u.kind === KIND && !u.boss && !u.raid && !String(u.id).startsWith('raid_'));
+    const pool = D.UNITS.filter((u) => u.kind === kd() && !u.boss && !u.raid && !String(u.id).startsWith('raid_'));
     const used = new Set(base.map((e) => e.id));
     return base.map((e) => {
       if (r() >= CFG.upgrade) return e;
@@ -134,16 +135,16 @@
   function opponent() {
     const p = rec();
     const n = p.games.length;
-    const key = `${p.s}:${n}:${p.base}`;
+    const key = `${kd() === 'ship' ? 'f' : ''}${p.s}:${n}:${p.base}`;
     if (cache && cache.key === key) return cache.opp;
     const H = HN();
     const seed = [...`place:${key}:${(H.Net && H.Net.me) || 'me'}`].reduce((a, c) => (Math.imul(a, 31) + c.charCodeAt(0)) >>> 0, 7);
     const r = H.rng(seed);
     const rating = Math.max(450, Math.round(nextRating(p)));
-    const squad = mixSquad(H.botSquad(KIND, newR(rating), r, true), r, rating);
+    const squad = mixSquad(H.botSquad(kd(), newR(rating), r, true), r, rating);
     const last = n === GAMES - 1;
     let lead = null;
-    const tierE = last ? eliteTier(p) : null;
+    const tierE = last && kd() !== 'ship' ? eliteTier(p) : null;
     if (tierE) {
       const th = ELITE.filter((t) => t.ids.every((id) => D.UNIT_MAP[id]));
       const pick = th[Math.floor(r() * th.length)];
@@ -276,7 +277,7 @@
     return new Promise((resolve) => {
       const H = HN();
       const C = root.Champion && root.Champion.kit;
-      const p = st().place;
+      const p = st().place; const ship = kd() === 'ship';
       if (!C || !H || !p || !p.done) return resolve(false);
       // Before the season opens, the result is only shown: it goes live (leaderboards, profile) at the start.
       const early = revealIn() > 0;
@@ -300,7 +301,7 @@
         <div class="cp-scene">
           <div class="cp-holo"><div class="cp-cone"></div><div class="cp-ack">${H.ui.ACKBAR}</div><span class="cp-plate">Home One</span><div class="cp-emit"></div></div>
           <div class="pl-stage">
-            <div class="pl-head"><small>Season ${H.seasonLabel(p.s)} · Placement</small><b>${esc(name)}</b></div>
+            <div class="pl-head"><small>Season ${H.seasonLabel(p.s)} · ${ship ? 'Fleet placement' : 'Placement'}</small><b>${esc(name)}</b></div>
             <div class="pl-games">${games}</div>
             <div class="pl-reveal"><svg class="pl-ring" viewBox="0 0 190 190"><circle class="bg" cx="95" cy="95" r="${R}"/><circle class="fg" cx="95" cy="95" r="${R}" stroke-dasharray="${CIRC}" stroke-dashoffset="${CIRC}"/></svg><div class="bdg">${A && A.badge ? A.badge(d.league, d.div) : ''}</div></div>
             <div class="pl-num">0</div>
@@ -351,7 +352,7 @@
         sound('reveal_legendary');
         await C.talk(node, early
           ? [`${d.name}! You will start Season ${H.seasonLabel(p.s)} in the ${lg.name} league at ${fmt(p.to)} rating.`, `It stays between us until the season opens in ${H.seasonClockShort ? H.seasonClockShort(revealIn()).replace(/<[^>]+>/g, '') : 'a few hours'}. Then it goes on the leaderboards and your profile, and ranked opens. Rest up, pilot.`]
-          : [`${d.name}! You start the season in the ${lg.name} league at ${fmt(p.to)} rating. Fleet ranked is open to you now too. Climb, pilot. The galaxy is watching.`]);
+          : [`${d.name}! You start the season in the ${lg.name} league at ${fmt(p.to)} rating. ${ship ? '' : H.fleet28 ? 'Fleet has its own rank to earn. ' : 'Fleet ranked is open to you now too. '}Climb, pilot. The galaxy is watching.`]);
         node.querySelector('[data-pl-go]').classList.add('on');
       })();
       node.querySelector('[data-pl-go]').addEventListener('click', () => {
@@ -371,12 +372,12 @@
     h.place = { s: seasonNo(), base: oldR(h.rating), games: [], done: false, force: true };
     cache = null;
     H.save();
-    if (root.UI && root.UI.App) root.UI.App.go('holonet', { view: 'arena', kind: KIND });
+    if (root.UI && root.UI.App) root.UI.App.go('holonet', { view: 'arena', kind: 'character' });
     return true;
   }
 
-  root.Placement = { CFG, W, nextRating, placed, score, GAMES, KIND, need, canPlay, openIn, revealIn, ready, rec, opponent, label, record, reveal, test, settle };
-  const tick = () => { try { settle(); } catch (e) { /* offline */ } };
+  root.Placement = { CFG, W, nextRating, placed, score, GAMES, get KIND() { return kd(); }, need, canPlay, openIn, revealIn, ready, rec, opponent, label, record, reveal, test, settle };
+  const tick = () => { try { settle(); if (HN().fleet28) HN().fleet28.run('ship', () => { if (st().place) settle(); }); } catch (e) { /* offline */ } };
   const startTick = () => { tick(); setInterval(tick, 60000); };
   if (root.HN && root.HN.S) startTick(); else if (root.addEventListener) root.addEventListener('hn-ready', startTick, { once: true });
 

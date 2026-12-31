@@ -76,6 +76,10 @@
 .rc-t.league { grid-template-columns: 52px 1fr; align-items: center; column-gap: 10px; }
 .rc-t.league .rc-bdg { grid-row: 1 / span 3; width: 52px; }
 .rc-t.league .rc-bdg svg { width: 100%; height: auto; display: block; }
+.rc-t.fleet { background: linear-gradient(135deg, rgba(70, 170, 255, .2), rgba(8, 20, 40, .92) 60%); border-color: rgba(110, 200, 255, .55); }
+.rc-board:has(.fleet) .rc-t.raids { grid-column: 1 / -1; }
+.rc-t.both { grid-column: 1 / -1; grid-template-columns: 84px 1fr; align-items: center; column-gap: 14px; background: linear-gradient(135deg, rgba(255, 200, 70, .26), rgba(8, 20, 40, .92) 65%); border-color: #ffd23f; }
+.rc-t.both .rc-both { grid-row: 1 / span 3; width: 84px; } .rc-t.both .rc-both svg { width: 100%; height: auto; display: block; } .rc-t.both > b { color: #ffd23f; }
 .rc-t.rec.new { border-color: rgba(90, 255, 200, .6); background: linear-gradient(135deg, rgba(90, 255, 200, .14), rgba(8, 20, 40, .92) 60%); }
 .rc-t.rec.new > b { color: #5affc8; }
 .rc-t .rc-flag { position: absolute; top: -8px; right: 10px; font: 800 9px var(--font-display); letter-spacing: .16em; padding: 2px 8px; border-radius: 99px; background: #5affc8; color: #022; }
@@ -120,7 +124,9 @@
       const tile = (cls, inner) => `<div class="rc-t ${cls}">${inner}</div>`;
       const tiles = [
         tile('rank', `<span class="rc-n">#${fmt(data.rank)}</span><span>Final standing</span><b>${data.rank === 1 ? 'Number one in the galaxy' : `${fmt(data.rank)} of ${fmt(data.total)}`}</b><small>Every pilot counted, bots included</small>`),
-        tile('league', `<span class="rc-bdg">${A && A.badge ? A.badge(data.div.league, data.div.div) : ''}</span><span>League</span><b>${esc(data.div.name)}</b><small>Season best ${fmt(data.best)}</small>`),
+        tile('league', `<span class="rc-bdg">${A && A.badge ? A.badge(data.div.league, data.div.div) : ''}</span><span>${data.fleet ? 'Ground league' : 'League'}</span><b>${esc(data.div.name)}</b><small>Season best ${fmt(data.best)}</small>`),
+        data.fleet ? tile('league fleet', `<span class="rc-bdg">${data.fleet.badge}</span><span>Fleet league</span><b>${esc(data.fleet.div.name)}</b><small>Season best ${fmt(data.fleet.best)}</small>`) : '',
+        data.both ? tile('both', `<span class="rc-both">${data.both.pic}</span><span>Both ranks</span><b>${esc(data.both.title)}</b><small>${esc(data.both.text)}</small>`) : '',
         tile(`rec ${data.record ? 'new' : ''}`, `${data.record ? '<i class="rc-flag">NEW</i>' : ''}<span>All-time high</span><b>${fmt(data.allBest)}</b><small>${data.record ? 'Set this season!' : `This season: ${fmt(data.best)}`}</small>`),
         tile('wl', `<span>Record</span><b>${games ? `${wins}–${games - wins}` : '—'}</b><small>${games ? `${Math.round((wins / games) * 100)}% wins · best streak ${st.streak}${st.dw + st.dl ? ` · duels ${st.dw}–${st.dl}` : ''}` : 'No ranked battles counted'}</small>`),
         tile('raids', `<span>Raids</span><b>${st ? fmt(st.raids) : '—'}</b><small>Raid battles fought</small>`),
@@ -154,7 +160,9 @@
       const lines = [
         [null, `Congratulations, ${name}! Season ${data.season} is over, and I have your final report.`],
         ['rank', data.rank === 1 ? `You finished number one in the galaxy, out of ${fmt(data.total)} pilots. Bots included, nobody flew better.` : `You finished number ${fmt(data.rank)} in the galaxy, out of ${fmt(data.total)} pilots. That counts every pilot, bots included.`],
-        ['league', `You fought in ${data.div.name}, with a season best of ${fmt(data.best)}.`],
+        ['league', `${data.fleet ? 'On the ground you' : 'You'} fought in ${data.div.name}, with a season best of ${fmt(data.best)}.`],
+        ['fleet', data.fleet ? `And in the stars your fleet reached ${data.fleet.div.name}, with a season best of ${fmt(data.fleet.best)}.` : null],
+        ['both', data.both ? data.both.line : null],
         ['rec', data.record ? `That's a new all-time high for you: ${fmt(data.allBest)}. The fleet is impressed!` : `Your all-time high is still ${fmt(data.allBest)}. Something to aim for next season.`],
         ['wl', games ? `In the arena and live duels you won ${wins} and lost ${games - wins}, with a best streak of ${st.streak}.` : `I don't have your battle record for this season. Fight in the arena and I'll count every one next time.`],
         ['raids', st && st.raids ? `You flew ${fmt(st.raids)} raid battle${st.raids === 1 ? '' : 's'} with your allies.` : 'No raids this season. Your allies could use you next time.'],
@@ -165,7 +173,7 @@
       (async () => {
         await new Promise((r) => setTimeout(r, 1900));
         for (const [cls, line] of lines) {
-          if (cls) reveal(cls);
+          if (cls && line !== null) reveal(cls);
           if (line) await C2.talk(node, [line]);
         }
         // The report is done: Ackbar steps back so the whole board fits on screen.

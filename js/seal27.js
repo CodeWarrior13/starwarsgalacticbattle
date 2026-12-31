@@ -11,7 +11,9 @@
   const HN = () => root.HN; const SO = () => (HN() && HN().social) || null;
   const soc = () => { try { return SO().P2().soc; } catch (e) { return null; } };
   const label = (n) => HN().seasonLabel(n);
-  const list = (frame) => { const s = soc(); if (!s || !(frame in NEED)) return []; return Object.entries(s.sr || {}).filter(([, v]) => v >= NEED[frame]).map(([k]) => +k).sort((a, b) => a - b); };
+  const list = (frame) => { const s = soc(); if (!s || !(frame in NEED)) return []; return [...new Set([s.sr, s.srf].flatMap((o) => Object.entries(o || {}).filter(([, v]) => v >= NEED[frame]).map(([k]) => +k)))].sort((a, b) => a - b); };
+  // Gold lettering, from season 6: that season you reached this frame's league on the ground and with your fleet.
+  const gold = (frame, n) => { const s = soc(); return !!(s && n >= 6 && [s.sr, s.srf].every((o) => o && o[n] >= NEED[frame])); };
   const pick = (frame) => { const l = list(frame); if (!l.length) return 0; const f = (soc().fs || {})[frame]; return f === 0 ? 0 : l.includes(f) ? f : l[l.length - 1]; };
 
   // Writes down how high you have climbed in the season your best rating belongs to. Cheap; runs when your card is sent and after each arena battle.
@@ -26,11 +28,12 @@
   }
 
   const plate = (frame, n, own) => { const c = COL[frame]; const t = `S${n}`; const w = 15 + t.length * 5.2; return `<g class="mk27"${own ? ` data-mk="${frame}"` : ''}${n ? '' : ' style="display:none"'} transform="translate(0 52)"><path d="M${-w} 0L${-w + 6} -10.500H${w - 6}L${w} 0L${w - 6} 10.500H${-w + 6}Z" fill="${c[1]}" stroke="#0a0f1a" stroke-width="2.500" stroke-linejoin="round"/><path d="M${-w + 3.500} 0L${-w + 8} -7.800H${w - 8}L${w - 3.500} 0L${w - 8} 7.800H${-w + 8}Z" fill="none" stroke="${c[0]}" stroke-width="1.300"/><text y="5.300" text-anchor="middle" font-family="Oxanium,sans-serif" font-weight="800" font-size="15" fill="#fff" letter-spacing=".6">${t}</text></g>`; };
+  const goldPlate = (frame, n, own) => { const t = `S${n}`; const w = 19 + t.length * 5.6; const wing = `<path d="M${w - 5} -9 ${w + 17} -15 ${w + 11} -8.500 ${w + 15} -7 ${w + 8} -2.500 ${w + 11} -.5 ${w - 1} 5Z" fill="#ffd76a" stroke="#5a3606" stroke-width="1.600" stroke-linejoin="round"/>`; return `<g class="mk27 g"${own ? ` data-mk="${frame}"` : ''} transform="translate(0 52)"><defs><linearGradient id="mkg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd84f"/><stop offset=".55" stop-color="#e09a18"/><stop offset="1" stop-color="#ffe89a"/></linearGradient></defs>${wing}<g transform="scale(-1 1)">${wing}</g><path d="M${-w} 0L${-w + 7} -12H${w - 7}L${w} 0L${w - 7} 12H${-w + 7}Z" fill="#1c1206" stroke="#5a3606" stroke-width="3" stroke-linejoin="round"/><path d="M${-w + 1} 0L${-w + 7.500} -11H${w - 7.500}L${w - 1} 0L${w - 7.500} 11H${-w + 7.500}Z" fill="none" stroke="url(#mkg)" stroke-width="2.200" stroke-linejoin="round"/><text y="6" text-anchor="middle" font-family="Oxanium,sans-serif" font-weight="800" font-size="17" fill="url(#mkg)">${t}</text></g>`; };
   // Computer pilots wear marks as well, or an unmarked frame would stand out.
   const other = (p) => { if (p.sm > 0 && p.sm < 1000) return p.sm | 0; const u = String(p.uid || ''); if (!/^(bot|npc|gbot)/.test(u)) return 0; let x = 7; for (const ch of u) x = (x * 31 + ch.charCodeAt(0)) >>> 0; if (x % 4 === 0) return 0; const n = label(SO().seasonNo()); return n < 5 ? 0 : Math.max(5, n - (x % 3)); };
   function draw(svg, p) {
     if (!(p.frame in NEED)) return svg; const own = !!(p.me || p.own); let n = 0; try { n = own ? pick(p.frame) : other(p); } catch (e) { return svg; }
-    if (!n && !(own && list(p.frame).length)) return svg; const i = svg.lastIndexOf('</svg>'); return i < 0 ? svg : svg.slice(0, i) + plate(p.frame, n, own) + svg.slice(i);
+    if (!n && !(own && list(p.frame).length)) return svg; const i = svg.lastIndexOf('</svg>'); return i < 0 ? svg : svg.slice(0, i) + (own && gold(p.frame, n) || p.smg ? goldPlate : plate)(p.frame, n, own) + svg.slice(i);
   }
   // The row under a frame where you choose its number.
   function row(frame) {
@@ -57,5 +60,5 @@
     const go = () => { try { if (record()) H.save(); } catch (e) { /* not ready yet */ } }; setTimeout(go, 4000);
   };
   if (root.HN && root.HN.S && root.HN.social) boot(); else root.addEventListener('hn-ready', boot, { once: true });
-  root.Seal27 = { NEED, LG, list, pick, set, row, draw, record, boot };
+  root.Seal27 = { NEED, LG, plate, goldPlate, gold, list, pick, set, row, draw, record, boot };
 })(window);

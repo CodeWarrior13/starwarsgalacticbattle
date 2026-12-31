@@ -1055,7 +1055,9 @@
   // Called thousands of times a screen: once a save slot has every field, hand it straight back. A different slot
   // object (a load, restore or reset) gets checked again.
   let sDone = null;
-  const S = () => {
+  // Fleet has its own rating (js/ladder28.js): while a fleet screen or result is being worked out, S() reads and writes the fleet numbers.
+  const S = () => { const h = S0(); return root.HN && root.HN.lens28 ? root.HN.lens28(h) : h; };
+  const S0 = () => {
     const s = Player.state;
     if (s[SLOT] && s[SLOT] === sDone) return sDone;
     const base = { seen: false, beskar: 0, rating: 800, best: 800, streak: 0, wins: 0, losses: 0, cards: {}, squads: {}, divs: ['bronze1'], leagues: [], captured: {}, raids: {}, beaten: {}, seed: 1, board: null, stockDay: null, bought: {}, badges: {}, ...(BETA ? { kyber: 3000, loot: {} } : {}) };
@@ -1876,7 +1878,8 @@
   }
 
   const divOf23 = (rating) => [...DIVS_23].reverse().find((d) => rating >= d.min) || DIVS_23[0];
-  root.HN = { sdFled, sdWeek, sdReturn, sdNoRank, raidWk, raidRank, rank24, divOf23, BETA, v22, bigRaid, raidRunsLeft, useRaidRun, get RAID_DAY_RUNS() { return dayRuns(); }, raidToughen, toughPool, xp, grantBase, HN_IDS, HOW, RAIDS, LEAGUES, DIVS, toNewR, toOldR, syncLadder, LEAGUE_REWARD, S, save, owns, card, grant, entry, pool, squad, squadEntries, squadPower, powerOf, avgLevel, divOf, opponents, payout, arenaResult, claimDivisions, week, raidNow, raidTotals, bankRaid, claimRaid, Net, rng, botSquad, BOT_NAMES, BOT_AVS, BOT_NAMES_2, BOT_NAMES_X };
+  const lad28 = (kind, fn) => (root.HN.fleet28 ? root.HN.fleet28.run(kind, fn) : fn());
+  root.HN = { lad28, sdFled, sdWeek, sdReturn, sdNoRank, raidWk, raidRank, rank24, divOf23, BETA, v22, bigRaid, raidRunsLeft, useRaidRun, get RAID_DAY_RUNS() { return dayRuns(); }, raidToughen, toughPool, xp, grantBase, HN_IDS, HOW, RAIDS, LEAGUES, DIVS, toNewR, toOldR, syncLadder, LEAGUE_REWARD, S, save, owns, card, grant, entry, pool, squad, squadEntries, squadPower, powerOf, avgLevel, divOf, opponents, payout, arenaResult, claimDivisions, week, raidNow, raidTotals, bankRaid, claimRaid, Net, rng, botSquad, BOT_NAMES, BOT_AVS, BOT_NAMES_2, BOT_NAMES_X };
   // Revivers: cards that can bring a fallen ally back. Boss raids are the one place
   // two of them may share a squad (never more than two).
   const REV_CAP = 2;
@@ -3029,7 +3032,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const P = root.Placement;
     const pr = P.rec();
     const n = pr.games.length;
-    if (kind === 'ship') return `<div class="hn-sec pl-box">${ackSay('Fleet ranked opens once your Ground placement battles are done, Commander.')}<button type="button" class="hn-btn gold" data-hn="arena" data-kind="character">Go to Ground placement</button></div>`;
+    if (kind === 'ship' && !HN.lens28) return `<div class="hn-sec pl-box">${ackSay('Fleet ranked opens once your Ground placement battles are done, Commander.')}<button type="button" class="hn-btn gold" data-hn="arena" data-kind="character">Go to Ground placement</button></div>`;
     const pips = Array.from({ length: P.GAMES }, (_, i) => {
       const g = pr.games[i];
       const boss = i === P.GAMES - 1;
@@ -3038,7 +3041,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const top = `<h3>Placement battles · ${n} of ${P.GAMES}</h3><p class="muted small" style="margin:0">Before you can climb this season, ${P.GAMES} placement battles decide the league you start in. The last one is the Boss Trial.</p><div class="pl-pips">${pips}</div>`;
     if (pr.done && P.ready()) return `<div class="hn-sec pl-box">${top}${ackSay('Your results are in, Commander. Come to the bridge.')}<button type="button" class="hn-btn gold" data-hn="placeshow">See your placement</button></div>`;
     if (pr.done) return `<div class="hn-sec pl-box">${top}${ackSay(`Well fought, Commander. Your league goes live when Season ${HN.seasonLabel(pr.s)} opens in <b>${waitTxt(P.revealIn())}</b>.`)}</div>`;
-    if (P.openIn() > 0) return `<div class="hn-sec pl-box">${top}${ackSay(`Placement battles open in <b>${waitTxt(P.openIn())}</b>, on the last day of the break. Get your Ground squad ready.`)}</div>`;
+    if (P.openIn() > 0) return `<div class="hn-sec pl-box">${top}${ackSay(`Placement battles open in <b>${waitTxt(P.openIn())}</b>, on the last day of the break. Get your ${kind === 'ship' ? 'fleet' : 'Ground squad'} ready.`)}</div>`;
     const o = P.opponent();
     const pic = HN.avatarFor ? HN.avatarFor(null, o) : '';
     const boss = n === P.GAMES - 1;
@@ -3056,7 +3059,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const opp = P.opponent();
     HNB.back = { view: 'arena', kind };
     hnStart({ type: 'hn', hn: 'place', kind, opp }, squad, opp.squad.map((e) => ({ ...e })), {
-      name: `${P.label()} · vs ${opp.name}`, kind, planet: 'geonosis', boss: opp.boss || null,
+      name: `${P.label()} · vs ${opp.name}`, kind, planet: kind === 'ship' ? 'coruscant' : 'geonosis', boss: opp.boss || null,
       intro: opp.elite ? `Elite Boss Trial: ${opp.theme}. You earned the hardest fight there is.` : opp.boss ? 'The Boss Trial. Give it everything.' : 'Placement battle: every second counts.',
     });
   }
@@ -3064,7 +3067,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const P = root.Placement;
     P.record(p, b, won, false);
     const pr = P.rec();
-    const last = pr.done;
+    const last = pr.done; const kd = P.KIND;
     const show = last && P.ready();
     const m = openModal(`<div class="hn-result"><div class="result-title ${won ? 'win' : 'lose'}">${won ? 'VICTORY' : 'DEFEAT'}</div>
       <p style="text-align:center;margin:0;font-weight:700">Placement battles · ${pr.games.length} of ${P.GAMES}</p>
@@ -3074,8 +3077,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       const x = e.target.closest('[data-r]');
       if (!x) return;
       m.close();
-      if (x.dataset.r === 'reveal') { await P.reveal(); return go('arena', { kind: 'character' }); }
-      return x.dataset.r === 'hub' ? go('hub') : go('arena', { kind: 'character' });
+      if (x.dataset.r === 'reveal') { await HN.lad28(kd, () => P.reveal()); return go('arena', { kind: kd }); }
+      return x.dataset.r === 'hub' ? go('hub') : go('arena', { kind: kd });
     });
   }
 
@@ -3090,7 +3093,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const opps = oppCache[kind] || (oppCache[kind] = HN.opponents(kind));
     const myPow = HN.squadPower(HN.squadEntries(kind));
     return `${head(kind === 'ship' ? 'FLEET ARENA' : 'GROUND ARENA', null, true)}
-      <div class="hn-seg" role="tablist"><button type="button" class="${kind === 'character' ? 'on' : ''}" data-hn="arena" data-kind="character">Ground</button><button type="button" class="${kind === 'ship' ? 'on' : ''}" data-hn="arena" data-kind="ship">${root.Placement && root.Placement.need() ? '🔒 ' : ''}Fleet</button></div>
+      <div class="hn-seg" role="tablist"><button type="button" class="${kind === 'character' ? 'on' : ''}" data-hn="arena" data-kind="character">Ground</button><button type="button" class="${kind === 'ship' ? 'on' : ''}" data-hn="arena" data-kind="ship">${!HN.fleet28 && root.Placement && root.Placement.need() ? '🔒 ' : ''}Fleet</button></div>
       ${HN.lb28 ? HN.lb28('season', 'arena', kind) : ''}
       ${squadBox(ids, kind, myPow)}
       <p class="muted" style="margin:0">This squad is also your defense: other players fight it. Win streak: ${HN.streakFlame(h.streak)} (+${Math.min(5, h.streak) * 5}% Beskar, max +25%). Tougher opponents pay more.</p>
@@ -3294,12 +3297,13 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     // No callsign yet: pick one before doing anything else here.
     if (a !== 'tour' && HN.gate && HN.gate()) return;
     if (HN.clicks[a]) return HN.clicks[a](b, render);
+    if (a === 'leagues' && b.dataset.kind) return go('leagues', { kind: b.dataset.kind });
     if (['vault', 'leagues', 'captured', 'leaders', 'forge', 'raid', 'duels'].includes(a)) return go(a);
     if (a === 'arena') return go('arena', { kind: b.dataset.kind });
     if (a === 'pick') return pickSquad(b.dataset.kind, render, b.dataset.raid === '1');
     if (a === 'attack') return attack(b.dataset.kind, oppCache[b.dataset.kind][+b.dataset.i]);
-    if (a === 'placego') return placeAttack();
-    if (a === 'placeshow') return root.Placement.reveal().then(() => go('arena', { kind: 'character' }));
+    if (a === 'placego') return HN.lad28((App.params || {}).kind, placeAttack);
+    if (a === 'placeshow') { const k = (App.params || {}).kind === 'ship' && HN.fleet28 ? 'ship' : 'character'; return HN.lad28(k, () => root.Placement.reveal()).then(() => go('arena', { kind: k })); }
     if (a === 'ally') { allyPick = b.dataset.id; return render(); }
     if (a === 'raidgo') return startRaid();
     if (a === 'claim') return claim(render);
@@ -3508,9 +3512,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (root.Sound) { root.Sound.play(won ? 'victory' : 'defeat'); root.Sound.music('menu'); }
     const b = this.battle;
     this.teardown();
-    if (p.hn === 'arena') return arenaDone(p, won);
-    if (p.hn === 'place') return placeDone(p, b, won);
-    if (p.hn === 'duel') return HN.duelDone(p, won);
+    if (p.hn === 'arena') return HN.lad28(p.kind, () => arenaDone(p, won));
+    if (p.hn === 'place') return HN.lad28(p.kind, () => placeDone(p, b, won));
+    if (p.hn === 'duel') return HN.lad28(p.kind, () => HN.duelDone(p, won));
     return raidDone(p, b, won);
   };
   // Retreat counts as a loss (and a raid still banks the damage done).
@@ -3518,8 +3522,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   Player.completeEncounter = function (params, won, r) {
     if (params && params.type === 'hn') {
       HNB.retreated = true;
-      if (params.hn === 'arena') HN.arenaResult(params.opp, false);
-      else if (params.hn === 'place') { if (root.Placement) root.Placement.record(params, BUI.battle, false, true); }
+      if (params.hn === 'arena') HN.lad28(params.kind, () => HN.arenaResult(params.opp, false));
+      else if (params.hn === 'place') { if (root.Placement) HN.lad28(params.kind, () => root.Placement.record(params, BUI.battle, false, true)); }
       else if (params.hn === 'duel') { if (HN.Duel) HN.Duel.forfeit(); }
       else if (BUI.battle) { const boss = BUI.battle.units.find((u) => u.def.raid); const dealt = Math.max(0, (BUI.battle.hnStartHp || 0) - (boss ? boss.hp : 0)); if (dealt) HN.bankRaid(dealt); }
       return { lost: true };
@@ -9540,7 +9544,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
       const record = prev.best >= (h.rcAll ? all.best + 1 : all.best);
       h.rcAll = { best: Math.max(all.best || 0, prev.best), rank: all.rank ? Math.min(all.rank, rank) : rank };
       HN.save();
-      const shown = await root.Recap.show({ season: HN.seasonLabel(prev.season), rank, total: ladder.length + 1, best: prev.best, div: HN.divOf(prev.best), record, allBest: h.rcAll.best, prize: rw ? rewardText(rw) + (rw.puck ? ' (open it in the Forge)' : '') : '', stats: root.Recap.seasonStats(h, prev.season) });
+      const shown = await root.Recap.show({ season: HN.seasonLabel(prev.season), rank, total: ladder.length + 1, best: prev.best, div: HN.divOf(prev.best), record, allBest: h.rcAll.best, prize: rw ? rewardText(rw) + (rw.puck ? ' (open it in the Forge)' : '') : '', stats: root.Recap.seasonStats(h, prev.season), ...(HN.recap28 ? HN.recap28(prev.season) : {}) });
       if (shown) return collect();
     }
     const m = openModal(`<div class="hn-result"><div class="result-title ${rw ? 'win' : ''}">SEASON ${HN.seasonLabel(prev.season)} LEADERBOARD</div>
