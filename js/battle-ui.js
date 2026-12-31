@@ -130,7 +130,7 @@
       if (enc.boss) await this.bossIntro(D.UNIT_MAP[enc.boss]);
       this.log(`Battle begins: ${enc.name}!`, 'ult');
       const planet = D.PLANET_MAP[this.planetId];
-      if (planet) this.log(`${planet.name}: ${planet.terrain.name}. ${planet.hazard.name} every ${planet.hazard.every} turns.`, 'hazard');
+      if (planet && planet.hazard) this.log(`${planet.name}: ${planet.terrain.name}. ${planet.hazard.name} every ${planet.hazard.every} turns.`, 'hazard');
       if (!tut && !this.prefs.seenKeys && window.matchMedia('(hover: hover)').matches) {
         this.prefs.seenKeys = true;
         savePrefs(this.prefs);

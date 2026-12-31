@@ -43,8 +43,8 @@
       ultimate: U('Power Over Death', 'allEnemies', [dmg(1.4), st('defDown', 2, 0.6)], 'He lifts your whole squad and closes his hand.', 'Did you ever hear the tragedy of Darth Plagueis the Wise?') },
   ];
   // Where they fight. Places of their own (js/boss28-art.js draws them): no hazards and no terrain bonuses, for either side.
-  const PLACE = { rb_kamino: 'Kamino', rb_kashyyyk: 'Kashyyyk', rb_umbara: 'Umbara', rb_forge: 'The Star Forge', rb_garden: 'The Temple Garden', rb_lab: 'Plagueis\' Laboratory' };
-  if (D.PLANET_MAP) for (const [id, name] of Object.entries(PLACE)) if (!D.PLANET_MAP[id]) Object.defineProperty(D.PLANET_MAP, id, { value: { id, name, region: '', env: 'rb28', rb: true, terrain: { name: '', rules: [], desc: '' } }, enumerable: false });
+  const PLACE = { rb_kamino: ['Kamino', 'storm'], rb_kashyyyk: ['Kashyyyk', 'forest'], rb_umbara: ['Umbara', 'swamp'], rb_forge: ['The Star Forge', 'lava'], rb_garden: ['The Temple Garden', 'clouds'], rb_lab: ['Plagueis\' Laboratory', 'city'] };
+  if (D.PLANET_MAP) for (const [id, [name, env]] of Object.entries(PLACE)) if (!D.PLANET_MAP[id]) Object.defineProperty(D.PLANET_MAP, id, { value: { id, name, region: '', env, rb: true, terrain: { name: '', rules: [], desc: '' } }, enumerable: false });
   const nul = U('Stand Together', 'self', [st('defUp', 1)], '', '');
   const CREW = [
     { id: 'rb_zam', name: 'Zam Wesell', role: 'attacker', spd: 158, c: '#d79ad0', abilities: [A('Long Shot', 0, 'enemy', [dmg(1)], 'One careful shot.'), A('Toxic Dart', 3, 'enemy', [dmg(0.6), st('burn', 2)], 'A saberdart that keeps on hurting.')] },
