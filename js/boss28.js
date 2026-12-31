@@ -169,7 +169,9 @@
     const ready = () => { if (!on()) return null; const q = st8(); if (!q.ready) return null; if (S().rating !== LINE[q.ready] - 1 || q.won[q.ready]) { q.ready = ''; return null; } return who(q.ready, season()); };
     HN.foe28 = (kind, rating, r) => (on() ? squadFor(kind, rating, r) : null);
     HN.iq28 = (b, rating) => { if (on()) b.iq28 = iqOf(rating); };
-    const fx = () => fxP || (fxP = new Promise((ok) => { if (root.Boss28Fx) return ok(); const s = document.createElement('script'); s.src = root.__ver ? root.__ver('js/boss28-fx.js') : 'js/boss28-fx.js'; s.onload = ok; s.onerror = () => { fxP = null; ok(); }; document.head.append(s); }));
+    // The sound player (js/cue27.js) comes first: without it the bosses would have no music or effects. If it can't load, the fight still runs.
+    const addJs = (f) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = root.__ver ? root.__ver(f) : f; s.onload = ok; s.onerror = () => { s.remove(); no(new Error(f)); }; document.head.append(s); });
+    const fx = () => fxP || (fxP = (async () => { if (root.Boss28Fx) return; if (!root.Cue27) await addJs('js/cue27.js').catch(() => {}); await addJs('js/boss28-fx.js').catch(() => { fxP = null; }); })());
     const uri = new Map(); const img = (id) => { if (!uri.has(id)) { const m = String(root.Art.unitArt(D.UNIT_MAP[id]) || '').match(/<svg[\s\S]*<\/svg>/); let s = ''; if (m) { const t = document.createElement('template'); t.innerHTML = m[0]; const v = t.content.querySelector('svg'); v.removeAttribute('class'); v.setAttribute('width', 640); v.setAttribute('height', 640); s = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(v))}`; } uri.set(id, s); } return uri.get(id); };
     // The rating change, held at the line or let across it.
     HN.gate28 = (delta, opp, won) => { if (!on() || HN.lens28 || (HN.unplaced && HN.unplaced())) return null; const h = S(); const q = st8();

@@ -65,7 +65,9 @@
       if (c.state === 'running') return go(); const wait = () => { if (c.state === 'running') { c.removeEventListener('statechange', wait); go(); } }; c.addEventListener('statechange', wait); return false;
     }).catch(() => { if (me === seq && !mus) hold(false); return false; });
   }
+  // The music steps back for a moment so an attack is heard, then comes back by itself.
+  const duck = (ms = 900, k = 0.45) => { if (!mus || document.hidden) return; const p = mus.g.gain; const t = mus.c.currentTime; const v = T[mus.n].vol; try { p.cancelScheduledValues(t); p.setTargetAtTime(v * k, t, 0.05); p.setTargetAtTime(v, t + ms / 1000, 0.28); } catch (e) { /* the music just plays on */ } };
   const pause = () => { if (!mus) return; if (document.hidden) { try { mus.g.gain.setTargetAtTime(0, mus.c.currentTime, 0.05); } catch (e) { /* */ } } else { try { mus.g.gain.setTargetAtTime(T[mus.n].vol, mus.c.currentTime, 0.2); } catch (e) { /* */ } } };
   document.addEventListener('visibilitychange', pause);
-  root.Cue27 = { add, load, fx, hush, music, has: (n) => !!T[n], ready: (n) => buf.has(n), now: () => (mus ? mus.n : null), T, log };
+  root.Cue27 = { add, load, fx, hush, duck, music, has: (n) => !!T[n], ready: (n) => buf.has(n), now: () => (mus ? mus.n : null), T, log };
 })(window);

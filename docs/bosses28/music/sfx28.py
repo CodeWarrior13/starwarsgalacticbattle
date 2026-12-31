@@ -91,4 +91,57 @@ def b_hammer(): # an electrohammer lands: iron, ground, and the charge running o
     g=np.random.default_rng(23); q=T(1.); gate=np.interp(q,np.linspace(0,1.,80),g.random(80)**2)*np.exp(-q/.34); s.add(bp(g.standard_normal((len(q),2)),1300,9000)*(gate*(np.sin(2*np.pi*120*q)>-.3))[:,None],.03,.7,.3); s.add(st2(np.tanh(3*np.sin(2*np.pi*60*q))*gate),.03,.4,.2); s.done('b_hammer',.85)
 def b_drain(): # something being drawn out of the air toward one point
     s=S(2.4,BIG); q=T(1.8); e=np.sin(np.pi*q/1.8)**1.2; s.add(st2(sum(np.sin(ph(np.interp(q,[0,1.8],[f,f*1.5]))+2.4*np.sin(2*np.pi*(5+i)*q)) for i,f in enumerate((110,164.8,233.1)))*e),0,.4,.5); s.add(bp(nz(1.8),600,4200)*(e*(.5+.5*np.sin(ph(np.interp(q,[0,1.8],[6,17])))))[:,None],0,.42,.45); q=T(.6); s.add(np.sin(ph(46+70*np.exp(-q/.04)))*np.exp(-q/.16),1.6,.6,.2); s.done('b_drain',.62)
-for n in (ARGS or [k for k in list(globals()) if k.startswith('b_') and callable(globals()[k])]): globals()[n]()
+# ---------- the crews: every trooper has sounds of their own (c_*) ----------
+def bolt(s,t,g,seed,hi=2100,lo=190,fd=.055,d=.07,sub=.6,drive=2.2,send=.25): # one blaster shot. hi/lo: where the pitch starts and ends
+    r=np.random.default_rng(seed); q=T(max(.35,d*6)); f=hi*np.exp(-q/fd)+lo; s.add(st2(np.tanh(drive*np.sin(ph(f)))*np.exp(-q/d)),t,.6*g,send); s.add(bp(r.standard_normal((len(q),2)),900,8000)*np.exp(-q/.018)[:,None],t,.6*g,send); s.add(np.sin(ph(52+150*np.exp(-q/.02)))*np.exp(-q/.06),t,sub*g,.12)
+def servo(s,t,d,a,b,g=.3,seed=1): q=T(d); f=np.interp(q,[0,d*.5,d],[a,b,a*1.1]); e=np.minimum(1,np.minimum(q,d-q)/.02); s.add(st2((np.tanh(1.3*np.sin(ph(f)))+.4*np.sin(ph(f*2.01)))*e*(1+.25*np.sin(2*np.pi*46*q))),t,g,.2)
+def clank(s,t,fs,g,d=.12): s.add(st2(tones([(f,1/(i*.5+1)) for i,f in enumerate(fs)],d*6,d,.0006)),t,.5*g,.3); s.add(bp(nz(.05),900,9000)*np.exp(-T(.05)/.008)[:,None],t,.5*g,.3)
+def chirp(s,t,n,seed,g=.2,lo=900,hi=3200):
+    r=np.random.default_rng(seed)
+    for _ in range(n): d=r.uniform(.03,.09); q=T(d); s.add(st2(np.sin(ph(np.interp(q,[0,d],r.uniform(lo,hi,2))))*np.minimum(1,np.minimum(q,d-q)/.004),r.uniform(-.4,.4)),t,g,.3); t+=d+r.uniform(0,.03)
+def c_zam(): s=S(2.,BIG); servo(s,0,.1,2600,3200,.12); bolt(s,.1,1.,51,3400,120,.03,.13,1.,3.,.6); s.add(bp(nz(1.),300,3000)*np.exp(-T(1.)/.2)[:,None],.12,.35,.7); s.done('c_zam',.88) # a long rifle: the crack, then its echo off the towers
+def c_dart(): s=S(1.2,ROOM); s.add(bp(nz(.05),500,5000)*np.exp(-T(.05)/.01)[:,None],0,.8,.2); s.add(swish(.2,3000,6500,.6),0,.55,.2); clank(s,.17,(2900,4700),.5,.03); q=T(.8); s.add(bp(nz(.8),3500,10000)*(np.minimum(1,q/.05)*np.exp(-q/.25)*(1+.5*np.sin(2*np.pi*23*q)))[:,None],.2,.4,.3); s.done('c_dart',.8)
+def c_asn(): # a droid's shock prod
+    s=S(1.3,ROOM); servo(s,0,.18,620,1500,.35); g=np.random.default_rng(61); q=T(.45); gate=np.interp(q,np.linspace(0,.45,50),g.random(50)**1.5)*np.exp(-q/.2); s.add(bp(g.standard_normal((len(q),2)),1800,11000)*(gate*(np.sin(2*np.pi*140*q)>-.2))[:,None],.13,.9,.3); s.add(st2(np.tanh(3*np.sin(2*np.pi*70*q))*gate),.13,.5,.2); chirp(s,.55,3,62,.16); s.done('c_asn',.8)
+def c_bugs(): # crawlers: a hatch, then hundreds of small legs
+    s=S(2.,ROOM); clank(s,0,(480,1310),.5,.05); servo(s,.02,.14,900,500,.2); g=np.random.default_rng(63)
+    for i in range(130):
+        t=.12+i*.0105+g.uniform(0,.008); d=g.uniform(.004,.012); q=T(d); s.add(st2(bp(g.standard_normal((len(q),2)),g.uniform(1400,3000),g.uniform(4500,9500))[:,0]*np.exp(-q/(d*.3)),g.uniform(-.9,.9)),t,g.uniform(.25,.9)*np.sin(np.pi*min(1,(i+8)/138)),.2)
+    q=T(1.2); s.add(bp(nz(1.2),2400,5200)*(np.sin(np.pi*q/1.2)*(np.sin(2*np.pi*31*q)>.2))[:,None],.2,.2,.3); s.done('c_bugs',.75)
+def c_probe(): s=S(1.4,R2); chirp(s,0,3,71,.22,300,1100); bolt(s,.26,1.,72,1500,260,.09,.1,.7,3.4,.35); s.done('c_probe',.84) # it mutters, then fires
+def c_scan(): # a sweep that wobbles up and down the card, then a tone when it finds what it wants
+    s=S(1.6,ROOM); q=T(1.); f=700+420*np.sin(2*np.pi*1.43*q)+90*np.sin(2*np.pi*27*q); s.add(st2(np.sin(ph(f))+.35*np.sin(ph(f*1.503)))*(np.minimum(1,np.minimum(q,1.-q)/.05))[:,None],0,.45,.35); s.add(bp(nz(1.),1200,3800)*(.5+.5*np.sin(2*np.pi*13*q))[:,None],0,.18,.3)
+    for t in(.62,.74): w=T(.08); s.add(st2(np.tanh(1.7*np.sin(2*np.pi*1760*w))*np.minimum(1,np.minimum(w,.08-w)/.004)),t,.4,.25)
+    s.done('c_scan',.6)
+def c_501(): s=S(1.2,R2); bolt(s,0,1,81,2500,230,.045,.075); bolt(s,.13,.95,82,2600,240,.045,.075); clank(s,.3,(1900,3300),.12,.02); s.done('c_501',.84)
+def c_212(): s=S(1.3,R2); bolt(s,0,1,83,1800,150,.06,.1,.9); bolt(s,.13,.95,84,1700,145,.06,.1,.9); clank(s,.32,(1500,2700),.12,.02); s.done('c_212',.86)
+def c_line(): # boots down, then the line locks together
+    s=S(1.4,R2)
+    for t,g in((0,.7),(.16,1.)): q=T(.3); s.add(np.sin(ph(58+110*np.exp(-q/.018)))*np.exp(-q/.07),t,.9*g,.2); s.add(bp(nz(.09),300,3400)*np.exp(-T(.09)/.02)[:,None],t,.6*g,.3); clank(s,t+.01,(720,1640,2550),.35*g,.05)
+    q=T(.7); s.add(hum(.7,150,([0,.12,.7],[.6,1.3,1.])),.2,.25,.3); s.add(st2(tones([(740,1),(1110,.5)],.8,.2,.01)),.24,.25,.5); s.done('c_line',.8)
+def c_forge(): s=S(2.2,BIG); servo(s,0,.22,180,900,.3); bolt(s,.2,1.,85,1200,70,.09,.2,1.4,3.6,.5); s.add(lp(nz(.9),500)*np.exp(-T(.9)/.14)[:,None],.2,.9,.4); s.add(crackle(.8,40,1500,7000,86),.25,.25,.4); s.done('c_forge',.92) # a heavy rifle charges up and kicks
+def c_ranks(): # the Forge stamps out another one
+    s=S(2.4,BIG); q=T(.6); s.add(np.sin(ph(38+130*np.exp(-q/.04)))*np.exp(-q/.16),0,1.,.2); clank(s,0,(212,547,981,1730),1.2,.2); clank(s,.2,(260,690,1290),.6,.12); q=T(1.4); s.add(st2(np.tanh(1.6*np.sin(ph(np.interp(q,[0,1.4],[70,196]))))*np.sin(np.pi*q/1.4)),.15,.35,.4); s.add(lp(nz(1.2),900)*(np.sin(np.pi*T(1.2)/1.2))[:,None],.2,.35,.4); s.done('c_ranks',.84)
+def c_tank(): # bubbles rising in the tank while the life is drawn off
+    s=S(2.2,R2); g=np.random.default_rng(91); q=T(1.7); e=np.sin(np.pi*q/1.7); s.add(lp(nz(1.7),420,3)*e[:,None],0,.7,.3); s.add(st2(sum(np.sin(ph(np.interp(q,[0,1.7],[f*1.35,f]))+1.6*np.sin(2*np.pi*(4+i)*q)) for i,f in enumerate((196.,293.7,440.)))*e),0,.22,.5)
+    for _ in range(34): d=g.uniform(.03,.08); w=T(d); f=g.uniform(320,1100); s.add(st2(np.sin(ph(np.interp(w,[0,d],[f,f*1.9])))*np.sin(np.pi*w/d),g.uniform(-.7,.7)),g.uniform(0,1.4),g.uniform(.15,.45),.3)
+    s.done('c_tank',.7)
+def c_huy(): # an old droid: his joints, two careful taps, and a small bolt
+    s=S(1.3,R2); servo(s,0,.12,420,700,.3); servo(s,.13,.1,700,380,.28); clank(s,.05,(1180,2320),.3,.05); bolt(s,.27,.9,93,1400,420,.05,.08,.4,1.6,.4); s.add(st2(tones([(1320,1),(1980,.4)],.6,.12,.002)),.28,.25,.5); s.done('c_huy',.78)
+def c_fix(): # a ratchet, then the piece clicks home and rings
+    s=S(2.,R2); [clank(s,i*.052,(2100+i*60,3900),.35,.012) for i in range(8)]; clank(s,.46,(880,2210),.8,.07); [s.add(st2(tones([(f,1),(f*2,.25)],1.2,.4,.006),p),.48+i*.07,.32,.7) for i,(f,p) in enumerate(((587.3,-.4),(880,.3),(1174.7,0)))]; s.done('c_fix',.7)
+def c_remote(): s=S(1.1,ROOM); servo(s,0,.08,1200,2100,.16); [bolt(s,.05+i*.13,.9,95+i,4200,900,.02,.04,.15,1.5) for i in range(3)]; s.done('c_remote',.74) # three light stings
+def c_spray(): s=S(1.8,ROOM); servo(s,0,1.,700,1900,.16); g=np.random.default_rng(98); [bolt(s,.05+i*.082+g.uniform(0,.02),g.uniform(.6,1),100+i,g.uniform(3600,4800),g.uniform(800,1100),.02,.04,.12,1.5) for i in range(11)]; s.done('c_spray',.78)
+def c_pike(): # a force pike: the hum of it coming round, metal, and the shock
+    s=S(1.7,R2); q=T(.34); e=np.exp(-((q/.34-.6)/.25)**2); s.add(st2(np.tanh(1.6*(np.sin(ph(np.interp(q,[0,.34],[210,430])))+.5*np.sin(ph(np.interp(q,[0,.34],[317,640]))))))*e[:,None],0,.45,.2); s.add(swish(.32,700,3600,.8),0,.45,.2); clank(s,.3,(655,1720,2980),1.,.14); g=np.random.default_rng(110); q=T(.6); gate=g.random(60); gate=np.interp(q,np.linspace(0,.6,60),gate**2)*np.exp(-q/.22); s.add(bp(g.standard_normal((len(q),2)),1500,10000)*(gate*(np.sin(2*np.pi*130*q)>-.2))[:,None],.31,.7,.3); s.done('c_pike',.86)
+def c_oath(): # the pike's foot strikes the floor and his shield rises
+    s=S(2.4,BIG); q=T(.5); s.add(np.sin(ph(46+110*np.exp(-q/.03)))*np.exp(-q/.13),0,1.,.3); clank(s,0,(392,1050,1880),.9,.22); q=T(1.5); s.add(st2(sum(np.sin(ph(np.interp(q,[0,.4,1.5],[f*.75,f,f]))) for f in(196,293.7,392,587.3))*np.sin(np.pi*np.minimum(1,q/1.5))**1.4),.12,.25,.6); s.done('c_oath',.8)
+def c_scal(): # a surgical arm: whirr, a very fine cut
+    s=S(1.2,ROOM); servo(s,0,.2,1500,2700,.28); q=T(.22); s.add(st2(np.sin(ph(np.interp(q,[0,.22],[5200,7400])))*np.sin(np.pi*q/.22)),.16,.16,.3); s.add(swish(.14,3800,9500,.5),.18,.7,.25); clank(s,.24,(4100,6200),.4,.04); s.done('c_scal',.74)
+def c_heal(): # a medical monitor finds its pulse, and life comes back
+    s=S(2.3,R2)
+    for i,t in enumerate((0,.2,.4)): q=T(.09); s.add(st2(np.sin(2*np.pi*(988 if i<2 else 1318.5)*q)*np.minimum(1,np.minimum(q,.09-q)/.006)),t,.4,.3)
+    [s.add(st2(tones([(f,1),(f*2,.3)],1.5,.5,.03),p),.5+i*.06,.3,.8) for i,(f,p) in enumerate(((659.3,-.4),(830.6,.4),(987.8,-.2),(1318.5,.2)))]; s.add(swish(.7,900,5000,.6),.4,.2,.5); s.done('c_heal',.66)
+def c_shock(): # the hammer goes into the ground and the charge runs along it
+    s=S(2.8,BIG); q=T(1.6); s.add(np.sin(ph(32+110*np.exp(-q/.05)))*np.exp(-q/.32),0,1.,.2); clank(s,0,(287,742,1310),.8,.12); g=np.random.default_rng(120); q=T(1.5); w=np.minimum(1,q/.03)*np.exp(-q/.5); gate=np.interp(q,np.linspace(0,1.5,110),g.random(110)**1.8)*w; s.add(bp(g.standard_normal((len(q),2)),900,8000)*(gate*(np.sin(2*np.pi*90*q)>-.3))[:,None],.05,.85,.4); s.add(st2(np.tanh(3*np.sin(2*np.pi*45*q))*gate),.05,.5,.25); s.done('c_shock',.9)
+for n in (ARGS or [k for k in list(globals()) if k.startswith(('b_','c_')) and callable(globals()[k])]): globals()[n]()
