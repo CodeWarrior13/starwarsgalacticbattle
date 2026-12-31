@@ -119,7 +119,7 @@
       const A = root.HNArt;
       const tile = (cls, inner) => `<div class="rc-t ${cls}">${inner}</div>`;
       const tiles = [
-        tile('rank', `<span class="rc-n">#${fmt(data.rank)}</span><span>Final standing</span><b>${data.rank === 1 ? 'Number one in the galaxy' : `${fmt(data.rank)} of ${fmt(data.total)}`}</b><small>Every pilot counted, bots included</small>`),
+        tile('rank', `<span class="rc-n">#${fmt(data.rank)}</span><span>Final standing</span><b>${data.rank === 1 ? 'Number one in the galaxy' : `${fmt(data.rank)} of ${fmt(data.total)}`}</b><small>Out of every pilot in the galaxy</small>`),
         tile('league', `<span class="rc-bdg">${A && A.badge ? A.badge(data.div.league, data.div.div) : ''}</span><span>League</span><b>${esc(data.div.name)}</b><small>Season best ${fmt(data.best)}</small>`),
         tile(`rec ${data.record ? 'new' : ''}`, `${data.record ? '<i class="rc-flag">NEW</i>' : ''}<span>All-time high</span><b>${fmt(data.allBest)}</b><small>${data.record ? 'Set this season!' : `This season: ${fmt(data.best)}`}</small>`),
         tile('wl', `<span>Record</span><b>${games ? `${wins}–${games - wins}` : '—'}</b><small>${games ? `${Math.round((wins / games) * 100)}% wins · best streak ${st.streak}${st.dw + st.dl ? ` · duels ${st.dw}–${st.dl}` : ''}` : 'No ranked battles counted'}</small>`),
@@ -153,7 +153,7 @@
       };
       const lines = [
         [null, `Congratulations, ${name}! Season ${data.season} is over, and I have your final report.`],
-        ['rank', data.rank === 1 ? `You finished number one in the galaxy, out of ${fmt(data.total)} pilots. Bots included, nobody flew better.` : `You finished number ${fmt(data.rank)} in the galaxy, out of ${fmt(data.total)} pilots. That counts every pilot, bots included.`],
+        ['rank', data.rank === 1 ? `You finished number one in the galaxy, out of ${fmt(data.total)} pilots. Nobody flew better.` : `You finished number ${fmt(data.rank)} in the galaxy, out of ${fmt(data.total)} pilots.`],
         ['league', `You fought in ${data.div.name}, with a season best of ${fmt(data.best)}.`],
         ['rec', data.record ? `That's a new all-time high for you: ${fmt(data.allBest)}. The fleet is impressed!` : `Your all-time high is still ${fmt(data.allBest)}. Something to aim for next season.`],
         ['wl', games ? `In the arena and live duels you won ${wins} and lost ${games - wins}, with a best streak of ${st.streak}.` : `I don't have your battle record for this season. Fight in the arena and I'll count every one next time.`],
