@@ -19,3 +19,8 @@ Auto-battle win rates in the simulation: Jango 58%, Savage 57%, Grievous 51%, Re
 ## Round 2 line-up (waiting for approval)
 
 Jango Fett (Silver), Ninth Sister (Gold), Pong Krell (Kyber), Darth Malak (Legend), Yaddle (Grand Master), Darth Plagueis (Chosen One). Only Jango is also a card; his cards can't be picked against him. Each has a crew of two and a battle place, drawn in js/boss28-art.js. The round 1 cast (Savage, Grievous, Revan, Yoda, Vader) was replaced because bosses should not be cards already in the game.
+
+## Round 3 (Dec 31)
+- Bosses move up one league every season from Season 6 (`who()` in js/boss28.js). Strength belongs to the league, not the boss.
+- Jango's art is approved as his normal card: js/jango28.js, made by docs/next28/mkj.js. At launch load it after js/art27b.js and set ON.
+- `next28/rec.js` records an entrance, `next28/pl3.js` draws the art and places for the page.

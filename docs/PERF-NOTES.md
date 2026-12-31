@@ -21,3 +21,6 @@ opening the guild 1.6 s -> 0.6 s. PC at 4x: worst stall 25 s -> 1.5 s.
 
 Never bring back: the perf.js `document.getAnimations()` batch, and `content-visibility` on
 leaderboard rows (both froze the owner's HoloNet in c42ff59).
+
+## Dec 31: stepGlows (js/perf.js)
+Glows are looked up once per kind instead of once per element. Shared with the live game, so check Galaxy, Collection, Black Market and HoloNet when it ships.

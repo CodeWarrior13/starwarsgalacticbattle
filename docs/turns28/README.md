@@ -9,3 +9,7 @@ All off in the live game (no script tags; `FROM = 0` in js/guild28.js, `ON = fal
 - **Calm battles** (js/calm28.js): in HoloNet battles the scenery is a still picture (an ultimate or hazard wakes it), loops outside the
   fight are off, and guild, chat, friend and leaderboard news waits until the battle is over. Duel moves are never held.
   Measured at 4x slowed CPU: PC 32 to 50 frames a second, slow frames 25 to 5 in 7 seconds; phone about 25% less work.
+
+## Round 3 (Dec 31)
+Two raids a day instead of three (`run2()` in js/holonet.js), with bosses at two thirds health. The calendar has its own square on the
+HoloNet (`ct28` in js/guild28.js).
