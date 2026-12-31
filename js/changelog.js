@@ -55,6 +55,7 @@
         'FIXED|The guild search box is full size again.',
         'IMPROVED|Searching the Collection takes you straight to the card instead of opening it over your screen.',
         'IMPROVED|The season report explains your final standing more clearly.',
+        'IMPROVED|Elite cards now show their boosted Doctrine numbers in green, with the original underneath.',
         'IMPROVED|The Legendary Exchange: trade as many times as you like while the vault is open, and earn a rare badge.',
       ],
     },
