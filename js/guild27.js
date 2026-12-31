@@ -466,7 +466,8 @@
   const NYF = ['nyfw', "Hondo's Fireworks", 'Points from fireworks bought since December 31'];
   const now4 = () => (root.__tbBuild && root.NY27 ? root.NY27.now() : Date.now());
   const chWeek = () => Math.floor((now4() - OFF) / WK);
-  const chOf = (w) => (root.NY27 && w === root.NY27.FWWEEK ? NYF : CH[((w % CH.length) + CH.length) % CH.length]);
+  const NOCH = ['none', 'No challenge', ''];
+  const chOf = (w) => (HN.turns28 && HN.turns28.on(w) ? (HN.turns28.ch(w) || NOCH) : root.NY27 && w === root.NY27.FWWEEK ? NYF : CH[((w % CH.length) + CH.length) % CH.length]);
   const weekEnds = (w) => (w + 1) * WK + OFF;
   const units = () => Object.values(root.Player.state.units || {});
   const raw = () => { const P = root.Player.state; const h = S(); return {
@@ -495,6 +496,7 @@
       case 'bounty': return Math.max(0, r.bounty - b.bounty);
       case 'under': return n.under | 0;
       case 'forge': return Math.max(0, r.forge - b.forge) * 50;
+      case 'ranked': return n.ranked | 0;
       case 'speed': return c.run.best | 0;
       default: return 0;
     } };
@@ -545,13 +547,13 @@
     const one = (u, g, p, k) => { const r = rngB(`${u}:${w}:c3`); const plays = r() <= p; const keen = r() < 0.15; const all = base * k * (keen ? 2.6 + 2.2 * r() : 0.4 + 1.1 * r()); const tm = 300000 + Math.floor(r() * 290000); return { u, v: plays ? all * prog(r, keen) : 0, b: base * k, tm }; };
     for (const g of SO.G.guilds) { const crew = SO.membersOf(g.id).filter((u) => /^npc:/.test(String(u))); if (!crew.length) continue; const npc = /^npc_/.test(g.id);
       if (npc) { const r = rngB(`${g.id}:${w}:chg`); const lv = Math.max(1, Math.min(10, g.lvl | 0)); const p0 = Math.min(0.94, 0.5 + 0.04 * lv + 0.12 * r()) * Math.min(1, (16 / Math.max(1, crew.length)) ** 0.6); const p = /^(hands|bosses|speed|bounty|levels|maxout)$/.test(c) ? Math.min(p0, (5.5 + 4 * r()) / crew.length) : p0; /* where one pilot can only score so much, a big guild doesn't win on size alone */ const k = (0.6 + 0.07 * lv) * (0.8 + 0.5 * r()); G.push({ g: g.id, npc, a: 0.3 + 0.58 * r(), L: crew.map((u) => one(u, g.id, p, k)) }); continue; }
-      const plus = HN.rg26 && HN.rg26.plus(g.id); const L = []; crew.forEach((u) => { if (HN.rg26 && HN.rg26.joinAt && HN.rg26.joinAt(u) >= t0 + WK) return; const x = one(u, g.id, plus ? 0.92 : 0.85, plus ? 1.15 : 0.95); if (HN.focus27) { const fo = HN.focus27.sum(u, g.id, (y) => (y.k === 'ch' || (c === 'raid' && y.k === 'raid')) && y.t >= t0 && y.t < t0 + WK, now); x.v += x.b * (Math.min(0.5, fo * 0.07) + HN.focus27.plan(u, g.id, c, t0, now)); } L.push(x); }); G.push({ g: g.id, L }); }
+      const plus = HN.rg26 && HN.rg26.plus(g.id); const L = []; crew.forEach((u) => { if (HN.rg26 && HN.rg26.joinAt && HN.rg26.joinAt(u) >= t0 + WK) return; const x = one(u, g.id, plus ? 0.92 : 0.85, plus ? 1.15 : 0.95); if (HN.focus27) { const fo = HN.focus27.sum(u, g.id, (y) => (y.k === 'ch' || (c === 'raid' && y.k === 'raid') || (c === 'ranked' && y.k === 'rank')) && y.t >= t0 && y.t < t0 + WK, now); x.v += x.b * (Math.min(0.5, fo * 0.07) + HN.focus27.plan(u, g.id, c, t0, now)); } L.push(x); }); G.push({ g: g.id, L }); }
     const cut = (v) => Math.floor(Math.min(top, v) / step) * step; const sum = (L) => L.reduce((a, x) => a + cut(x.v), 0);
     // A rival guild that's behind the best player guild puts in extra runs: the further ahead you get, the harder they push. They close part of the gap, never all of it.
     const rs = {}; (real || []).forEach((x) => { if (!/^npc_/.test(x.g)) rs[x.g] = (rs[x.g] || 0) + (+x.s || 0); }); G.forEach((x) => { if (!x.npc && rs[x.g]) rs[x.g] += sum(x.L); }); const lead = Math.max(0, ...Object.values(rs));
     const out = []; for (const x of G) { let m = 1; if (x.npc) { const s = sum(x.L); if (s > 0 && lead > s) m = Math.min(4, (s + x.a * Math.min(1, 0.4 + d * 0.2) * (lead - s)) / s); } x.L.forEach((y) => { const v = cut(y.v * m); if (v > 0) out.push({ uid: y.u, g: x.g, s: v, w, c, ...(c === 'speed' ? { tm: y.tm } : {}) }); }); }
     return out; };
-  const crewRows = (w, real) => { const out = []; const c = chOf(w)[0]; const N = w >= W2; const base = N ? CWEEK[c] || 100 : CHB[c] || 10; const step = CHS[c] || (N && c === 'endor' ? 2 : 1); const top = N && CTOP[c]; const t0 = weekEnds(w) - WK; const f = root.__tbBuild && root.__tbWeekEnd ? 1 : Math.max(0, Math.min(1, (now4() - t0) / WK)); if (!f) return out;
+  const crewRows = (w, real) => { const out = []; const c = chOf(w)[0]; if (c === 'none') return out; const N = w >= W2; const base = N ? CWEEK[c] || 100 : CHB[c] || 10; const step = CHS[c] || (N && c === 'endor' ? 2 : 1); const top = N && CTOP[c]; const t0 = weekEnds(w) - WK; const f = root.__tbBuild && root.__tbWeekEnd ? 1 : Math.max(0, Math.min(1, (now4() - t0) / WK)); if (!f) return out;
     if (w >= W3 && c !== 'nyfw') return crew3(w, c, f, t0, step, real);
     if (c === 'nyfw' && root.NY27) { for (const g of SO.G.guilds) SO.membersOf(g.id).forEach((u) => { if (!/^npc:/.test(String(u))) return; const s = root.NY27.crewPts(u); if (s > 0) out.push({ uid: u, g: g.id, s, w, c }); }); return out; }
     const one = (u, g, p, k, fo = 0) => { const r = rngB(`${u}:${w}:ch`); const plays = r() <= p; if (!plays && !fo) return; const all = base * k * (0.35 + 1.3 * r() * r()); const late = r() * (N ? 0.3 : 0.45); let s = Math.floor(((plays ? all * Math.max(0, (f - late) / (1 - late)) : 0) + base * k * Math.min(0.4, fo * 0.055)) / step) * step; if (top) s = Math.min(s, top(f)); if (s > 0) out.push({ uid: u, g, s, w, c, ...(c === 'speed' ? { tm: 300000 + Math.floor(r() * 290000) } : {}) }); };
@@ -567,7 +569,7 @@
   // Results and rewards for last week: the first pilot to look writes the result, everyone claims their own.
   const RES = {};
   async function result(w) {
-    if (RES[w]) return RES[w];
+    if (RES[w]) return RES[w]; if (chOf(w)[0] === 'none') return null;
     try { const F = await FB(); const ref = F.fs.doc(`hn/${ENV}/gres/${w}`); const d = await ref.get(); if (d.exists) return (RES[w] = d.data());
       if (Date.now() < weekEnds(w) + 60000) return null;
       if (!(await entries(w)) || SO.G.guilds.length < 8) return null; // never close a week on a half-loaded board
@@ -577,7 +579,7 @@
   }
   const weekCard = () => { const ids = Object.keys(root.Player.state.units || {}).filter((id) => D.UNIT_MAP[id] && /legendary|epic/.test(D.UNIT_MAP[id].rarity)); return ids.length ? ids[chWeek() % ids.length] : null; };
   async function claim() {
-    const h = S(); const w = chWeek() - 1; if (!Net.ready || (h.chClaim27 | 0) >= w) return;
+    const h = S(); let w = chWeek() - 1; if (chOf(w)[0] === 'none') w -= 1; /* a week off: the last challenge can still be collected */ if (!Net.ready || (h.chClaim27 | 0) >= w) return;
     const res = await result(w); if (!res) return;
     const mine = (await board(w)).find((r) => r.uid === Net.me);
     h.chClaim27 = w; HN.save();
@@ -606,15 +608,15 @@
   const chWho = (gid) => { if (!card) return null; const R = byPilot(card.rows.filter((r) => r.g === gid && r.s > 0), card.ch[0]); return { rows: R, sum: R.reduce((a, r) => a + r.s, 0), rank: card.tot.findIndex((x) => x.g === gid) + 1, ch: card.ch }; };
   const chPart = (gid, n) => { if (!chOn()) return ''; if (cardOld()) loadCard().then(() => { document.querySelectorAll('[data-chp27]').forEach((b) => { if (b.isConnected) b.outerHTML = chPart(b.dataset.chp27, +b.dataset.n || 0); }); }).catch(() => {});
     const at = `data-chp27="${esc(gid)}" data-n="${n || 0}"`; if (!card) return `<div class="chp27" ${at}><p class="muted small">Loading this week's challenge…</p></div>`; const W = chWho(gid); const mem = new Set(SO.membersOf(gid).map((u) => (u === 'me' ? Net.me : u))); const idle = [...mem].filter((u) => !W.rows.some((r) => r.uid === u)).length; const L = n ? W.rows.slice(0, n) : W.rows; const more = W.rows.length - L.length;
-    return `<div class="chp27" ${at}><div class="chp27-h"><span><small>This week's challenge</small><b>${esc(W.ch[1])}</b></span><span class="t"><b>${big(W.sum)}</b><small>${W.rank ? `points · #${W.rank}` : 'points'}</small></span></div><p class="muted small">${esc(CHH[W.ch[0]] || W.ch[2])}</p>${HN.focus27 ? HN.focus27.line(gid) : ''}
+    return `<div class="chp27" ${at}><div class="chp27-h"><span><small>This week's challenge</small><b>${esc(W.ch[1])}</b></span><span class="t"><b>${big(W.sum)}</b><small>${W.rank ? `points · #${W.rank}` : 'points'}</small></span></div><p class="muted small">${esc(CHH[W.ch[0]] || W.ch[2])}</p>${HN.call28 ? HN.call28.steps(W.ch[0]) : ''}${HN.focus27 ? HN.focus27.line(gid) : ''}
       ${L.length ? `<ol>${L.map((r, i) => `<li><button type="button" ${n ? `data-hn="prof" data-uid="${esc(r.uid)}"` : `data-u="${esc(r.uid === Net.me ? 'me' : r.uid)}"`} class="${r.uid === Net.me ? 'me' : ''}"><i>${i + 1}</i>${SO.avatar(SO.prof(r.uid))}<span>${esc(Net.name(r.uid))}${mem.has(r.uid) ? '' : ' <small>left the guild</small>'}</span><b>${big(r.s)}</b></button></li>`).join('')}</ol>` : '<p class="muted small">Nobody here has scored yet this week.</p>'}
       <p class="muted small chp27-f">${more > 0 ? `And ${more} more. ` : ''}${W.rows.length ? `${W.rows.length} ${W.rows.length === 1 ? 'pilot' : 'pilots'} scored, ${big(W.sum)} points in all.` : ''}${idle ? ` ${idle} ${idle === 1 ? "hasn't" : "haven't"} scored yet.` : ''}</p></div>`; };
   HN.chWho27 = chWho;
   const gname = (g) => { const x = SO.gmap.get(g); return x ? `[${x.tag}] ${x.name}` : 'A guild'; };
-  const chCard = () => {
+  const chCard = () => { if (HN.turns28 && HN.turns28.on() && !chOn()) return '';
     if (cardOld()) { loadCard().catch(() => {}); if (!card) return '<div class="hn-sec ch27"><h3>Weekly challenge</h3><p class="muted small">Loading…</p></div>'; }
     const k = card; const left = weekEnds(k.w) - now4(); const d = Math.floor(left / 864e5); const hh = Math.floor((left % 864e5) / 36e5);
-    return `<div class="hn-sec ch27"><h3>Weekly challenge · ${esc(k.ch[1])}</h3><p style="margin:0 0 8px"><b style="color:#ffd23f">How to get points:</b> ${esc(CHH[k.ch[0]] || k.ch[2])} <span class="muted small">Ends in ${d ? `${d}d ` : ''}${hh}h.</span></p>
+    return `<div class="hn-sec ch27" data-ch="${k.ch[0]}"><h3>Weekly challenge · ${esc(k.ch[1])}</h3><p style="margin:0 0 8px"><b style="color:#ffd23f">How to get points:</b> ${esc(CHH[k.ch[0]] || k.ch[2])} <span class="muted small">Ends in ${d ? `${d}d ` : ''}${hh}h.</span></p>${HN.call28 ? HN.call28.steps(k.ch[0]) : ''}
       <div class="ch27-tiles"><div><b>${big(score())}</b><small>Your points</small></div><div><b>${big(k.gs)}</b><small>Guild total</small></div><div><b>${k.rank ? `#${k.rank}` : '–'}</b><small>Guild place</small></div></div>${HN.focus27 ? HN.focus27.line(S().guild) : ''}
       ${k.ch[0] === 'speed' ? `<div class="ch27-run">${k.c.run.start && Date.now() - k.c.run.start < 600000 ? `<b>Run on: ${Math.ceil((600000 - (Date.now() - k.c.run.start)) / 60000)} min left · ${k.c.run.cur | 0} floors</b>` : `<span>Best run: ${k.c.run.best | 0} floors</span><button type="button" class="hn-btn gold" data-hn="ch27run">Start a 10-minute run</button>`}</div>` : ''}
       <div class="ch27-top">${k.tot.slice(0, 5).map((x, i) => `<div class="${x.g === S().guild ? 'me' : ''}"><span>${i + 1}. ${esc(gname(x.g))}</span><b>${big(x.s)}</b></div>`).join('') || '<p class="muted small" style="margin:0">No points yet this week. Be the first!</p>'}</div>
@@ -635,7 +637,7 @@
   V.guilds = (...a) => { let html = baseGuilds4(...a); try { if (!card) loadCard().catch(() => {}); const box = parse27(html); const byKey = new Map(SO.G.guilds.map((g) => [`${g.name} ${g.tag}`.toLowerCase(), g]));
     box.querySelectorAll('.g-row[data-gkey]').forEach((row) => { const g = byKey.get(row.dataset.gkey); if (!g) return; const nm = row.querySelector('.nm b'); if (nm) { nm.insertAdjacentHTML('afterend', plaqueRow(g.id)); if (card && card.gold === g.id) nm.classList.add('gold27'); } });
     html = out27(box); } catch (e) { /* */ } return html; };
-  HN.ch27 = { CH, chWeek, score, st4, board, result, claim, reset: () => { Object.keys(RES).forEach((k) => delete RES[k]); Object.keys(boards).forEach((k) => delete boards[k]); Object.keys(PLQ).forEach((k) => delete PLQ[k]); plqAt = 0; card = null; } };
+  HN.ch27 = { CH, CHH, CHW: () => CHW, C3, C3T, chOf, chOn: () => chOn(), now: now4, weekEnds, bump: bump4, send: sendEntry, card: () => card, chWeek, score, st4, board, result, claim, reset: () => { Object.keys(RES).forEach((k) => delete RES[k]); Object.keys(boards).forEach((k) => delete boards[k]); Object.keys(PLQ).forEach((k) => delete PLQ[k]); plqAt = 0; card = null; } };
 
   // ---------- stage 5: 30 guilds over the first month, and each guild's hall ----------
   // 22 more HoloNet guilds arrive in four waves from the 2.7 release (14, then 20, 25 and 30 guilds),
@@ -1533,6 +1535,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       else if (l.pr) { const col = /^#[0-9a-f]{3,8}$/i.test(l.pr.c || '') ? l.pr.c : '#ffd23f'; const note = l.pr.n ? (SO.SAFE.ok(String(l.pr.n)) ? String(l.pr.n) : '') : '';
         m.classList.add('pr27m'); p.className = 'pr27'; p.style.setProperty('--rc', col);
         p.innerHTML = `<span class="pr27-ey">🎖 ${l.pr.a ? 'Auto-promotion' : 'Promotion'}</span><b class="pr27-nm">${esc(Net.name(l.pr.u))}</b><span class="pr27-is">is now</span><em class="pr27-rk">${esc(l.pr.r)}</em>${note ? `<span class="pr27-note">“${esc(note)}”</span>` : ''}<span class="pr27-by">${l.pr.a ? 'promoted automatically · ' : `promoted by ${esc(Net.name(l.uid))} · `}${esc(SO.ago(l.ts))}</span>`; }
+      else if (HN.call28 && HN.call28.card(m, p, l, gid)) { /* the picture card */ }
       else { m.classList.add('rc27m'); p.className = 'rc27'; if (l.f === 'ch' || l.f === 'ev') { const isE = l.f === 'ev'; p.innerHTML = `<span class="rc27-ey">📢 Guild call</span><b class="rc27-t">${esc(l.t)}</b><span class="rc27-r">Focus: <b>${isE ? 'Guild event' : 'Weekly challenge'}</b> · ${esc(isE ? (EVK[l.ek] || { n: 'Guild event' }).n : chOf(Math.floor((l.ts - OFF) / WK))[1])}</span><button type="button" class="hn-btn gold" ${isE ? 'data-hn="gtab" data-t="home"' : 'data-ch27go'}>${isE ? 'See the event' : 'See the leaderboard'} ›</button><span class="pr27-by">${esc(Net.name(l.uid))} · ${esc(SO.ago(l.ts))}</span>`; }
       else { const g = SO.graidNow(); const fr = l.f === 'fleet' ? 'fleet' : l.f === 'ground' ? 'ground' : ''; const bd = fr && g && g[fr] && D.UNIT_MAP[g[fr].boss];
         let bp = ''; const pb = bd || (g && g.ground && D.UNIT_MAP[g.ground.boss]); try { bp = pb && root.Art && root.Art.unitArt ? root.Art.unitArt(pb) : ''; } catch (e) { bp = ''; } if (bp) p.classList.add('rc27p');
@@ -1757,7 +1760,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   document.addEventListener('click', (e) => { if (!(e.target.closest && e.target.closest('[data-ch27go]'))) return; HN.ui.go('leaders'); let n = 0; const t = setInterval(() => { const b = document.querySelector('[data-hn="lbtab"][data-k="guilds"]'); if (b) b.click(); if (b || ++n > 20) clearInterval(t); }, 100); });
   const canRally = (gid) => canPingAll(Net.me, gid) || HN.permX(Net.me, gid, 'rally');
   const RALLY_CD = 15 * 60000;
-  const rallyModal = (gid) => { let last = 0; try { last = +localStorage.getItem('swcg-rc27') || 0; } catch (e) { /* */ }
+  const rallyModal = (gid) => { if (HN.call28) return HN.call28.open(gid); let last = 0; try { last = +localStorage.getItem('swcg-rc27') || 0; } catch (e) { /* */ }
     const wait = last + RALLY_CD - Date.now(); if (wait > 0) return toast(`You can send another guild call in ${Math.ceil(wait / 60000)} min.`);
     const g = SO.graidNow(); let T = null; try { T = HN.graidTotals ? HN.graidTotals(gid) : null; } catch (e) { T = null; }
     const left = (f) => (T && T[f] ? Math.round((T[f].left / Math.max(1, T[f].pool)) * 100) : 100);
@@ -1794,6 +1797,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     pr: ['Congrats {n}! 🎉', 'Well earned, {n}', 'GG {n}, you deserve it', "Let's gooo {n}!", '{n} moving up 🔥', 'Big moves {n} 👏', 'Huge, {n}!'],
     prSelf: ['Thanks everyone! 🙏', "Thanks! I won't let you down", 'Appreciate it, crew 🫡'],
     rcc: ['On it, going for points', 'Challenge first then 💪', "In! Let's get first", 'Grinding it now', 'Logging in, give me a sec'],
+    rck: ['On it, queueing ranked now', 'Climbing right now 💪', 'Ranked it is, going in', "In! Let's rank up", 'Two wins off my next rank, perfect timing'],
     rce: ['On it!', 'Going for the event now', "In! Let's see who wins it", 'Count me in', 'Logging in, give me a sec'],
     rc: ['On my way! ⚔', 'Hitting the {f} front now', 'Online, attacking the {f} front', 'Squad ready, going in', "Let's take this thing down 💥", 'In! {f} front it is', 'Logging in, give me a sec'],
     lvl: ['Level {n}!! 🔥', "LET'S GO level {n}", "Guild's getting strong 💪", 'Level {n} already?! Nice', 'Worth every Beskar'],
@@ -1807,7 +1811,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     const push = (uid, t, ts) => { if (ts <= now) out.push({ g: gid, uid, t, ts: Math.round(ts) }); else if (!next || ts < next) next = ts; };
     { const e = gOf(gid).ev; if (e && e.bot && e.by && now - e.at < 2 * 864e5) out.push({ g: gid, uid: e.by, t: `started a guild event: ${(EVK[e.k] || {}).n || 'Event'}!`, ts: e.at, gx: { k: 'evs', ek: e.k, end: e.end, pz: e.pz } }); }
     for (const m of rawCards(gid)) { const r = rng27(h27(`${m.uid}:${m.ts}:re`));
-      if (m.rc) { if (m.f === 'ev' && m.ek === 'donate') continue; const cid = m.f === 'ch' ? chOf(Math.floor((m.ts - OFF) / WK))[0] : ''; const doing = cid && HN.chw27 && HN.chw27[cid] ? HN.chw27[cid][2] : ''; const RL = m.f === 'ch' ? (doing ? [`On it, ${doing}`, `Ok, ${doing} 💪`, `In! ${doing.charAt(0).toUpperCase()}${doing.slice(1)}`, ...LINES.rcc] : LINES.rcc) : m.f === 'ev' ? LINES.rce : LINES.rc; crew.forEach((u) => { const a = rcAnswer(u, m.ts); if (a.yes && a.k < 0.45) push(u, fill(RL[Math.floor(r() * RL.length)], { f: m.f === 'fleet' ? 'fleet' : 'ground' }), m.ts + a.delay - 20000); }); continue; }
+      if (m.rc) { if (m.f === 'ev' && m.ek === 'donate') continue; const cid = m.f === 'ch' ? chOf(Math.floor((m.ts - OFF) / WK))[0] : ''; const doing = cid && HN.chw27 && HN.chw27[cid] ? HN.chw27[cid][2] : ''; const RL = m.f === 'ch' ? (doing ? [`On it, ${doing}`, `Ok, ${doing} 💪`, `In! ${doing.charAt(0).toUpperCase()}${doing.slice(1)}`, ...LINES.rcc] : LINES.rcc) : m.f === 'ev' ? LINES.rce : m.f === 'rank' ? LINES.rck : LINES.rc; crew.forEach((u) => { const a = rcAnswer(u, m.ts); if (a.yes && a.k < 0.45) push(u, fill(RL[Math.floor(r() * RL.length)], { f: m.f === 'fleet' ? 'fleet' : 'ground' }), m.ts + a.delay - 20000); }); continue; }
       const kind = m.pr ? 'pr' : (m.gx && LINES[m.gx.k]) ? m.gx.k : null; if (!kind) continue;
       const who = crew.filter((u) => !(m.pr && u === m.pr.u)); const n = Math.min(who.length, 1 + Math.floor(r() * 3));
       const name = m.pr ? Net.name(m.pr.u) : m.gx && m.gx.u ? Net.name(m.gx.u) : '';
@@ -1832,7 +1836,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   // deal the most raid damage. The winner can be promoted automatically when it ends. One event at a time; it lives in
   // the guild doc (ev), so everyone sees the same board.
   const WEEK27 = 604800000;
-  const weekEnd = () => { let sh = 0; try { sh = (S().weekShift || 0) * WEEK27; } catch (e) { /* */ } return (HN.week() + 1) * WEEK27 - sh; };
+  const weekEnd = (k) => { if (k === 'raid' && HN.turns28 && HN.turns28.on()) return HN.turns28.raidOn() ? HN.turns28.ends() : 0; let sh = 0; try { sh = (S().weekShift || 0) * WEEK27; } catch (e) { /* */ } return (HN.week() + 1) * WEEK27 - sh; };
   const EVK = {
     duel: { i: '⚔', n: 'Beat me in a duel', d: (h) => `Beat ${h} in a friendly duel. Most wins takes it.`, u: 'wins', how: (h) => `Send ${h} a friendly duel and beat them. Every win is 1 point.` },
     donate: { i: '🪙', n: 'Top donor', d: () => 'Donate the most Beskar to the Vault.', u: 'Beskar', how: () => 'Open the Vault tab and donate Beskar. Every Beskar you give is 1 point.' },
@@ -1877,9 +1881,9 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     let k = 'duel'; let dur = 864e5; let pz = 'none'; let cur = ''; let amt = 0; let split = 'all'; let part = false; let custH = 0; const g = gOf(gid);
     const prizes = () => [['none', 'Bragging rights only']].concat((g.elders || []).length < SO.MAX_ELDERS ? [['elder', 'Promotion to Elder']] : []).concat(Object.keys(g.cr || {}).sort().map((rid) => [`cr:${rid}`, `Promotion to ${g.cr[rid].n}`]));
     const realDur = () => (dur === -1 ? Math.max(1, Math.min(168, custH | 0)) * 3600000 : dur);
-    const body = () => { const K = EVK[k]; const d = realDur(); const end = Math.min(Date.now() + d, K.week ? weekEnd() : Infinity); const cut = K.week && Date.now() + d > weekEnd(); const C = cur && CURS[cur];
+    const body = () => { const K = EVK[k]; const d = realDur(); const end = Math.min(Date.now() + d, K.week ? weekEnd(k) : Infinity); const cut = K.week && Date.now() + d > weekEnd(k); const C = cur && CURS[cur];
       return `<p class="eyebrow" style="margin:0">Guild event</p><h3 style="margin:2px 0 8px">Start a mini event</h3>
-      <div class="ev27-ks">${Object.entries(EVK).map(([x, v]) => `<button type="button" class="ev27-k ${x === k ? 'on' : ''}" data-ev27k="${x}"><i>${v.i}</i><b>${esc(v.n)}</b><small>${esc(v.d('me'))}</small></button>`).join('')}</div>
+      <div class="ev27-ks">${Object.entries(EVK).filter(([x]) => x !== 'raid' || weekEnd('raid') > Date.now()).map(([x, v]) => `<button type="button" class="ev27-k ${x === k ? 'on' : ''}" data-ev27k="${x}"><i>${v.i}</i><b>${esc(v.n)}</b><small>${esc(v.d('me'))}</small></button>`).join('')}</div>
       <p class="eyebrow ev27-l">How long</p><div class="ev27-ch">${EVD.map(([v, n]) => `<button type="button" class="${v === dur ? 'on' : ''}" data-ev27d="${v}">${n}</button>`).join('')}<button type="button" class="${dur === -1 ? 'on' : ''}" data-ev27d="-1">Custom</button></div>
       ${dur === -1 ? `<label class="ev27-cust">Hours ${root.Num27.box({ max: 168, min: 1, val: custH || 24, lb: 'Hours', at: 'data-ev27h' })}</label>` : ''}
       ${cut ? `<p class="muted small" style="margin:2px 0 0">Guild points and raid damage reset with the week, so this one ends with the week (${esc(left27(end - Date.now()))}).</p>` : ''}
@@ -1894,7 +1898,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     m.root.addEventListener('click', async (e) => { if (e.target.closest('[data-ev27part]')) { if (split === 'top3') { part = !part; redraw(); } return; }
       const t = e.target.closest('[data-ev27k],[data-ev27d],[data-ev27p],[data-ev27c],[data-ev27s]');
       if (t) { const d = t.dataset; if (d.ev27k) k = d.ev27k; if (d.ev27d) { dur = +d.ev27d; if (dur === -1 && !custH) custH = 24; } if (d.ev27p) pz = d.ev27p; if (d.ev27c != null) { cur = d.ev27c; amt = 0; } if (d.ev27s) { split = d.ev27s; if (split === 'all') part = false; } return redraw(); }
-      if (!e.target.closest('[data-ev27go]')) return; const K = EVK[k]; const at = Date.now(); const end = Math.min(at + realDur(), K.week ? weekEnd() : Infinity);
+      if (!e.target.closest('[data-ev27go]')) return; const K = EVK[k]; const at = Date.now(); const end = Math.min(at + realDur(), K.week ? weekEnd(k) : Infinity);
       if (end - at < 10 * 60000) return toast('The week ends too soon for this one. Pick another event or start it after the reset.');
       let rw = null; if (cur) { const C = CURS[cur]; if (!(amt >= 1)) return toast(`Pick how much ${C.n} goes in the pot.`); if (amt > C.max) return toast(`The most per event is ${fmt(C.max)} ${C.n}.`); if (amt > C.have()) return toast(`You only have ${fmt(C.have())} ${C.n}.`); rw = { cur, amt, split, ...(part && split === 'top3' ? { part: true } : {}) }; }
       if (rw && !(await UI.confirmBox(`Put ${fmt(rw.amt)} ${CURS[rw.cur].n} in the pot?`, 'It leaves your wallet now and is held until the event ends. Cancel the event early and you get it all back.', 'Start event'))) return;
@@ -1964,13 +1968,13 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   const botHost = async () => { try { const gid = SO.myGuildId(); if (!gid || !Net.ready || npcG(gid) || !runner(gid)) return; const g = gOf(gid); if (g.ev && !g.ev.done) return; if (g.ev && Date.now() - (g.ev.end || 0) < 12 * 3600000) return;
     const hosts = crewOf(gid).filter((u) => HN.permX(u, gid, 'event')); if (!hosts.length) return; const slot = Math.floor(Date.now() / (3 * 864e5)); const r = rng27(h27(`${gid}:${slot}:bothost`)); if (r() > 0.5) return;
     const at0 = slot * 3 * 864e5 + Math.floor(r() * 2 * 864e5); if (Date.now() < at0) return; if (g.ev && g.ev.at >= at0) return; const host = hosts[Math.floor(r() * hosts.length)];
-    const k = ['duel', 'points', 'raid'][Math.floor(r() * 3)]; const K = EVK[k]; const at = Date.now(); const end = Math.min(at + 864e5, K.week ? weekEnd() : Infinity); if (end - at < 3600000) return;
+    const k = ['duel', 'points', 'raid'][Math.floor(r() * 3)]; const K = EVK[k]; const at = Date.now(); const end = Math.min(at + 864e5, K.week ? weekEnd(k) : Infinity); if (end - at < 3600000) return;
     const ev = { k, by: host, at, end, pz: 'none', base: k === 'duel' ? {} : metric(gid, k), w: [], done: false, bot: true }; await SO.writeGuild(gid, { ev }); SO.rerender(); } catch (e) { /* */ } };
   ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (document.visibilityState !== 'hidden') botHost(); }, 120000); setTimeout(botHost, 15000);
   HN.botHost27 = botHost;
   setTimeout(() => { evTick(); gxTick(); }, 9000); ;(root.Perf && root.Perf.idle ? root.Perf.idle.bind(root.Perf) : setInterval)(() => { if (document.visibilityState !== 'hidden') { evTick(); gxTick(); } }, 30000);
   // Start an event with no prize pot, for when a pilot is asked to (js/botact27.js): 'ok', 'live', 'late' or 'fail'.
-  const evEnd = (k, ms) => Math.min(Date.now() + ms, EVK[k].week ? weekEnd() : Infinity);
+  const evEnd = (k, ms) => Math.min(Date.now() + ms, EVK[k].week ? weekEnd(k) : Infinity);
   const startEv = async (gid, k, ms) => { const K = EVK[k]; if (!K || !(SO.canManage(gid) || HN.permX(Net.me, gid, 'event'))) return 'fail'; if (liveEv(gid)) return 'live'; const at = Date.now(); const end = evEnd(k, ms); if (end - at < 10 * 60000) return 'late';
     if (!(await SO.writeGuild(gid, { ev: { k, by: Net.me, at, end, pz: 'none', base: k === 'duel' ? {} : metric(gid, k), w: [], done: false } }))) return 'fail';
     send27(`started a guild event: ${K.n}!`, { gx: { k: 'evs', ek: k, end, pz: 'none' }, e: 1 }, (x) => x.gx && x.gx.k === 'evs'); return 'ok'; };
@@ -2255,7 +2259,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     return { k, ...(k === 'raid' ? { f: /\bfleet|ships?\b/i.test(t) ? 'fleet' : /\bground|characters?\b/i.test(t) ? 'ground' : '' } : {}), ...(k === 'ev' ? { e: live.k, a: live.at } : {}), ...(at.length ? { u: at.slice(0, 4) } : {}) }; };
   const foDay = (ts) => Math.floor((ts - 6 * 3600000) / 864e5);
   // The calls that count: two a day for each thing.
-  const foList = (gid) => { const per = {}; const L = gOf(gid).fo; return (Array.isArray(L) ? L : []).filter((x) => x && typeof x.t === 'number' && /^(ch|raid|ev)$/.test(x.k)).slice(-30).sort((a, b) => a.t - b.t).filter((x) => { const d = `${x.k}:${foDay(x.t)}`; per[d] = (per[d] || 0) + 1; return per[d] <= 2; }); };
+  const foList = (gid) => { const per = {}; const L = gOf(gid).fo; return (Array.isArray(L) ? L : []).filter((x) => x && typeof x.t === 'number' && /^(ch|raid|ev|rank)$/.test(x.k)).slice(-30).sort((a, b) => a.t - b.t).filter((x) => { const d = `${x.k}:${foDay(x.t)}`; per[d] = (per[d] || 0) + 1; return per[d] <= 2; }); };
   // How far one pilot has got with a call: 0 before they start (1 to 6 minutes), 1 about 8 hours later.
   const foDone = (uid, x, now) => { if (x.u && !x.u.includes(uid)) return 0; const a = rcAnswer(uid, x.t); if (!a.yes) return 0; return Math.max(0, Math.min(1, 0.25 + (now - x.t - a.delay) / (8 * 3600000))) * (now < x.t + a.delay ? 0 : 1) * a.amt; };
   const foSum = (uid, gid, ok, now = Date.now()) => foList(gid).reduce((s, x) => (ok(x) ? s + foDone(uid, x, now) : s), 0);
@@ -2294,7 +2298,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     const all = ok.join(' . '); const got = Object.keys(TAC).filter((k) => TAC[k][1].test(all)); return got.filter((k) => !(k === 'fast' && got.length === 1)); };
   const annCalls = (gid, text) => { const seen = {}; return tacParts(text).filter((x) => !/\?$/.test(x)).map((x) => foRead(gid, `everyone ${x}`)).filter((x) => x && !seen[x.k] && (seen[x.k] = 1)); };
   const MAIN = { camp: ['boss'], endor: ['boss'], bosses: ['boss'], fleet: ['ship'], ults: ['ult'], raid: ['hit'], flawless: ['tank', 'heal'] };
-  const FIGHT = /^(camp|endor|bosses|fleet|ults|raid|flawless|arena|duels|under|bounty|speed|hands)$/;
+  const FIGHT = /^(camp|endor|bosses|fleet|ults|raid|flawless|arena|ranked|duels|under|bounty|speed|hands)$/;
   const tacRate = (c, k) => ((MAIN[c] || []).includes(k) ? 0.95 : k === 'grind' ? 0.45 : !FIGHT.test(c) || k === 'boss' || k === 'ship' ? 0 : k === 'hit' || k === 'first' ? 0.45 : 0.3);
   const tacList = (gid) => { const L = gOf(gid).fo; const per = {}; const seen = new Set(); return (Array.isArray(L) ? L : []).filter((x) => x && x.k === 'tac' && typeof x.t === 'number' && Array.isArray(x.s) && x.t <= Date.now() + 60000 && !seen.has(x.t) && seen.add(x.t)).slice(-30).sort((a, b) => a.t - b.t).filter((x) => { const d = foDay(x.t); per[d] = (per[d] || 0) + 1; return per[d] <= 3; }); };
   // The plan in force: this week's announcements, and one from the last two days of the week before.
@@ -2335,6 +2339,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
       if (s.length) [35, 190].forEach((min, i) => { const u = yes[(n + i) % Math.max(1, yes.length)]; const t = u && say(s[(i + 1) % s.length], 1); if (t) push(u, t, m.ts + (min + r() * min) * 60000); }); } };
   HN.tac27 = { read: tacRead, calls: annCalls, now: tacNow, plan: tacPlan, adopt: tacAdopt, has: annHas, replies: annReplies, text: tacText, list: tacList };
   const planLine = (gid) => { if (!gid || gid !== S().guild || !crewOf(gid).length) return ''; const L = tacText(gid); if (!L.length) return ''; const t = Object.values(tacNow(gid)); const crew = crewOf(gid); const on = crew.filter((u) => t.some((x) => { const a = rcAnswer(u, x); return a.yes && Date.now() > x + a.delay; })).length; return `<p class="small tac27"><b>Your pilots' plan:</b> ${L.map(esc).join(' · ')}. <span class="muted">${on} of ${crew.length} are playing to it.</span></p>`; };
+  HN.g28 = { EVK, liveEv, send27, canRally, canFocus, left27, RALLY_CD };
   HN.focus27 = { read: foRead, save: foSave, put: foPut, list: foList, sum: foSum, plan: tacPlan, line: planLine, rows: (w, real) => crewRows(w || chWeek(), real) };
   // ---------- 2.7: Explore guilds starts with a quick questionnaire ----------
   // Four taps (style, how often you play, size, skill) and it lines up the guilds that suit you and that you can join
@@ -2438,7 +2443,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
   // scored). The small switch opens under the tabs when you tap Guilds. The challenge loads only when it's opened.
   let lbcOpen = false; let lbG = 'ch';
   // Guilds opens on the weekly challenge whenever one is running; in a week without one, it's guild XP only.
-  const chOn = () => { try { return !!(CH.length && !HN.ch27.off && weekEnds(chWeek()) > now4()); } catch (e) { return false; } };
+  const chOn = () => { try { return !!(CH.length && !HN.ch27.off && chOf(chWeek())[0] !== 'none' && weekEnds(chWeek()) > now4()); } catch (e) { return false; } };
   if (CL.lbtab && !CL.lbtab.__ch) { const base = CL.lbtab; CL.lbtab = (b, ...a) => { if (b && b.dataset && b.dataset.k === 'guilds') lbG = 'ch'; return base(b, ...a); }; CL.lbtab.__ch = true; }
   // The prizes as pictures, drawn the first time they're opened.
   const prizes27 = () => { const wc = weekCard(); const wd = wc && D.UNIT_MAP[wc]; const A2 = root.Art || {}; const me = S().guild && SO.gmap.get(S().guild);

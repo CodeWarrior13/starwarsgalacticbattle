@@ -36,13 +36,15 @@
   function row(frame) {
     if (!(frame in NEED)) return ''; const l = list(frame); const cur = pick(frame); const n = label(SO().seasonNo());
     const btn = (v, t) => `<button type="button" role="radio" aria-checked="${v === cur}" class="${v === cur ? 'on' : ''}" data-mk27="${frame}" data-n="${v}">${t}</button>`;
-    return `<div class="mk27r" data-mk27row="${frame}"><b>Season mark</b>${l.length ? `<div role="radiogroup" aria-label="Season mark">${btn(0, 'None')}${l.map((v) => btn(v, `S${v}`)).join('')}</div><small>${l.includes(n) ? 'Every season you get this far, you earn another.' : `Reach ${LG[frame]} this season to earn S${n}.`}</small>` : `<small>Reach ${LG[frame]} this season and this frame earns S${n}.</small>`}</div>`;
+    return `<div class="mk27r" data-mk27row="${frame}"><b>Season mark</b>${l.length ? `<div role="radiogroup" aria-label="Season mark">${btn(0, 'None')}${l.map((v) => btn(v, `S${v}`)).join('')}</div><small>${l.includes(n) ? 'Every frame that earned that season changes with it.' : `Reach ${LG[frame]} this season to earn S${n}.`}</small>` : `<small>Reach ${LG[frame]} this season and this frame earns S${n}.</small>`}</div>`;
   }
   let pub = 0;
   function set(frame, n) {
-    const s = soc(); if (!s) return; (s.fs || (s.fs = {}))[frame] = n; HN().save();
-    document.querySelectorAll(`g[data-mk="${frame}"]`).forEach((g) => { g.style.display = n ? '' : 'none'; if (n) g.querySelector('text').textContent = `S${n}`; });
-    document.querySelectorAll(`[data-mk27row="${frame}"]`).forEach((r) => { r.outerHTML = row(frame); });
+    const s = soc(); if (!s) return; const all = s.fs || (s.fs = {}); const ch = [];
+    // One choice for every frame: each one that earned that season changes with it, the others keep what they have.
+    for (const f in NEED) { const l = list(f); if (f === frame || (n ? l.includes(n) : l.length)) { all[f] = n; ch.push(f); } } HN().save();
+    ch.forEach((f) => { document.querySelectorAll(`g[data-mk="${f}"]`).forEach((g) => { g.style.display = n ? '' : 'none'; if (n) g.querySelector('text').textContent = `S${n}`; }); });
+    document.querySelectorAll('[data-mk27row]').forEach((r) => { r.outerHTML = row(r.dataset.mk27row); });
     if (root.Sound) root.Sound.play('click'); clearTimeout(pub); pub = setTimeout(() => { try { HN().Net.publish(); } catch (e) { /* offline */ } }, 1500);
   }
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-mk27]'); if (!b) return; const f = b.dataset.mk27; const n = b.dataset.n; set(f, +n); const q = document.querySelector(`[data-mk27="${f}"][data-n="${n}"]`); if (q) q.focus({ preventScroll: true }); });

@@ -3522,7 +3522,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       : `<div class="promo"><b>New league: ${esc(x.league.toUpperCase())}</b><div>${A.TIER[x.puck].label} bounty puck added to your rewards${x.cards.length ? ` · ${x.cards.map((c) => `${esc(D.UNIT_MAP[c.id].name)}${c.isNew ? ' (new!)' : ''}`).join(', ')}` : ''}</div></div>`)).join('');
     const m = openModal(`<div class="hn-result"><div class="result-title ${won ? 'win' : 'lose'}">${won ? 'VICTORY' : 'DEFEAT'}</div>
       <div class="big-num" style="color:${res.delta >= 0 ? '#7af0a0' : '#ff7a7a'}">${res.delta >= 0 ? '+' : ''}${res.delta} rating</div>
-      <div class="rows"><div><span>Rating</span><b>${fmt(S().rating)} · ${esc(res.after.name)}</b></div>${won ? `<div><span>Beskar${res.streakBefore ? ` (streak +${Math.min(5, res.streakBefore) * 5}%)` : ''}</span><b>${bes(res.beskar)}</b></div>` : ''}<div><span>Win streak</span><b>${res.streak}</b></div></div>
+      <div class="rows"><div><span>Rating</span><b>${fmt(S().rating)} · ${esc(res.after.name)}</b></div>${won ? `<div><span>Beskar${res.streakBefore ? ` (streak +${Math.min(5, res.streakBefore) * 5}%)` : ''}</span><b>${bes(res.beskar)}</b></div>` : ''}<div><span>Win streak</span><b>${res.streak}</b></div>${res.ch28 ? `<div><span>Guild challenge</span><b>+${res.ch28}</b></div>` : ''}</div>
       ${promo ? `<div class="hn-promos">${promo}</div>` : ''}
       <div class="modal-actions"><button type="button" class="btn" data-r="hub">HoloNet</button><button type="button" class="btn btn-primary" data-r="again">Next opponent</button></div></div>`, { small: true, dismissable: false, cls: 'result-modal' });
     m.root.addEventListener('click', (e) => {
@@ -6044,7 +6044,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   for (const g of GRAIDS) for (const f of ['ground', 'fleet']) g[f].slots = g[f].slots.map((id) => (D.UNIT_MAP[id] ? id : (f === 'fleet' ? 'tie_fighter' : 'stormtrooper')));
   // Update 2.2: guild raid fronts get the same toughening as weekly raids.
   for (const g of GRAIDS) for (const f of ['ground', 'fleet']) HN.toughPool(g[f]);
-  const graidNow = () => GRAIDS[week() % GRAIDS.length];
+  // When raids and guild challenges take turns (js/guild28.js, off until it is switched on), the raid runs on the challenge's week.
+  const T28 = () => { const t = root.HN && root.HN.turns28; return t && t.on() ? t : null; };
+  const gwk = () => { const t = T28(); return t ? t.wk() : week(); };
+  const graidNow = () => { const t = T28(); return GRAIDS[(t ? t.raidNo() : week()) % GRAIDS.length]; };
 
   // Guild raid mechanics on top of the raid engine hooks.
   const BP = root.Battle.prototype;
@@ -6125,7 +6128,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (!h.prof) h.prof = { tag: '', av: '', frame: 'recruit', feat: [] };
     if (!h.soc) h.soc = { gp: 0, gpw: week(), gpl: 0, gr: { w: week(), b: '', d: 0, f: 0, claimed: false }, guildClaims: {}, guildLvl: 0, frames: ['recruit'], season: seasonNo(), sBest: h.rating, seasonsDone: 0 };
     if (h.soc.gpw !== week()) { h.soc.gpw = week(); h.soc.gp = 0; h.soc.guildClaims = {}; }
-    if (!h.soc.gr || h.soc.gr.w !== week()) h.soc.gr = { w: week(), b: graidNow().id, d: 0, f: 0, claimed: false };
+    if (!h.soc.gr || h.soc.gr.w !== gwk()) h.soc.gr = { w: gwk(), b: graidNow().id, d: 0, f: 0, claimed: false };
     return h;
   };
   // Guild points (War Banners upgrade adds a share on top).
@@ -7316,7 +7319,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const row = NPC_ROWS.get(uid);
     if (!row || !graidNow) return null;
     const g = graidNow();
-    const wk = week();
+    const wk = gwk(); const t28 = T28(); if (t28 && !t28.raidOn()) return { w: wk, b: g.id, d: 0, f: 0 };
     const crew = npcCrew(row.guild);
     const pace = npcPace(row.guild, wk);
     const w = crew.map((u) => 0.4 + HN.rng(hashS(u) + wk * 7)() * 1.2);
@@ -7324,7 +7327,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     let mine = w[crew.indexOf(uid)] / tot;
     // In a real guild they do a little under their share, so the real players' hits decide it.
     if (row.rg) mine *= (crew.length / Math.max(crew.length, membersOf(row.guild).length)) * (row.plus ? 1.15 : 0.8);
-    const days = weekFrac() * 7;
+    const days = (t28 ? t28.frac() : weekFrac()) * 7;
     const F = (k) => Math.min(1.03, pace * k * Math.pow(days / 5.2, 1.15));
     return { w: wk, b: g.id, d: Math.round(gpool(g, 'ground', row.guild) * F(1) * mine), f: Math.round(gpool(g, 'fleet', row.guild) * F(0.93) * mine) };
   }
@@ -8103,7 +8106,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       if (uid === Net.me || uid === 'me') gr = P2().soc.gr;
       else if (NPC_ROWS.has(uid)) { gr = npcRaid(uid); if (gr && HN.rallyBoost) { try { gr = HN.rallyBoost(uid, gid, gr) || gr; } catch (e) { /* keep */ } } }
       else { const a = Net.arena.find((x) => x.uid === uid); gr = a && a.gr; }
-      if (!gr || gr.w !== week() || gr.b !== g.id) continue;
+      if (!gr || gr.w !== gwk() || gr.b !== g.id) continue;
       if (gr.d) { out.ground.dealt += gr.d; out.ground.rows.push({ uid, dmg: gr.d }); }
       if (gr.f) { out.fleet.dealt += gr.f; out.fleet.rows.push({ uid, dmg: gr.f }); }
     }
@@ -8130,6 +8133,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   function startGuildRaid(front) {
     const gid = myGuildId();
     if (!gid) return;
+    if (T28() && !T28().raidOn()) return toast(T28().shutLine());
     const g = graidNow();
     const F = g[front];
     const t = graidTotals(gid)[front];
@@ -8505,6 +8509,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       <small>${t.total} vote${t.total === 1 ? '' : 's'} · ${ago(l.ts)}${t.mineV < 0 ? ' · tap to vote' : ''}</small></div></div>`;
   };
   GP.raid = (gid) => {
+    if (T28() && !T28().raidOn()) return T28().shut(gid);
     const g = graidNow();
     const t = graidTotals(gid);
     const h = P2();
@@ -8524,8 +8529,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
           ${T.rows.length ? `<div class="hn-board" style="margin-top:8px">${T.rows.slice(0, 5).map((r, i) => `<div class="${r.uid === Net.me ? 'me' : ''}"><span>${i + 1}. ${esc(Net.name(r.uid))}</span><b>${fmt(r.dmg)}</b></div>`).join('')}</div>` : ''}
         </div></div>`;
     };
-    return `<p class="muted" style="margin:0">${esc(g.name)} · new target every week. Your whole guild shares these health bars. Clear <b>both</b> fronts to beat the raid: your ground squad hits the ground front, your fleet hits the fleet front, and a guildmate's squad fights beside you.</p>
-      ${t.fallen ? `<div class="hn-free"><span class="grow"><b>Raid beaten!</b> ${h.soc.gr.claimed ? 'Rewards claimed. A new target arrives next week.' : (h.soc.gr.d + h.soc.gr.f) ? 'You helped: 800 Beskar, a High-value puck, 50 guild points and a 1% shot at the Dark Trooper.' : 'You didn\'t land a hit this week.'}</span>${!h.soc.gr.claimed && (h.soc.gr.d + h.soc.gr.f) ? '<button type="button" class="hn-btn gold" data-hn="gclaim" data-k="raid">Claim</button>' : ''}</div>` : ''}
+    return `<p class="muted" style="margin:0">${esc(g.name)} · ${T28() ? 'open this week' : 'new target every week'}. Your whole guild shares these health bars. Clear <b>both</b> fronts to beat the raid: your ground squad hits the ground front, your fleet hits the fleet front, and a guildmate's squad fights beside you.</p>
+      ${t.fallen ? `<div class="hn-free"><span class="grow"><b>Raid beaten!</b> ${h.soc.gr.claimed ? (T28() ? 'Rewards claimed. Next week is the guild challenge.' : 'Rewards claimed. A new target arrives next week.') : (h.soc.gr.d + h.soc.gr.f) ? 'You helped: 800 Beskar, a High-value puck, 50 guild points and a 1% shot at the Dark Trooper.' : 'You didn\'t land a hit this week.'}</span>${!h.soc.gr.claimed && (h.soc.gr.d + h.soc.gr.f) ? '<button type="button" class="hn-btn gold" data-hn="gclaim" data-k="raid">Claim</button>' : ''}</div>` : ''}
       ${front('ground', 'character')}${front('fleet', 'ship')}
       <div class="hn-sec"><h3>Squads</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="hn-btn ghost" data-hn="pick" data-kind="character" data-raid="1">Edit raid squad</button><button type="button" class="hn-btn ghost" data-hn="pick" data-kind="ship" data-raid="1">Edit raid fleet</button></div></div>`;
   };
@@ -8594,7 +8599,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   V.graid = () => {
     const gid = myGuildId();
     if (!gid) return V.guild();
-    return `${HN.ui.head('GUILD RAID', `${esc(graidNow().name)} · new target every week`, true)}${GP.raid(gid)}`;
+    return `${HN.ui.head('GUILD RAID', `${esc(graidNow().name)} · ${T28() ? 'every other week' : 'new target every week'}`, true)}${GP.raid(gid)}`;
   };
 
   // Leagues page: divisions, the current season, rewards and frames.
@@ -9566,7 +9571,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
       <h3 class="hv-h">Together</h3>
       <div class="hn-tiles">
         <button type="button" class="hn-tile" data-hn="raid" style="border-color:${r.color}"><div class="bg">${art(r.id)}</div><em>Community raid</em><b>${esc(r.name)}</b>${(() => { const pc = t.pool ? Math.max(0, Math.min(100, (t.left / t.pool) * 100)) : 0; return `<span class="hp2-tile ${t.fallen ? 'down' : ''}"><span class="hn-hp"><i style="width:${pc}%"></i></span><b>${t.fallen ? 'Defeated' : `${Math.max(1, Math.ceil(pc))}%`}</b></span>`; })()}</button>
-        <button type="button" class="hn-tile hv-guild ${g && gt.fallen && !SO.P2().soc.gr.claimed ? 'dot' : ''}" data-hn="guild" style="--gc:${g ? g.color : '#5fd8ff'}"><div class="bg${g && SO.gban(g) ? ' gb-host' : ''}">${g ? `${SO.gban(g, 'tile')}<div class="hv-gemb">${SO.emblem(g, 120)}</div>` : art('bo_katan')}</div><em>${g ? `Guild · level ${SO.guildLevel(gid).lv} · ${SO.membersOf(gid).length} members` : 'Guilds'}</em><b>${g ? esc(g.name) : 'Join a Guild'}</b><span>${g ? (gt.fallen ? 'Guild raid beaten!' : `Guild raid: ${esc(SO.graidNow().name)}`) : 'Guild chat, guild raids and weekly rewards.'}</span></button>
+        <button type="button" class="hn-tile hv-guild ${g && gt.fallen && !SO.P2().soc.gr.claimed ? 'dot' : ''}" data-hn="guild" style="--gc:${g ? g.color : '#5fd8ff'}"><div class="bg${g && SO.gban(g) ? ' gb-host' : ''}">${g ? `${SO.gban(g, 'tile')}<div class="hv-gemb">${SO.emblem(g, 120)}</div>` : art('bo_katan')}</div><em>${g ? `Guild · level ${SO.guildLevel(gid).lv} · ${SO.membersOf(gid).length} members` : 'Guilds'}</em><b>${g ? esc(g.name) : 'Join a Guild'}</b><span>${g ? (gt.fallen ? 'Guild raid beaten!' : HN.turns28 && HN.turns28.on() && !HN.turns28.raidOn() ? esc(`Guild challenge: ${HN.turns28.ch()[1]}`) : `Guild raid: ${esc(SO.graidNow().name)}`) : 'Guild chat, guild raids and weekly rewards.'}</span></button>
       </div>
       <h3 class="hv-h">More</h3>
       <div class="hn-mini-tiles">
@@ -10231,7 +10236,7 @@ body.perf-on .gb > i { animation-duration: 12s !important; }
   const raidLine = (gid) => {
     const t = SO.graidTotals(gid);
     const g = SO.graidNow();
-    return `<button type="button" class="g-raidline" data-hn="gtab" data-t="raid" style="--rc:${g.color}"><span><small>GUILD RAID</small><b>${esc(g.name)}</b></span><span class="bars"><u><i style="width:${t.fallen ? 0 : (t.ground.left / t.ground.pool) * 100}%"></i></u><u><i style="width:${t.fallen ? 0 : (t.fleet.left / t.fleet.pool) * 100}%"></i></u></span><em>${t.fallen ? 'Beaten!' : 'Attack ›'}</em></button>`;
+    return `<button type="button" class="g-raidline" data-hn="gtab" data-t="raid" style="--rc:${g.color}"><span><small>GUILD RAID</small><b>${esc(g.name)}</b></span><span class="bars"><u><i style="width:${t.fallen ? 0 : (t.ground.left / t.ground.pool) * 100}%"></i></u><u><i style="width:${t.fallen ? 0 : (t.fleet.left / t.fleet.pool) * 100}%"></i></u></span><em>${t.fallen ? 'Beaten!' : HN.turns28 && HN.turns28.on() && !HN.turns28.raidOn() ? 'Next week ›' : 'Attack ›'}</em></button>`;
   };
   // Who leads, and what happens if they go quiet.
   const leadLine = (gid) => {
