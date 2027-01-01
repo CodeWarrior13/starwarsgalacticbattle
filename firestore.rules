@@ -182,6 +182,45 @@ service cloud.firestore {
         }
       }
 
+      // A ranked, raid or friendly battle others may watch. Only the friends and guildmates on the list can read it, or everyone for a pilot in the top 100.
+      match /shows/{host} {
+        function seen(d) { return signedIn() && (me() == host || me() in d.see || d.top > 0); }
+        function show() { return get(/databases/$(database)/documents/hn/$(env)/shows/$(host)).data; }
+        function showOk() {
+          return data().keys().hasOnly(['live', 'k', 'kind', 'pl', 'top', 'see', 'a', 'b', 'sq'])
+            && data().live is int && data().live >= 0 && data().live <= nowMs() + 3600000
+            && data().k in ['arena', 'place', 'raid', 'graid', 'botfr'] && data().kind in ['character', 'ship']
+            && data().pl is string && data().pl.size() <= 40 && data().top is int && data().top >= 0 && data().top <= 100
+            && data().see is list && data().see.size() <= 120
+            && data().a is map && data().a.size() <= 10 && data().a.n is string && data().a.n.size() <= 16
+            && data().b is string && data().b.size() <= 16 && data().sq is string && data().sq.size() <= 6000;
+        }
+        allow get: if resource == null ? signedIn() : seen(resource.data);
+        allow list: if seen(resource.data) && request.query.limit <= 20;
+        allow create, update: if isMe(host) && showOk();
+        allow delete: if isMe(host);
+        // The last few turns. One document, written over while somebody is watching.
+        match /tv/{id} {
+          allow read: if seen(show());
+          allow write: if isMe(host) && id == 'now' && data().keys().hasOnly(['q', 't', 'd']) && data().q is int
+            && data().t is int && data().t <= nowMs() + 3600000 && data().d is string && data().d.size() <= 60000;
+        }
+        match /watch/{uid} {
+          function cheerOk() {
+            return data().keys().hasOnly(['n', 'k', 'c', 's', 't'])
+              && data().n is string && data().n.size() <= 16
+              && data().k in ['', 'roar', 'yoda', 'beep', 'shot', 'vader', 'trap', 'grogu', 'leia', 'obi', 'palp', 'way', 'gold']
+              && data().c is int && data().c >= 0 && data().c <= 4102444800 && data().s in ['a', 'b']
+              && data().t is int && data().t >= nowMs() - 86400000 && data().t <= nowMs() + 86400000;
+          }
+          allow get: if signedIn() && (isMe(uid) || isMe(host));
+          allow list: if isMe(host) && request.query.limit <= 20;
+          allow create: if isMe(uid) && cheerOk() && uid != host && seen(show()) && show().live > 0;
+          allow update: if isMe(uid) && cheerOk() && data().c > resource.data.c && data().t >= resource.data.t + 900 && seen(show()) && show().live > 0;
+          allow delete: if isMe(uid) || isMe(host);
+        }
+      }
+
       function lead(gid) { return resource.data.get('lead', gid); }
       function leadSeen() { return resource.data.get('leadSeen', resource.data.get('created', 0)); }
       function isLead(gid) { return me() == lead(gid); }

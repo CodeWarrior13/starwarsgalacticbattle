@@ -431,6 +431,49 @@ await t('crowd: no limit', getDocs(collection(x, `${H}/duels/d1/watch`)), false)
 await t('duel ends', U(x, 'duels/d1', { live: 0 }), true);
 await t('watch: closed after the end', getDoc(doc(z, `${H}/duels/d1/moves/x_move_1`)), false);
 await t('watch: leave', deleteDoc(doc(z, `${H}/duels/d1/watch/zed`)), true);
+// ---------- watching ranked, raid and friendly battles ----------
+{
+  const show = (o = {}) => ({ live: now, k: 'arena', kind: 'character', pl: 'geonosis', top: 0, see: ['zed', 'bob'], a: side(), b: 'Rival', sq: '[[],[]]', ...o });
+  const SH = (c, id, d) => setDoc(doc(c, `${H}/shows/${id}`), d);
+  const ho = as('hosty'); const ze = as('zed'); const st = as('stranger9');
+  const tv = (o = {}) => ({ q: 1, t: now, d: '[]', ...o });
+  await t('show: start', SH(ho, 'hosty', show()), true);
+  await t('show: for somebody else', SH(ze, 'hosty', show()), false);
+  await t('show: campaign', SH(ho, 'hosty', show({ k: 'campaign' })), false);
+  await t('show: extra field', SH(ho, 'hosty', show({ hack: 1 })), false);
+  await t('show: 121 on the list', SH(ho, 'hosty', show({ see: Array.from({ length: 121 }, (_, i) => `u${i}`) })), false);
+  await t('show: far in the future', SH(ho, 'hosty', show({ live: now + DAY })), false);
+  await t('show: friend opens it', getDoc(doc(ze, `${H}/shows/hosty`)), true);
+  await t('show: stranger opens it', getDoc(doc(st, `${H}/shows/hosty`)), false);
+  await t('show: signed out', getDoc(doc(anon, `${H}/shows/hosty`)), false);
+  await t('show: my friends list', getDocs(query(collection(ze, `${H}/shows`), where('see', 'array-contains', 'zed'), limit(20))), true);
+  await t('show: someone else\'s list', getDocs(query(collection(st, `${H}/shows`), where('see', 'array-contains', 'zed'), limit(20))), false);
+  await t('show: everything', getDocs(query(collection(st, `${H}/shows`), limit(20))), false);
+  await t('show: no limit', getDocs(query(collection(ze, `${H}/shows`), where('see', 'array-contains', 'zed'))), false);
+  await t('show: top players, anyone', getDocs(query(collection(st, `${H}/shows`), where('top', '>', 0), orderBy('top'), limit(5))), true);
+  await t('show tv: host writes', setDoc(doc(ho, `${H}/shows/hosty/tv/now`), tv()), true);
+  await t('show tv: another document', setDoc(doc(ho, `${H}/shows/hosty/tv/x`), tv()), false);
+  await t('show tv: too big', setDoc(doc(ho, `${H}/shows/hosty/tv/now`), tv({ d: 'x'.repeat(60001) })), false);
+  await t('show tv: friend writes', setDoc(doc(ze, `${H}/shows/hosty/tv/now`), tv()), false);
+  await t('show tv: friend reads', getDoc(doc(ze, `${H}/shows/hosty/tv/now`)), true);
+  await t('show tv: stranger reads', getDoc(doc(st, `${H}/shows/hosty/tv/now`)), false);
+  const sec = Math.floor(now / 1000);
+  await t('show watch: friend arrives', W(ze, 'shows/hosty/watch/zed', cheer({ c: sec, t: now - 5000 })), true);
+  await t('show watch: stranger', W(st, 'shows/hosty/watch/stranger9', cheer({ c: sec })), false);
+  await t('show watch: as someone else', W(ze, 'shows/hosty/watch/bob', cheer({ c: sec })), false);
+  await t('show watch: host watches', W(ho, 'shows/hosty/watch/hosty', cheer({ c: sec })), false);
+  await t('show watch: cheer', W(ze, 'shows/hosty/watch/zed', cheer({ k: 'yoda', c: sec + 1, t: now - 3000 })), true);
+  await t('show watch: cheer too soon', W(ze, 'shows/hosty/watch/zed', cheer({ k: 'yoda', c: sec + 2, t: now - 2900 })), false);
+  await t('show watch: made-up cheer', W(ze, 'shows/hosty/watch/zed', cheer({ k: 'rude', c: sec + 3, t: now })), false);
+  await t('show watch: good game is for players', W(ze, 'shows/hosty/watch/zed', cheer({ k: 'gg', c: sec + 3, t: now })), false);
+  await t('show watch: host lists', getDocs(query(collection(ho, `${H}/shows/hosty/watch`), limit(20))), true);
+  await t('show watch: friend lists', getDocs(query(collection(ze, `${H}/shows/hosty/watch`), limit(20))), false);
+  await t('show watch: leave', deleteDoc(doc(ze, `${H}/shows/hosty/watch/zed`)), true);
+  await t('show: a top 100 pilot', SH(ho, 'hosty', show({ top: 12, see: [] })), true);
+  await t('show: stranger opens a top pilot', getDoc(doc(st, `${H}/shows/hosty/tv/now`)), true);
+  await t('show: ends', U(ho, 'shows/hosty', { live: 0 }), true);
+  await t('show watch: after the end', W(st, 'shows/hosty/watch/stranger9', cheer({ c: sec })), false);
+}
 // ---------- fleet rank and favourites on the board ----------
 const SW = 745;
 await t('board with fleet rank', W(z, 'arena/zed', { ...AR, flr: 1500, fls: SW * 100000 + 1500, fav: 'luke', fvf: 'x_wing', gm: '' }), true);

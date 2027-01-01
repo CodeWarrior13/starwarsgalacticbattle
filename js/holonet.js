@@ -4633,7 +4633,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (M.gone) clearTimeout(M.gone);
     if (HN.duelChat) HN.duelChat.detach();
     if (HN.watch28 && HN.watch28.unhost) HN.watch28.unhost(M);
-    setTimeout(() => M.room.leave().catch(() => {}), 2500);
+    setTimeout(() => M.room.leave().catch(() => {}), HN.watch28 ? 20000 : 2500); // a little time to say good game
     if (Duel.match === M) Duel.match = null;
     setPresence();
   }
