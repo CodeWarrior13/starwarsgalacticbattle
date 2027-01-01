@@ -585,8 +585,8 @@
     h.chClaim27 = w; HN.save();
     if (!mine || !(mine.s >= 1)) return;
     const place = (res.top || []).findIndex((x) => x.g === mine.g) + 1;
-    const P = root.Player; let bes = 500, ky = 50; const got = ['500 Beskar', '50 Kyber'];
-    if (place && place <= 3) { bes += 2000; ky += 100; got.push('2,000 Beskar', '100 Kyber', 'the Beskar Signet plaque for your guild'); }
+    const P = root.Player; const X = HN.turns28 && HN.turns28.on(w) ? 1.5 : 1; /* half again with the ranks update */ let bes = 500 * X, ky = 50 * X; const got = [`${fmt(bes)} Beskar`, `${ky} Kyber`];
+    if (place && place <= 3) { bes += 2000 * X; ky += 100 * X; got.push(`${fmt(2000 * X)} Beskar`, `${100 * X} Kyber`, 'the Beskar Signet plaque for your guild'); }
     if (place && place <= 2) { got.push('a Holocron crate', 'the Kyber Star plaque'); try { const r = P.openPack('holocron', null, { free: true }); if (r && UI.packReveal) setTimeout(() => UI.packReveal(r, 'holocron'), 1200); } catch (e) { /* */ } }
     if (place === 1) { const id = weekCard(); if (id) { P.state.units[id].shards = (P.state.units[id].shards | 0) + 40; got.push(`40 ${D.UNIT_MAP[id].name} shards`); } got.push("the Hero's Medal plaque", 'a gold guild name all week'); }
     h.beskar = (h.beskar | 0) + bes; P.state.crystals = (P.state.crystals | 0) + ky; P.save(); HN.save();
@@ -613,6 +613,7 @@
       <p class="muted small chp27-f">${more > 0 ? `And ${more} more. ` : ''}${W.rows.length ? `${W.rows.length} ${W.rows.length === 1 ? 'pilot' : 'pilots'} scored, ${big(W.sum)} points in all.` : ''}${idle ? ` ${idle} ${idle === 1 ? "hasn't" : "haven't"} scored yet.` : ''}</p></div>`; };
   HN.chWho27 = chWho;
   const gname = (g) => { const x = SO.gmap.get(g); return x ? `[${x.tag}] ${x.name}` : 'A guild'; };
+  const pay28 = (n) => fmt(HN.turns28 && HN.turns28.on(chWeek()) ? n * 1.5 : n);
   const chCard = () => { if (HN.turns28 && HN.turns28.on() && !chOn()) return '';
     if (cardOld()) { loadCard().catch(() => {}); if (!card) return '<div class="hn-sec ch27"><h3>Weekly challenge</h3><p class="muted small">Loading…</p></div>'; }
     const k = card; const left = weekEnds(k.w) - now4(); const d = Math.floor(left / 864e5); const hh = Math.floor((left % 864e5) / 36e5);
@@ -620,7 +621,7 @@
       <div class="ch27-tiles"><div><b>${big(score())}</b><small>Your points</small></div><div><b>${big(k.gs)}</b><small>Guild total</small></div><div><b>${k.rank ? `#${k.rank}` : '–'}</b><small>Guild place</small></div></div>${HN.focus27 ? HN.focus27.line(S().guild) : ''}
       ${k.ch[0] === 'speed' ? `<div class="ch27-run">${k.c.run.start && Date.now() - k.c.run.start < 600000 ? `<b>Run on: ${Math.ceil((600000 - (Date.now() - k.c.run.start)) / 60000)} min left · ${k.c.run.cur | 0} floors</b>` : `<span>Best run: ${k.c.run.best | 0} floors</span><button type="button" class="hn-btn gold" data-hn="ch27run">Start a 10-minute run</button>`}</div>` : ''}
       <div class="ch27-top">${k.tot.slice(0, 5).map((x, i) => `<div class="${x.g === S().guild ? 'me' : ''}"><span>${i + 1}. ${esc(gname(x.g))}</span><b>${big(x.s)}</b></div>`).join('') || '<p class="muted small" style="margin:0">No points yet this week. Be the first!</p>'}</div>
-      <p class="muted small" style="margin:6px 0 0">Score 1+ point: 500 Beskar and 50 Kyber. Top 3 guilds earn plaques, more Beskar and Kyber, crates, and 1st place gets a gold guild name for a week.</p>
+      <p class="muted small" style="margin:6px 0 0">Score 1+ point: ${pay28(500)} Beskar and ${pay28(50)} Kyber. Top 3 guilds earn plaques, more Beskar and Kyber, crates, and 1st place gets a gold guild name for a week.</p>
       <button type="button" class="hn-btn" data-hn="ch27lb">Pilot leaderboard</button></div>`;
   };
   CL.ch27run = () => { const c = st4(); c.run.start = Date.now(); c.run.cur = 0; HN.save(); toast('Speed Run started: clear as many tower floors as you can in 10 minutes.'); try { UI.App.ui.hubMode = 'tower'; UI.App.go('home'); } catch (e) { SO.rerender(); } };
@@ -2452,7 +2453,7 @@ button.rv27-go{cursor:pointer;min-height:32px}button.rv27-go:hover,button.rv27-g
     const SHARDS = '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#5a3208" stroke-width="1.4" stroke-linejoin="round"><path d="M12 13L30 8 33 26 20 33 11 29Z" fill="#ffcf4a"/><path d="M34 7L50 6 54 22 41 29 37 26Z" fill="#ffa83a"/><path d="M12 34L20 37 34 30 37 42 27 55 15 54Z" fill="#ff8a3d"/><path d="M41 33L55 27 54 50 42 58 31 55 41 43Z" fill="#ffcf4a"/></g><path d="M16 17L28 13 30 24 20 29 15 27Z" fill="#4a2a78"/><path d="M38 11L47 10 50 20 41 25 40 24Z" fill="#6a3a9a"/><path d="M16 39L21 41 31 35 33 41 25 51 18 50Z" fill="#6a3a9a"/><path d="M45 36L51 33 50 48 42 53 37 52 45 44Z" fill="#4a2a78"/><path d="M12 13L30 8 30.6 11 13 16ZM34 7L50 6 50.6 9 35 10Z" fill="#fff" opacity=".45"/><path d="M57 9l1.2 3 3 1.2-3 1.2L57 17.400l-1.200-3-3-1.200 3-1.200ZM7 42l1 2.400 2.400 1-2.400 1L7 49l-1-2.600L3.600 45.400l2.400-1Z" fill="#fff6d8"/></svg>';
     const shard = [SHARDS, `×40 ${wd ? esc(wd.name) : 'card'} shards`, 'For the card of the week']; const crate = [A2.crateArt ? A2.crateArt('holocron') : '', 'Holocron crate', 'Open it straight away'];
     const bes = (n) => [HN.BESKAR || HN.lbKit && HN.lbKit.beskar || '', `${n} Beskar`, '']; const ky = (n) => [(A2.ICONS || {}).crystals || '', `${n} Kyber`, ''];
-    const P = [[0, '1st', [plq(0, "Hero's Medal"), gold, shard, crate, bes('2,500'), ky('150')]], [1, '2nd', [plq(1, 'Kyber Star'), crate, bes('2,500'), ky('150')]], [2, '3rd', [plq(2, 'Beskar Signet'), bes('2,500'), ky('150')]], [3, 'Everyone who scores', [bes('500'), ky('50')]]]; let n = 0;
+    const P = [[0, '1st', [plq(0, "Hero's Medal"), gold, shard, crate, bes(pay28(2500)), ky(pay28(150))]], [1, '2nd', [plq(1, 'Kyber Star'), crate, bes(pay28(2500)), ky(pay28(150))]], [2, '3rd', [plq(2, 'Beskar Signet'), bes(pay28(2500)), ky(pay28(150))]], [3, 'Everyone who scores', [bes(pay28(500)), ky(pay28(50))]]]; let n = 0;
     return P.map(([i, t, L]) => `<div class="pz27-r p${i + 1}"><div class="pz27-h">${i < 3 ? `<span class="lbc27-md" style="--d:${n * 70}ms">${MEDAL(i)}</span>` : ''}<b>${t}${i < 3 ? ' place' : ''}</b></div><div class="pz27-t">${L.map(([pic, nm, sm]) => `<div class="pz27" style="--d:${(n += 1) * 70}ms"><span class="pz27-p">${pic}</span><b>${nm}</b>${sm ? `<small>${sm}</small>` : ''}</div>`).join('')}</div></div>`).join(''); };
   const lbCh = () => { const k = card; const left = Math.max(0, weekEnds(k.w) - now4()); const d = Math.floor(left / 864e5); const hh = Math.floor((left % 864e5) / 36e5);
     return `<div class="lbc27${lbcOpen ? ' open' : ''}"><button type="button" class="lbc27-h" data-lbc27 aria-expanded="${lbcOpen}">

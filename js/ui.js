@@ -212,8 +212,15 @@
   // Currency chips roll up (or down) to the new amount.
   // Phones: big balances shorten (1.23M, 45.6K) so the wallet and the
   // settings gear always fit in the top bar. The full amount is in the tooltip.
+  // The screen width and scroll position are remembered, not asked for: asking makes the browser lay the whole new screen out twice.
+  const narrow = window.matchMedia ? window.matchMedia('(max-width: 520px)') : null;
+  let isNarrow = narrow ? narrow.matches : window.innerWidth <= 520;
+  if (narrow && narrow.addEventListener) narrow.addEventListener('change', (e) => { isNarrow = e.matches; updateWallet(); });
+  else window.addEventListener('resize', () => { isNarrow = window.innerWidth <= 520; });
+  let atTop = true;
+  window.addEventListener('scroll', () => { atTop = window.scrollY < 1; }, { passive: true });
   function walletFmt(n) {
-    if (window.innerWidth > 520 || n < 10000) return fmt(n);
+    if (!isNarrow || n < 10000) return fmt(n);
     const short = (v, d) => String(Number(v.toFixed(d)));
     if (n >= 1e6) return short(n / 1e6, n < 1e7 ? 2 : 1) + 'M';
     return short(n / 1e3, n < 1e5 ? 1 : 0) + 'K';
@@ -307,7 +314,7 @@
       if (navEl && ti >= 0) { navEl.style.setProperty('--ti', ti); navEl.dataset.tab = ti; }
       const mk = $('.main-nav [data-nav="market"]');
       if (mk) mk.classList.toggle('has-dot', !Player.dailyStatus().claimed);
-      if (!opts.keepScroll) window.scrollTo({ top: 0 });
+      if (!opts.keepScroll && !atTop) window.scrollTo({ top: 0 });
       if (root.Sound && screen !== 'battle') root.Sound.music('menu');
       // Back out of the battle flow: a level-up from those battles plays now.
       if (screen !== 'battle' && screen !== 'squad' && root.BattleUI && root.BattleUI.flushRankUp) root.BattleUI.flushRankUp();

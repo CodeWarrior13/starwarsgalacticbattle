@@ -988,11 +988,11 @@
   const BIG_HP = 9e9;
   const BOT_SHARE = 0.5;
   const RAID_DAY_RUNS = 3;
-  // With the ranks update every raid gives 2 runs a day, and the bosses have a third less health to match.
+  // With the ranks update every raid gives 2 runs a day. The bosses keep their full health, and raids pay half again.
   const run2 = () => { const t = root.HN && root.HN.turns28; return !!(t && t.on()); };
   const toughPool = (r) => {
     const base = r.pool;
-    Object.defineProperty(r, 'pool', { enumerable: true, get: () => (bigRaid() ? Math.round(((base / 800000) * BIG_HP * (run2() ? 2 / 3 : 1)) / 1e6) * 1e6 : v22() || r.v24 ? Math.max(RAID_HP_MIN, base * 7) : base) });
+    Object.defineProperty(r, 'pool', { enumerable: true, get: () => (bigRaid() ? Math.round(((base / 800000) * BIG_HP) / 1e6) * 1e6 : v22() || r.v24 ? Math.max(RAID_HP_MIN, base * 7) : base) });
   };
   // Runs a day on the community raid (days roll over at midnight Central).
   const raidDay = () => Math.floor((Date.now() - 6 * 3600e3) / 864e5);
@@ -1664,8 +1664,8 @@
     const t = raidTotals();
     if (!rec || rec.claimed || !t.fallen || rec.dmg <= 0) return null;
     rec.claimed = true;
-    const out = { beskar: 500, cards: [], puck: 'elite' };
-    h.beskar += 500;
+    const out = { beskar: run2() ? 750 : 500, cards: [], puck: 'elite' };
+    h.beskar += out.beskar;
     const top = t.rows[0] && (t.rows[0].uid === Net.me || t.rows[0].uid === 'me');
     if (top) out.cards.push(grant('hn_krrsantan'));
     const r2 = Math.random();
@@ -2978,7 +2978,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       BB.mark(`r:${view}${gt}`); BB.setHn(true);
       const inp0 = node.querySelector('[data-chat]'); const c0 = node.querySelector('.g-chat');
       const keep = node.isConnected ? { y: scrollY, focus: !!inp0 && document.activeElement === inp0, val: inp0 ? inp0.value : '', s0: inp0 ? inp0.selectionStart : 0, s1: inp0 ? inp0.selectionEnd : 0, cTop: c0 ? c0.scrollTop : 0, cBottom: c0 ? c0.scrollHeight - c0.clientHeight - c0.scrollTop < 40 : true } : null;
-      node.innerHTML = VIEWS[view] ? VIEWS[view](params) : VIEWS.hub(params);
+      const html = VIEWS[view] ? VIEWS[view](params) : VIEWS.hub(params);
+      node.innerHTML = HN.flat28 ? HN.flat28(html) : html; // still drawings as shared pictures (js/banners28.js)
       const inp = node.querySelector('[data-chat]'); const c = node.querySelector('.g-chat');
       if (inp && !inp.value) inp.value = (keep && keep.val) || HN.chatDraft || '';
       // A freshly opened chat lands on the newest messages and the typing box, not the pinned post at the top.
@@ -3172,7 +3173,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
           <ul>${r.mech.map(([n, d]) => `<li><b>${esc(n)}</b>${esc(d)}</li>`).join('')}</ul></div>
       </div>
       ${t.fallen ? `<div class="hn-free"><span class="grow"><b>${esc(r.name)} has fallen!</b> ${rec && rec.dmg ? (rec.claimed ? 'Rewards claimed. A new boss arrives next week.' : 'You helped: claim your rewards.') : 'You didn\'t land a hit this week.'}</span>${rec && rec.dmg && !rec.claimed ? '<button type="button" class="hn-btn gold" data-hn="claim">Claim</button>' : ''}</div>` : ''}
-      <div class="hn-sec"><h3>Damage this week</h3><div class="hn-board">${t.rows.concat(t.bots || []).sort((a, b2) => b2.dmg - a.dmg).slice(0, 10).map((x, i) => `<div class="${x.name === 'You' || x.uid === HN.Net.me ? 'me' : ''}"><span>${i + 1}. ${esc(x.name)}</span><b>${fmt(x.dmg)}</b></div>`).join('')}</div><p class="muted small" style="margin:0">Top damage when the boss falls earns Krrsantan. Everyone who hit it gets 500 Beskar and an Elite bounty puck, with a chance at Aurra Sing or the Fang Fighter.</p></div>
+      <div class="hn-sec"><h3>Damage this week</h3><div class="hn-board">${t.rows.concat(t.bots || []).sort((a, b2) => b2.dmg - a.dmg).slice(0, 10).map((x, i) => `<div class="${x.name === 'You' || x.uid === HN.Net.me ? 'me' : ''}"><span>${i + 1}. ${esc(x.name)}</span><b>${fmt(x.dmg)}</b></div>`).join('')}</div><p class="muted small" style="margin:0">Top damage when the boss falls earns Krrsantan. Everyone who hit it gets ${HN.turns28 && HN.turns28.on() ? 750 : 500} Beskar and an Elite bounty puck, with a chance at Aurra Sing or the Fang Fighter.</p></div>
       ${r.ret ? `<div class="hn-free"><span class="grow"><b>The Wampa King is back!</b> A fresh Wampa King with ${(r.pool / HN.RAIDS.find((x) => x.id === 'raid_sdwampa').pool) >= 9 ? 'nine' : 'three'} times the health holds the cave until the next raid week starts on Wednesday at 6 p.m. Central. You get ${HN.RAID_DAY_RUNS} battles a day against him, and a battle here counts for Snow Day Hero.</span></div>` : ''}
       ${r.id === 'raid_sdwampa' && HN.sdNoRank && HN.sdNoRank(HN.raidWk()) ? '<div class="hn-free"><span class="grow"><b>Bonus round.</b> He is back so everyone can finish their Snow Day doors. This board pays no placement rewards: no Snow Globe frames this time.</span></div>' : ''}
       ${r.id === 'raid_sdwampa' && !(HN.sdNoRank && HN.sdNoRank(HN.raidWk())) ? `<div class="hn-free"><span class="grow"><b>Snow Day rewards.</b> When each raid week ends, your place on this board earns Snow Globe frames: everyone who hits him gets the Hoth Snow Globe, the Wampa in a Santa Hat picture and the Snowspeeder Victory Lap win screen. Top 100, top 25 and top 3 earn more. ${HN.raidRank().rank ? `You're #${HN.raidRank().rank} right now.` : ''}</span></div>` : ''}
@@ -7043,6 +7044,8 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     if (root.Update26 && root.Update26.on() && root.Col25) { try { body.ac = root.Col25.equipped().id; } catch (e) { /* skip */ } }
     // 2.7: extra public fields (the friend-request switch).
     if (HN.pub27) { try { HN.pub27(body); } catch (e) { /* skip */ } }
+    // Your Fleet rating, once the database takes it (HN.fleetNet28, off until the new rules are in).
+    if (HN.fleetNet28 && HN.pub28) { try { Object.assign(body, HN.pub28()); } catch (e) { /* skip */ } }
     // Player collections: what you own, your most-used cards and every badge.
     const PC = root.PlayerCollections;
     if (PC && PC.on()) { body.col = PC.encode(); body.use = PC.encodeUse(); body.ball = allBadges(); }
@@ -8126,7 +8129,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
 
   // ---------- guild raid ----------
   // Big raids (from the Nov 12 raid week): about 14 million ground and 10 million fleet health per member (at least 4), so a guild's raid takes its week.
-  const gpool = (g, f, gid) => (HN.bigRaid && HN.bigRaid() ? Math.max(4, membersOf(gid).length) * (f === 'fleet' ? 10e6 : 14e6) * (T28() ? 2 / 3 : 1) : g[f].pool);
+  const gpool = (g, f, gid) => (HN.bigRaid && HN.bigRaid() ? Math.max(4, membersOf(gid).length) * (f === 'fleet' ? 10e6 : 14e6) : g[f].pool);
   function graidTotals(gid) {
     const g = graidNow();
     const out = { ground: { dealt: 0, rows: [] }, fleet: { dealt: 0, rows: [] } };
@@ -8316,15 +8319,15 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
       const t = graidTotals(gid);
       if (!t.fallen || h.soc.gr.claimed || !(h.soc.gr.d + h.soc.gr.f)) return;
       h.soc.gr.claimed = true;
-      const raidBes = G23() ? 500 : 800;
+      const raidBes = T28() ? 750 : G23() ? 500 : 800; const raidGp = T28() ? 75 : 50;
       h.beskar += raidBes;
       h.freePucks = (h.freePucks || []).concat('high');
-      addGP(50);
+      addGP(raidGp);
       // The rarest card in the HoloNet: 1 in 100 per beaten guild raid, and no other way to get him.
       const drop = Math.random() < 0.01 ? HN.grant('hn_dark_trooper') : null;
       HN.save(); Net.publish();
       sound('reveal_legendary');
-      toast(`${graidNow().name} is beaten! ${fmt(raidBes)} Beskar, a High-value puck and 50 guild points.`);
+      toast(`${graidNow().name} is beaten! ${fmt(raidBes)} Beskar, a High-value puck and ${raidGp} guild points.`);
       if (drop && drop.isNew) await UI.walkout(D.UNIT_MAP.hn_dark_trooper, D.UNIT_MAP.hn_dark_trooper.rarity, false, { holonet: true, isNew: true, shards: 0 });
       if (drop && drop.isNew && D.UNIT_MAP.hn_dark_trooper.crossover) toast('The Dark Trooper joined your main collection too: use him anywhere in the game.');
       else if (drop) toast(`Raid drop: Dark Trooper +${drop.shards} shards`);
@@ -8559,7 +8562,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
         </div></div>`;
     };
     return `<p class="muted" style="margin:0">${esc(g.name)} · ${T28() ? 'open this week' : 'new target every week'}. Your whole guild shares these health bars. Clear <b>both</b> fronts to beat the raid: your ground squad hits the ground front, your fleet hits the fleet front, and a guildmate's squad fights beside you.</p>
-      ${t.fallen ? `<div class="hn-free"><span class="grow"><b>Raid beaten!</b> ${h.soc.gr.claimed ? (T28() ? 'Rewards claimed. Next week is the guild challenge.' : 'Rewards claimed. A new target arrives next week.') : (h.soc.gr.d + h.soc.gr.f) ? 'You helped: 800 Beskar, a High-value puck, 50 guild points and a 1% shot at the Dark Trooper.' : 'You didn\'t land a hit this week.'}</span>${!h.soc.gr.claimed && (h.soc.gr.d + h.soc.gr.f) ? '<button type="button" class="hn-btn gold" data-hn="gclaim" data-k="raid">Claim</button>' : ''}</div>` : ''}
+      ${t.fallen ? `<div class="hn-free"><span class="grow"><b>Raid beaten!</b> ${h.soc.gr.claimed ? (T28() ? 'Rewards claimed. Next week is the guild challenge.' : 'Rewards claimed. A new target arrives next week.') : (h.soc.gr.d + h.soc.gr.f) ? `You helped: ${T28() ? 750 : G23() ? 500 : 800} Beskar, a High-value puck, ${T28() ? 75 : 50} guild points and a 1% shot at the Dark Trooper.` : 'You didn\'t land a hit this week.'}</span>${!h.soc.gr.claimed && (h.soc.gr.d + h.soc.gr.f) ? '<button type="button" class="hn-btn gold" data-hn="gclaim" data-k="raid">Claim</button>' : ''}</div>` : ''}
       ${front('ground', 'character')}${front('fleet', 'ship')}
       <div class="hn-sec"><h3>Squads</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="hn-btn ghost" data-hn="pick" data-kind="character" data-raid="1">Edit raid squad</button><button type="button" class="hn-btn ghost" data-hn="pick" data-kind="ship" data-raid="1">Edit raid fleet</button></div></div>`;
   };
@@ -9479,14 +9482,16 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
     });
   }
   const mySeasonBest = () => { const h = SO.P2(); return HN.unplaced && HN.unplaced() ? 0 : Math.max(h.soc.sBest || 0, h.rating); };
+  // The Fleet board (js/ladder28.js): every pilot's Fleet best. The computer-run pilots fly a little better or worse than they fight on the ground.
+  const fleetBest = (x, key) => Math.max(1, Math.round(x * (0.84 + HN.rng([...String(key)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7))() * 0.2)));
   function seasonRows() {
-    const sn = SO.seasonNo();
-    const rows = Net.arena.filter((a) => a.uid !== Net.me && typeof a.ss === 'number' && Math.floor(a.ss / 1e5) === sn).map((a) => ({ uid: a.uid, best: a.ss % 1e5 }));
+    const sn = SO.seasonNo(); const fleet = !!HN.lens28; const K = fleet ? 'fls' : 'ss'; const as = (b) => (fleet ? { ...b, best: fleetBest(b.best, b.uid || b.name) } : b);
+    const rows = Net.arena.filter((a) => a.uid !== Net.me && typeof a[K] === 'number' && Math.floor(a[K] / 1e5) === sn && !(fleet && a[K] % 1e5 < 1)).map((a) => ({ uid: a.uid, best: a[K] % 1e5 }));
     rows.push({ uid: Net.me || 'me', me: true, best: mySeasonBest() });
     // Bots join the board over the first day or so, as their own placements finish.
     const fr = seasonFrac();
-    rows.push(...bots(sn, fr).filter((b, i) => HN.rng(sn * 131 + i * 7 + 3)() * 0.06 <= fr));
-    if (HN.npcBoard) rows.push(...HN.npcBoard());
+    rows.push(...bots(sn, fr).filter((b, i) => HN.rng(sn * 131 + i * 7 + 3)() * 0.06 <= fr).map(as));
+    if (HN.npcBoard) rows.push(...HN.npcBoard().map(as));
     return rows.filter((x) => x.best > 0).sort((a, b) => b.best - a.best);
   }
 
@@ -9647,7 +9652,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
   const rowOf = (x, i, right, tr = '') => {
     const me = x.guild ? x.guild.id === SO.myGuildId() : isMe(x);
     const bn = SO.gban ? SO.gban(gOfRow(x), 'row', i >= 10 && !me && document.body.classList.contains('perf-lite')) : '';
-    return `<div class="g-row lb-row ${me ? 'me' : ''} ${i < 3 ? `t${i + 1}` : ''}${bn ? ' gb-host' : ''}" ${x.guild ? `data-hn="gpeek" data-id="${esc(x.guild.id)}" role="button" tabindex="0"` : ''}>${bn}<span class="rk"><b>${i + 1}</b>${tr}</span><span class="lb-who">${fl28(whoOf(x, flameOf(x)))}</span><span class="r">${fl28(right)}</span><span class="lb-banner" aria-hidden="true"></span></div>`;
+    return `<div class="g-row lb-row ${me ? 'me' : ''} ${i < 3 ? `t${i + 1}` : ''}${bn ? ' gb-host' : ''}" ${x.guild ? `data-hn="gpeek" data-id="${esc(x.guild.id)}" role="button" tabindex="0"` : ''}>${bn}<span class="rk"><b>${HN.fleetBoard28 && !x.guild && i >= 500 ? '500+' : i + 1}</b>${tr}</span><span class="lb-who">${fl28(whoOf(x, flameOf(x)))}</span><span class="r">${fl28(right)}</span><span class="lb-banner" aria-hidden="true"></span></div>`;
   };
   const podPic = (x) => (x.guild ? SO.emblem(x.guild, 64) : x.bot ? SO.avatar({ av: x.av, frame: x.frame }, 'md') : SO.avatar(SO.prof(isMe(x) ? 'me' : x.uid), 'md'));
   const podName = (x) => (x.guild ? `[${x.guild.tag}] ${x.guild.name}` : x.bot ? x.name : isMe(x) ? myName() : Net.name(x.uid));
@@ -9669,7 +9674,8 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
     const me = rows[i];
     const ahead = i > 0 ? rows[i - 1] : null;
     const gap = ahead ? Math.max(1, num(ahead) - num(me) + 1) : 0;
-    return `<div class="lb-you"><span class="n"><small>${rows[i].guild ? 'YOUR GUILD' : 'YOU'}</small><b>#${i + 1}</b></span><span class="t"><b>${(HN.big27 || fmt)(num(me))} ${unit}</b><small>${ahead ? `${(HN.big27 || fmt)(gap)} more to pass ${esc(podName(ahead))} for #${i}` : 'Top of the board. Hold it.'}</small></span><span class="pct">${i === 0 ? '👑' : `Top ${Math.max(1, Math.ceil(((i + 1) / rows.length) * 100))}%`}</span></div>`;
+    const far = HN.fleetBoard28 && !me.guild && i >= 500; // past 500 the exact place isn't shown (the ranks update)
+    return `<div class="lb-you"><span class="n"><small>${rows[i].guild ? 'YOUR GUILD' : 'YOU'}</small><b>${far ? '500+' : `#${i + 1}`}</b></span><span class="t"><b>${(HN.big27 || fmt)(num(me))} ${unit}</b><small>${ahead ? `${(HN.big27 || fmt)(gap)} more to pass ${esc(podName(ahead))} ${far ? '' : `for #${i}`}` : 'Top of the board. Hold it.'}</small></span><span class="pct">${i === 0 ? '👑' : `Top ${Math.max(1, Math.ceil(((i + 1) / rows.length) * 100))}%`}</span></div>`;
   }
   // One board: podium, your spot, then everyone from 4th down.
   function board(tab, rows, num, unit, right, limit = 50) {
@@ -9687,8 +9693,12 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
   HN.lbKit = { board, val, beskar: '<svg class="hn-bes" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 L12 4 L20 9 L18 18 L12 21 L6 18Z" fill="#9fb4c8" stroke="#e8f2ff" stroke-width="1.2"/><path d="M12 4 L12 21 M4 9 L20 9" stroke="#5a6a7e" stroke-width="1"/></svg>' };
   // Straight from a ranked screen to the board it counts on, and back again. Off until the ranks update (js/guild28.js turns it on).
   const FROM28 = { arena: 'Ranked', duels: 'Live Duels', leagues: 'Leagues' };
-  CL.lbgo = (b) => { lbTab = b.dataset.k || 'season'; if (lbTab === 'duels') Net.want('duels'); go('leaders', { from: b.dataset.from, kind: b.dataset.kind || undefined }); };
+  // Ground or Fleet: the board opens on the ladder you came from, or else the one you're highest in (then the one you play most).
+  let lbSide = ''; const sideNow = () => (HN.fleetBoard28 && HN.fleet28 ? lbSide || (HN.fleet28.main ? HN.fleet28.main() : 'character') : 'character');
+  CL.lbside = (b, render) => { lbSide = b.dataset.kind; render(); };
+  CL.lbgo = (b) => { lbTab = b.dataset.k || 'season'; if (lbTab === 'season') lbSide = b.dataset.kind || 'character'; if (lbTab === 'duels') Net.want('duels'); go('leaders', { from: b.dataset.from, kind: b.dataset.kind || undefined }); };
   CL.lbback = (b) => go(b.dataset.from, b.dataset.kind ? { kind: b.dataset.kind } : {});
+  HN.fleetBest28 = fleetBest;
   HN.lbSpot = (tab) => { try { if (HN.seasonBreak() || (tab === 'season' && HN.unplaced())) return 0; if (tab === 'duels') { const w = (SO.prof().st || {}).dw || 0; return w ? 1 + Net.arena.filter((a) => a.uid !== Net.me && (a.dw || 0) > w).length + bots(SO.seasonNo(), seasonFrac()).filter((x) => x.dw > w).length : 0; } return seasonRows().findIndex(isMe) + 1; } catch (e) { return 0; } };
   V.leaders = () => {
     const tabs = [['season', 'Season'], ['duels', 'Duel wins'], ['raid', 'Raid damage'], ['guilds', 'Guilds']];
@@ -9710,11 +9720,14 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
           <div class="hv-rw">${LB_REWARD.map((r) => `<div><b>${r.label}</b><small>${esc(rewardText(r))}</small></div>`).join('')}</div>
         </div>`;
     } else if (lbTab === 'season') {
-      const rows = seasonRows();
-      body = `<div class="hn-sec"><h3>Season ${HN.seasonLabel(SO.seasonNo())} rewards</h3><div class="sclock-big"><span>${HN.seasonBreak() ? `Season ${HN.seasonLabel(SO.seasonNo())} starts in` : 'Season ends in'}</span><b data-season-clock data-long>${HN.seasonClock(true)}</b></div>
+      const side = sideNow(); const ship = side === 'ship'; const both = HN.fleetBoard28 && HN.fleet28;
+      const seg = both ? `<div class="lbg27" role="tablist" aria-label="Ground or Fleet board">${[['character', 'Ground'], ['ship', 'Fleet']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === side}" class="${k === side ? 'on' : ''}" data-hn="lbside" data-kind="${k}"><b>${n}</b><small>${esc(HN.fleet28.rank(k).name)}</small></button>`).join('')}</div>` : '';
+      const draw = () => { const rows = seasonRows(); return board(ship ? 'seasonf' : 'season', rows, (x) => x.best, 'rating', (x, pod) => { const d = HN.divOf(x.best); return pod ? `${fmt(x.best)} · ${esc(d.name)}` : val(fmt(x.best), esc(d.name), A.badge(d.league, d.div)); }); };
+      if (ship) body = `${seg}<div class="hn-sec"><h3>Fleet, Season ${HN.seasonLabel(SO.seasonNo())}</h3><div class="sclock-big"><span>Season ends in</span><b data-season-clock data-long>${HN.seasonClock(true)}</b></div><p class="muted small" style="margin:0">Ranked by your best Fleet rating this season.</p></div>${HN.fleet28.run('ship', () => (HN.unplaced() ? '<div class="hn-free"><span class="grow"><b>Finish your Fleet placement</b> to get your place on this board.</span><button type="button" class="hn-btn gold" data-hn="arena" data-kind="ship">Fleet Ranked</button></div>' : '') + draw())}`;
+      else body = `${seg}<div class="hn-sec"><h3>Season ${HN.seasonLabel(SO.seasonNo())} rewards</h3><div class="sclock-big"><span>${HN.seasonBreak() ? `Season ${HN.seasonLabel(SO.seasonNo())} starts in` : 'Season ends in'}</span><b data-season-clock data-long>${HN.seasonClock(true)}</b></div>
           <div class="hv-rw">${LB_REWARD.map((r) => `<div><b>${r.label}</b><small>${esc(rewardText(r))}</small></div>`).join('')}</div>
           <p class="muted small" style="margin:0">Ranked by your best rating this season. Rewards are paid when the season ends.</p></div>
-        ${board('season', rows, (x) => x.best, 'rating', (x, pod) => { const d = HN.divOf(x.best); return pod ? `${fmt(x.best)} · ${esc(d.name)}` : val(fmt(x.best), esc(d.name), A.badge(d.league, d.div)); })}`;
+        ${draw()}`;
     } else if (lbTab === 'duels') {
       const st = SO.prof().st || {};
       const rows = Net.arena.filter((a) => a.uid !== Net.me && (a.dw || 0) > 0).map((a) => ({ uid: a.uid, dw: a.dw }));
