@@ -18,3 +18,5 @@ HoloNet (`ct28` in js/guild28.js).
 Raid bosses keep their **full health**; only the attacks a day drop to two (the owner: "keep the raid bosses the same health"). Raids and guild
 challenges pay half again: community raid 750 Beskar, guild raid 750 Beskar and 75 guild points, challenges 1.5x (`pay28` in js/guild27.js).
 Calendar cards flip, the season clock is live, and Rank and File week has its own look (js/file28.js).
+
+Rank and File strip on the galaxy map: phones show it under the Continue button. Anything wider than 560px gets its own row above the map, so it never covers the progress box or a planet's name.

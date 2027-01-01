@@ -213,7 +213,7 @@
   // Phones: big balances shorten (1.23M, 45.6K) so the wallet and the
   // settings gear always fit in the top bar. The full amount is in the tooltip.
   // The screen width and scroll position are remembered, not asked for: asking makes the browser lay the whole new screen out twice.
-  const narrow = window.matchMedia ? window.matchMedia('(max-width: 520px)') : null;
+  const narrow = window.matchMedia ? window.matchMedia('(max-width: 520px), (max-width: 900px) and (orientation: portrait)') : null;
   let isNarrow = narrow ? narrow.matches : window.innerWidth <= 520;
   if (narrow && narrow.addEventListener) narrow.addEventListener('change', (e) => { isNarrow = e.matches; updateWallet(); });
   else window.addEventListener('resize', () => { isNarrow = window.innerWidth <= 520; });
