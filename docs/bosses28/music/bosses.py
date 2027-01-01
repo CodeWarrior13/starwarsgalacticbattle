@@ -101,6 +101,26 @@ def malak():
     for k in range(16): q=32+k*4; [taiko(c,q+o,v,.9,p) for o,v,p in((0,1,-.2),(1.5,.6,.3),(2,.8,-.2),(3,.5,.3),(3.5,.65,.3))]; timp(c,q,41,.9,.6); timp(c,q+2,48,.7,.5); boom(c,q,.4)
     for b in(32,48,64,80): crash(c,b,.42)
     gong(c,32,.35); c.done('malak',-14)
+def malak2(): # the other choice for Malak: the Star Forge as a machine that never stops, a choir over it, and a fallen Jedi's tune in the middle
+    c=Cue(108,96,loop=True,tail=6,seed=261,hall=Hall(3.)); A=chords('Fm:8 Db:4 C:4 Fm:8 Gb:4 C:4'); B=chords('Fm:4 Db:4 Bbm:4 C:4 Fm:4 Ab:4 Gb:4 C:4'); M=chords('Db:4 Ab/C:4 Bbm:4 Fm:4 Gb:4 Db:4 Bbm:4 C:4')
+    H=A+B+M+B
+    ostc(c,'cbsp',H,0,(0,None,0,0,None,0,1,0),.5,29,.85,.9,(1,.6,.8,.6)); ostc(c,'vcsp',H,0,(0,0,12,0,0,13,12,0),.25,41,.6,.5,(1,.5,.85,.5))
+    t1='F3:3 Ab3:1 | G3:1.5 F3:.5 C3:2 | Db3:3 F3:1 | E3:4 | F3:3 C4:1 | B3:1.5 Ab3:.5 F3:2 | Gb3:2 Bb3:2 | C4:4'; two(c,(('tb',0,.95),('hn',0,.8),('tb',-12,.5)),0,t1,.92,cp=3,sp=.15)
+    t2='C5:2 F5:2 | Ab5:1.5 G5:.5 F5:2 | Db5:1.5 F5:.5 Bb5:2 | G5:1 E5:1 C5:2 | Ab5:2 C6:2 | Eb5:1.5 F5:.5 Ab5:2 | Bb5:1.5 Ab5:.5 Gb5:2 | E5:1 G5:1 C6:2'
+    for b,v in((32,.88),(80,.98)):
+        q=t2 if b==32 else ' | '.join(t2.split(' | ')[:4]); two(c,(('vn',0,.75),('hn',-12,1.),('tb',-24,.6),('tpv',0,.5)),b,q,v,cp=3,sp=.15)
+    pad(c,B,32,.8,parts=('ch','ch'),center=58,g=.5,lo=48,hi=74,cello=False,bass='tu',bg=.7,swell=(.85,1,.9)); pad(c,B[:4],80,.9,parts=('ch','ch'),center=60,g=.58,lo=48,hi=76,cello=False,bass='tu',bg=.8,swell=(.85,1,.9))
+    for k in range(4):
+        for o in(0,1.5,3): chant(c,k*4+16+o,41 if k<3 else 36,.85,.4,.42)
+    M1=M[:4]; pad(c,M1,64,.45,parts=('oo','oo'),center=60,g=.55,cello=False,bass=None,swell=(.7,1,.8)); arp(c,M1,64,'hp',pat=(0,2,1,3,2,4,3,2),step=.5,base=53,v=.5,g=.55,span=5); c.mel(I('vn'),64,'Ab4:1.5 Db5:.5 F5:2 | Eb5:1.5 Db5:.5 C5:2 | Db5:1.5 F5:.5 Bb5:2 | Ab5:4',.7,g=.9); c.mel(I('fl'),64,'Ab4:1.5 Db5:.5 F5:2 | Eb5:1.5 Db5:.5 C5:2 | Db5:1.5 F5:.5 Bb5:2 | Ab5:4',.5,tr=12,g=.35)
+    for k in range(24):
+        q=k*4; soft=16<=k<20; g=.5 if soft else 1.
+        for o,v,p in((0,1,-.2),(1.5,.65,.3),(2,.5,.2),(3,.85,-.2),(3.5,.6,.3)): taiko(c,q+o,v*g,.95*g,p)
+        timp(c,q,41,1.*g,.75*g); boom(c,q,.6*g)
+        for o,r in((1,.9),(3,.72)): c.hit(P+'Anvil_Hit1_v2_Sum.wav',q+o,.13*g,.6,.35 if o==1 else -.35,r=r)
+        if k>=8 and not soft: sn(c,q+1,.5,.3); sn(c,q+3,.7,.34); [sn(c,q+3.5+i*.25,.35,.24) for i in(0,1)]
+    for b in(0,16,32,48,80): crash(c,b,.4)
+    gong(c,0,.28); gong(c,32,.32); swellc(c,32,.45,2.4); swellc(c,80,.5,2.6); troll(c,76,4,41,.15,1.,.75); snroll(c,30,2,.1,.85,.34); snroll(c,78,2,.1,.9,.36); c.done('malak2',-14)
 def in_malak():
     c=Cue(60,7,tail=4,seed=232,hall=Hall(3.4)); [c.note(I('oo'),0,2,m,.4,g=.5,swell=(.3,1,.9)) for m in(56,61,65)]; c.note(I('cb'),0,4,29,.5,g=.9,swell=(.3,.8,1.3)); gliss(c,1.2,.7,65,92,[1,5,8],.5,.5); chimes(c,1.2,.2,'windchimes_fastAsc1'); [c.note(I('vn'),1.2,.9,m,.5,g=.5,swell=(.5,1,.7)) for m in(73,77,80)]
     [c.note(I('tb'),2.,1.,m,.95,g=.6,cp=2,swell=(.7,1,1.2)) for m in(41,44,48)]; [c.note(I('ch'),2.,1.,m,.9,g=.5) for m in(41,53,56)]; boom(c,2.,.7); troll(c,2.,1.,41,.3,1.,.8)
