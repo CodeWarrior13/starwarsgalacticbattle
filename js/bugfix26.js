@@ -3,6 +3,9 @@
 //   status: 'l' looking into it, 'f' fixed, 'n' not a bug. First reporter: 1 pays the thank-you credits.
 window.BugFix = {
   b: {
+    SGDTG3TR: ['f', 'Gallery and search black screen', 1, "Fixed: Luthen's Gallery and player search open normally again. The search box was picking up the look of the new Galaxy map and covering the screen in black.", 'e'],
+    '8TGCSYMU': ['f', 'Gallery and search black screen', 0, "Fixed: Luthen's Gallery and player search open normally again. The search box was picking up the look of the new Galaxy map and covering the screen in black.", 'e'],
+    '8JAZ8376': ['f', 'Hold to train stops or kicks you out', 1, 'Fixed: your thumb can drift a little while you hold Train without stopping it or turning the page, and a shorter press always trains one level.', 'm'],
     DUCTMBVL: ['f', 'Guild chat + menu overlapping', 1, 'Fixed: guild chat fits upright phones again, and the + menu (poll, announcement, promote, event, guild call) stays fully on screen between the top bar and the message box.', 'e'],
     ATX2997X: ['n', 'Arena freeze report', 0, 'The game sent this one by itself. Ranked battles were closed for the break between seasons, so tapping Attack only showed a message, and the check mistook that for a freeze. It no longer does.', 'e'],
     SX2VCQFG: ['f', 'Guild screen freeze', 1, 'Fixed: guilds with a busy chat no longer lock up the screen when you switch between Overview and Chat. The game sent this report by itself when it stopped responding.', 'm'],

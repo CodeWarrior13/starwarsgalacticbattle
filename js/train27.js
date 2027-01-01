@@ -23,7 +23,9 @@
   let sprite = null; const coin = () => { if (sprite) return sprite; const c = document.createElement('canvas'); c.width = 160; c.height = 40; const x = c.getContext('2d'); [1, 0.74, 0.36, 0.74].forEach((w, i) => { x.save(); x.translate(i * 40 + 20, 20); x.scale(w * 1.5, 1.5); x.translate(-12, -12); x.lineJoin = 'round'; const b = new Path2D('M5 5h10l4 4v10H9l-4-4z'); const g = x.createLinearGradient(5, 5, 19, 19); g.addColorStop(0, '#fff0b0'); g.addColorStop(0.45, '#e8c14a'); g.addColorStop(1, '#c8962a'); x.fillStyle = g; x.fill(b); x.lineWidth = 1.3; x.strokeStyle = '#8a6a12'; x.stroke(b); x.fillStyle = '#8a6a12aa'; x.fillRect(9, 9, 6, 6); x.fillStyle = '#fff2b8'; x.beginPath(); x.arc(12, 12, 1.5, 0, 7); x.fill(); x.restore(); }); sprite = c; return c; };
 
   let H = null; // the hold in progress
-  const css = `.tr27{position:relative;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .15s}
+  const css = `.inspect-modal [data-level]{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+@media(max-width:600px){.inspect-modal .upgrade:has(>[data-level])>.muted{min-height:2lh}}
+.tr27{position:relative;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .15s}
 .tr27>span{display:inline-flex;align-items:center;gap:.4em}
 .tr27::before,.tr27::after{animation:none!important}.tr27 .tr27-f{position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:0 0 0 2px #ffe48a,0 0 20px 2px #ffcf3a99}
 .tr27.go .tr27-f{opacity:1!important}
@@ -51,7 +53,7 @@
   // The canvas covers the card window, at a sensible sharpness, and coins start from the button.
   const place = () => { const h = H; const m = h.host; const r = m.getBoundingClientRect(); const b = h.btn.getBoundingClientRect(); h.w = r.width; h.hh = r.height; h.x = b.left + b.width / 2 - r.left; h.y = b.top + 6 - r.top; if (!h.cv) return; const q = lite() ? 1 : Math.min(2, root.devicePixelRatio || 1); h.cv.width = h.w * q; h.cv.height = h.hh * q; h.cv.style.width = `${h.w}px`; h.cv.style.height = `${h.hh}px`; h.cv.style.top = `${m.scrollTop}px`; h.cx.setTransform(q, 0, 0, q, 0, 0); };
   // why: 'up' let go, 'full' as far as it goes, 'gone' the window closed, 'none' nothing to buy
-  const stop = (why) => { const h = H; if (!h || h.st === 'end') return; const ran = h.st === 'go'; h.st = 'end'; h.btn.style.transform = ''; const n = ran ? (why === 'full' ? h.p.cost.length : h.n) : 0; const got = buy(h.id, n); if (ran) root.Train27.last = { from: h.p.from, to: h.p.from + got, asked: n };
+  const stop = (why) => { const h = H; if (!h || h.st === 'end') return; const ran = h.st === 'go'; h.st = 'end'; h.btn.style.transform = ''; const n = ran ? (why === 'full' ? h.p.cost.length : why === 'up' ? Math.max(1, h.n) : h.n) : 0; const got = buy(h.id, n); if (ran) root.Train27.last = { from: h.p.from, to: h.p.from + got, asked: n };
     if (!ran || !got || why === 'gone' || !h.host.isConnected) { cancelAnimationFrame(h.raf); clean(h); if (ran && h.host.isConnected) h.host.dispatchEvent(new Event('inspect:refresh')); else if (UI.updateWallet) UI.updateWallet(); return; }
     finale(h, got, why); };
   const clean = (h) => { if (h.cv) h.cv.remove(); if (h.end) h.end.remove(); if (h.fill) h.fill.remove(); h.btn.classList.remove('go', 'tr27'); if (H === h) H = null; };
@@ -61,10 +63,14 @@
     setTimeout(() => { cancelAnimationFrame(h.raf); const go = h.host.isConnected; clean(h); if (go) h.host.dispatchEvent(new Event('inspect:refresh')); hint(); }, max ? 1500 : 1150); };
 
   let eat = 0; // a hold isn't also a tap
-  document.addEventListener('pointerdown', (e) => { const b = e.target.closest && e.target.closest('.inspect-modal [data-level]'); if (!b || b.disabled || H || (e.button | 0) > 0) return; const id = b.dataset.id; const u = id && Player.unit(id); const host = b.closest('.modal'); if (!u || !host || u.level >= D.MAX_LEVEL) return;
+  document.addEventListener('pointerdown', (e) => { eat = 0; const b = e.target.closest && e.target.closest('.inspect-modal [data-level]'); if (!b || b.disabled || H || (e.button | 0) > 0) return; const id = b.dataset.id; const u = id && Player.unit(id); const host = b.closest('.modal'); if (!u || !host || u.level >= D.MAX_LEVEL) return;
     b.classList.add('tr27'); const fill = document.createElement('i'); fill.className = 'tr27-f'; const lab = document.createElement('span'); while (b.firstChild) lab.appendChild(b.firstChild); b.append(fill, lab); try { b.setPointerCapture(e.pointerId); } catch (er) { /* */ }
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; const now = performance.now(); H = { id, u, def: D.UNIT_MAP[id], btn: b, host, fill, lab, st: 'charge', t0: now, last: now, tick: now, pt: [], cap: lite() ? 8 : 24, due: 0, pid: e.pointerId }; if (!calm()) { const cv = document.createElement('canvas'); cv.className = 'tr27x'; host.appendChild(cv); H.cv = cv; H.cx = cv.getContext('2d'); } place(); H.raf = requestAnimationFrame(frame); }, true);
-  const up = (e) => { const h = H; if (!h || h.st === 'end' || (e.pointerId != null && e.pointerId !== h.pid)) return; const held = performance.now() - h.t0; if (h.st === 'go' || held > 700) { eat = performance.now(); e.stopPropagation(); } stop('up'); };
+  const up = (e) => { const h = H; if (!h || h.st === 'end' || (e.pointerId != null && e.pointerId !== h.pid)) return; const held = performance.now() - h.t0; const one = e.type === 'pointerup' && h.st === 'charge' && held > 250 && on(h.btn, e);
+    if (h.st === 'go' || held > 250) { eat = performance.now(); e.stopPropagation(); } stop(h.st === 'go' && !h.n && !on(h.btn, e) ? 'off' : 'up');
+    // A press too short to start the hold still trains one level, and a thumb that drifts on the button never turns the page.
+    if (one && buy(h.id, 1)) { snd('rankup'); h.host.dispatchEvent(new Event('inspect:refresh')); hint(); } };
+  const on = (b, e) => { const r = b.getBoundingClientRect(); return e.clientX >= r.left - 24 && e.clientX <= r.right + 24 && e.clientY >= r.top - 24 && e.clientY <= r.bottom + 24; };
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   document.addEventListener('click', (e) => { if (eat && performance.now() - eat < 400 && e.target.closest && e.target.closest('.inspect-modal')) { eat = 0; e.stopPropagation(); e.preventDefault(); } }, true);
   document.addEventListener('contextmenu', (e) => { if (e.target.closest && e.target.closest('.inspect-modal [data-level]')) e.preventDefault(); });
