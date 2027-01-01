@@ -31,6 +31,8 @@
     const rc = stats(h);
     if (!rc) return;
     const mode = params.hn;
+    // The same counts again for each side, ground and fleet, so the report can show both in full.
+    const sd = ((rc.sd = rc.sd || {})[params.kind === 'ship' || params.front === 'fleet' ? 'f' : 'g'] = (rc.sd || {})[params.kind === 'ship' || params.front === 'fleet' ? 'f' : 'g'] || { w: 0, l: 0, dw: 0, dl: 0, raids: 0, run: 0, streak: 0 });
     const friendly = mode === 'duel' && battle && battle.duel && battle.duel.fr;
     if (friendly) return;
     if (mode === 'arena' || mode === 'duel') {
@@ -38,7 +40,8 @@
       rc[key] += 1;
       rc.run = won ? rc.run + 1 : 0;
       rc.streak = Math.max(rc.streak, rc.run);
-    } else if (mode === 'raid' || mode === 'graid') rc.raids += 1;
+      sd[key] += 1; sd.run = won ? sd.run + 1 : 0; sd.streak = Math.max(sd.streak, sd.run);
+    } else if (mode === 'raid' || mode === 'graid') { rc.raids += 1; sd.raids += 1; }
     const mine = battle && battle.side ? battle.side('player') : [];
     for (const u of mine) {
       if (!u.id || !D.UNIT_MAP[u.id] || !(root.Player.owns(u.id) || (HN().owns && HN().owns(u.id)))) continue;
@@ -54,6 +57,13 @@
   function seasonStats(h, season) {
     const pick = [h.rc, h.rcPrev].find((r) => r && r.s === season);
     return pick || null;
+  }
+
+  // One side's numbers. Battles counted before the two sides were split go to the ground.
+  function side(st, k) {
+    const z = { w: 0, l: 0, dw: 0, dl: 0, raids: 0, streak: 0 }; if (!st) return z;
+    const f = { ...z, ...((st.sd || {}).f || {}) }; if (k === 'f') return f;
+    const g = { ...z }; ['w', 'l', 'dw', 'dl', 'raids'].forEach((x) => { g[x] = Math.max(0, (st[x] || 0) - f[x]); }); g.streak = st.sd && st.sd.g ? st.sd.g.streak : st.streak || 0; return g;
   }
 
   // ---------- the scene ----------
@@ -89,6 +99,14 @@
 .rc-t.fav .rc-card svg, .rc-t.fav .rc-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rc-t.fav.half { grid-column: auto; } .rc-t.rank.avg { grid-template-columns: 84px 1fr; } .rc-t.rank.avg .rc-bdg { grid-row: 1 / span 3; } .rc-t.rank.avg .rc-bdg svg { width: 100%; height: auto; display: block; } .rc-t.rank.avg em { font-style: normal; color: #ffd23f; white-space: nowrap; }
 @media (max-width: 480px) { .rc-t.fav.half { grid-template-columns: 1fr; justify-items: center; text-align: center; } .rc-t.fav.half .rc-card { grid-row: auto; } }
+.rc-board:has(.rs) { width: min(860px, 100%); gap: 12px; } .rc-board:has(.rs) .rc-t:not(.rs) { padding: 14px 18px; }
+.rc-t.rs { align-content: start; gap: 12px; padding: 16px; --s: #ffc873; border: 2px solid #ffc87388; background: #1b1409; } .rc-t.rs.flt { --s: #7cd0ff; border-color: #7cd0ff88; background: #071a30; }
+.rs header, .rs footer { display: flex; align-items: center; gap: 12px; min-width: 0; } .rs header .rc-bdg { flex: 0 0 72px; } .rs .rc-bdg svg { width: 100%; height: auto; display: block; } .rs header span, .rs footer div > span { font-size: 15px; color: var(--s); } .rs header b, .rs footer b { display: block; font: 800 clamp(17px, 3.4vw, 24px)/1.15 var(--font-display); }
+.rs .hi { position: relative; padding: 10px 14px; border-radius: 12px; background: #ffffff12; } .rs .hi span { display: block; font-size: 15px; color: #d5e0f0; } .rs .hi b { font: 800 clamp(27px, 6vw, 38px)/1.1 var(--font-display); color: var(--s); font-variant-numeric: tabular-nums; } .rs .hi i { position: absolute; top: 9px; right: 10px; padding: 2px 9px; border-radius: 8px; font: 700 14px/1.4 var(--font-display); background: #5affc8; color: #022; }
+.rs dl { margin: 0; display: grid; } .rs dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 7px 2px; } .rs dl div + div { border-top: 1px solid #ffffff1f; } .rs dt { font-size: 15px; color: #c6d3e6; } .rs dd { margin: 0; font: 700 18px var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rs footer { align-self: end; } .rs .rc-card { flex: 0 0 62px; width: 62px; height: 62px; border-radius: 12px; overflow: hidden; } .rs .rc-card > * { width: 100%; height: 100%; display: block; } .rs footer b { font-size: 17px; } .rs footer small { font-size: 14px; color: #c6d3e6; }
+@media (max-width: 560px) { .rc-board:has(.rs) { gap: 8px; } .rc-t.rs { padding: 11px 10px; } .rs header { display: grid; justify-items: center; text-align: center; gap: 4px; } .rs header .rc-bdg { width: 64px; } .rs .hi { padding: 8px 10px; } .rs .hi i { top: auto; bottom: 10px; right: 8px; font-size: 13px; padding: 1px 6px; } .rs dt { font-size: 14px; } .rs dd { font-size: 16px; } .rs footer { gap: 8px; } .rs .rc-card { flex-basis: 46px; width: 46px; height: 46px; } .rs footer b { font-size: 15px; } }
+.rc.end:has(.rs) .cp-scene { justify-content: flex-start; padding-top: max(20px, env(safe-area-inset-top, 0px)); }
 .rc-t.prize { grid-column: 1 / -1; border-color: rgba(255, 210, 63, .45); }
 .rc-t.prize > b { font-size: 15px; color: #ffd23f; }
 .rc-go { width: min(620px, 100%); display: flex; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .4s; }
@@ -108,6 +126,12 @@
 }
 `;
 
+  // Ground on the left, Fleet on the right, the same list on both.
+  const sidePanel = (k, o) => `<div class="rc-t rs ${k}"><header><span class="rc-bdg">${o.badge}</span><div><span>${o.word}</span><b>${esc(o.name)}</b></div></header>
+    <div class="hi ${o.record ? 'new' : ''}"><span>All-time high</span><b>${fmt(o.allBest)}</b>${o.record ? '<i>New</i>' : ''}</div>
+    <dl><div><dt>Season best</dt><dd>${fmt(o.best)}</dd></div><div><dt>Finished</dt><dd>${o.place ? `#${fmt(o.place)}` : '—'}</dd></div><div><dt>Record</dt><dd>${o.games ? `${o.wins}–${o.games - o.wins}` : '—'}</dd></div><div><dt>Wins</dt><dd>${o.games ? `${Math.round((o.wins / o.games) * 100)}%` : '—'}</dd></div><div><dt>Best streak</dt><dd>${fmt(o.s.streak)}</dd></div><div><dt>Live duels</dt><dd>${o.s.dw + o.s.dl ? `${o.s.dw}–${o.s.dl}` : '—'}</dd></div><div><dt>Raid battles</dt><dd>${fmt(o.s.raids)}</dd></div></dl>
+    ${o.fav ? `<footer><span class="rc-card">${UI().portrait(o.fav, { plate: false })}</span><div><span>Favorite</span><b>${esc(o.fav.name)}</b><small>${fmt(o.used)} battle${o.used === 1 ? '' : 's'}</small></div></footer>` : ''}</div>`;
+
   // data: { season, rank, total, best, div, record, allBest, bestRank, prize, stats, test }
   function show(data) {
     return new Promise((resolve) => {
@@ -126,16 +150,17 @@
       const A = root.HNArt;
       const mid = data.fleet ? Math.round((data.rank + (data.fleet.place || data.rank)) / 2) : data.rank;
       const tile = (cls, inner) => `<div class="rc-t ${cls}">${inner}</div>`;
+      const two = !!data.fleet; const tally = (k) => { const x = side(st, k); return { s: x, wins: x.w + x.dw, games: x.w + x.l + x.dw + x.dl }; }; const gT = two && tally('g'); const fT = two && tally('f');
+      const panels = two ? [sidePanel('grd', { word: 'Ground', name: data.div.name, badge: A && A.badge ? A.badge(data.div.league, data.div.div) : '', allBest: data.allBest, record: data.record, best: data.best, place: data.rank, ...gT, fav, used: st ? st.use[favId] : 0 }), sidePanel('flt', { word: 'Fleet', name: data.fleet.div.name, badge: data.fleet.badge, allBest: data.fleet.allBest || data.fleet.best, record: data.fleet.record, best: data.fleet.best, place: data.fleet.place, ...fT, fav: shipF, used: st ? st.use[favS] : 0 })] : [];
       const tiles = [
         data.fleet && data.avg ? tile('rank avg', `<span class="rc-bdg">${A && A.badge ? A.badge(data.avg(data.best).league, data.avg(data.best).div) : ''}</span><span>Combined standing</span><b>${esc(data.avg(data.best).name)}${data.fleet.place ? ` <em>#${fmt(mid)} of ${fmt(data.total)}</em>` : ''}</b><small>${data.fleet.place ? `Halfway between Ground #${fmt(data.rank)} and Fleet #${fmt(data.fleet.place)}` : 'Halfway between your Ground and Fleet ranks'}</small>`) : tile('rank', `<span class="rc-n">#${fmt(data.rank)}</span><span>Final standing</span><b>${data.rank === 1 ? 'Number one in the galaxy' : `${fmt(data.rank)} of ${fmt(data.total)}`}</b><small>Out of every pilot in the galaxy</small>`),
-        tile('league', `<span class="rc-bdg">${A && A.badge ? A.badge(data.div.league, data.div.div) : ''}</span><span>${data.fleet ? 'Ground rank' : 'League'}</span><b>${data.fleet ? 'Ground ' : ''}${esc(data.div.name)}</b><small>Season best ${fmt(data.best)}</small>`),
-        data.fleet ? tile('league fleet', `<span class="rc-bdg">${data.fleet.badge}</span><span>Fleet rank</span><b>Fleet ${esc(data.fleet.div.name)}</b><small>Season best ${fmt(data.fleet.best)}</small>`) : '',
+        ...panels,
+        two ? '' : tile('league', `<span class="rc-bdg">${A && A.badge ? A.badge(data.div.league, data.div.div) : ''}</span><span>${data.fleet ? 'Ground rank' : 'League'}</span><b>${data.fleet ? 'Ground ' : ''}${esc(data.div.name)}</b><small>Season best ${fmt(data.best)}</small>`),
         data.both ? tile('both', `<span class="rc-both">${data.both.pic}</span><span>Both ranks</span><b>${esc(data.both.title)}</b><small>${esc(data.both.text)}</small>`) : '',
-        tile(`rec ${data.record ? 'new' : ''}`, `${data.record ? '<i class="rc-flag">NEW</i>' : ''}<span>All-time high</span><b>${fmt(data.allBest)}</b><small>${data.record ? 'Set this season!' : `This season: ${fmt(data.best)}`}</small>`),
-        tile('wl', `<span>Record</span><b>${games ? `${wins}–${games - wins}` : '—'}</b><small>${games ? `${Math.round((wins / games) * 100)}% wins · best streak ${st.streak}${st.dw + st.dl ? ` · duels ${st.dw}–${st.dl}` : ''}` : 'No ranked battles counted'}</small>`),
-        tile('raids', `<span>Raids</span><b>${st ? fmt(st.raids) : '—'}</b><small>Raid battles fought</small>`),
-        fav ? tile(`fav ${data.fleet ? 'half' : ''}`, `<span class="rc-card" style="--rc:${(D.RARITIES[fav.rarity] || {}).color || '#7cd0ff'}">${UI().portrait(fav, { plate: false })}</span><span>${data.fleet ? 'Ground favorite' : 'Favorite card'}</span><b>${esc(fav.name)}</b><small>Fought in ${fmt(st.use[favId])} battle${st.use[favId] === 1 ? '' : 's'}</small>`) : '',
-        shipF ? tile('fav half ship', `<span class="rc-card" style="--rc:${(D.RARITIES[shipF.rarity] || {}).color || '#7cd0ff'}">${UI().portrait(shipF, { plate: false })}</span><span>Fleet favorite</span><b>${esc(shipF.name)}</b><small>Flew in ${fmt(st.use[favS])} battle${st.use[favS] === 1 ? '' : 's'}</small>`) : '',
+        two ? '' : tile(`rec ${data.record ? 'new' : ''}`, `${data.record ? '<i class="rc-flag">NEW</i>' : ''}<span>All-time high</span><b>${fmt(data.allBest)}</b><small>${data.record ? 'Set this season!' : `This season: ${fmt(data.best)}`}</small>`),
+        two ? '' : tile('wl', `<span>Record</span><b>${games ? `${wins}–${games - wins}` : '—'}</b><small>${games ? `${Math.round((wins / games) * 100)}% wins · best streak ${st.streak}${st.dw + st.dl ? ` · duels ${st.dw}–${st.dl}` : ''}` : 'No ranked battles counted'}</small>`),
+        two ? '' : tile('raids', `<span>Raids</span><b>${st ? fmt(st.raids) : '—'}</b><small>Raid battles fought</small>`),
+        fav && !two ? tile(`fav ${data.fleet ? 'half' : ''}`, `<span class="rc-card" style="--rc:${(D.RARITIES[fav.rarity] || {}).color || '#7cd0ff'}">${UI().portrait(fav, { plate: false })}</span><span>${data.fleet ? 'Ground favorite' : 'Favorite card'}</span><b>${esc(fav.name)}</b><small>Fought in ${fmt(st.use[favId])} battle${st.use[favId] === 1 ? '' : 's'}</small>`) : '',
         tile('prize', `<span>Season reward</span><b>${data.prize ? esc(data.prize) : 'The top 25 earn rewards'}</b>`),
       ];
       const warp = Array.from({ length: 26 }, (_, k) => `<i style="--a:${(k * 360) / 26 + (k % 3) * 4}deg;--d:${(k % 7) * 70}"></i>`).join('');
@@ -165,14 +190,13 @@
       const lines = [
         [null, `Congratulations, ${name}! Season ${data.season} is over, and I have your final report.`],
         ['rank', data.fleet && data.avg ? `Ground and Fleet together, your season stands at ${data.avg(data.best).name}, number ${fmt(mid)} of ${fmt(data.total)} pilots.` : data.rank === 1 ? `You finished number one in the galaxy, out of ${fmt(data.total)} pilots. Nobody flew better.` : `You finished number ${fmt(data.rank)} in the galaxy, out of ${fmt(data.total)} pilots.`],
-        ['league', `${data.fleet ? 'On the ground you' : 'You'} fought in ${data.div.name}, with a season best of ${fmt(data.best)}.`],
-        ['fleet', data.fleet ? `And in the stars your fleet reached ${data.fleet.div.name}, with a season best of ${fmt(data.fleet.best)}.` : null],
+        ...(two ? [['grd', `On the ground you reached ${data.div.name}, with ${gT.wins} wins and ${gT.games - gT.wins} losses.${data.record ? ` ${fmt(data.allBest)} is a new all-time high!` : ''}`], ['flt', `In the stars your fleet reached ${data.fleet.div.name}, with ${fT.wins} wins and ${fT.games - fT.wins} losses.${data.fleet.record ? ` ${fmt(data.fleet.allBest || data.fleet.best)} is a new all-time high!` : ''}`]] : []),
+        ['league', two ? null : `${data.fleet ? 'On the ground you' : 'You'} fought in ${data.div.name}, with a season best of ${fmt(data.best)}.`],
         ['both', data.both ? data.both.line : null],
-        ['rec', data.record ? `That's a new all-time high for you: ${fmt(data.allBest)}. The fleet is impressed!` : `Your all-time high is still ${fmt(data.allBest)}. Something to aim for next season.`],
-        ['wl', games ? `In the arena and live duels you won ${wins} and lost ${games - wins}, with a best streak of ${st.streak}.` : `I don't have your battle record for this season. Fight in the arena and I'll count every one next time.`],
-        ['raids', st && st.raids ? `You flew ${fmt(st.raids)} raid battle${st.raids === 1 ? '' : 's'} with your allies.` : 'No raids this season. Your allies could use you next time.'],
-        ['fav', fav ? (shipF ? `On the ground your favorite was ${fav.name}.` : `And your favorite card this season: ${fav.name}, in ${fmt(st.use[favId])} battle${st.use[favId] === 1 ? '' : 's'}.`) : null],
-        ['ship', shipF ? `And in the stars, ${shipF.name}.` : null],
+        ['rec', two ? null : data.record ? `That's a new all-time high for you: ${fmt(data.allBest)}. The fleet is impressed!` : `Your all-time high is still ${fmt(data.allBest)}. Something to aim for next season.`],
+        ['wl', two ? null : games ? `In the arena and live duels you won ${wins} and lost ${games - wins}, with a best streak of ${st.streak}.` : `I don't have your battle record for this season. Fight in the arena and I'll count every one next time.`],
+        ['raids', two ? null : st && st.raids ? `You flew ${fmt(st.raids)} raid battle${st.raids === 1 ? '' : 's'} with your allies.` : 'No raids this season. Your allies could use you next time.'],
+        ['fav', fav && !two ? (shipF ? `On the ground your favorite was ${fav.name}.` : `And your favorite card this season: ${fav.name}, in ${fmt(st.use[favId])} battle${st.use[favId] === 1 ? '' : 's'}.`) : null],
         ['prize', data.prize ? `For your finish, the fleet sends ${data.prize}.` : 'The top 25 pilots earn rewards. There\'s always next season, Commander.'],
       ];
       const C2 = C;

@@ -2397,7 +2397,7 @@
             <p class="spin-math" data-spin-math>${cur('credits', rewards.base)} × ?</p>
           </div>
           <div class="rewards" data-rewards hidden>
-            <span class="reward${rewards.x2 ? ' x2' : ''}"><span data-x2n>${cur('credits', rewards.x2 || rewards.credits)}</span>${rewards.x2 ? `<b class="x2-tag" data-x2>×2</b><small>${esc(rewards.x2Name || 'Double credits')}</small>` : ''}</span>
+            <span class="reward${rewards.x2 ? ' x2' : ''}"><span data-x2n>${cur('credits', rewards.x2 || rewards.credits)}</span>${rewards.x2 ? `<b class="x2-tag" data-x2>${esc(rewards.x2Tag || '×2')}</b><small>${esc(rewards.x2Name || 'Double credits')}</small>` : ''}</span>
             ${rewards.crystals ? `<span class="reward first">${cur('crystals', rewards.crystals)}${rewards.firstClear ? '<small>first clear</small>' : ''}</span>` : ''}
             ${rewards.aurodium ? `<span class="reward gold">${cur('aurodium', rewards.aurodium)}</span>` : ''}
           </div>
