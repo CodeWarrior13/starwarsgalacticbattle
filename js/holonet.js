@@ -7318,6 +7318,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // How prestigious each frame looks, and the frames a pilot in each league plausibly wears.
   const FRAME_RANK = { recruit: 0, bronze: 1, linked: 1, squadron: 1, guild: 1, silver: 2, gold: 3, gilded3: 3, hotstreak: 3, kyber: 4, kyberheart: 4, victor: 4, unstoppable: 4, twinsabers: 4, legend: 5, legendhalo: 5, podium: 5, champion: 6 };
   const FRAME_FIT = { silver: ['silver', 'silver', 'guild', 'linked'], gold: ['gold', 'gold', 'gilded3', 'hotstreak'], kyber: ['kyber', 'kyberheart', 'victor', 'gilded3', 'kyber', 'twinsabers'], legend: ['legend', 'legendhalo', 'victor', 'kyberheart', 'legendhalo', 'unstoppable'] };
+  let npcSf = { t: 0, v: 0.5, s: 0 }; // how far into the season we are, asked once for the whole board
   function npcRow(uid) {
     const row = NPC_ROWS.get(uid);
     if (!row) return null;
@@ -7329,13 +7330,15 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const r = HN.rng(hashS(uid) + wk * 7);
     const pace = npcPace(row.guild, wk);
     const share = 0.4 + r() * 1.2;
-    const sf = (() => { try { const si = HN.seasonInfo(); return clampN(1 - si.ends / si.length, 0, 1); } catch (e) { return 0.5; } })();
+    if (Date.now() - npcSf.t > 2000 || npcSf.s !== (S().weekShift || 0)) { let v = 0.5; try { const si = HN.seasonInfo(); v = clampN(1 - si.ends / si.length, 0, 1); } catch (e) { /* halfway */ } npcSf = { t: Date.now(), v, s: S().weekShift || 0 }; }
+    const sf = npcSf.v;
     const rating = Math.round(clampN(rp.rating + row.off + 140 * sf * (0.6 + pace * 0.4), 700, root.HN && root.HN.rank24 && root.HN.rank24() ? 2800 : 2350));
     const level = Math.round(clampN(rp.level + row.loff + weeksLive() * 0.4, 20, 50));
     const gp = Math.round(rp.gp * pace * share * Math.pow(weekFrac(), 0.9) * (row.plus ? 1.2 : row.rg ? 0.7 : 1));
-    const sr = HN.rng(hashS(uid) + wk * 13);
-    const live = { ...row, rating, level, gp, gpw: wk, gpl: row.gpl + Math.round(weeksLive() * rp.gp * 0.8), nb: row.nb + Math.floor(weeksLive() * 0.6),
-      ground: HN.botSquad('character', rating, sr, true), fleet: HN.botSquad('ship', rating, sr, true), st: { ws: Math.floor(r() * r() * 9) } };
+    const live = { ...row, rating, level, gp, gpw: wk, gpl: row.gpl + Math.round(weeksLive() * rp.gp * 0.8), nb: row.nb + Math.floor(weeksLive() * 0.6), st: { ws: Math.floor(r() * r() * 9) } };
+    // Squads are built when someone looks at them: the boards only need ratings, and there are hundreds of pilots.
+    let sq = null; const squads = () => { if (!sq) { const sr = HN.rng(hashS(uid) + wk * 13); const ground = HN.botSquad('character', rating, sr, true); sq = { ground, fleet: HN.botSquad('ship', rating, sr, true) }; } return sq; };
+    for (const k of ['ground', 'fleet']) Object.defineProperty(live, k, { enumerable: true, configurable: true, get: () => squads()[k], set: (v) => { squads()[k] = v; } });
     // A league frame is only worn once you've reached that league.
     const LG = ['bronze', 'silver', 'gold', 'kyber', 'legend'];
     const li = LG.indexOf(live.frame);

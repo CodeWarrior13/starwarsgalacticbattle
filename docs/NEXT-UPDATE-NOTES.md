@@ -65,7 +65,7 @@ The owner, December 30: ranks are "the next update". Do not load js/league27.js,
 - NEW | A full-screen show when you reach a new league, and after your placement battles.
 - CHANGED | Every rank pays credits the first time you reach it. Higher ranks add Kyber and aurodium.
 - NEW | Season numbers can also be picked in Collection, then Frames.
-- NEW | Six rank-up bosses: Jango Fett, Savage Opress, General Grievous, Darth Revan, Yoda and Darth Vader. Beat them to reach the next league. (Anakin after the mask is a surprise: leave him out of the notes unless the owner says so.)
+- NEW | Six rank-up bosses: Jango Fett, the Ninth Sister, Darth Malak, Pong Krell, Yaddle and Darth Plagueis. Beat them to reach the next league. They trade places every season.
 - CHANGED | Ranked opponents get tougher as you climb.
 - NEW | Guild raids and guild challenges take turns each week, with a guild calendar.
 - NEW | Ranked Showdown: a guild challenge for ranked wins.
@@ -73,5 +73,13 @@ The owner, December 30: ranks are "the next update". Do not load js/league27.js,
 - CHANGED | A new squad screen before every battle.
 - NEW | Leaderboard links on Ranked, Leagues, Live Duels and after ranked battles.
 - FIXED | Smoother ranked battles, raids and Live Duels.
+- NEW | Live now: watch ranked battles, friendly battles, raids and Live Duels as they happen. React from the sidelines. (Owner, Jan 1: "Live now can go in the notes.")
+- NEW | Ground and Fleet have their own ranks, and their own leaderboards.
+- NEW | HoloNet calendar: what's on this week and the next three.
+- NEW | Rank and File weeks: common, rare and epic cards earn you more credits.
+- CHANGED | An Elite card boosts its Doctrine, and the boosted numbers show in green. (Owner, Jan 1: can go in the notes.)
+- CHANGED | Two raid attacks a day instead of three, and raids and guild challenges pay half again as much.
+- CHANGED | The season report covers both ranks.
+- FIXED | HoloNet screens open faster.
 All of it waits on the owner's marks on the Next update page (keys u1_*). Switches: __squad28, __calm28on, __bosses28, FROM in js/guild28.js.
 Fixed in the repo but not live yet: Live Duels list (js/guild27.js) and the guild search bar on narrow phones (js/holonet.js).

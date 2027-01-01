@@ -24,3 +24,9 @@ Jango Fett (Silver), Ninth Sister (Gold), Pong Krell (Kyber), Darth Malak (Legen
 - Bosses move up one league every season from Season 6 (`who()` in js/boss28.js). Strength belongs to the league, not the boss.
 - Jango's art is approved as his normal card: js/jango28.js, made by docs/next28/mkj.js. At launch load it after js/art27b.js and set ON.
 - `next28/rec.js` records an entrance, `next28/pl3.js` draws the art and places for the page.
+
+## Round 4 (Jan 1)
+- First season: Jango Silver, Ninth Sister Gold, **Darth Malak Kyber, Pong Krell Legend**, Yaddle Grand Master, Plagueis Chosen One. Then the same one-league-up turn each season.
+- Malak's whole hand turns with his saber. Ninth Sister: new horns, hand round the grip. Purge Trooper: new weapon. Plagueis: blade lined up with the hilt, and his ultimate is a giant hand that lifts your cards and squeezes.
+- Viper Probe Droid, Scan: 0.4x damage and Defense Down for 2 turns on one card. It never heals.
+- `audio/boss28/malak2.mp3` is a second battle theme for Malak. The owner picks one on the page; then point the cue in js/boss28-fx.js at it and delete the loser.

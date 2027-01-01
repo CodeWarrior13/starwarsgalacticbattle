@@ -9,3 +9,8 @@
 "Ground Kyber I" and "Fleet Gold I" everywhere for your own rank, golden wings for Fleet, gold season lettering for both, one combined
 standing (halfway), two favourite cards. The Brayden joke is `JOKE` in js/placement.js, Season 6 only.
 Still to do once the rules are in: publish `flr`, `fls`, `fav`, `fvf` to other players, build the Fleet leaderboard and set `HN.fleetBoard28` (until then Fleet screens show no place, and the season report must not either).
+
+## Round 4 (Jan 1)
+- Fleet leaderboard: Ground/Fleet switch on the Season tab, opens on your higher rank (a tie goes to the one you play more: `fleet28.main()`).
+  Test game only until the rules are in: then set `HN.fleetBoard28` and `HN.fleetNet28`.
+- Your place is exact up to 500, then "500+".

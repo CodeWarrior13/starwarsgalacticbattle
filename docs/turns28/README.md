@@ -13,3 +13,8 @@ All off in the live game (no script tags; `FROM = 0` in js/guild28.js, `ON = fal
 ## Round 3 (Dec 31)
 Two raids a day instead of three (`run2()` in js/holonet.js), with bosses at two thirds health. The calendar has its own square on the
 HoloNet (`ct28` in js/guild28.js).
+
+## Round 4 (Jan 1)
+Raid bosses keep their **full health**; only the attacks a day drop to two (the owner: "keep the raid bosses the same health"). Raids and guild
+challenges pay half again: community raid 750 Beskar, guild raid 750 Beskar and 75 guild points, challenges 1.5x (`pay28` in js/guild27.js).
+Calendar cards flip, the season clock is live, and Rank and File week has its own look (js/file28.js).

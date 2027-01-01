@@ -9,3 +9,7 @@ ranked and raid squads (`pickSquad` in js/holonet.js) and live duels (`buildSqua
 - Bottom: My squads (favourites and battle plans), Best squad, Fight.
 - Nothing runs while you pick: the backdrop is painted once and stopped.
 - Kept from the old screen: secret battle price, card pairs that can't fight together, locked places, two revivers in raids, live enemy line-ups, duel bans and timer.
+
+## Round 4 (Jan 1)
+Blast-door Fight button, clashing sabers, trait bar, light original sounds, no long banners. Drawings are shared pictures (`HN.flat28`), and opening
+draws 8 cards on phones and 12 on computers before the rest.
