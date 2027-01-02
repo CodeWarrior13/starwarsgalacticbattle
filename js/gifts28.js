@@ -85,7 +85,7 @@
   // ---------- the screens ----------
   function boot() {
     const HN = root.HN; const UI = root.UI; if (!HN || !HN.VIEWS || !HN.openProfile || !HN.social || !root.Player || !root.Player.state) return false; if (HN.gift28) return true;
-    const SO = HN.social; const Net = HN.Net; const { esc, fmt, toast } = UI; const on = () => !!root.__giftNet28; const P = () => root.Player; const fx = (k, o) => { if (root.Aud28) root.Aud28.fx(k, o); else if (root.Sound && k !== 'giftslide') root.Sound.play(k === 'giftsend' || k === 'giftin' ? 'coins' : 'click'); };
+    const SO = HN.social; const Net = HN.Net; const { esc, fmt, toast } = UI; const on = () => !!root.__giftNet28; const P = () => root.Player; const fx = (k, o) => { if (!(root.Aud28 && root.Aud28.fx(k, o)) && root.Sound && k !== 'tick') root.Sound.play(k === 'giftsend' || k === 'giftin' ? 'coins' : 'click'); };
     const real = fire(); const net = () => root.__giftMock28 || real; const C = core({ net, player: P, cap: () => (root.V23 && root.V23.CAPS ? root.V23.CAPS.credits : 1e7), now: () => Date.now(), up: async () => { if (!root.__giftMock28 && root.Account && root.Account.upload) { try { await root.Account.upload(); } catch (e) { /* the usual upload tries again */ } } } });
     const coin = () => root.Art.ICONS.credits; const row = (uid) => (uid === Net.me ? null : Net.rows.get(uid)); const has = (uid) => { const m = root.__giftMock28; return m ? m.has(uid) : !!(row(uid) && row(uid).sv); };
     const name = (uid) => (uid === Net.me ? 'You' : Net.name(uid)); const face = (uid) => { try { return HN.avatarFor(uid); } catch (e) { return ''; } };
@@ -109,7 +109,7 @@
         box.innerHTML = `${top('sure')}<div class="g28-n">${coin()}<b>${fmt(v)}</b></div><p class="g28-s">Donate this to <b>${esc(name(uid))}</b>? You can't take it back. If it isn't collected in 7 days, it comes home to you.</p><div class="g28-a"><button type="button" class="btn" data-g="pick">Go back</button><button type="button" class="btn g28-go" data-g="send">Donate ${fmt(v)}</button></div>`;
       };
       const paint = (from) => { const n = box.querySelector('[data-n]'); if (!n) return; n.textContent = fmt(v); box.querySelector('[data-k]').textContent = fmt(Math.floor(P().state.credits - v)); const r = box.querySelector('.g28-r'); if (from !== r) { let k = 0; STEPS.forEach((x, j) => { if (x <= v) k = j; }); r.value = k; } r.style.setProperty('--f', `${(r.value / Math.max(1, r.max)) * 100}%`); box.querySelectorAll('[data-v]').forEach((b) => b.classList.toggle('on', +b.dataset.v === v)); };
-      box.addEventListener('input', (e) => { if (!e.target.classList.contains('g28-r')) return; const k = STEPS[+e.target.value]; if (k !== v) { v = k; paint(e.target); fx('giftslide', { rate: 0.8 + 0.6 * (+e.target.value / STEPS.length) }); } });
+      box.addEventListener('input', (e) => { if (!e.target.classList.contains('g28-r')) return; const k = STEPS[+e.target.value]; if (k !== v) { v = k; paint(e.target); fx('tick', { rate: 0.8 + 0.6 * (+e.target.value / STEPS.length) }); } });
       box.addEventListener('click', async (e) => {
         const c = e.target.closest('[data-v]'); if (c) { v = +c.dataset.v; paint(); fx('tap'); return; }
         const b = e.target.closest('[data-g]'); if (!b || b.disabled) return; const k = b.dataset.g;
