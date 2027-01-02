@@ -647,6 +647,44 @@ service cloud.firestore {
           && (!('answers' in data()) || data().answers == null || (data().answers is map && data().answers.size() <= 40));
       }
 
+      // ---------- Credit donations ----------
+      // dons/{id}: one gift of credits from a saved account at level 30 or higher to another saved account. It can only go from
+      // open to got (the other pilot, within 7 days) or to back (the sender, after 7 days), once, and is never changed or deleted.
+      // donl/{uid}: what that pilot gave today (Central day): at most 3 gifts and 5,000,000 credits. Each gift moves it by exactly its amount.
+      function accPath(uid) { return /databases/$(database)/documents/accounts/$(uid); }
+      function donPath(id) { return /databases/$(database)/documents/hn/$(env)/dons/$(id); }
+      function donlPath(uid) { return /databases/$(database)/documents/hn/$(env)/donl/$(uid); }
+      function donDay() { return math.floor((nowMs() - 21600000) / 86400000); }
+      match /dons/{id} {
+        allow read: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+        allow create: if signedIn() && id.matches('^[0-9]{13}_[a-z0-9]{8}$')
+          && data().keys().hasOnly(['from', 'to', 'amt', 't', 'st'])
+          && data().from == me() && data().to is string && data().to != me()
+          && data().amt is int && data().amt >= 1000 && data().amt <= 5000000
+          && data().t == request.time && data().st == 'open'
+          && get(accPath(me())).data.lvl >= 30 && exists(accPath(data().to))
+          && getAfter(donlPath(me())).data.id == id;
+        allow update: if signedIn() && resource.data.st == 'open'
+          && changed().hasOnly(['st', 'e']) && data().e == request.time
+          && ((resource.data.to == me() && data().st == 'got' && request.time < resource.data.t + duration.value(7, 'd') && exists(accPath(me())))
+            || (resource.data.from == me() && data().st == 'back' && request.time >= resource.data.t + duration.value(7, 'd')));
+        allow delete: if false;
+      }
+      match /donl/{uid} {
+        function giftMade(was) {
+          return !exists(donPath(data().id)) && getAfter(donPath(data().id)).data.from == uid
+            && getAfter(donPath(data().id)).data.amt == data().sum - was;
+        }
+        allow read: if isMe(uid);
+        allow create, update: if isMe(uid) && data().keys().hasOnly(['d', 'n', 'sum', 'id'])
+          && data().id is string && data().d == donDay()
+          && data().n is int && data().n <= 3 && data().sum is int && data().sum <= 5000000
+          && (resource != null && resource.data.d == donDay()
+            ? data().n == resource.data.n + 1 && giftMade(resource.data.sum)
+            : data().n == 1 && giftMade(0));
+        allow delete: if false;
+      }
+
       // ---------- Galactic New Year: Hondo's Fireworks ----------
       // ny/{uid}: one pilot's fireworks. b = how many of each firework they bought, p = the points that earned (each
       // is worth its price list value, or double on its deal day). It only goes up, and only while the stall is open
