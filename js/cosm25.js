@@ -65,6 +65,7 @@
     ['collector', 'Collector', 'Own 25 frames', () => [frames().length, 25]],
     ['high_roller', 'High Roller', "Play 25 Sabacc hands at Watto's", () => [root.Col25 ? root.Col25.B().sab | 0 : 0, 25]],
     ['guardian', 'Guardian', 'Heal 1,000,000 health in battles', () => [Math.round(C().heal || 0), 1000000]],
+    ['pyromaniac', 'Pyromaniac', 'Finish in the top 100 at Hondo\'s Fireworks', () => [((root.Player.state || {}).ny27 || {}).paid ? 1 : 0, 1]],
     ...(root.SnowPack && root.SnowPack.enabled() ? [['clean_sweep', 'Clean Sweep', 'Finish Rex\'s five clean-up jobs at Echo Base', () => [root.SnowPack.done() ? 1 : 0, 1]]] : []),
   ];
   const SHOP_T = ['Smuggler', 'Scoundrel', 'Bounty Hunter', 'Rebel Ace', 'Imperial Officer', 'Mandalorian', 'Sith Apprentice', 'Jedi Master', 'Clone Commander', 'Droid Whisperer', 'Cantina Regular', 'Sabacc Shark', 'Spice Runner', 'Moisture Farmer', 'Holo Star', 'Kyber Seeker', 'Outer Rim Legend', 'Nerf Herder', 'Lucky Star', 'The Chosen One'];
@@ -176,7 +177,7 @@
   const cbDemo = (id) => `<div class="c25-cbd">${['luke', 'vader', 'grogu'].map((u, i) => { const d = D.UNIT_MAP[u] || D.UNIT_MAP.luke; return `<span class="c25-cbf" style="--i:${i}"><span class="in"><span class="bk">${cbUq(cbArt(id))}</span><span class="fr">${root.Art.unitArt(d)}</span></span></span>`; }).join('')}</div>`;
   // Luthen's library (js/lib25.js): win screens join the list, battle intros get their own tab.
   const LIB = root.Lib25 ? root.Lib25.CAT : [];
-  for (const x of LIB) if (x.k === 'wi') WINS.push({ id: 'lib_' + x.id, n: x.n, c: x.c, get: x.sd ? 'event' : x.cost, how: x.sd ? 'Snow Day at Echo Base' : "Luthen's Gallery · weekly rotation", lib: x.id });
+  for (const x of LIB) if (x.k === 'wi') WINS.push({ id: 'lib_' + x.id, n: x.n, c: x.c, get: x.sd ? 'event' : x.cost, how: x.ny ? 'Galactic New Year' : x.sd ? 'Snow Day at Echo Base' : "Luthen's Gallery · weekly rotation", lib: x.id });
   const INTROS = [{ id: 'vs', n: 'Lightsaber VS', c: '#8fe8ff', get: null, how: 'Everyone has it' }].concat(LIB.filter((x) => x.k === 'in').map((x) => (x.max ? { id: x.id, n: x.n, c: '#b8a8ff', get: () => !!(root.Max25 && root.Max25.done()), max: true, how: 'MAX OUT', lib: x.id } : { id: x.id, n: x.n, c: x.c, get: x.cost, how: x.wk ? "Luthen's Gallery · weekly rotation" : "Luthen's Gallery · " + (x.cost.kyber ? fmt(x.cost.kyber) + ' Kyber' : fmt(x.cost.beskar) + ' Beskar'), lib: x.id })));
   // Black Market buys (daily stock, restocks, flash deals) get their own slot, so they open in your theme and card back too.
   const CRATES = (D.PACKS || []).map((p) => [p.id, p.name]).concat([['market', 'Black Market buys']]);

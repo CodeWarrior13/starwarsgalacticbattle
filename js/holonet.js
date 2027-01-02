@@ -6201,7 +6201,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // 2.5: Luthen's Gallery banners (js/lib25.js), bought by pilots for themselves, never by guilds.
   // Luthen's file can load after this one, so the list fills in whenever it's ready.
   let libSynced = false;
-  const libSync = () => { if (libSynced || !root.Lib25) return; libSynced = true; for (const x of root.Lib25.CAT) if (x.k === 'bn') BANNERS['lib_' + x.id] = { name: x.n, how: x.max ? 'MAX OUT' : x.sd ? 'Snow Day at Echo Base' : "Luthen's Gallery", lib: x.id, max: !!(x.max || x.hide || x.sd) }; };
+  const libSync = () => { if (libSynced || !root.Lib25) return; libSynced = true; for (const x of root.Lib25.CAT) if (x.k === 'bn') BANNERS['lib_' + x.id] = { name: x.n, how: x.max ? 'MAX OUT' : x.ny ? 'Galactic New Year' : x.sd ? 'Snow Day at Echo Base' : "Luthen's Gallery", lib: x.id, max: !!(x.max || x.hide || x.sd) }; };
   libSync();
   const libOwn = (b) => { try { return !!(((root.HN.S().cos || {}).own) || {})['bn:' + b.lib]; } catch (e) { return false; } };
   const NPC_BANNER = { npc_rogue: 'hyper', npc_echo: 'holo', npc_mando: 'forge', npc_kessel: 'stars', npc_jedi: 'jedi', npc_sith: 'sith', npc_ewok: 'cloth', npc_hutt: 'dunes' };
@@ -6842,7 +6842,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
         const gid = myGuildId();
         const g = gid ? guildOf(gid) : null;
         const opt = (k, name, sub, own) => `<button type="button" class="gb-opt ${k === ban ? 'on' : ''} ${own ? '' : 'locked'}" data-pban="${k}" ${own ? '' : 'aria-disabled="true"'}>${gban(k ? { id: '_p', color: g ? g.color : '#5fd8ff', banner: k } : g || { id: '_p', color: '#5fd8ff' }, 'row')}<b>${esc(name)}</b><small>${esc(sub)}</small></button>`;
-        return `<p class="muted small pe-note">Your banner plays behind your name on the boards, in the arena and on your profile. You can use any banner your guild owns.</p><div class="pe-bans">${opt('', g ? 'My guild\'s banner' : 'Guild Cloth', g ? `Follows ${g.name}` : 'Join a guild to unlock banners', true)}${Object.entries(BANNERS).filter(([, b]) => !b.lib).map(([k, b]) => { const own = !!g && bannerOwned(gid, k); return opt(k, b.name, own ? 'Your guild owns it' : g ? `Guild unlock: ${b.how}` : 'Join a guild first', own); }).join('')}${Object.entries(BANNERS).filter(([, b]) => b.lib && libOwn(b)).map(([k, b]) => opt(k, b.name, b.max ? 'Yours, from MAX OUT' : "Yours, from Luthen's Gallery", true)).join('')}</div>`;
+        return `<p class="muted small pe-note">Your banner plays behind your name on the boards, in the arena and on your profile. You can use any banner your guild owns.</p><div class="pe-bans">${opt('', g ? 'My guild\'s banner' : 'Guild Cloth', g ? `Follows ${g.name}` : 'Join a guild to unlock banners', true)}${Object.entries(BANNERS).filter(([, b]) => !b.lib).map(([k, b]) => { const own = !!g && bannerOwned(gid, k); return opt(k, b.name, own ? 'Your guild owns it' : g ? `Guild unlock: ${b.how}` : 'Join a guild first', own); }).join('')}${Object.entries(BANNERS).filter(([, b]) => b.lib && libOwn(b)).map(([k, b]) => opt(k, b.name, `Yours, from ${b.how}`, true)).join('')}</div>`;
       }
       if (peTab === 'badge') return `<p class="muted small pe-note">Pick up to 6 to show on your profile · <b data-featn>${feat.length}/6</b></p><div class="pf-bdgs pick">${b.all.map((x) => { const k = x.id || x.name; return `<button type="button" class="pf-bdg ${feat.includes(k) ? 'on' : ''}" data-ft="${esc(k)}">${still(UI.featBadge(x))}<span>${esc(x.name)}</span></button>`; }).join('') || '<p class="muted small">Earn badges around the game and show them off here.</p>'}</div>`;
       const f = (CATS.find(([k]) => k === peCat) || CATS[0])[2];
@@ -10622,7 +10622,8 @@ body.hn-u-inv .mk-inv { display: block; width: 10px; height: 10px; border-radius
     started: false,
     view: null,
     other(r) { return r.a === Net.me ? r.b : r.a; },
-    otherName(r) { return cleanNm(r.a === Net.me ? r.nb : r.na) || 'Pilot'; },
+    // The name they use now: from their own card, then the boards. The friendship only remembers the name from the day it was made.
+    otherName(r) { const uid = this.other(r); const real = (n) => { const t = cleanNm(n); return t && !/^Pilot [A-Z0-9]{1,4}$/.test(t) ? t : ''; }; return real(HN.fcard && HN.fcard.nameOf && HN.fcard.nameOf(uid)) || real(Net.names[uid]) || cleanNm(r.a === Net.me ? r.nb : r.na) || 'Pilot'; },
     friends() { return [...this.rows.values()].filter((r) => r.ok); },
     incoming() { return [...this.rows.values()].filter((r) => !r.ok && r.by !== Net.me); },
     outgoing() { return [...this.rows.values()].filter((r) => !r.ok && r.by === Net.me); },

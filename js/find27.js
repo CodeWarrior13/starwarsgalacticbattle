@@ -17,8 +17,8 @@
   const st = (ctx) => { const u = ui(); u.f27 = u.f27 || {}; return (u.f27[ctx] = u.f27[ctx] || { q: '', skin: 'off', rar: 'all', role: 'all', own: 'all', cls: 'all', side: 'all', adv: false }); };
   const SK = () => (root.Skins26 && root.Skins26.SKINS) || {};
   const L27 = () => root.Lu27;
-  const hasSkin = (id) => !!SK()[id] || !!(L27() && L27().has(id));
-  const ownSkin = (id) => (!!SK()[id] && !!(root.Skins26.owned && root.Skins26.owned(id))) || !!(L27() && L27().owns(id));
+  const hasSkin = (id) => !!(root.Skins26 && root.Skins26.more && root.Skins26.more(id)) || !!SK()[id] || !!(L27() && L27().has(id));
+  const ownSkin = (id) => !!(root.Skins26 && root.Skins26.more && root.Skins26.more(id)) || (!!SK()[id] && !!(root.Skins26.owned && root.Skins26.owned(id))) || !!(L27() && L27().owns(id));
   const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ');
   const owns = (id) => !!(root.Player && root.Player.owns && root.Player.owns(id));
   const traitWords = (def) => (D().TRAITS[def.id] || []).map((t) => norm((D().TRAIT_INFO[t] || {}).label || t));

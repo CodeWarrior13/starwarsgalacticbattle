@@ -88,6 +88,8 @@
       return card;
     } catch (e) { return c ? c.card : null; }
   }
+  // The callsign on a friend's card, if it has been read ('' until then).
+  const nameOf = (uid) => { const c = cache.get(uid); return (c && c.card && typeof c.card.tag === 'string' && c.card.tag) || ''; };
   async function arenaOf(uid) {
     const c = cache.get(uid) || {};
     if (c.arena && Date.now() - (c.arenaAt || 0) < CARD_TTL) return c.arena;
@@ -107,7 +109,7 @@
     // Only friends whose card isn't loaded yet (or has gone stale).
     const ids = F.friends().map((r) => F.other(r)).slice(0, 50).filter((uid) => { const c = cache.get(uid); return !c || Date.now() - c.at > CARD_TTL; });
     if (!ids.length) { if (after) after(); return Promise.resolve(); }
-    prefetching = Promise.all(ids.map((uid) => load(uid))).then(() => {
+    prefetching = Promise.all(ids.map((uid) => load(uid).then((c) => (c && c.tag ? null : HN.nameNow && HN.nameNow(uid, ''))))).then(() => {
       prefetching = null;
       if (F.view && !F.chatWith) F.view();
       if (after) after();
@@ -344,7 +346,7 @@
   function init() {
     if (HN || !root.HN || !root.HN.friends) return;
     HN = root.HN;
-    HN.fcard = { open, pic, card: cardOf, load, prefetch, publish, invite, join };
+    HN.fcard = { nameOf, open, pic, card: cardOf, load, prefetch, publish, invite, join };
     // Keep my card fresh: soon after start, then every few minutes (only writes when something changed).
     setTimeout(() => publish(), 8000);
     setInterval(() => { if (!document.hidden) publish(); }, 5 * 60000);
