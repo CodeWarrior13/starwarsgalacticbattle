@@ -7337,7 +7337,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const gp = Math.round(rp.gp * pace * share * Math.pow(weekFrac(), 0.9) * (row.plus ? 1.2 : row.rg ? 0.7 : 1));
     const live = { ...row, rating, level, gp, gpw: wk, gpl: row.gpl + Math.round(weeksLive() * rp.gp * 0.8), nb: row.nb + Math.floor(weeksLive() * 0.6), st: { ws: Math.floor(r() * r() * 9) } };
     // Squads are built when someone looks at them: the boards only need ratings, and there are hundreds of pilots.
-    let sq = null; const squads = () => { if (!sq) { const sr = HN.rng(hashS(uid) + wk * 13); const ground = HN.botSquad('character', rating, sr, true); sq = { ground, fleet: HN.botSquad('ship', rating, sr, true) }; } return sq; };
+    let sq = null; const squads = () => { if (!sq) { const sr = HN.rng(hashS(uid) + wk * 13); const ground = HN.botSquad('character', rating, sr, true); sq = { ground, fleet: HN.botSquad('ship', rating, sr, true) }; if (HN.pilot28) { sq.ground = HN.pilot28.fit(uid, rating, sq.ground); sq.fleet = HN.pilot28.fit(uid, rating, sq.fleet, 'ship'); } } return sq; };
     for (const k of ['ground', 'fleet']) Object.defineProperty(live, k, { enumerable: true, configurable: true, get: () => squads()[k], set: (v) => { squads()[k] = v; } });
     // A league frame is only worn once you've reached that league.
     const LG = ['bronze', 'silver', 'gold', 'kyber', 'legend'];
@@ -7566,8 +7566,9 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const want = Math.round(clampN(30 + level * 2.6 + r() * 20, 30, pool.length));
     const picks = pool.filter((u) => r() < (RW[u.rarity] || 0.3)).sort(() => r() - 0.5).slice(0, want);
     const stars = (u) => Math.max(1, Math.min(7, Math.round(1 + (base - 900) / 320 + (r() - 0.5) * 2 - (u.rarity === 'mythic' || u.rarity === 'secret' ? 1 : 0))));
+    if (HN.pilot28 && HN.pilot28.on()) { const o = HN.pilot28.most(uid, rating, picks); picks.length = 0; picks.push(...o); }
     const col = picks.map((u) => `${u.id}.${Math.max(1, Math.min(cap, Math.round(level - r() * 12)))}.${stars(u)}`);
-    const use = picks.slice(0, 10).map((u, k) => { const b = Math.round((120 - k * 9) * (0.6 + r())); return `${u.id}.${b}.${Math.round(b * (0.45 + r() * 0.25))}`; });
+    const use = picks.slice(0, 10).map((u, k) => { let b = Math.round((120 - k * 9) * (0.6 + r())); if (!k && HN.pilot28 && HN.pilot28.on()) b = Math.round(200 + level * 3 + b * 0.5); return `${u.id}.${b}.${Math.round(b * (0.45 + r() * 0.25))}`; });
     let ach = [];
     try { ach = UI.achievements().filter((a) => !a.secret && botCanHave(a)); } catch (e) { ach = []; }
     const nb = Math.round(clampN(2 + level * 0.22 + r() * 7, 2, Math.max(2, ach.length)));

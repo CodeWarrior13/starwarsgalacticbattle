@@ -224,8 +224,8 @@
   // minutes (so "why?", "wbu?" or just naming a card makes sense), and answers questions even without a "?".
   const POOL = () => D.UNITS.filter((u) => !u.boss && !u.raid && !u.exclusive && u.kind === 'character' && (u.rarity === 'legendary' || u.rarity === 'epic' || u.rarity === 'mythic'));
   const POOL_S = () => D.UNITS.filter((u) => !u.boss && !u.raid && !u.exclusive && u.kind === 'ship' && u.rarity !== 'secret');
-  const mainOf = (uid) => { const L = POOL(); return L[hash(`${uid}:main`) % L.length]; };
-  const shipOf = (uid) => { const L = POOL_S(); return L.length ? L[hash(`${uid}:ship`) % L.length] : null; };
+  const mainOf = (uid) => { const P = HN.pilot28; if (P && P.on()) { const m = P.main(uid); if (m) return m; } const L = POOL(); return L[hash(`${uid}:main`) % L.length]; };
+  const shipOf = (uid) => { const P = HN.pilot28; if (P && P.on()) { const m = P.main(uid, null, 'ship'); if (m) return m; } const L = POOL_S(); return L.length ? L[hash(`${uid}:ship`) % L.length] : null; };
   const an = (w) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
   const ab = (c, i = 1) => (c.abilities && (c.abilities[i] || c.abilities[0]) || {}).name || 'its kit';
   const ROLE_WHY = { attacker: 'it hits hard and ends fights before the other side gets going', tank: 'it soaks the hits so your attackers stay alive', healer: 'keeping everyone alive wins the long fights', support: 'the buffs and debuffs make the whole squad better' };
