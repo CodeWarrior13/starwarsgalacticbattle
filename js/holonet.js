@@ -2957,7 +2957,7 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
     const d = HN.divOf(h.rating);
     const un = HN.unplaced();
     return `<div class="hn-head">
-      <button type="button" class="hn-badge-wrap" data-hn="leagues" title="Your league">${un ? HN.unplacedBadge() : A.badge(d.league, d.div)}<small>${un ? 'Unplaced' : esc(d.name)} ›</small></button>
+      ${(HN.headTwo28 && HN.headTwo28()) || `<button type="button" class="hn-badge-wrap" data-hn="leagues" title="Your league">${un ? HN.unplacedBadge() : A.badge(d.league, d.div)}<small>${un ? 'Unplaced' : esc(d.name)} ›</small></button>`}
       <div><h2>${esc(title)}</h2><p>${sub || `${un ? 'Unplaced · placement battles decide your league' : `${esc(d.name)} · ${fmt(h.rating)} rating`}${h.streak ? ` · <span class="hn-chip hot">${h.streak}-win streak · +${Math.min(5, h.streak) * 5}% Beskar</span>` : ''}`}</p></div>
       <div class="hn-wallet">${bes(h.beskar)}${kyb(HN.BETA ? h.kyber : Player.state.crystals)}</div>
     </div>${back ? '<button type="button" class="hn-back" data-hn="hub">‹ HoloNet</button>' : ''}`;
@@ -9701,7 +9701,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
   CL.lbside = (b, render) => { lbSide = b.dataset.kind; render(); };
   CL.lbgo = (b) => { lbTab = b.dataset.k || 'season'; if (lbTab === 'season') lbSide = b.dataset.kind || 'character'; if (lbTab === 'duels') Net.want('duels'); go('leaders', { from: b.dataset.from, kind: b.dataset.kind || undefined }); };
   CL.lbback = (b) => go(b.dataset.from, b.dataset.kind ? { kind: b.dataset.kind } : {});
-  HN.fleetBest28 = fleetBest;
+  HN.fleetBest28 = fleetBest; HN.LB_REWARD = LB_REWARD;
   HN.lbSpot = (tab) => { try { if (HN.seasonBreak() || (tab === 'season' && HN.unplaced())) return 0; if (tab === 'duels') { const w = (SO.prof().st || {}).dw || 0; return w ? 1 + Net.arena.filter((a) => a.uid !== Net.me && (a.dw || 0) > w).length + bots(SO.seasonNo(), seasonFrac()).filter((x) => x.dw > w).length : 0; } return seasonRows().findIndex(isMe) + 1; } catch (e) { return 0; } };
   V.leaders = () => {
     const tabs = [['season', 'Season'], ['duels', 'Duel wins'], ['raid', 'Raid damage'], ['guilds', 'Guilds']];
@@ -9722,11 +9722,13 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
           ${pl ? `<p class="lbs-pl">${pl}</p>` : ''}
           <div class="hv-rw">${LB_REWARD.map((r) => `<div><b>${r.label}</b><small>${esc(rewardText(r))}</small></div>`).join('')}</div>
         </div>`;
+      if (HN.gate28b) body = HN.gate28b() + HN.prz28('season');
     } else if (lbTab === 'season') {
       const side = sideNow(); const ship = side === 'ship'; const both = HN.fleetBoard28 && HN.fleet28;
       const seg = both ? `<div class="lbg27" role="tablist" aria-label="Ground or Fleet board">${[['character', 'Ground'], ['ship', 'Fleet']].map(([k, n]) => `<button type="button" role="tab" aria-selected="${k === side}" class="${k === side ? 'on' : ''}" data-hn="lbside" data-kind="${k}"><b>${n}</b><small>${esc(HN.fleet28.rank(k).name)}</small></button>`).join('')}</div>` : '';
       const draw = () => { const rows = seasonRows(); return board(ship ? 'seasonf' : 'season', rows, (x) => x.best, 'rating', (x, pod) => { const d = HN.divOf(x.best); return pod ? `${fmt(x.best)} · ${esc(d.name)}` : val(fmt(x.best), esc(d.name), A.badge(d.league, d.div)); }); };
       if (ship) body = `${seg}<div class="hn-sec"><h3>Fleet, Season ${HN.seasonLabel(SO.seasonNo())}</h3><div class="sclock-big"><span>Season ends in</span><b data-season-clock data-long>${HN.seasonClock(true)}</b></div><p class="muted small" style="margin:0">Ranked by your best Fleet rating this season.</p></div>${HN.fleet28.run('ship', () => (HN.unplaced() ? '<div class="hn-free"><span class="grow"><b>Finish your Fleet placement</b> to get your place on this board.</span><button type="button" class="hn-btn gold" data-hn="arena" data-kind="ship">Fleet Ranked</button></div>' : '') + draw())}`;
+      else if (HN.prz28) body = `${seg}${HN.prz28('season')}${draw()}`;
       else body = `${seg}<div class="hn-sec"><h3>Season ${HN.seasonLabel(SO.seasonNo())} rewards</h3><div class="sclock-big"><span>${HN.seasonBreak() ? `Season ${HN.seasonLabel(SO.seasonNo())} starts in` : 'Season ends in'}</span><b data-season-clock data-long>${HN.seasonClock(true)}</b></div>
           <div class="hv-rw">${LB_REWARD.map((r) => `<div><b>${r.label}</b><small>${esc(rewardText(r))}</small></div>`).join('')}</div>
           <p class="muted small" style="margin:0">Ranked by your best rating this season. Rewards are paid when the season ends.</p></div>
@@ -9741,7 +9743,7 @@ button.pf-fr { cursor: pointer; } .pf-fr.on { border-color: #ffd23f; box-shadow:
     } else if (lbTab === 'raid') {
       const t = HN.raidTotals();
       const rows = t.rows.map((x) => ({ uid: x.uid === 'me' ? 'me' : x.uid, me: x.uid === Net.me || x.uid === 'me', dmg: x.dmg })).concat((t.bots || []).map((b) => { const c = HN.botProfile && HN.botProfile(HN.botUid(b)); return c ? { ...b, av: c.av, frame: c.frame, best: c.rating } : b; })).sort((a, b) => b.dmg - a.dmg);
-      body = `<p class="muted small" style="margin:0">Damage on ${esc(HN.raidNow().name)} this week · ${t.fallen ? 'DEFEATED' : `${Math.round((t.left / t.pool) * 100)}% health left`}.</p>${board('raid', rows, (x) => x.dmg, 'damage', (x, pod) => (pod ? `${fmt(x.dmg)} dmg` : val(fmt(x.dmg), 'damage')))}`;
+      body = `${HN.prz28 ? HN.prz28('raid') : ''}<p class="muted small" style="margin:0">Damage on ${esc(HN.raidNow().name)} this week · ${t.fallen ? 'DEFEATED' : `${Math.round((t.left / t.pool) * 100)}% health left`}.</p>${board('raid', rows, (x) => x.dmg, 'damage', (x, pod) => (pod ? `${fmt(x.dmg)} dmg` : val(fmt(x.dmg), 'damage')))}`;
     } else {
       const rows = SO.G.guilds.slice().sort((a, b) => (b.xp || 0) - (a.xp || 0)).map((g) => ({ guild: g, xp: g.xp || 0 }));
       const alt = HN.lbGuild27 ? HN.lbGuild27(board, val) : {};

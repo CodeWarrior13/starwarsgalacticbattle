@@ -122,6 +122,12 @@
     { name: 'The Jedi Masters', ids: ['master_luke', 'yoda', 'mace_windu', 'ahsoka', 'obi_wan'], ex: [-6, 4], good: [-10, 4] },
     { name: 'The Witches of Dathomir', ids: ['talzin', 'asajj_ventress', 'savage_opress', 'nightsister_acolyte', 'darth_maul'], ex: [0, 7], good: [0, 6] },
   ];
+  // The same for the fleet, tuned the same way (1,000 simulated fleets each).
+  const ELITE_F = [
+    { name: 'The Rebel Fleet', ids: ['falcon', 'x_wing', 'b_wing', 'u_wing', 'ghost'], ex: [0, 6], good: [-5, 6] },
+    { name: 'The Imperial Armada', ids: ['tie_defender', 'tie_advanced', 'tie_interceptor', 'lambda_shuttle', 'star_destroyer'], ex: [8, 7], good: [5, 7] },
+    { name: 'The First Order Fleet', ids: ['upsilon_shuttle', 'tie_silencer', 'tie_defender', 'tie_advanced', 'tie_bomber'], ex: [9, 7], good: [7, 7] },
+  ];
   function eliteTier(p) {
     const g = p.games.slice(0, GAMES - 1);
     if (g.length < GAMES - 1) return null;
@@ -144,9 +150,9 @@
     const squad = mixSquad(H.botSquad(kd(), newR(rating), r, true), r, rating);
     const last = n === GAMES - 1;
     let lead = null;
-    const tierE = last && kd() !== 'ship' ? eliteTier(p) : null;
+    const tierE = last ? eliteTier(p) : null;
     if (tierE) {
-      const th = ELITE.filter((t) => t.ids.every((id) => D.UNIT_MAP[id]));
+      const th = (kd() === 'ship' ? ELITE_F : ELITE).filter((t) => t.ids.every((id) => D.UNIT_MAP[id]));
       const pick = th[Math.floor(r() * th.length)];
       const base = Math.round(squad.reduce((a, e) => a + e.level, 0) / Math.max(1, squad.length));
       const [lv, st] = pick[tierE];
