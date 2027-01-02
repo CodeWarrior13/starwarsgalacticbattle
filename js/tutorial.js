@@ -221,8 +221,8 @@
         });
       }
       if (n === 4 && this.once('synergy')) {
-        return this.coach('These chips are <b>squad bonuses</b>. Every card has <b>traits</b> (Trooper, Rebel, Droid…). Field units that share a trait, like two Droids or two Troopers, and the whole squad gets stronger. The enemy gets them too!', '.syn-row .syn-chip', {
-          next: () => this.coach('The numbers show progress: <b>2/2</b> means two matching units are fielded and the bonus is active. Some bonuses have higher tiers, so the more units share a trait, the bigger the boost. Tap a chip to read exactly what it gives.', '.syn-row.player .syn-chip'),
+        return this.coach('<b>Squad bonuses:</b> every card has <b>traits</b> (Trooper, Rebel, Droid…). Use cards that share a trait, like two Droids or two Troopers, and the whole squad gets stronger. The enemy gets them too!', '.syn-row .syn-chip, [data-rx-open]', {
+          next: () => this.coach('Tap <b>Intel</b> any time to see every bonus. <b>2/2</b> means two cards match and the bonus is on. Some have higher tiers, so more matching cards give a bigger boost.', '.syn-row.player .syn-chip, [data-rx-open]'),
         });
       }
       if (n === 5 && this.once('planet')) {
@@ -246,7 +246,7 @@
         });
       }
       if (n === 2 && this.once('shipbonus')) {
-        return this.coach('Ships have <b>squad bonuses</b> too: fly matching types together and they power each other up.', '.syn-row .syn-chip');
+        return this.coach('Ships have <b>squad bonuses</b> too: fly matching types together and they power each other up.', '.syn-row .syn-chip, [data-rx-open]');
       }
       if (n === 3 && this.once('shipfocus')) {
         return this.coach('<b>Tip:</b> the Interceptor is fast and the bomber hits hard. Pick your targets.', '.bcard.targetable', { tip: true });

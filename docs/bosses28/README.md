@@ -29,4 +29,7 @@ Jango Fett (Silver), Ninth Sister (Gold), Pong Krell (Kyber), Darth Malak (Legen
 - First season: Jango Silver, Ninth Sister Gold, **Darth Malak Kyber, Pong Krell Legend**, Yaddle Grand Master, Plagueis Chosen One. Then the same one-league-up turn each season.
 - Malak's whole hand turns with his saber. Ninth Sister: new horns, hand round the grip. Purge Trooper: new weapon. Plagueis: blade lined up with the hilt, and his ultimate is a giant hand that lifts your cards and squeezes.
 - Viper Probe Droid, Scan: 0.4x damage and Defense Down for 2 turns on one card. It never heals.
-- `audio/boss28/malak2.mp3` is a second battle theme for Malak. The owner picks one on the page; then point the cue in js/boss28-fx.js at it and delete the loser.
+- `audio/boss28/malak2.mp3` is Malak's battle theme (owner's pick, Jan 2). `malak.mp3` lost and is unused.
+
+## Round 5 (Jan 2)
+- Approved: Malak, Plagueis, Star Forge Trooper, Captive Jedi, 11-4D, Sun Guard. Ninth Sister and Purge Trooper: hands redrawn to close round the handle like Thrawn's crew; waiting for the owner.

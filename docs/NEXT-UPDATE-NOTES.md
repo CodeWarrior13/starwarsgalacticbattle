@@ -83,3 +83,10 @@ The owner, December 30: ranks are "the next update". Do not load js/league27.js,
 - FIXED | HoloNet screens open faster.
 All of it waits on the owner's marks on the Next update page (keys u1_*). Switches: __squad28, __calm28on, __bosses28, FROM in js/guild28.js.
 Fixed in the repo but not live yet: Live Duels list (js/guild27.js) and the guild search bar on narrow phones (js/holonet.js).
+
+## Round 5 (Jan 2)
+- Waiting on the page (keys `u5_*`): battle look (4 parts), sounds (5 groups), loading screens, Ninth Sister and Purge Trooper hands, squad screen, placement, watching, Rank and File, donations, pilots, Kyber overflow choice, New Year items people took without earning.
+- Kyber: vault overflow pays 10 Kyber per Aurodium over 10,000; repeat boss wins pay 28 to 63 Kyber each with full vaults (New Year x2 on). Nothing changed yet.
+- Every 4th raid week also has a guild challenge (`kind` = both in js/guild28.js).
+- Needs the Jan 2 Firebase rules: donations, watching real players, Fleet board.
+- Speed notes: compare on and off back to back. One run alone can swing by two times on this machine.
