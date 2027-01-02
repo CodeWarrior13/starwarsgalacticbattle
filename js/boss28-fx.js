@@ -68,7 +68,7 @@
     rb_in_yaddle: { f: 'in_yaddle', mu: 1, vol: 1.35, d: 11.7939, v: 'd5ad13' },
     rb_jango: { f: 'jango', mu: 1, vol: 0.85, loop: 45.714286, d: 46.7143, v: 'c16145' },
     rb_krell: { f: 'krell', mu: 1, vol: 0.85, loop: 40.975601, d: 41.9756, v: '5546de' },
-    rb_malak: { f: 'malak', mu: 1, vol: 0.85, loop: 62.608685, d: 63.6087, v: '162aee' },
+    rb_malak: { f: 'malak2', mu: 1, vol: 0.85, loop: 53.333333, d: 54.3333, v: '3d45d5' },
     rb_ninth: { f: 'ninth', mu: 1, vol: 0.85, loop: 38.4, d: 39.4, v: '3205ec' },
     rb_plagueis: { f: 'plagueis', mu: 1, vol: 0.85, loop: 50.526304, d: 51.5263, v: 'efe867' },
     rb_yaddle: { f: 'yaddle', mu: 1, vol: 0.85, loop: 51.428571, d: 52.4286, v: 'ecd827' },

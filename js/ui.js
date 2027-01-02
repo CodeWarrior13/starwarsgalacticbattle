@@ -1568,10 +1568,10 @@
         const open = !!ui.bpOpen;
         const acts = (more) => `<div class="bp-acts"><button class="btn bp-hb" type="button" data-bp-manage>Edit plans</button>${more}</div>`;
         if (M.hidden()) {
-          box.innerHTML = `<div class="bp-head"><div class="bp-title"><b>Battle Plans</b><span class="bp-sub">Hidden</span></div>${acts('<button class="btn bp-hb" type="button" data-bp-hide="0">Show ▾</button>')}</div>`;
+          box.innerHTML = `<div class="bp-head"><div class="bp-title"><b>${root.__squad28 ? 'My squads' : 'Battle Plans'}</b><span class="bp-sub">Hidden</span></div>${acts('<button class="btn bp-hb" type="button" data-bp-hide="0">Show ▾</button>')}</div>`;
           return;
         }
-        const head = `<div class="bp-head"><div class="bp-title"><b>Battle Plans</b><span class="bp-sub">${M.ui.pips(n, flag)}${n} of 6 unlocked</span></div>
+        const head = `<div class="bp-head"><div class="bp-title"><b>${root.__squad28 ? 'My squads' : 'Battle Plans'}</b><span class="bp-sub">${M.ui.pips(n, flag)}${n} of 6 unlocked</span></div>
           ${acts(`<button class="btn bp-hb" type="button" data-bp-toggle aria-expanded="${open}">${open ? 'Fewer ▴' : 'All plans ▾'}</button><button class="btn bp-hb ghost" type="button" data-bp-hide="1">Hide</button>`)}
           <p class="bp-tip">${M.flagIcon}Auto-continue flies your <b>Flagship</b></p></div>`;
         const o = { mini: (id) => miniPortrait(D.UNIT_MAP[id]), edit: 'data-plan-edit', name: 'data-plan-name', flag: 'data-plan-flag' };

@@ -2572,9 +2572,9 @@
       if (root.Update22 && (root.Update22.friends || root.Update22.on)()) list.push({ level: 5, name: 'Friends', desc: 'Add pilots by callsign and challenge them to friendly battles.' });
       list.push({ level: 25, name: 'The HoloNet', desc: 'Battle real players: arenas, live duels, guilds and more.' });
       if (root.MainTeams && root.MainTeams.plansOn && root.MainTeams.plansOn()) {
-        list.push({ level: 15, name: 'Battle Plans', desc: 'Save 2 squad plans in the Collection and load one before any battle.' });
-        list.push({ level: 25, name: 'More Battle Plans', desc: 'You can now save 4 battle plans.' });
-        list.push({ level: 40, name: 'Full Battle Plans', desc: 'All 6 battle plans are open.' });
+        list.push({ level: 15, name: root.__squad28 ? 'My squads' : 'Battle Plans', desc: root.__squad28 ? 'Save squads in the Collection and load one before any battle.' : 'Save 2 squad plans in the Collection and load one before any battle.' });
+        list.push({ level: 25, name: root.__squad28 ? 'More saved squads' : 'More Battle Plans', desc: root.__squad28 ? 'Two more places in My squads.' : 'You can now save 4 battle plans.' });
+        list.push({ level: 40, name: root.__squad28 ? 'Every squad place' : 'Full Battle Plans', desc: root.__squad28 ? 'Every place in My squads is open.' : 'All 6 battle plans are open.' });
       }
       if (root.Update24 && root.Update24.on()) list.push({ level: Player.ELITE_LEVEL || 30, name: 'Elite promotion', desc: 'Promote 7★ commons, rares and epics with Kyber: next-rarity strength and a 25% stronger doctrine.' });
       if (root.Update23 && root.Update23.on()) list.push({ level: 30, name: 'Auto-open', desc: 'Open Black Market crates one after another, hands-free, until you reach your number.' });

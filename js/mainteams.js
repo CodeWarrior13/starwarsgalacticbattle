@@ -71,7 +71,7 @@
     if (typeof s.planFlag !== 'number') s.planFlag = -1;
     return s.plans;
   };
-  const planName = (i) => (plans()[i] && plans()[i].name) || `Plan ${PLAN_NAMES[i]}`;
+  const planName = (i) => (plans()[i] && plans()[i].name) || `${root.__squad28 ? 'Squad' : 'Plan'} ${PLAN_NAMES[i]}`;
   const planTeam = (i, kind) => ((plans()[i] || {})[kind] || []).filter((id) => Player.owns(id)).slice(0, Player.slots());
   Object.assign(MT, {
     plansOn,
@@ -138,9 +138,9 @@
       const nm = planName(i);
       const row = (k) => `<div class="bp-row"><span class="bp-k">${KI[k]}${k === 'ship' ? 'Fleet' : 'Ground'}</span>${MT.ui.strip(planTeam(i, k), o.mini)}${o.extra ? o.extra(i, k) : ''}<button class="btn bp-sb" type="button" ${o.edit}="${i}" data-k="${k}">${planTeam(i, k).length ? 'Edit' : 'Set'}</button></div>`;
       const top = o.naming === i ? o.nameBox(i) : `<b>${esc(nm)}</b><button class="bp-ico" type="button" ${o.name}="${i}" title="Rename" aria-label="Rename ${esc(nm)}">${PEN}</button>`;
-      return `<div class="bp-card ${flag === i ? 'flag' : ''}"><div class="bp-top">${top}${flag === i ? `<span class="bp-flag">${MT.flagIcon}Flagship</span>` : ''}</div>
+      return `<div class="bp-card ${flag === i ? 'flag' : ''}"><div class="bp-top">${top}${flag === i ? `<span class="bp-flag">${MT.flagIcon}${root.__squad28 ? 'Main squad' : 'Flagship'}</span>` : ''}</div>
         ${row('character')}${row('ship')}
-        ${flag === i ? '' : `<button class="btn bp-make" type="button" ${o.flag}="${i}">${MT.flagIcon}Make Flagship</button>`}</div>`;
+        ${flag === i ? '' : `<button class="btn bp-make" type="button" ${o.flag}="${i}">${MT.flagIcon}${root.__squad28 ? 'Make main' : 'Make Flagship'}</button>`}</div>`;
     },
     locked: (i) => `<div class="bp-card locked"><span class="bp-lock">🔒</span><b>Plan ${PLAN_NAMES[i]}</b><small>Unlocks at level ${PLAN_LEVELS[i]}</small></div>`,
   };
@@ -179,7 +179,7 @@
           <div class="modal-actions"><button class="btn" type="button" data-bx="clear">Clear</button><button class="btn" type="button" data-bx="back">Cancel</button><button class="btn btn-primary" type="button" data-bx="save">Save squad</button></div>`;
         return;
       }
-      box.innerHTML = `<div class="bpm-top"><h2>Battle Plans</h2><div class="bp-sub">${MT.ui.pips(n, flag)}<span>${n} of 6 unlocked</span></div><p class="bp-tip">${MT.flagIcon}Auto-continue flies your <b>Flagship</b></p></div>
+      box.innerHTML = `<div class="bpm-top"><h2>${root.__squad28 ? 'My squads' : 'Battle Plans'}</h2><div class="bp-sub">${MT.ui.pips(n, flag)}<span>${n} of 6 unlocked</span></div><p class="bp-tip">${MT.flagIcon}Auto-continue flies your <b>${root.__squad28 ? 'main squad' : 'Flagship'}</b></p></div>
         <div class="bp-list">${plans().map((p, i) => (i >= n ? MT.ui.locked(i) : MT.ui.card(i, {
           mini, edit: 'data-be', name: 'data-bn', flag: 'data-bf', naming,
           nameBox: (j) => `<input class="bpm-name" data-nm="${j}" maxlength="18" value="${esc(planName(j))}" aria-label="Plan name"><button class="btn bp-sb" type="button" data-bn-ok="${j}">OK</button>`,
@@ -229,7 +229,7 @@
       const b = t('[data-bl]'); if (b) { m.close(); if (opts.onLoad) opts.onLoad(Number(b.dataset.bl)); return; }
       const be = t('[data-be]'); if (be) { const i = Number(be.dataset.be); edit = { i, kind: be.dataset.k, draft: planTeam(i, be.dataset.k) }; return draw(); }
       const bn = t('[data-bn]'); if (bn) { naming = Number(bn.dataset.bn); return draw(); }
-      const bf = t('[data-bf]'); if (bf) { MT.makeFlag(Number(bf.dataset.bf)); U.toast(`${planName(Number(bf.dataset.bf))} is your Flagship plan.`); return draw(); }
+      const bf = t('[data-bf]'); if (bf) { MT.makeFlag(Number(bf.dataset.bf)); U.toast(`${planName(Number(bf.dataset.bf))} is your ${root.__squad28 ? 'main squad' : 'Flagship plan'}.`); return draw(); }
       if (t('[data-bx="close"]')) { m.close(); return; }
     });
     draw();
