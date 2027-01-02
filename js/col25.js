@@ -143,6 +143,9 @@
     ['sd_candy', 'Candy Cane', '#ff2a3a', '#ffffff', '#ff8a9a', { sd: 1 }, 'candy'],
     ['sd_ginger', 'Gingerbread Blaster', '#c8742a', '#fff4e0', '#ffffff', { sd: 1 }, 'ginger'],
     ['sd_ornament', 'Ornament Shot', '#e8102e', '#fff2c0', '#ffd23f', { sd: 1 }, 'ornament'],
+    // Galactic New Year (js/newyear27.js): the Sparkler from lantern 3, and Confetti Pop from the quest rocket.
+    ['ny_spark', 'Sparkler', '#ffb52e', '#fffbe0', '#ffe28a', { sd: 1, ny: 1 }, 'endor'],
+    ['ny_confetti', 'Confetti Pop', '#ff5d8f', '#ffffff', '#4de0d0', { sd: 1, ny: 1 }, 'confetti'],
   ].map(([id, n, glow, core, spark, get, fx]) => ({ id, n, glow, core, spark, get, fx: fx || null }));
   const COL = Object.fromEntries(COLOURS.map((c) => [c.id, c]));
   // 2.6: the Darksaber gets its own effect: a black blade with a white edge, white crackle, black shards on the hit.
@@ -152,7 +155,7 @@
     if (c.get.free) return 'Everyone has it';
     if (c.get.beskar) return `Luthen's Gallery · ${fmt(c.get.beskar)} Beskar`;
     if (c.get.max) return 'MAX OUT';
-    if (c.get.sd) return 'Snow Day at Echo Base';
+    if (c.get.sd) return c.get.ny ? 'Galactic New Year' : 'Snow Day at Echo Base';
     const b = badge(c.get.badge[0]); return `${b[1]} badge · ${b[2][c.get.badge[1]][0]}`;
   };
   const owns = (c) => !!c && (c.get.free || !!B().own[c.id] || (c.get.badge && tierDone(badge(c.get.badge[0]), c.get.badge[1])) || (c.get.max && !!(root.Max25 && root.Max25.done())));
@@ -192,6 +195,7 @@
     candy: (i) => `<g transform="rotate(${i * 40})"><path d="M-1 5 V-2 a2.4 2.4 0 0 1 4.8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-1 4 V2 M-1 0 V-1.6" stroke="#e8102e" stroke-width="2" stroke-linecap="round"/></g>`,
     ginger: (i) => (i % 2 ? '<circle r="3.2" fill="#b8742a"/><path d="M-2 -1 h4" stroke="#fff" stroke-width=".9" stroke-linecap="round"/>' : '<path d="M0 -5 L1.4 -1.4 L5 0 L1.4 1.4 L0 5 L-1.4 1.4 L-5 0 L-1.4 -1.4Z" fill="#fff4e0"/>'),
     ornament: (i) => `<circle r="3.4" fill="${['#e8102e', '#ffd23f', '#1f7a3e'][i % 3]}"/><rect x="-1.2" y="-5" width="2.4" height="1.8" rx=".4" fill="#ffd23f"/><circle cx="-1.2" cy="-1.2" r=".9" fill="#fff" opacity=".7"/>`,
+    confetti: (i) => `<rect x="-2.6" y="-1.5" width="5.2" height="3" rx=".5" transform="rotate(${i * 47})" fill="${['#ff5d8f', '#ffcf4a', '#4de0d0', '#b98cff', '#fff6e6'][i % 5]}"/>`,
     galactic: (i) => `<path d="M0 -5 L1.2 -1.2 L5 0 L1.2 1.2 L0 5 L-1.2 1.2 L-5 0 L-1.2 -1.2Z" fill="${['#ffffff', '#5ae8ff', '#ff5ad0', '#b8a8ff'][i % 4]}"/>`,
   };
   // 2.6: Life Day's lights pop into a twinkling ring; Glacier (Hoth Frost) throws ice shards, a snowflake and a frost ring.

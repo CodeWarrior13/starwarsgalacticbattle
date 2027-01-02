@@ -17,8 +17,8 @@
   const st = (ctx) => { const u = ui(); u.f27 = u.f27 || {}; return (u.f27[ctx] = u.f27[ctx] || { q: '', skin: 'off', rar: 'all', role: 'all', own: 'all', cls: 'all', side: 'all', adv: false }); };
   const SK = () => (root.Skins26 && root.Skins26.SKINS) || {};
   const L27 = () => root.Lu27;
-  const hasSkin = (id) => !!SK()[id] || !!(L27() && L27().has(id));
-  const ownSkin = (id) => (!!SK()[id] && !!(root.Skins26.owned && root.Skins26.owned(id))) || !!(L27() && L27().owns(id));
+  const hasSkin = (id) => !!(root.Skins26 && root.Skins26.more && root.Skins26.more(id)) || !!SK()[id] || !!(L27() && L27().has(id));
+  const ownSkin = (id) => !!(root.Skins26 && root.Skins26.more && root.Skins26.more(id)) || (!!SK()[id] && !!(root.Skins26.owned && root.Skins26.owned(id))) || !!(L27() && L27().owns(id));
   const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ');
   const owns = (id) => !!(root.Player && root.Player.owns && root.Player.owns(id));
   const traitWords = (def) => (D().TRAITS[def.id] || []).map((t) => norm((D().TRAIT_INFO[t] || {}).label || t));
@@ -191,8 +191,8 @@
   // best name match behind the text; Tab, → (at the end) or Enter takes it.
   function ghostify(inp, names, opts = {}) {
     if (!inp || inp.__g27) return; inp.__g27 = true; keyboardSafe(inp, opts.list || (() => { const w = inp.closest('.bs27'); return w && w.querySelector('.bs27-ac'); }));
-    const wrap = document.createElement('span'); wrap.className = 'g27w'; inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
-    const gh = document.createElement('span'); gh.className = 'g27'; gh.setAttribute('aria-hidden', 'true'); gh.innerHTML = '<i></i><em></em>'; wrap.appendChild(gh);
+    const wrap = document.createElement('span'); wrap.className = 'gho27w'; inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp);
+    const gh = document.createElement('span'); gh.className = 'gho27'; gh.setAttribute('aria-hidden', 'true'); gh.innerHTML = '<i></i><em></em>'; wrap.appendChild(gh);
     const cs = getComputedStyle(inp); ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'paddingLeft', 'paddingRight', 'paddingTop', 'paddingBottom', 'borderLeftWidth', 'textIndent'].forEach((k) => { gh.style[k] = cs[k]; });
     wrap.style.backgroundColor = cs.backgroundColor; wrap.style.borderRadius = cs.borderRadius; gh.style.borderLeftStyle = 'solid'; gh.style.borderLeftColor = 'transparent';
     let best = '';
@@ -247,7 +247,7 @@
 .f27-g{display:grid;gap:5px;min-width:0}.f27-g.wide,.f27-foot{grid-column:1/-1}.f27-g small{font:800 10.5px var(--font-display,inherit);letter-spacing:.12em;text-transform:uppercase;color:#7f93b2}
 .f27-seg{display:flex;flex-wrap:wrap;gap:4px}.f27-sk .f27-seg button.on{background:linear-gradient(135deg,#7a3aff,#c86aff);border-color:#c86aff}.f27-sk small{color:#d8b4ff}.f27-seg button{background:#0f1c33;border:1px solid #22324f;padding:6px 11px}.f27-seg button.on{background:#1b3b62;border-color:#5fd8ff;color:#fff}
 .f27-foot{display:flex;justify-content:space-between;gap:8px}.f27-reset,.f27-done{border-radius:999px;padding:8px 16px;font:700 13px var(--font-body,inherit);cursor:pointer}.f27-reset{background:transparent;border:1px solid #3a4c6e;color:#cfe4ff}.f27-done{background:#ffd23f;border:0;color:#1a1000}
-.g27w{position:relative;display:block;width:100%}.g27w>input{position:relative;z-index:1;background-color:transparent!important;width:100%}.g27{position:absolute;inset:0;display:flex;align-items:center;white-space:pre;overflow:hidden;pointer-events:none;border:0 solid transparent;z-index:2}.g27 i{font-style:normal;color:transparent}.g27 em{font-style:normal;color:#6a7f9e}
+.gho27w{position:relative;display:block;width:100%}.gho27w>input{position:relative;z-index:1;background-color:transparent!important;width:100%}.gho27{position:absolute;inset:0;display:flex;align-items:center;white-space:pre;overflow:hidden;pointer-events:none;border:0 solid transparent;z-index:2}.gho27 i{font-style:normal;color:transparent}.gho27 em{font-style:normal;color:#6a7f9e}
 .g27th{flex:none;width:36px;height:36px;border-radius:9px;overflow:hidden;background:#000;border:2px solid var(--rc,#3a4c6e)}.g27th svg{display:block;width:100%;height:100%}.g27th.r-common{--rc:#8a96a8}.g27th.r-rare{--rc:#4aa8ff}.g27th.r-epic{--rc:#b06aff}.g27th.r-legendary{--rc:#ffb42a}.g27th.r-mythic{--rc:#ff5a6a}.g27th.r-secret{--rc:#5affd0}
 .f27-g{--ac:#5fd8ff;padding:8px 10px;border-radius:12px;border-left:3px solid var(--ac);background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 12%,transparent),transparent 75%)}
 .f27-g small{color:var(--ac)!important}.f27-g small::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ac);margin-right:6px;vertical-align:1px;box-shadow:0 0 6px var(--ac)}
