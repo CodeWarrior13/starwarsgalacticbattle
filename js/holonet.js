@@ -7165,8 +7165,10 @@ body.hn-focus .main-nav [data-nav="home"], body.hn-focus .main-nav [data-nav="co
   // Guild levels 1-10 (guild XP = everyone's guild points, all time).
   const GLVL = [0, 500, 1500, 3000, 5000, 8000, 12000, 17000, 23000, 30000];
   // Asked many times per screen; members' points change slowly, so a 2-second memory is plenty.
+  // Your own points come straight from the save: building your whole profile here asks for the guild level again (the
+  // level 5 frame), which went round thousands of times until the browser gave up, and could hang a phone.
   const gxpMemo = new Map();
-  const guildXp = (gid) => { const now = Date.now(); const m = gxpMemo.get(gid); if (m && now - m.t < 2000) return m.v; const v = (isNpcG(gid) ? npcXp(NPC_GUILDS.find((g) => g.id === gid)) : 0) + membersOf(gid).reduce((a, uid) => a + (NPC_ROWS.has(uid) ? 0 : (prof(uid).gpl || 0)), 0); gxpMemo.set(gid, { t: now, v }); return v; };
+  const guildXp = (gid) => { const now = Date.now(); const m = gxpMemo.get(gid); if (m && now - m.t < 2000) return m.v; const v = (isNpcG(gid) ? npcXp(NPC_GUILDS.find((g) => g.id === gid)) : 0) + membersOf(gid).reduce((a, uid) => a + (NPC_ROWS.has(uid) ? 0 : ((uid === Net.me || uid === 'me' ? P2().soc.gpl : prof(uid).gpl) || 0)), 0); gxpMemo.set(gid, { t: now, v }); return v; };
   const guildLevel = (gid) => {
     const xp = guildXp(gid); let lv = 1; GLVL.forEach((t, i) => { if (xp >= t) lv = i + 1; });
     if (!G23()) return { lv, xp, next: GLVL[lv] || null };

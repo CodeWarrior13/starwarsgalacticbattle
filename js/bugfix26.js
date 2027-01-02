@@ -3,6 +3,8 @@
 //   status: 'l' looking into it, 'f' fixed, 'n' not a bug. First reporter: 1 pays the thank-you credits.
 window.BugFix = {
   b: {
+    CXQ2M3C7: ['f', 'HoloNet hub freeze', 1, 'Fixed: opening the HoloNet hub while you are in a guild no longer makes the game work out your guild level over and over until it locks up. The game sent this report by itself when it stopped responding.', 'm'],
+    PUDJA7AF: ['l', 'Leaderboard Darth Vader card', 0, 'We are checking this one. Darth Vader · The Hallway goes to the pilot who is 1st on the season ladder when the season ends.', 'e'],
     SGDTG3TR: ['f', 'Gallery and search black screen', 1, "Fixed: Luthen's Gallery and player search open normally again. The search box was picking up the look of the new Galaxy map and covering the screen in black.", 'e'],
     '8TGCSYMU': ['f', 'Gallery and search black screen', 0, "Fixed: Luthen's Gallery and player search open normally again. The search box was picking up the look of the new Galaxy map and covering the screen in black.", 'e'],
     '8JAZ8376': ['f', 'Hold to train stops or kicks you out', 1, 'Fixed: your thumb can drift a little while you hold Train without stopping it or turning the page, and a shorter press always trains one level.', 'm'],
